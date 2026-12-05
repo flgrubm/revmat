@@ -90,6 +90,21 @@
           '';
         }
         {
+          name = "docs";
+          help = "Build the HTML API docs with doc-gen4 into .lake/build/doc";
+          # doc-gen4 is in the workspace because Foundation requires it. It
+          # cannot skip dependencies: the site covers ReverseMath plus
+          # everything it imports (Foundation, Mathlib, Lean core), about
+          # 3900 pages and 370 MB; the first run takes minutes. Its parallel
+          # doc-gen4 processes can run out of memory next to other builds;
+          # rerunning resumes where it stopped. Open the
+          # result through a web server, not file://:
+          # `python3 -m http.server -d .lake/build/doc'.
+          command = ''
+            lake build ReverseMath:docs
+          '';
+        }
+        {
           name = "check";
           help = "lake build, test and lint, then nix flake check (deadnix, formatter check)";
           command = ''

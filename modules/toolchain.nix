@@ -13,6 +13,10 @@
 # and the two never disagree because Lake keeps the first in step with the
 # second. Nothing else in the flake reads lean-toolchain.
 #
+# A C compiler (`cc') is the one extra: doc-gen4 and its dependencies
+# (sqlite, md4c) compile C sources through Lake, and the toolchain's
+# bundled clang is not on PATH.
+#
 # The `lean' template of this flake's origin, for projects without Mathlib,
 # swaps this file for one that fetches the release named in lean-toolchain
 # into the store (lean4-nix) and builds the project with `nix build'.
@@ -20,6 +24,9 @@
   perSystem =
     { pkgs, ... }:
     {
-      devshells.default.devshell.packages = [ pkgs.elan ];
+      devshells.default.devshell.packages = [
+        pkgs.elan
+        pkgs.gcc
+      ];
     };
 }
