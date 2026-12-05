@@ -144,6 +144,10 @@ the owner's call).
 | Definability facts in context are composed, not matched | a hypothesis `𝔐.DefinableRel c θ` proves `θ (π₁ p) (π₂ p)` and `θ y x` by `Definable.comp` or `Definable.compFn` with the argument vector read off the goal, and converts its class (`Σ⁰₀ ⊆ Δ⁰₁`, `Σ⁰₁ ⊆ Π⁰₂`, …). |
 | Sequence lemmas (`Model/Seq.lean`) in Foundation's namespace `FFL.FirstOrder.Arithmetic.Seq` | dot notation works as for Foundation's own lemmas (`hs.subset_iff ht`); they state facts about Foundation's coding only, and are the first candidates for a contribution upstream. |
 | `WKL₀ ⊬ ACA` by cone avoidance (Jockusch–Soare), with "computable from `𝓐`" read as "`Δ⁰₁` with parameters from `𝓐`" (`Model.deltaClosure`) | the usual route, the low basis theorem, needs oracle machines, their use and the jump; Mathlib has `Nat.RecursiveIn` but no codes for oracle machines. Cone avoidance needs only definability: forcing a `Σ⁰₁` formula with a finite sequence is `Σ⁰₁`, uniformly in the sequence (`Model.definable_evalPN`), and the use principle is the compactness of `Σ⁰₁` evaluation (`EvalPN.exists_of_iUnion`). Mathlib supplies only the non-computability of the halting set. |
+| Formulas `θ(n, Z)` with a free set variable as families `Θ : Set N → (Fin k → N) → Prop` defined uniformly (`UDefinable c Θ`: one formula of class `c` with one bound set variable defines `Θ Z` for every `Z`, `Model/Uniform.lean`) | the library models a formula by the predicate it defines, so a formula with a set variable becomes a family of predicates; uniformity says that it is one formula, as in Simpson's schemes, and users write `θ` as a Lean `fun Z n ↦ …`. The agreement is required for every `Z ⊆ N`, not only for sets of the model: for the family of a formula this costs nothing, and it lets the family be evaluated at sets defined from other sets, such as the parts `Yʲ` of a hierarchy, without proving them sets first. The set variable is a bound variable of Foundation's formulas (index `0` of `Semiformula … 1 k`), since the free set variables are the parameters; bound, it can also be quantified, which gives set quantifiers over arithmetical families (`Definable.all_sets`, `exs_sets`). |
+| `rm_definability` for families: closure lemmas with the same names and arguments in `Model.UDefinable` | the tactic proves `UDefinable` goals by the same pass, switching the namespace of the lemmas it applies; a subformula not mentioning the set variable is proved by the ordinary pass and lifted (`UDefinable.of_definable`), so atoms, functions and hypotheses need no second set of rules, and the new atom is `t ∈ Z`. A hypothesis about a family is used at the set variable by substituting terms, and at any other set expression, in the arithmetical class, by substituting the family of sets (`comp_family`), whose membership the tactic proves arithmetical in turn. `comp_family` is proved semantically, by induction on arithmetical formulas, rather than with Foundation's syntactic substitution of formulas for set variables. |
+| Countable orderings as sets of pairs, `i <_X j` as `i ≤_X j ∧ i ≠ j`, `WF(X)` over `𝔐.funs` | Simpson's definitions (§V.1); `OrdLT` and `field` are definitions that `rm_definability` unfolds to bounded formulas. Least elements follow from `WF(X)` in `RCA₀` by primitive recursion; the converse is proved in `ACA₀`, where the range of a descending sequence is a set (in `RCA₀` it needs a subsequence increasing in `ℕ`, hence a finite pigeonhole principle). |
+| Hierarchies with the column index first, `⟪j, n⟫ ∈ Y`, and `Yʲ = {p ∣ π₁ p <_X j ∧ p ∈ Y}` | every number is a pair in Foundation's coding (`pair_unpair`), so this is Simpson's `Yʲ`, and two hierarchies are equal once their columns are. The operator of `ATR` is a uniformly arithmetical family, so `ATR` quantifies over Lean functions with a definability hypothesis, like the comprehension schemes. |
 | Trees and paths coded with Foundation's `Seq`/`lh`/`znth` | one coding shared by the deep and the semantic layer (the reverse-mathlib-foundation lesson); available in every model of `RCA₀` via the `𝗜𝚺₁` instance. |
 
 ## 6. Tooling
@@ -243,6 +247,14 @@ theorem after finding no oracle machines in Mathlib (§5), and built the forcing
 four modules: countability of formulas, the `Δ⁰₁` closure with its use principle, the basis
 theorem, and the model.
 
+### Side session: `ATR₀`
+
+A side session (Opus 5.5) added `ATR₀`. It first made formulas with a set variable available as
+uniformly definable families and taught `rm_definability` to prove their definability (§5),
+then built countable orderings, transfinite induction, hierarchies, their uniqueness in `ACA₀`,
+`Π¹₁-CA₀ ⊢ ATR₀` and the full model on top. Every definability side condition of these files,
+including the `Π¹₁` ones of the `Π¹₁-CA₀` proof, is closed by the tactic.
+
 ## 8. Status
 
 See the "Status" section of `README.md`, updated with each milestone.
@@ -257,11 +269,15 @@ See the "Status" section of `README.md`, updated with each milestone.
 3. Codings: finite sets (bounded `Σ⁰₁` comprehension via Foundation's HFS), integers,
    rationals, reals, countable structures; equivalence of the tree and path coding with
    Simpson's (`IsPath T X ↔ ∀ n, X ↾ n ∈ T`).
-4. More equivalences: `WKL ↔` Heine–Borel and the other Chapter IV results once reals exist;
-   `ATR₀` (countable well-orderings, arithmetical hierarchies), analytical closure lemmas for
+4. More equivalences: `WKL ↔` Heine–Borel and the other Chapter IV results once reals exist.
+   `ATR₀`: orderings, hierarchies, uniqueness, `Π¹₁-CA₀ ⊢ ATR₀` and the full model are done;
+   next are comparability of countable well-orderings and the other equivalences of Simpson's
+   Chapter V (`Σ¹₁` separation, …), `RCA₀` versions of the order-theoretic lemmas (minimal
+   elements give `WF(X)` through a finite pigeonhole principle), analytical closure lemmas for
    `Π¹₁-CA₀`.
 5. ω-model toolkit: Turing ideals (Mathlib's `Nat.RecursiveIn`) are exactly the ω-models of
-   `RCA₀`; `ARITH` as the least ω-model of `ACA₀`; the low basis theorem (`WKL₀ ⊬ ACA` is done,
+   `RCA₀`; `ARITH` as the least ω-model of `ACA₀`, and `ARITH ⊭ ATR` (the hierarchy of jumps
+   along `ω` is not arithmetical) for `¬(ACA₀ ⊨ₛ ATR₀)`; the low basis theorem (`WKL₀ ⊬ ACA` is done,
    by cone avoidance instead, §5).
 6. Problems and reductions (computable, Weihrauch) for the Ramsey-type catalogue
    (`RT²₂`, `SRT²₂`, `COH`, `ADS`, `CAC`, …).
@@ -288,5 +304,6 @@ See the "Status" section of `README.md`, updated with each milestone.
    `RCA₀.wkl_of_sigma01Sep` 119k → 2.8k, `rangeTree_mem` 23k → 0.4k, `definable_diesBefore`
    39k → 0.5k. Elaborating `SigmaSep.lean` takes 1.6 s instead of 10.2 s, `KL.lean` 1.8 s
    instead of 5.2 s, and a clean build of the library 12 s instead of 22 s.
-8. Analytical definability automation and a `#rm_level`-style command reporting the classes
-   a proof used.
+8. Analytical definability automation (`rm_definability` handles set quantifiers over
+   arithmetical families at the head of `Σ¹ₛ`/`Π¹ₛ` goals, not yet inside connectives) and a
+   `#rm_level`-style command reporting the classes a proof used.

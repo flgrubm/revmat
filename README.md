@@ -37,6 +37,13 @@ example : ¬(RCA₀ ⊨ₛ WKL₀) := not_rca₀_entails_wkl₀
 
 -- An ω-model of WKL₀ without the halting set (cone avoidance): WKL₀ does not prove ACA.
 example : ¬(WKL₀ ⊨ₛ ACA) := not_wkl₀_entails_aca
+
+-- Arithmetical transfinite recursion along a well-ordering X (Simpson, §V.2): the operator
+-- θ(n, Z) is a Lean function, uniformly arithmetical by `rm_definability`.
+example {𝔐 : Model} [ATR₀ 𝔐] {X A : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hwo : Model.WO X)
+    (hA : A ∈ 𝔐.sets) :
+    ∃ Y ∈ 𝔐.sets, Model.IsHierarchy (fun Z n ↦ n ∈ A ∨ ∃ i m, ⟪i, ⟪m, n⟫⟫ ∈ Z) X Y :=
+  ATR₀.exists_isHierarchy hX hwo
 ```
 
 `DESIGN.md` records the design decisions and the research behind them: the strategies
@@ -48,7 +55,7 @@ and the roadmap. `ReverseMath/Examples/Tutorial.lean` is a worked introduction.
 
 A `Model` is a Henkin structure for second-order arithmetic: a type of numbers `𝔐.N` with
 `0 1 + · <` and a collection `𝔐.sets : Set (Set 𝔐.N)`. Subsystems are typeclasses on models
-(`RCA₀ 𝔐`, `ACA₀ 𝔐`, `WKL₀ 𝔐`, `Pi11CA₀ 𝔐`, `Z₂ 𝔐`), each scheme stated with
+(`RCA₀ 𝔐`, `ACA₀ 𝔐`, `WKL₀ 𝔐`, `ATR₀ 𝔐`, `Pi11CA₀ 𝔐`, `Z₂ 𝔐`), each scheme stated with
 `𝔐.Definable c P`: the predicate `P` is defined by a formula of class `c` (`𝚺⁰ 1`, `𝚷⁰ 2`,
 `.arith`, `𝚷¹ 1`, …) of Foundation's second-order language, with parameters from the model.
 `T ⊨ₛ P` says `P` holds in every model of `T`. When `P` expresses an `L₂` sentence, this is
@@ -69,6 +76,12 @@ provability in `T` by the completeness theorem, which is not formalized here.
   `rm_definability` treats `f x`, pairing `⟪x, y⟫` and Foundation's sequence operations
   (`lh`, `znth`, `s ⁀' x`) as definable function terms. `RCA₀.fun_mem` and `RCA₀.primrec`
   produce functions; trees are sets of Foundation's finite sequences.
+- **Transfinite recursion.** A formula `θ(n, Z)` with a free set variable is a family
+  `Θ : Set 𝔐.N → 𝔐.N → Prop` defined by one formula for every set `Z`
+  (`𝔐.UDefinablePred c Θ`); `rm_definability` proves this from a Lean `fun Z n ↦ …`, with
+  `t ∈ Z` as a new atom, and substitutes such families at sets defined from other sets.
+  Countable orderings are sets of pairs (`Model.WO X`), and `Model.IsHierarchy Θ X Y` is
+  Simpson's `H_θ(X, Y)`.
 - **Reversals.** A principle is a `Prop` about a model (`KL 𝔐`, `Sigma01Sep 𝔐`, `RangeInj 𝔐`),
   and an equivalence over `RCA₀` is a Lean `↔` under `[RCA₀ 𝔐]`. In `ACA₀` the toolkit extends
   to arithmetical predicates (`ACA₀.setOf_mem`, `ACA₀.induction`, …).
@@ -90,6 +103,7 @@ provability in `T` by the completeness theorem, which is not formalized here.
 | `Model/FirstOrder` | first-order formulas inside `L₂`; models of `RCA₀` are models of `𝗜𝚺₁` |
 | `Model/Seq` | facts about Foundation's finite sequences: entries, inclusion as initial segment, appending |
 | `Model/DefinableFn` | definable functions (`Σ⁰₁` graphs) and their use inside formulas; tuple coding |
+| `Model/Uniform` | uniform definability of families `Θ : Set N → (Fin k → N) → Prop` (formulas with a set variable), substitution of families of sets, set quantifiers |
 | `Theories/Basic` | the schemes, the subsystems as classes, `⊨ₛ` |
 | `RCA0/Basic` | the `RCA₀` toolkit |
 | `RCA0/Functions` | functions of a model (`𝔐.funs`), finite sequences of values, primitive recursion |
@@ -98,6 +112,8 @@ provability in `T` by the completeness theorem, which is not formalized here.
 | `Principles/ACA` | `ACA ↔ Σ⁰₁-CA ↔` ranges of injections (Simpson III.1.3); the `ACA₀` toolkit |
 | `Principles/KL` | König's lemma `↔ ACA` (Simpson III.7.2) |
 | `Principles/SigmaSep` | `WKL ↔ Σ⁰₁` separation (Simpson IV.4.4) |
+| `Principles/Ordering` | countable orderings (`LO`, `WF`, `WO`), least elements, transfinite induction (Simpson §V.1) |
+| `Principles/ATR` | hierarchies `H_θ(X, Y)`, `ATR₀`, uniqueness in `ACA₀`, `Π¹₁-CA₀ ⊢ ATR₀`, the full model (Simpson §V.2) |
 | `OmegaModel/Basic`, `OmegaModel/Computable` | ω-models, `REC`, the separation of `RCA₀` from `ACA₀` |
 | `OmegaModel/Separation` | `REC ⊭ WKL₀`, hence `¬(RCA₀ ⊨ₛ WKL₀)` |
 | `OmegaModel/DeltaClosure` | the `Δ⁰₁` closure of a family of sets (relative computability); evaluation with separate readings of `∈` and `∉`, its definability and the use principle |
@@ -131,6 +147,13 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`). About 6.9k lines.
   - `WKL ↔ Σ⁰₁` separation (Simpson, Lemma IV.4.4).
 - **`WKL₀`.** Binary trees and paths coded with Foundation's finite sequences; `ACA₀ ⊢ WKL`
   through the leftmost path; the full ω-model satisfies `WKL₀`.
+- **Countable orderings and `ATR₀`** (Simpson, §V.1–V.2). Orderings as sets of pairs with
+  Simpson's `LO`, `WF` and `WO`. In `RCA₀`, `WF(X)` gives minimal elements of the nonempty sets
+  of the model; in `ACA₀` the converse holds, and transfinite induction holds for arithmetical
+  predicates (for `Δ⁰₁` ones in `RCA₀`). Uniform definability of formulas `θ(n, Z)` with a set
+  variable, with `rm_definability` support. Hierarchies `H_θ(X, Y)`, the scheme `ATR` and
+  `ATR₀`; hierarchies are unique in `ACA₀`; `Π¹₁-CA₀` proves `ATR₀`; the full ω-model
+  satisfies `ATR₀`.
 - **ω-models.** `RCA₀` and `ACA₀` as closure conditions; the full model satisfies `Z₂`;
   `REC ⊨ RCA₀`, `REC ⊭ ACA` and `REC ⊭ WKL`, hence `¬(RCA₀ ⊨ₛ ACA)` and `¬(RCA₀ ⊨ₛ WKL₀)`.
   The cone-avoidance basis theorem (Jockusch–Soare): an infinite binary tree `Δ⁰₁` in a
@@ -141,7 +164,10 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`). About 6.9k lines.
 Not yet done (`DESIGN.md` has the roadmap):
 - a formal link between `⊨ₛ` and Foundation's derivability: Foundation has no soundness or
   completeness theorem for second-order logic yet;
-- `ATR₀` and closure lemmas for the analytical hierarchy;
+- the theorems of `ATR₀` (comparability of countable well-orderings, `Σ¹₁` separation, …) and
+  `¬(ACA₀ ⊨ₛ ATR₀)` (through `ARITH`); closure lemmas for the analytical hierarchy beyond set
+  quantifiers at the head of a formula; the converse of "`WF(X)` gives minimal elements" in
+  `RCA₀`, which needs a finite pigeonhole principle;
 - codings of integers, rationals, reals and countable structures, and the equivalences that
   need them (Heine–Borel, Bolzano–Weierstraß, …).
 

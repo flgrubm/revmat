@@ -26,6 +26,8 @@ Sections:
 4. Countermodels and entailments.
 5. Functions, primitive recursion, and reversals: the classical equivalences of Simpson's
    Chapters III and IV, `RCA₀ ⊬ WKL` and `WKL₀ ⊬ ACA`.
+6. Well-orderings and arithmetical transfinite recursion: `ATR₀`, with operators `θ(n, Z)`
+   written as Lean functions.
 -/
 
 @[expose] public section
@@ -351,5 +353,77 @@ example : ¬(WKL₀ ⊨ₛ ACA) := by
 /-- Hence `WKL₀` is strictly weaker than `ACA₀`. -/
 example : ¬(WKL₀ ⊨ₛ ACA₀) := fun h ↦
   not_wkl₀_entails_aca (h.trans fun _ _ h ↦ h.arith_comprehension)
+
+/-! ## 6. Well-orderings and arithmetical transfinite recursion
+
+Countable orderings are sets of pairs (Simpson, §V.1, `Principles/Ordering.lean`): `⟪i, j⟫ ∈ X`
+means `i ≤_X j`, `Model.OrdLT X i j` is `i <_X j` (that is, `i ≤_X j` and `i ≠ j`), and
+`Model.LO`, `Model.WF`, `Model.WO` are Simpson's `LO(X)`, `WF(X)`, `WO(X)`. Well-foundedness
+speaks of descending sequences among the functions of the model; `RCA₀.exists_minimal` turns it
+into minimal elements of the sets of the model, and so into transfinite induction for predicates
+whose sets exist: `Δ⁰₁` ones in `RCA₀`, arithmetical ones in `ACA₀`.
+-/
+
+section Orderings
+
+open Model
+
+variable {𝔐 : Model} {X Y : Set 𝔐.N}
+
+/-- Transfinite induction for a `Σ⁰₁` predicate, in `ACA₀`. -/
+example [ACA₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
+    (h : ∀ j, (∀ i, OrdLT X i j → ∃ m, ⟪i, m⟫ ∈ Y) → ∃ m, ⟪j, m⟫ ∈ Y) (j : 𝔐.N) :
+    ∃ m, ⟪j, m⟫ ∈ Y :=
+  ACA₀.transfinite_induction hX hwf h j
+
+end Orderings
+
+/-! ### Arithmetical transfinite recursion
+
+`ATR₀` (Simpson, §V.2, `Principles/ATR.lean`) iterates an arithmetical operator `θ(n, Z)` along a
+well-ordering `X`. The hierarchy `Y` has as its column `j`, for `j` in the field of `X`, the set
+`{n | θ(n, Yʲ)}`, where `Yʲ = Model.colsBelow X Y j` is the part of `Y` made of the columns
+`i <_X j`: this is `Model.IsHierarchy Θ X Y`, Simpson's `H_θ(X, Y)`.
+
+The operator is a Lean function `Θ : Set 𝔐.N → 𝔐.N → Prop`. That it is arithmetical with
+parameters means that one arithmetical formula with a set variable defines `Θ Z` for every set
+`Z` (`Model.UDefinablePred .arith Θ`, `Model/Uniform.lean`). `rm_definability` proves this from
+the `fun Z n ↦ …`, with `t ∈ Z` as a new atomic formula, and uses hypotheses
+`hΘ : 𝔐.UDefinablePred .arith Θ` like other definability hypotheses, also at sets built from
+other sets, such as `Yʲ`.
+-/
+
+section ATR
+
+open Model
+
+variable {𝔐 : Model} {X A E : Set 𝔐.N}
+
+/-- Column `j` contains `A` and the `E`-successors of the earlier columns: along `ω` it is the set
+of the numbers reachable from `A` in at most `j` steps of `E`. -/
+example [ATR₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA : A ∈ 𝔐.sets) (hE : E ∈ 𝔐.sets) :
+    ∃ Y ∈ 𝔐.sets, IsHierarchy (fun Z n ↦ n ∈ A ∨ ∃ i m, ⟪i, m⟫ ∈ Z ∧ ⟪m, n⟫ ∈ E) X Y :=
+  ATR₀.exists_isHierarchy hX hwo
+
+/-- Being a hierarchy is arithmetical, column by column, for an arithmetical operator from
+context. -/
+example [ACA₀ 𝔐] {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinablePred .arith Θ) {Y : Set 𝔐.N}
+    (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) :
+    𝔐.DefinablePred .arith fun j ↦ ∀ n, ⟪j, n⟫ ∈ Y ↔ j ∈ field X ∧ Θ (colsBelow X Y j) n := by
+  rm_definability
+
+/-- Hierarchies are unique; this holds in `ACA₀` already (`ACA₀.isHierarchy_unique`), by
+arithmetical transfinite induction on the columns. -/
+example [ATR₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA : A ∈ 𝔐.sets) (hE : E ∈ 𝔐.sets) :
+    ∃! Y, Y ∈ 𝔐.sets ∧ IsHierarchy (fun Z n ↦ n ∈ A ∨ ∃ i m, ⟪i, m⟫ ∈ Z ∧ ⟪m, n⟫ ∈ E) X Y :=
+  ATR₀.existsUnique_isHierarchy hX hwo
+
+end ATR
+
+/-- `Π¹₁-CA₀` proves `ATR₀` (`Pi11CA₀.atr`): the hierarchy is defined by a `Σ¹₁` formula. -/
+example : Pi11CA₀ ⊨ₛ ATR₀ := fun _ _ ↦ inferInstance
+
+/-- The full ω-model satisfies `ATR₀`: there, hierarchies are built by well-founded recursion. -/
+example : ATR₀ Model.full := inferInstance
 
 end ReverseMath.Tutorial
