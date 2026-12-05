@@ -24,6 +24,8 @@ Sections:
 3. Proving in `RCA₀`: induction, least number principle, bounding, `Δ⁰₁` comprehension,
    and Foundation's `𝗜𝚺₁` library.
 4. Countermodels and entailments.
+5. Functions, primitive recursion, and reversals: the classical equivalences of Simpson's
+   Chapters III and IV, and `RCA₀ ⊬ WKL`.
 -/
 
 @[expose] public section
@@ -196,8 +198,8 @@ theorem aca₀_entails_aca : ACA₀ ⊨ₛ ACA :=
 theorem aca₀_entails_sigma01CA : ACA₀ ⊨ₛ Sigma01CA :=
   aca₀_entails_aca.trans fun _ _ hACA P hP ↦ hACA P (Model.Definable.arith_of_arithHier hP)
 
-/-! The converse over `RCA₀`, `RCA₀ ⊨ₛ fun 𝔐 ↦ Sigma01CA 𝔐 → ACA 𝔐` (Simpson, Lemma III.1.3),
-needs a genuine induction on the number of quantifiers and is not in the library yet. -/
+/-! The converse holds over `RCA₀`: `RCA₀.aca_iff_sigma01CA` (Simpson, Lemma III.1.3), proved
+in `Principles/ACA.lean` by induction on arithmetical formulas; see section 5. -/
 
 /-! ### A toy separation with `Model.full`
 
@@ -234,5 +236,100 @@ example : ¬(RCA₀ ⊨ₛ ACA) :=
 `RCA₀`. For instance, `ACA₀`'s defining principle. -/
 example (P : Model → Prop) (h : ∀ 𝔐, RCA₀ 𝔐 → P 𝔐 → ACA 𝔐) : ¬(RCA₀ ⊨ₛ P) :=
   fun hP ↦ not_rca₀_entails_aca (hP.trans h)
+
+/-! ## 5. Functions, recursion and reversals
+
+In `L₂` a function is a set of pairs. Here a function of `𝔐` is a Lean function
+`f : 𝔐.N → 𝔐.N` whose graph `{⟪n, f n⟫ | n}` is a set of `𝔐`, written `f ∈ 𝔐.funs`
+(`RCA0/Functions.lean`). Such functions are applied, composed and rewritten as in Lean.
+`rm_definability` treats `f x` like a term, at the cost of one quantifier: an atomic formula
+mentioning `f` is `Δ⁰₁` rather than bounded. Pairs `⟪x, y⟫` and Foundation's finite sequences
+(`Seq s`, `lh s`, `znth s i`, `s ⁀' x`) are handled the same way.
+-/
+
+section Functions
+
+variable {𝔐 : Model} [RCA₀ 𝔐] {X : Set 𝔐.N} {f g : 𝔐.N → 𝔐.N}
+
+/-- The fixed points of a function of the model form a set. -/
+theorem fixedPoints_mem (hf : f ∈ 𝔐.funs) : {x | f x = x} ∈ 𝔐.sets := RCA₀.setOf_mem
+
+/-- Preimages of sets under functions of the model are sets. -/
+theorem preimage_mem (hf : f ∈ 𝔐.funs) (hX : X ∈ 𝔐.sets) : f ⁻¹' X ∈ 𝔐.sets :=
+  RCA₀.setOf_mem
+
+/-- Functions of the model are closed under composition. -/
+example (hf : f ∈ 𝔐.funs) (hg : g ∈ 𝔐.funs) : g ∘ f ∈ 𝔐.funs := RCA₀.fun_mem
+
+/-- **Primitive recursion** (Simpson, Theorem II.3.4): every model of `RCA₀` has a factorial
+function. The recursion step `(n, y) ↦ (n + 1) * y` is a term, so its definability is
+automatic. -/
+theorem exists_factorial : ∃ f ∈ 𝔐.funs, f 0 = 1 ∧ ∀ n, f (n + 1) = (n + 1) * f n :=
+  RCA₀.primrec 1 (g := fun n y ↦ (n + 1) * y)
+
+/-- The values of a function below `l` form a finite sequence, in Foundation's coding. -/
+example (hf : f ∈ 𝔐.funs) (l : 𝔐.N) : ∃ s, Seq s ∧ lh s = l ∧ ∀ i < l, znth s i = f i :=
+  RCA₀.exists_seq l
+
+end Functions
+
+/-! ### Arithmetical comprehension
+
+In `ACA₀` every arithmetical predicate is `Δ⁰₁` with parameters (`ACA₀.deltaDefinable`), so the
+`RCA₀` toolkit extends to arithmetical predicates: `ACA₀.setOf_mem`, `ACA₀.induction`,
+`ACA₀.least_number`, `ACA₀.bounding`, with side conditions found by `rm_definability`.
+-/
+
+section ACA
+
+variable {𝔐 : Model} [ACA₀ 𝔐] {X : Set 𝔐.N}
+
+/-- In `ACA₀` the projection of a set of pairs is a set. In `RCA₀` it need not be: this is
+`Σ⁰₁` comprehension. -/
+theorem projection_mem (hX : X ∈ 𝔐.sets) : {e | ∃ s, ⟪e, s⟫ ∈ X} ∈ 𝔐.sets := ACA₀.setOf_mem
+
+/-- The set of `x` above which `X` is unbounded exists in `ACA₀`: it is `Π⁰₂`. -/
+example (hX : X ∈ 𝔐.sets) : {x | ∀ y, ∃ z, x + y < z ∧ z ∈ X} ∈ 𝔐.sets := ACA₀.setOf_mem
+
+end ACA
+
+/-! ### Reversals
+
+The principle files prove equivalences over `RCA₀` as `P 𝔐 ↔ Q 𝔐` under `[RCA₀ 𝔐]`:
+
+* `RCA₀.aca_iff_sigma01CA`, `RCA₀.aca_iff_rangeInj` (Simpson, Lemma III.1.3,
+  `Principles/ACA.lean`);
+* `RCA₀.kl_iff_aca`, König's lemma (Simpson, Theorem III.7.2, `Principles/KL.lean`);
+* `RCA₀.wkl_iff_sigma01Sep`, weak König's lemma and `Σ⁰₁` separation (Simpson, Lemma IV.4.4,
+  `Principles/SigmaSep.lean`).
+
+They combine like any Lean equivalences. Those files are also the best place to see how a full
+reverse-mathematical proof reads in the library: trees are coded with Foundation's sequences,
+paths are built with `RCA₀.primrec`, and every comprehension or induction step states its
+predicate and lets `rm_definability` check its complexity.
+-/
+
+/-- Over `RCA₀`, König's lemma gives `Σ⁰₁` comprehension: two reversals chained. -/
+example {𝔐 : Model} [RCA₀ 𝔐] (h : KL 𝔐) : Sigma01CA 𝔐 :=
+  RCA₀.aca_iff_sigma01CA.1 (RCA₀.kl_iff_aca.1 h)
+
+/-- `ACA₀` is `RCA₀` plus König's lemma. -/
+theorem aca₀_iff_kl (𝔐 : Model) : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, KL 𝔐 :=
+  ⟨fun h ↦ ⟨h.toRCA₀, RCA₀.kl_iff_aca.2 h.arith_comprehension⟩,
+    fun ⟨_, h⟩ ↦ (aca₀_iff 𝔐).2 ⟨inferInstance, RCA₀.kl_iff_aca.1 h⟩⟩
+
+/-! ### `RCA₀ ⊊ WKL₀ ⊆ ACA₀`
+
+`REC` fails `Σ⁰₁` separation (two computably inseparable c.e. sets), so by Simpson's
+Lemma IV.4.4 it is not a model of `WKL₀`. `ACA₀` proves weak König's lemma
+(`ACA₀.wkl`, an instance). That `WKL₀` does not prove `ACA₀` needs an ω-model of `WKL₀` without
+the halting set, e.g. from the low basis theorem; it is not in the library yet.
+-/
+
+/-- `RCA₀` does not prove weak König's lemma. -/
+example : ¬(RCA₀ ⊨ₛ WKL₀) := not_rca₀_entails_wkl₀
+
+/-- `ACA₀` proves weak König's lemma. -/
+example : ACA₀ ⊨ₛ WKL₀ := fun _ _ ↦ inferInstance
 
 end ReverseMath.Tutorial
