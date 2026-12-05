@@ -283,6 +283,12 @@ example [RCA₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hY : Y ∈ 𝔐.sets)
     {a : 𝔐.N} (ha : a ∈ Y) : ∃ i ∈ Y, ∀ j ∈ Y, ⟪i, j⟫ ∈ X :=
   RCA₀.exists_least hX hwo hY hYX ⟨a, ha⟩
 
+/-- In `RCA₀`, a linear ordering is a well-ordering iff every nonempty subset of its field has a
+least element. -/
+example [RCA₀ 𝔐] (hX : X ∈ 𝔐.sets) (hlo : LO X) :
+    WO X ↔ ∀ Y ∈ 𝔐.sets, Y ⊆ field X → Y.Nonempty → ∃ i ∈ Y, ∀ j ∈ Y, ⟪i, j⟫ ∈ X :=
+  RCA₀.wo_iff_exists_least hX hlo
+
 end Orderings
 
 section ATR

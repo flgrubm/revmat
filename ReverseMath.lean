@@ -101,6 +101,7 @@ between the systems, with their countermodels.
 | Δ⁰₁ comprehension, `Σ⁰₁` induction in `RCA₀` | [`RCA₀.setOf_mem`](##ReverseMath.RCA₀.setOf_mem), [`RCA₀.induction`](##ReverseMath.RCA₀.induction) | §II.3 |
 | Primitive recursion in `RCA₀` | [`RCA₀.primrec`](##ReverseMath.RCA₀.primrec) | Theorem II.3.4 |
 | Bounded `Σ⁰₁` comprehension in `RCA₀` | [`RCA₀.bounded_sigma01_comprehension`](##ReverseMath.RCA₀.bounded_sigma01_comprehension) | §II.3 |
+| `WO(X) ↔` least elements, for linear `X`, in `RCA₀` | [`RCA₀.wo_iff_exists_least`](##ReverseMath.RCA₀.wo_iff_exists_least), [`RCA₀.wf_iff_exists_minimal`](##ReverseMath.RCA₀.wf_iff_exists_minimal) | §V.1 |
 | `ACA ↔ Σ⁰₁-CA` over `RCA₀` | [`RCA₀.aca_iff_sigma01CA`](##ReverseMath.RCA₀.aca_iff_sigma01CA) | Lemma III.1.3 |
 | `ACA ↔` the range of every injection exists | [`RCA₀.aca_iff_rangeInj`](##ReverseMath.RCA₀.aca_iff_rangeInj) | Lemma III.1.3 |
 | `KL ↔ ACA` over `RCA₀` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |

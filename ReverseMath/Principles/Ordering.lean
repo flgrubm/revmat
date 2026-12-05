@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Principles.ACA
+public import ReverseMath.RCA0.Finite
 
 /-!
 # Countable orderings
@@ -25,8 +26,11 @@ A countable ordering is a set `X` of pairs, `⟪i, j⟫ ∈ X` meaning `i ≤_X 
 
 * `RCA₀.exists_minimal`, `RCA₀.exists_least`: least elements of sets along a well-ordering
   ([Simpson2009], §V.1).
-* `ACA₀.wf_iff_exists_minimal`: `WF(X)` iff every nonempty set of the model has an `X`-minimal
-  element ([Simpson2009], §V.1).
+* `RCA₀.wf_iff_exists_minimal`, `RCA₀.wo_iff_exists_least`: for a linear ordering `X`, `WF(X)`
+  iff every nonempty subset of the field in the model has an `X`-minimal element, and `WO(X)` iff
+  each has an `X`-least element ([Simpson2009], §V.1).
+* `ACA₀.wf_iff_exists_minimal`: for any `X`, `WF(X)` iff every nonempty set of the model has an
+  `X`-minimal element.
 * `RCA₀.transfinite_induction`, `ACA₀.transfinite_induction`: transfinite induction along a
   well-founded `X`, for `Δ⁰₁` and for arithmetical predicates.
 
@@ -36,10 +40,11 @@ Well-foundedness speaks of sequences; the least element principle speaks of sets
 `WF(X)` gives an `X`-minimal element of every nonempty set of the model: otherwise primitive
 recursion, picking at each step the least number below the last one, builds a descending sequence
 (`RCA₀.exists_minimal`). Conversely, if every nonempty set has a minimal element, then `WF(X)`: the
-range of a descending sequence would have none. This direction is proved in `ACA₀`
-(`ACA₀.wf_iff_exists_minimal`), where the range is a set; in `RCA₀` one would first pass to a
-subsequence increasing in the order of `ℕ`, whose range is `Δ⁰₁`, which needs a finite pigeonhole
-principle not formalized here.
+range of a descending sequence would have none. In `ACA₀` the range is a set
+(`ACA₀.wf_iff_exists_minimal`). In `RCA₀` the range is only `Σ⁰₁`, and `X` is assumed linear
+(`RCA₀.wf_of_exists_minimal`): a range with a bound is a set by bounded `Σ⁰₁` comprehension, and
+an unbounded range contains the `Δ⁰₁` set of record values, which is `X`-descending by
+transitivity.
 
 The least element principle gives transfinite induction along a well-founded `X` for predicates
 whose sets exist: `Δ⁰₁` predicates in `RCA₀` (`RCA₀.transfinite_induction`), arithmetical ones in
@@ -218,6 +223,80 @@ theorem exists_least (hX : X ∈ 𝔐.sets) (hwo : WO X) (hY : Y ∈ 𝔐.sets) 
   obtain ⟨i, hi, hmin⟩ := exists_minimal hX hwo.wf hY hne
   exact ⟨i, hi, fun j hj ↦ (hwo.lo.not_ordLT_iff (hYX hi) (hYX hj)).1 (hmin j hj)⟩
 
+/-- **Least elements give well-foundedness** in `RCA₀`, for a linear ordering `X`
+([Simpson2009], §V.1): if every nonempty subset of the field in the model has an `X`-minimal
+element, then `X` has no descending sequence `f`. If `f` takes boundedly many values, its range
+is a set by bounded `Σ⁰₁` comprehension
+([`RCA₀.bounded_sigma01_comprehension`](##ReverseMath.RCA₀.bounded_sigma01_comprehension)).
+Otherwise the record values of `f`, the `f n` larger than all earlier values, form a `Δ⁰₁` set;
+each record is followed by a later one, which is `X`-below it by transitivity. Neither set has
+a minimal element. -/
+theorem wf_of_exists_minimal (hX : X ∈ 𝔐.sets) (hlo : LO X)
+    (h : ∀ Y ∈ 𝔐.sets, Y ⊆ field X → Y.Nonempty → ∃ i ∈ Y, ∀ j ∈ Y, ¬OrdLT X j i) : WF X := by
+  rintro ⟨f, hf, hdesc⟩
+  have hfield (n : 𝔐.N) : f n ∈ field X := hlo.ordLT_right_mem_field (hdesc n)
+  by_cases hb : ∃ b, ∀ n, f n < b
+  · -- The range of `f` is bounded, hence a set, and it has no minimal element.
+    obtain ⟨b, hb⟩ := hb
+    obtain ⟨_, ⟨-, n, rfl⟩, hmin⟩ := h {i | i < b ∧ ∃ n, f n = i}
+      (bounded_sigma01_comprehension b) (fun _ ⟨_, n, hn⟩ ↦ hn ▸ hfield n) ⟨f 0, hb 0, 0, rfl⟩
+    exact hmin (f (n + 1)) ⟨hb _, n + 1, rfl⟩ (hdesc n)
+  · -- The range of `f` is unbounded. Its record values form a set without a minimal element.
+    push Not at hb
+    have hlt (n k : 𝔐.N) (hnk : n < k) : OrdLT X (f k) (f n) := by
+      refine (induction (P := fun k ↦ n < k → OrdLT X (f k) (f n)) (fun h ↦ absurd h (by simp))
+        (fun k ih h ↦ ?_) k) hnk
+      rcases lt_or_eq_of_le (le_iff_lt_succ.2 h) with h | rfl
+      · exact hlo.ordLT_trans (hdesc k) (ih h)
+      · exact hdesc n
+    -- the first index at which `f` reaches at least `i`
+    have hfirst (i : 𝔐.N) : ∃ n, i ≤ f n ∧ ∀ m < n, f m < i := by
+      obtain ⟨n, hn⟩ := hb i
+      obtain ⟨n, hn, hmin⟩ := least_number (P := fun n ↦ i ≤ f n) hn
+      exact ⟨n, hn, fun m hm ↦ not_le.1 (hmin m hm)⟩
+    let R (i : 𝔐.N) : Prop := ∃ n, f n = i ∧ ∀ m < n, f m < i
+    have hRiff (i : 𝔐.N) : R i ↔ ∀ n, i ≤ f n → (∀ m < n, f m < i) → f n = i := by
+      constructor
+      · rintro ⟨n₀, rfl, hn₀⟩ n hn hmin
+        rcases lt_trichotomy n n₀ with h | rfl | h
+        · exact absurd hn (not_le.2 (hn₀ n h))
+        · rfl
+        · exact absurd (hmin n₀ h) (_root_.lt_irrefl _)
+      · intro H
+        obtain ⟨n, hn, hmin⟩ := hfirst i
+        exact ⟨n, H n hn hmin, hmin⟩
+    have hRπ : 𝔐.DefinablePred (𝚷⁰ 1) R :=
+      (show 𝔐.DefinablePred (𝚷⁰ 1) fun i ↦ ∀ n, i ≤ f n → (∀ m < n, f m < i) → f n = i by
+        rm_definability).of_iff fun v ↦ (hRiff (v 0)).symm
+    obtain ⟨_, ⟨n, rfl, hn⟩, hmin⟩ := h {i | R i} (setOf_mem (P := R) (by rm_definability) hRπ)
+      (fun _ ⟨n, hn, _⟩ ↦ hn ▸ hfield n) ⟨f 0, 0, rfl, fun m hm ↦ absurd hm (by simp)⟩
+    -- the next record value after `f n` is `X`-below `f n`
+    obtain ⟨k, hk, hkmin⟩ := hfirst (f n + 1)
+    have hnk : n < k := by
+      rcases lt_trichotomy k n with h | rfl | h
+      · exact absurd (hn k h) (not_lt.2 (le_trans (le_add_right le_rfl) hk))
+      · exact absurd hk (not_le.2 (lt_add_one _))
+      · exact h
+    exact hmin (f k) ⟨k, rfl, fun m hm ↦ lt_of_lt_of_le (hkmin m hm) hk⟩ (hlt n k hnk)
+
+/-- **Well-foundedness and least elements** in `RCA₀` ([Simpson2009], §V.1): a linear ordering
+`X` is well-founded iff every nonempty subset of its field in the model has an `X`-minimal
+element. For arbitrary `X`, [`ACA₀.wf_iff_exists_minimal`](##ReverseMath.ACA₀.wf_iff_exists_minimal)
+proves the equivalence in `ACA₀`. -/
+theorem wf_iff_exists_minimal (hX : X ∈ 𝔐.sets) (hlo : LO X) :
+    WF X ↔ ∀ Y ∈ 𝔐.sets, Y ⊆ field X → Y.Nonempty → ∃ i ∈ Y, ∀ j ∈ Y, ¬OrdLT X j i :=
+  ⟨fun hwf _ hY _ hne ↦ exists_minimal hX hwf hY hne, wf_of_exists_minimal hX hlo⟩
+
+/-- **Well-orderings by least elements** in `RCA₀` ([Simpson2009], §V.1): a linear ordering `X`
+is a well-ordering iff every nonempty subset of its field in the model has an `X`-least
+element. -/
+theorem wo_iff_exists_least (hX : X ∈ 𝔐.sets) (hlo : LO X) :
+    WO X ↔ ∀ Y ∈ 𝔐.sets, Y ⊆ field X → Y.Nonempty → ∃ i ∈ Y, ∀ j ∈ Y, ⟪i, j⟫ ∈ X := by
+  refine ⟨fun hwo _ hY hYX hne ↦ exists_least hX hwo hY hYX hne, fun h ↦ ⟨hlo, ?_⟩⟩
+  refine wf_of_exists_minimal hX hlo fun Y hY hYX hne ↦ ?_
+  obtain ⟨i, hi, hleast⟩ := h Y hY hYX hne
+  exact ⟨i, hi, fun j hj hji ↦ hji.ne (hlo.antisymm hji.mem (hleast j hj))⟩
+
 /-- **Transfinite induction** along a well-founded `X` in `RCA₀`, for `Δ⁰₁` predicates. -/
 theorem transfinite_induction (hX : X ∈ 𝔐.sets) (hwf : WF X) {P : 𝔐.N → Prop}
     (ind : ∀ j, (∀ i, OrdLT X i j → P i) → P j) (j : 𝔐.N)
@@ -251,7 +330,8 @@ theorem wf_of_exists_minimal
 
 /-- **Well-foundedness and least elements** ([Simpson2009], §V.1): in `ACA₀`, `X` is well-founded
 iff every nonempty set of the model has an `X`-minimal element. The forward direction holds in
-`RCA₀` (`RCA₀.exists_minimal`). -/
+`RCA₀` (`RCA₀.exists_minimal`), and so does the equivalence for linear orderings
+(`RCA₀.wf_iff_exists_minimal`). -/
 theorem wf_iff_exists_minimal (hX : X ∈ 𝔐.sets) :
     WF X ↔ ∀ Y ∈ 𝔐.sets, Y.Nonempty → ∃ i ∈ Y, ∀ j ∈ Y, ¬OrdLT X j i :=
   ⟨fun hwf _ hY hne ↦ RCA₀.exists_minimal hX hwf hY hne, wf_of_exists_minimal⟩

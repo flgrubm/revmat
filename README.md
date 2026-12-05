@@ -124,7 +124,7 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | `Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA` and `Σ¹ₖ-CA`; so `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`, hence `ATR₀` | `Sigma1AC₀.pi1_comprehension`, `Sigma1AC₀.sigma1_comprehension`, `Sigma1AC₀.toPi11CA₀` | VII.6 |
 | `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | `comprehension_pi_iff_sigma`, `Pi11CA₀.of_sigma11_comprehension` | I.5 |
 | `Σ¹ₖ'-AC₀ ⊢ Σ¹ₖ-AC₀` and likewise for `DC` when `k ≤ k'` | `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le` | VII.6 |
-| countable orderings: least elements from `WF(X)`, transfinite induction (`Δ⁰₁` in `RCA₀`, arithmetical in `ACA₀`) | `RCA₀.exists_minimal`, `ACA₀.wf_iff_exists_minimal`, `ACA₀.transfinite_induction` | V.1 |
+| countable orderings: `WF(X)` iff every nonempty set has a minimal element (in `RCA₀` for linear `X`, in `ACA₀` for all `X`), `WO(X)` iff least elements; transfinite induction (`Δ⁰₁` in `RCA₀`, arithmetical in `ACA₀`) | `RCA₀.wf_iff_exists_minimal`, `RCA₀.wo_iff_exists_least`, `ACA₀.wf_iff_exists_minimal`, `ACA₀.transfinite_induction` | V.1 |
 
 ### Separations
 
@@ -174,8 +174,6 @@ The full model `Model.full` satisfies `Z₂`, `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀
   tactic; they use closure lemmas applied by hand (`sigma1_and`, `sigma1_or`, `sigma1_comp_set`, `sigma1_exs_unique`).
 - **Codings** of integers, rationals, reals and countable structures, and the reversals that
   need them (Heine–Borel, Bolzano–Weierstraß, …).
-- **The `RCA₀` version of "every nonempty set has a minimal element, so `WF(X)`"**: it is proved
-  in `ACA₀` (`ACA₀.wf_iff_exists_minimal`); in `RCA₀` it needs a finite pigeonhole principle.
 
 ## Usage
 

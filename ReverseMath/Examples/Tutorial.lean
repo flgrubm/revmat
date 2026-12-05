@@ -412,8 +412,9 @@ Countable orderings are sets of pairs ([Simpson2009], §V.1,
 means `i ≤_X j`, and `Model.OrdLT X i j` means `i <_X j`, that is, `i ≤_X j` and `i ≠ j`.
 `Model.LO`, `Model.WF` and `Model.WO` are Simpson's `LO(X)` (linear ordering), `WF(X)`
 (no infinite descending sequence among the functions of the model) and `WO(X)` (both).
-`RCA₀.exists_minimal` turns well-foundedness into minimal elements of the sets of the model,
-and hence into transfinite induction for predicates whose defining sets exist: `Δ⁰₁` predicates
+`RCA₀.exists_minimal` turns well-foundedness into minimal elements of the sets of the model
+(for linear orderings the two are equivalent, `RCA₀.wf_iff_exists_minimal`), and hence into
+transfinite induction for predicates whose defining sets exist: `Δ⁰₁` predicates
 in `RCA₀`, arithmetical predicates in `ACA₀`.
 -/
 
