@@ -25,6 +25,10 @@ The schemes of `Σ¹ₖ` choice and dependent choice, the systems `Σ¹ₖ-AC₀
 
 * `Sigma1AC₀.delta1CA`: `Σ¹ₖ-AC₀` proves `Δ¹ₖ` comprehension ([Simpson2009], §VII.6): the set
   `{n | P n}` is read off the sets `Y_n` chosen for `∀n ∃X [(0 ∈ X ∧ φ(n)) ∨ (0 ∉ X ∧ ¬ψ(n))]`.
+* `Sigma1AC₀.pi1_comprehension`, `Sigma1AC₀.sigma1_comprehension`: `Σ¹ₖ₊₁-AC₀` proves `Π¹ₖ` and
+  `Σ¹ₖ` comprehension ([Simpson2009], §VII.6), since such a formula is both `Σ¹ₖ₊₁` and `Π¹ₖ₊₁`
+  (`Model.Definable.analHier_lift`). `Sigma1AC₀.toPi11CA₀`: `Σ¹₂-AC₀` proves `Π¹₁-CA₀`, hence
+  [`ATR₀`](##ReverseMath.ATR₀).
 * `Sigma1DC₀.sigma1_ac`, `Sigma1DC₀.toSigma1AC₀`: `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀`.
 * `Sigma1AC.mono`, `Sigma1DC.mono`, `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le`: `Σ¹ₖ'-AC` implies
   `Σ¹ₖ-AC` for `k ≤ k'`, likewise for `DC` and the systems.
@@ -644,6 +648,17 @@ lemma not_pi1 (h : 𝔐.Definable (𝚷¹ s) R) : 𝔐.Definable (𝚺¹ s) fun 
   obtain ⟨φ, hφ, hR⟩ := h
   exact ⟨∼φ, hφ.neg, fun v ↦ (not_congr (hR v)).trans realize_neg.symm⟩
 
+/-- The negation of a `Σ¹ₛ` predicate is `Π¹ₛ`. -/
+lemma not_sigma1 (h : 𝔐.Definable (𝚺¹ s) R) : 𝔐.Definable (𝚷¹ s) fun v ↦ ¬R v := by
+  obtain ⟨φ, hφ, hR⟩ := h
+  exact ⟨∼φ, hφ.neg, fun v ↦ (not_congr (hR v)).trans realize_neg.symm⟩
+
+/-- A `Γ¹ₛ` predicate is `Γ'¹ₛ₊₁` for either polarity `Γ'`. -/
+lemma analHier_lift {Γ Γ' : Polarity} (h : 𝔐.Definable (.analHier Γ s) R) :
+    𝔐.Definable (.analHier Γ' (s + 1)) R := by
+  obtain ⟨φ, hφ, hR⟩ := h
+  exact ⟨φ, .lift Γ Γ' hφ, hR⟩
+
 end Definable
 
 /-- Simpson's `Yⁿ`: the part of `Y` made of the columns `Yᵢ` with `i < n`. -/
@@ -802,7 +817,23 @@ theorem delta1CA : Delta1CA 𝔐 k := by
   rw [e]
   exact hS
 
+/-- **`Σ¹ₖ₊₁-AC₀` proves `Π¹ₖ` comprehension** ([Simpson2009], §VII.6). A `Π¹ₖ` formula is both
+`Σ¹ₖ₊₁` and `Π¹ₖ₊₁`, so `Δ¹ₖ₊₁` comprehension gives the set it defines. -/
+theorem pi1_comprehension {k : ℕ} [Sigma1AC₀ 𝔐 (k + 1)] : 𝔐.ComprehensionScheme (𝚷¹ k) :=
+  fun _ hP ↦ delta1CA _ (hP.analHier_lift) (hP.analHier_lift)
+
+/-- **`Σ¹ₖ₊₁-AC₀` proves `Σ¹ₖ` comprehension** ([Simpson2009], §VII.6): as for `Π¹ₖ`, a `Σ¹ₖ`
+formula is both `Σ¹ₖ₊₁` and `Π¹ₖ₊₁`. -/
+theorem sigma1_comprehension {k : ℕ} [Sigma1AC₀ 𝔐 (k + 1)] : 𝔐.ComprehensionScheme (𝚺¹ k) :=
+  fun _ hP ↦ delta1CA _ (hP.analHier_lift) (hP.analHier_lift)
+
 end Sigma1AC₀
+
+/-- `Σ¹₂-AC₀` proves `Π¹₁-CA₀` ([Simpson2009], §VII.6): `Π¹₁` comprehension is the case
+`k = 1` of `Σ¹ₖ₊₁-AC₀` proving `Π¹ₖ` comprehension. With
+[`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) it gives `ATR₀`. -/
+instance Sigma1AC₀.toPi11CA₀ [Sigma1AC₀ 𝔐 2] : Pi11CA₀ 𝔐 where
+  pi11_comprehension := Sigma1AC₀.pi1_comprehension (k := 1)
 
 /-! ## `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀` -/
 
