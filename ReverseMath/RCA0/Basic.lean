@@ -43,20 +43,12 @@ theorem induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x
     (hP : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability) : P x :=
   RCA₀.sigma01_induction P hP zero succ x
 
-omit [RCA₀ 𝔐] in
-/-- A definable unary predicate stays definable when read at a term of other variables. -/
-private lemma definable_comp {c : FormulaClass} {P : 𝔐.N → Prop} {k : ℕ}
-    (h : 𝔐.DefinablePred c P) {f : (Fin k → 𝔐.N) → 𝔐.N} (hf : Model.TermFn f) :
-    𝔐.Definable c fun v ↦ P (f v) :=
-  Model.Definable.comp (R := fun v : Fin 1 → 𝔐.N ↦ P (v 0)) h (t := fun _ ↦ f) fun _ ↦ hf
-
 /-- `Π⁰₁` induction (Simpson, Lemma II.3.4 style: from `Σ⁰₁` induction by induction downwards). -/
 theorem pi01_induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x + 1)) (x : 𝔐.N)
     (hP : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) : P x := by
   by_contra hx
   have hQ : 𝔐.DefinablePred (𝚺⁰ 1) fun y ↦ ∃ z, z + y = x ∧ ¬P z := by
-    have h0 : 𝔐.Definable (𝚷⁰ 1) fun w : Fin 2 → 𝔐.N ↦ P (w 0) :=
-      definable_comp hP (Model.TermFn.var 0)
+    have h0 : 𝔐.Definable (𝚷⁰ 1) fun w : Fin 2 → 𝔐.N ↦ P (w 0) := hP.comp_var fun _ ↦ 0
     exact Model.Definable.exs (by norm_num) (Model.Definable.and
       (Model.Definable.eq (Model.TermFn.add (Model.TermFn.var 0) (Model.TermFn.var 1))
         (Model.TermFn.const x))
@@ -79,7 +71,7 @@ theorem strong_induction {P : 𝔐.N → Prop} (ind : ∀ x, (∀ y < x, P y) �
     (hP : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability) : P x := by
   have hQ : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ ∀ y < x, P y :=
     Model.Definable.ball (P' := fun y v ↦ P y) (f := fun v ↦ v 0) (Model.TermFn.var 0)
-      (definable_comp hP (Model.TermFn.var 0))
+      (hP.comp_var fun _ ↦ 0)
   have : ∀ x, ∀ y < x, P y := by
     intro x
     refine induction (P := fun x ↦ ∀ y < x, P y) (by simp) ?_ x hQ
@@ -94,7 +86,7 @@ theorem pi01_strong_induction {P : 𝔐.N → Prop} (ind : ∀ x, (∀ y < x, P 
     (hP : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) : P x := by
   have hQ : 𝔐.DefinablePred (𝚷⁰ 1) fun x ↦ ∀ y < x, P y :=
     Model.Definable.ball (P' := fun y v ↦ P y) (f := fun v ↦ v 0) (Model.TermFn.var 0)
-      (definable_comp hP (Model.TermFn.var 0))
+      (hP.comp_var fun _ ↦ 0)
   have : ∀ x, ∀ y < x, P y := by
     intro x
     refine pi01_induction (P := fun x ↦ ∀ y < x, P y) (by simp) ?_ x hQ
@@ -128,9 +120,7 @@ theorem pi01_least_number {P : 𝔐.N → Prop} {a : 𝔐.N} (ha : P a)
 bounded. -/
 theorem bounding {R : 𝔐.N → 𝔐.N → Prop} {a : 𝔐.N} (h : ∀ x < a, ∃ y, R x y)
     (hR : 𝔐.DefinableRel (𝚺⁰ 1) R := by rm_definability) : ∃ b, ∀ x < a, ∃ y < b, R x y := by
-  have h1 : 𝔐.Definable (𝚺⁰ 1) fun w : Fin 4 → 𝔐.N ↦ R (w 1) (w 0) :=
-    Model.Definable.comp (R := fun v : Fin 2 → 𝔐.N ↦ R (v 0) (v 1)) hR
-      (t := fun i w ↦ w (![1, 0] i)) fun i ↦ Model.TermFn.var _
+  have h1 : 𝔐.Definable (𝚺⁰ 1) fun w : Fin 4 → 𝔐.N ↦ R (w 1) (w 0) := hR.comp_var ![1, 0]
   have h2 : 𝔐.Definable (𝚺⁰ 1) fun w : Fin 3 → 𝔐.N ↦ ∃ y < w 1, R (w 0) y :=
     Model.Definable.bexs (P' := fun y w ↦ R (w 0) y) (f := fun w ↦ w 1)
       (Model.TermFn.var 1) h1

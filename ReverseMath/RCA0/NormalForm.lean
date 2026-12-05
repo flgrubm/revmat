@@ -97,7 +97,7 @@ private lemma of_iff (h : 𝔐.StrictSigma01 P) (e : ∀ v, P v ↔ Q v) : 𝔐.
 
 /-- Bounded predicates are strict `Σ⁰₁`, with a dummy witness. -/
 private lemma of_definable (h : 𝔐.Definable (𝚺⁰ 0) P) : 𝔐.StrictSigma01 P :=
-  ⟨fun w ↦ P fun i ↦ w i.succ, h.comp fun i ↦ .var i.succ, fun v ↦ by simp⟩
+  ⟨fun w ↦ P fun i ↦ w i.succ, h.comp_var Fin.succ, fun v ↦ by simp⟩
 
 private lemma or (hP : 𝔐.StrictSigma01 P) (hQ : 𝔐.StrictSigma01 Q) :
     𝔐.StrictSigma01 fun v ↦ P v ∨ Q v := by

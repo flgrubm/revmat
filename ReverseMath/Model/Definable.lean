@@ -586,6 +586,11 @@ lemma comp {m : ℕ} {R : (Fin m → 𝔐.N) → Prop} (hR : 𝔐.Definable c R)
   rw [realize_subst, ← hR]
   simp only [hu]
 
+/-- Renaming the variables of a definition: `R` read at `v ∘ e` instead of `v`. -/
+lemma comp_var {m : ℕ} {R : (Fin m → 𝔐.N) → Prop} (hR : 𝔐.Definable c R) (e : Fin m → Fin k) :
+    𝔐.Definable c fun v ↦ R fun i ↦ v (e i) :=
+  hR.comp fun i ↦ .var (e i)
+
 end Definable
 
 namespace DeltaDefinable

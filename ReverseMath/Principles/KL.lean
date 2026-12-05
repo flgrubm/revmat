@@ -40,31 +40,6 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
-/-! ### Facts about Foundation's sequences -/
-
-section SeqLemmas
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-/-- The last entry of `s ⁀' x` is `x`. -/
-private lemma znth_seqCons_lh {s x : V} (hs : Seq s) : znth (s ⁀' x) (lh s) = x :=
-  (hs.seqCons x).znth_eq_of_mem (Seq.mem_seqCons s x)
-
-/-- For sequences, `s ⊆ t` makes `s` an initial segment of `t`. -/
-private lemma lh_le_and_znth_eq_of_subset {s t : V} (hs : Seq s) (ht : Seq t) (h : s ⊆ t) :
-    lh s ≤ lh t ∧ ∀ i < lh s, znth s i = znth t i := by
-  refine ⟨not_lt.1 fun hlt ↦ ?_, fun i hi ↦ (ht.znth_eq_of_mem (h (hs.znth hi))).symm⟩
-  exact _root_.lt_irrefl _ (ht.lt_lh_of_mem (h (hs.znth hlt)))
-
-/-- The initial segment of `t` of length `lh s + 1`, for an initial segment `s` of `t`. -/
-private lemma seqCons_znth_subset {s t : V} (ht : Seq t) (hst : s ⊆ t) (hl : lh s < lh t) :
-    s ⁀' znth t (lh s) ⊆ t :=
-  subset_pair fun i x hx ↦ by
-    rcases mem_seqCons_iff.1 hx with ⟨rfl, rfl⟩ | hx
-    exacts [ht.znth hl, hst hx]
-
-end SeqLemmas
-
 section Trees
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
@@ -115,13 +90,6 @@ variable {𝔐 : Model.{u}}
 
 /-! ### Paths built by primitive recursion -/
 
-/-- A definable relation with its first argument fixed is definable. (`rm_definability` misses
-this: it reads `fun v ↦ F s (v 0)` as the function `F s` of the model applied to `v 0`.) -/
-private lemma definablePred_apply {c : FormulaClass} {R : 𝔐.N → 𝔐.N → Prop}
-    (hR : 𝔐.DefinableRel c R) (s : 𝔐.N) : 𝔐.DefinablePred c (R s) :=
-  Model.Definable.comp (R := fun v : Fin 2 → 𝔐.N ↦ R (v 0) (v 1)) hR
-    (t := ![fun _ ↦ s, fun v ↦ v 0]) (Fin.forall_fin_two.2 ⟨.const s, .var 0⟩)
-
 /-- A function picking the least witness of a relation `P` is a definable function, provided
 that "`x` is the least witness for `s`" is `Σ⁰₁`. -/
 private lemma definableFn_of_least [RCA₀ 𝔐] {P : 𝔐.N → 𝔐.N → Prop} {μ : 𝔐.N → 𝔐.N}
@@ -133,55 +101,36 @@ private lemma definableFn_of_least [RCA₀ 𝔐] {P : 𝔐.N → 𝔐.N → Prop
   · rw [h]
     exact ⟨hμ _, hμmin _⟩
 
-/-- In `RCA₀`, if every node of a set `E` of the model has a child in `E`, a definable function
-picks one: the least. -/
-private lemma exists_child_fn [RCA₀ 𝔐] {E : Set 𝔐.N} (hE : E ∈ 𝔐.sets)
-    (hchild : ∀ s ∈ E, ∃ x, s ⁀' x ∈ E) :
-    ∃ μ : 𝔐.N → 𝔐.N, Model.DefinableFn (k := 1) (fun v ↦ μ (v 0)) ∧ ∀ s ∈ E, s ⁀' μ s ∈ E := by
-  -- the least `x` with `s ⁀' x ∈ E` if `s ∈ E`, and `0` otherwise
-  let P (s x : 𝔐.N) : Prop := s ⁀' x ∈ E ∨ s ∉ E
-  have hP : 𝔐.DefinableRel (𝚺⁰ 1) P := by rm_definability
-  have hleast : 𝔐.Definable (𝚺⁰ 1) fun v : Fin 2 → 𝔐.N ↦
-      P (v 1) (v 0) ∧ ∀ y < v 0, ¬P (v 1) y := by
-    rm_definability
-  have hex (s : 𝔐.N) : ∃ x, P s x ∧ ∀ y < x, ¬P s y := by
-    by_cases hs : s ∈ E
-    · obtain ⟨x, hx⟩ := hchild s hs
-      exact RCA₀.least_number (.inl hx) (definablePred_apply hP s)
-    · exact RCA₀.least_number (a := 0) (.inr hs) (definablePred_apply hP s)
-  choose μ hμ hμmin using hex
-  exact ⟨μ, definableFn_of_least hμ hμmin hleast, fun s hs ↦ (hμ s).resolve_right (not_not.2 hs)⟩
-
-/-- In `RCA₀`, a function of the model listing nodes `p n` of length `n` of `E`, each an initial
-segment of the next, gives a path through `E`: `i ↦ znth (p (i + 1)) i`. -/
-private lemma exists_isPathFn_of_subset [RCA₀ 𝔐] {E : Set 𝔐.N} {p : 𝔐.N → 𝔐.N}
-    (hp : p ∈ 𝔐.funs) (hpE : ∀ n, p n ∈ E) (hseq : ∀ n, Seq (p n)) (hlh : ∀ n, lh (p n) = n)
-    (hsub : ∀ n, p n ⊆ p (n + 1)) : ∃ f ∈ 𝔐.funs, IsPathFn E f := by
-  refine ⟨fun i ↦ znth (p (i + 1)) i, RCA₀.fun_mem, fun n ↦ ⟨p n, hpE n, hlh n, ?_⟩⟩
-  refine RCA₀.induction (P := fun n ↦ ∀ i < n, znth (p n) i = znth (p (i + 1)) i)
-    (fun i hi ↦ absurd hi (not_neg i)) (fun n ih i hi ↦ ?_) n
-  rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
-  · rw [← ih i hi]
-    exact ((lh_le_and_znth_eq_of_subset (hseq n) (hseq _) (hsub n)).2 i (by rwa [hlh])).symm
-  · rfl
-
 /-- In `RCA₀`, a set `E` of sequences that contains the root and in which every node has a child
 has a path: the leftmost one, built by primitive recursion, appending to each node its least
 child. -/
 theorem RCA₀.exists_isPathFn [RCA₀ 𝔐] {E : Set 𝔐.N} (hE : E ∈ 𝔐.sets) (hseq : ∀ s ∈ E, Seq s)
     (hroot : ∅ ∈ E) (hchild : ∀ s ∈ E, ∃ x, s ⁀' x ∈ E) : ∃ f ∈ 𝔐.funs, IsPathFn E f := by
-  obtain ⟨μ, hμfn, hμ⟩ := exists_child_fn hE hchild
+  -- `μ s` is the least `x` with `s ⁀' x ∈ E` if `s ∈ E`, and `0` otherwise
+  let P (s x : 𝔐.N) : Prop := s ⁀' x ∈ E ∨ s ∉ E
+  have hex (s : 𝔐.N) : ∃ x, P s x ∧ ∀ y < x, ¬P s y := by
+    by_cases hs : s ∈ E
+    · obtain ⟨x, hx⟩ := hchild s hs
+      exact RCA₀.least_number (.inl hx)
+    · exact RCA₀.least_number (a := 0) (.inr hs)
+  choose μ hμ hμmin using hex
+  have hμfn : Model.DefinableFn (k := 1) fun v ↦ μ (v 0) :=
+    definableFn_of_least hμ hμmin (by rm_definability)
+  -- `p n` is the node of length `n` of the path
   obtain ⟨p, hp, hp0, hpS⟩ := RCA₀.primrec (∅ : 𝔐.N) (g := fun _ s ↦ s ⁀' μ s)
   have hpE (n : 𝔐.N) : p n ∈ E ∧ lh (p n) = n := by
     refine RCA₀.induction (P := fun n ↦ p n ∈ E ∧ lh (p n) = n) ?_ (fun n ⟨h₁, h₂⟩ ↦ ?_) n
     · rw [hp0, lh_empty]
       exact ⟨hroot, rfl⟩
     · rw [hpS, (hseq _ h₁).lh_seqCons, h₂]
-      exact ⟨hμ _ h₁, rfl⟩
-  refine exists_isPathFn_of_subset hp (fun n ↦ (hpE n).1) (fun n ↦ hseq _ (hpE n).1)
-    (fun n ↦ (hpE n).2) fun n ↦ ?_
-  rw [hpS]
-  exact Seq.subset_seqCons _ _
+      exact ⟨(hμ _).resolve_right (not_not.2 h₁), rfl⟩
+  -- the path `i ↦ znth (p (i + 1)) i`, whose initial segment of length `n` is `p n`
+  refine ⟨fun i ↦ znth (p (i + 1)) i, RCA₀.fun_mem, fun n ↦ ⟨p n, (hpE n).1, (hpE n).2, ?_⟩⟩
+  refine RCA₀.induction (P := fun n ↦ ∀ i < n, znth (p n) i = znth (p (i + 1)) i)
+    (fun i hi ↦ absurd hi (not_neg i)) (fun n ih i hi ↦ ?_) n
+  rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
+  · rw [← ih i hi, hpS, (hseq _ (hpE n).1).znth_seqCons_of_lt (by rwa [(hpE n).2])]
+  · rfl
 
 /-! ### `ACA₀` proves König's lemma -/
 
@@ -237,7 +186,7 @@ theorem exists_extendible_seqCons (hT : IsTree T) (hTs : T ∈ 𝔐.sets)
   obtain ⟨M, hM⟩ := ACA₀.bounding hm
   obtain ⟨t, ht, hst, hlt⟩ := hs.2 (M + (lh s + 1))
   have hl : lh s < lh t := (lt_add_one _).trans_le (le_add_self.trans hlt)
-  have hsub := seqCons_znth_subset (hT.seq ht) hst hl
+  have hsub := (hT.seq ht).seqCons_znth_subset hst hl
   obtain ⟨m, hmM, hm⟩ := hM _ (hc _ (hT.mem_of_subset ht (hs.1.seqCons _) hsub))
   exact absurd ((hm t ht hsub).trans hmM) (not_lt.2 (le_self_add.trans hlt))
 
@@ -268,7 +217,7 @@ private def rangeTree (f : V → V) : Set V :=
 fewer `j < lh σ` to rule out. -/
 private lemma isTree_rangeTree : IsTree (rangeTree f) := by
   refine ⟨fun σ hσ ↦ hσ.1, fun σ ⟨hσ, h⟩ t ht hts ↦ ⟨ht, fun i hi ↦ ?_⟩⟩
-  obtain ⟨hl, hz⟩ := lh_le_and_znth_eq_of_subset ht hσ hts
+  obtain ⟨hl, hz⟩ := (ht.subset_iff hσ).1 hts
   rw [hz i hi]
   exact (h i (hi.trans_le hl)).imp (fun ⟨h₀, hj⟩ ↦ ⟨h₀, fun j hj' ↦ hj j (hj'.trans_le hl)⟩) id
 
@@ -278,7 +227,7 @@ private lemma isFinitelyBranching_rangeTree (hf : Function.Injective f) :
   rintro s ⟨hs, -⟩
   have key (x : V) (hx : s ⁀' x ∈ rangeTree f) : x = 0 ∨ ∃ j, x = j + 1 ∧ f j = lh s := by
     have := hx.2 (lh s) (by rw [hs.lh_seqCons]; exact lt_add_one _)
-    rw [znth_seqCons_lh hs] at this
+    rw [hs.znth_seqCons_lh] at this
     exact this.imp And.left fun ⟨j, _, hj⟩ ↦ ⟨j, hj⟩
   by_cases hex : ∃ j, f j = lh s
   · obtain ⟨j, hj⟩ := hex
@@ -295,7 +244,10 @@ private lemma isFinitelyBranching_rangeTree (hf : Function.Injective f) :
 end RangeTree
 
 /-- The sequences all of whose entries satisfy a `Σ⁰₁` (`Π⁰₁`) condition form a `Σ⁰₁` (`Π⁰₁`)
-set. (`rm_definability` proves this too, but slowly.) -/
+set. `rm_definability` proves `rangeTree_mem` without this lemma too, but takes about 100k
+heartbeats instead of 23k, two thirds of them for the `Π⁰₁` definition: there it first reads the
+bounded `∀ i < lh σ` and `∀ j < lh σ` as unbounded quantifiers (`Definable.all` is tried before
+`Definable.ball_fn`). -/
 private lemma definable_seq_forall [RCA₀ 𝔐] {Γ : Polarity} {B : 𝔐.N → 𝔐.N → Prop}
     (hB : 𝔐.DefinableRel (.arithHier Γ 1) B) :
     𝔐.DefinablePred (.arithHier Γ 1) fun σ ↦ Seq σ ∧ ∀ i < lh σ, B i σ :=

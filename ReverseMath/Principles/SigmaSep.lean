@@ -44,31 +44,6 @@ section Trees
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : Set V} {s t : V}
 
-private lemma lh_le_of_subset (hs : Seq s) (ht : Seq t) (h : s ⊆ t) : lh s ≤ lh t :=
-  not_lt.1 fun hlt ↦ _root_.lt_irrefl _ (ht.lt_lh_of_mem (h (hs.znth hlt)))
-
-private lemma znth_eq_of_subset (hs : Seq s) (ht : Seq t) (h : s ⊆ t) {i : V} (hi : i < lh s) :
-    znth t i = znth s i :=
-  ht.znth_eq_of_mem (h (hs.znth hi))
-
-private lemma znth_seqCons_of_lt (hs : Seq s) {x i : V} (hi : i < lh s) :
-    znth (s ⁀' x) i = znth s i :=
-  znth_eq_of_subset hs (hs.seqCons x) (Seq.subset_seqCons s x) hi
-
-private lemma znth_seqCons_lh (hs : Seq s) (x : V) : znth (s ⁀' x) (lh s) = x :=
-  (hs.seqCons x).znth_eq_of_mem (Seq.mem_seqCons s x)
-
-/-- Binary sequences of length at most `n` are bounded. -/
-private lemma lt_exp_of_isBinarySeq (hs : IsBinarySeq s) {n : V} (hn : lh s ≤ n) :
-    s < Exp.exp ⟪n, 1⟫ := by
-  refine lt_exp_iff.2 fun u hu ↦ ?_
-  rw [← pair_unpair u] at hu ⊢
-  have hi := hs.1.lt_lh_of_mem hu
-  have hx := hs.1.znth_eq_of_mem hu
-  calc ⟪π₁ u, π₂ u⟫ ≤ ⟪π₁ u, 1⟫ :=
-        pair_le_pair_right _ (by rcases hs.2 _ hi with h | h <;> simp [← hx, h])
-    _ < ⟪n, 1⟫ := pair_lt_pair_left (lt_of_lt_of_le hi hn) 1
-
 /-! #### The tree of the forward direction -/
 
 /-- The tree separating the first coordinates of `A` from those of `B`: the binary sequences
@@ -80,11 +55,10 @@ private def sepTree (A B : Set V) : Set V :=
 
 private lemma isBinaryTree_sepTree (A B : Set V) : IsBinaryTree (sepTree A B) := by
   refine ⟨fun s hs ↦ ⟨hs.1, hs.2.1⟩, fun s ⟨hs, hb, hAB⟩ t ht hts ↦ ?_⟩
-  have hl := lh_le_of_subset ht hs hts
-  have hz := fun i (hi : i < lh t) ↦ znth_eq_of_subset ht hs hts hi
-  refine ⟨ht, fun i hi ↦ hz i hi ▸ hb i (lt_of_lt_of_le hi hl), fun n hn m hm ↦ ?_⟩
-  rw [← hz n hn]
-  exact hAB n (lt_of_lt_of_le hn hl) m (lt_of_lt_of_le hm hl)
+  obtain ⟨hl, hz⟩ := (ht.subset_iff hs).1 hts
+  refine ⟨ht, fun i hi ↦ hz i hi ▸ hb i (hi.trans_le hl), fun n hn m hm ↦ ?_⟩
+  rw [hz n hn]
+  exact hAB n (hn.trans_le hl) m (hm.trans_le hl)
 
 /-! #### Extensions of nodes, for the reversal -/
 
@@ -94,13 +68,13 @@ private def HasExt (T : Set V) (s n : V) : Prop := ∃ t ∈ T, s ⊆ t ∧ lh t
 /-- In a binary tree, the extensions of length `n` are bounded. -/
 private lemma hasExt_iff (hT : IsBinaryTree T) {n : V} :
     HasExt T s n ↔ ∃ t < Exp.exp ⟪n, 1⟫, t ∈ T ∧ s ⊆ t ∧ lh t = n :=
-  ⟨fun ⟨t, ht, hst, hl⟩ ↦ ⟨t, lt_exp_of_isBinarySeq (hT.isBinarySeq ht) hl.le, ht, hst, hl⟩,
+  ⟨fun ⟨t, ht, hst, hl⟩ ↦ ⟨t, (hT.isBinarySeq ht).lt_exp hl.le, ht, hst, hl⟩,
     fun ⟨t, _, ht, hst, hl⟩ ↦ ⟨t, ht, hst, hl⟩⟩
 
 private lemma HasExt.lh_le (hT : IsBinaryTree T) (hs : Seq s) {n : V} (h : HasExt T s n) :
     lh s ≤ n := by
   obtain ⟨t, ht, hst, rfl⟩ := h
-  exact lh_le_of_subset hs (hT.seq ht) hst
+  exact hs.lh_le_of_subset (hT.seq ht) hst
 
 /-- A node with an extension of length `n` has extensions of every length between its own and
 `n`. -/
@@ -117,10 +91,7 @@ private lemma HasExt.mono (hT : IsBinaryTree T) (hs : Seq s) {n m : V} (h : HasE
 private lemma HasExt.seqCons (hT : IsBinaryTree T) {n : V} (h : HasExt T s n) (hn : lh s < n) :
     HasExt T (s ⁀' 0) n ∨ HasExt T (s ⁀' 1) n := by
   obtain ⟨t, ht, hst, rfl⟩ := h
-  have hsub : s ⁀' znth t (lh s) ⊆ t := subset_pair fun i x hix ↦ by
-    rcases mem_seqCons_iff.1 hix with ⟨rfl, rfl⟩ | hix
-    · exact (hT.seq ht).znth hn
-    · exact hst hix
+  have hsub := (hT.seq ht).seqCons_znth_subset hst hn
   rcases (hT.isBinarySeq ht).2 _ hn with hb | hb <;> rw [hb] at hsub
   · exact .inl ⟨t, ht, hsub, rfl⟩
   · exact .inr ⟨t, ht, hsub, rfl⟩
@@ -165,7 +136,9 @@ private lemma exists_pairSet {θ : 𝔐.N → 𝔐.N → Prop} (hθ : 𝔐.Defin
       fun | 0 => .pi₁ (.var 0) | 1 => .pi₂ (.var 0)
   exact ⟨_, RCA₀.setOf_mem (h 𝚺) (h 𝚷), fun n m ↦ by simp⟩
 
-/-- `sepTree A B` is `Δ⁰₁` in `A` and `B`. -/
+/-- `sepTree A B` is `Δ⁰₁` in `A` and `B`. A separate lemma because the cost of `rm_definability`
+grows with the number of hypotheses in context (its normalisation simplifies all of them): inside
+`WKL₀.sigma01Sep` the same `RCA₀.setOf_mem` takes twice as long, about 150k heartbeats. -/
 private lemma sepTree_mem {A B : Set 𝔐.N} (hA : A ∈ 𝔐.sets) (hB : B ∈ 𝔐.sets) :
     sepTree A B ∈ 𝔐.sets :=
   RCA₀.setOf_mem
@@ -200,8 +173,7 @@ theorem WKL₀.sigma01Sep [WKL₀ 𝔐] : Sigma01Sep 𝔐 := by
     obtain ⟨s, hs, hl⟩ := exists_mem_sepTree hA hAB (2 * n + 1)
     have h2 : 2 * n < 2 * s := (lt_add_one _).trans_le (hl ▸ lh_bound s)
     exact ⟨s, hs, lt_of_mul_lt_mul_of_nonneg_left h2 (by simp)⟩
-  obtain ⟨X, hX, hpath⟩ :=
-    WKL₀.wkl _ (sepTree_mem hA hB) (isBinaryTree_sepTree A B) hinf
+  obtain ⟨X, hX, hpath⟩ := WKL₀.wkl _ (sepTree_mem hA hB) (isBinaryTree_sepTree A B) hinf
   -- Along the path, the first `n + m + 1` entries decide `n` correctly when `m` witnesses it.
   have key (n m : 𝔐.N) : ∃ s ∈ sepTree A B, n < lh s ∧ m < lh s ∧ (znth s n = 1 ↔ n ∈ X) := by
     obtain ⟨s, hs, hl, hsX⟩ := hpath (n + m + 1)
@@ -226,19 +198,13 @@ variable [RCA₀ 𝔐] {T : Set 𝔐.N}
 private lemma definable_diesBefore (hT : T ∈ 𝔐.sets) (hBT : IsBinaryTree T) (c b : 𝔐.N) :
     𝔐.DefinablePred (𝚺⁰ 1) fun s ↦ Seq s ∧ DiesBefore T s c b := by
   simp only [DiesBefore, hasExt_iff hBT]
-  clear hBT
-  rm_definability
-
-/-- The nodes `f n` that have extensions in `T` of every length `≥ n` form a `Π⁰₁` set. -/
-private lemma definable_forall_hasExt (hT : T ∈ 𝔐.sets) (hBT : IsBinaryTree T) {f : 𝔐.N → 𝔐.N}
-    (hf : f ∈ 𝔐.funs) : 𝔐.DefinablePred (𝚷⁰ 1) fun n ↦ ∀ m, n ≤ m → HasExt T (f n) m := by
-  simp only [hasExt_iff hBT]
-  clear hBT
   rm_definability
 
 open scoped Classical in
 /-- The path that follows `0` at the nodes in `X` and `1` elsewhere, as the function sending
-`n` to its initial segment of length `n`. -/
+`n` to its initial segment of length `n`. A separate lemma for the reason given at
+`sepTree_mem`: inlined into `RCA₀.wkl_of_sigma01Sep`, whose context is larger, its definability
+side conditions take 40% longer, and the theorem about 146k heartbeats. -/
 private lemma exists_pathFn {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) :
     ∃ f ∈ 𝔐.funs, f 0 = ∅ ∧ (∀ n, f (n + 1) = f n ⁀' if f n ∈ X then 0 else 1) ∧
       ∀ n, Seq (f n) ∧ lh (f n) = n ∧ ∀ i < n, znth (f n) i = if f i ∈ X then 0 else 1 := by
@@ -255,8 +221,8 @@ private lemma exists_pathFn {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) :
   obtain ⟨hs, hl⟩ := hseq n
   rw [hfs]
   rcases lt_or_eq_of_le (lt_succ_iff_le.1 hi) with hi | rfl
-  · rw [znth_seqCons_of_lt hs (hi.trans_eq hl.symm), ih i hi]
-  · exact (congrArg (znth _) hl.symm).trans (znth_seqCons_lh hs _)
+  · rw [hs.znth_seqCons_of_lt (hi.trans_eq hl.symm), ih i hi]
+  · exact (congrArg (znth _) hl.symm).trans hs.znth_seqCons_lh
 
 end Reversal
 
@@ -271,8 +237,9 @@ theorem RCA₀.wkl_of_sigma01Sep [RCA₀ 𝔐] (h : Sigma01Sep 𝔐) : WKL 𝔐 
   -- Every node on the path has extensions in `T` of every length, by `Π⁰₁` induction: a step
   -- onto a child without extensions of length `m` would put the node on the wrong side of `X`.
   have hext (n : 𝔐.N) : ∀ m, n ≤ m → HasExt T (f n) m := by
-    refine RCA₀.pi01_induction (fun m _ ↦ hf0 ▸ hasExt_empty hBT hinf m)
-      (fun n ih m hm ↦ ?_) n (definable_forall_hasExt hT hBT hf)
+    refine RCA₀.pi01_induction (P := fun n ↦ ∀ m, n ≤ m → HasExt T (f n) m)
+      (fun m _ ↦ hf0 ▸ hasExt_empty hBT hinf m) (fun n ih m hm ↦ ?_) n
+      (by simp only [hasExt_iff hBT]; rm_definability)
     obtain ⟨hs, hl, -⟩ := hseq n
     have hnm : n < m := (lt_add_one n).trans_le hm
     have hc := (ih m hnm.le).seqCons hBT (hl.trans_lt hnm)

@@ -1,8 +1,8 @@
 module
 
-public import ReverseMath.Model.FirstOrder
+public import ReverseMath.Model.DefinableFn
+public import ReverseMath.Model.Seq
 public import ReverseMath.OmegaModel.Basic
-public import Foundation.FirstOrder.Arithmetic.HFS.Seq
 
 /-!
 # Weak König's Lemma and `WKL₀`
@@ -22,15 +22,16 @@ model of `RCA₀` through the instance `RCA₀.models_ISigma1`:
   `⟪i, x⟫`, one for each `i < l`; then `lh s = l` and `znth s i` is the `i`-th entry (`0` out of
   range).
 
-For sequences `s` and `t`, `t ⊆ s` holds iff `t` is an initial segment of `s` (see
-`seq_subset_iff` below), so this inclusion is the initial-segment relation of trees.
+For sequences `s` and `t`, `t ⊆ s` holds iff `t` is an initial segment of `s`
+(`Seq.subset_iff`, in `Model/Seq.lean`), so this inclusion is the initial-segment relation of
+trees.
 
 * `IsBinarySeq s`: `s` is a sequence of `0`s and `1`s (Simpson's `2^{<ℕ}`).
 * `IsBinaryTree T`: `T` consists of binary sequences and is closed under initial segments.
 * `IsInfinite T`: `T` is unbounded, `∀ n, ∃ s ∈ T, n < s`, which is Simpson's "infinite" for
   sets. An infinite binary tree has elements of every length, since the binary sequences of
-  length at most `n` are all below `2 ^ ⟪n, 1⟫` (`IsBinaryTree.exists_le_lh`); the converse is
-  easy but not proved here, as nothing needs it.
+  length at most `n` are all below `2 ^ ⟪n, 1⟫` (`IsBinarySeq.lt_exp`,
+  `IsBinaryTree.exists_le_lh`); the converse is easy but not proved here, as nothing needs it.
 * `IsPath T X`: the set `X` is a path through `T`: for every `n`, the length-`n` initial segment
   of the characteristic function of `X` lies in `T`. Paths are sets rather than functions
   `ℕ → 2` as in Simpson, and the coding is Foundation's rather than Simpson's. Over `RCA₀` the
@@ -81,80 +82,18 @@ def IsInfinite (T : Set V) : Prop := ∀ n, ∃ s ∈ T, n < s
 def IsPath (T : Set V) (X : Set V) : Prop :=
   ∀ n, ∃ s ∈ T, lh s = n ∧ ∀ i < n, (znth s i = 1 ↔ i ∈ X)
 
-end Trees
-
-/-! ### Facts about Foundation's sequences -/
-
-section SeqLemmas
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-private lemma pair_mem_iff {s i x : V} (hs : Seq s) : ⟪i, x⟫ ∈ s ↔ i < lh s ∧ x = znth s i :=
-  ⟨fun h ↦ ⟨hs.lt_lh_of_mem h, (hs.znth_eq_of_mem h).symm⟩, by
-    rintro ⟨hi, rfl⟩; exact hs.znth hi⟩
-
-/-- For sequences, inclusion is the initial-segment relation. -/
-private lemma seq_subset_iff {s t : V} (hs : Seq s) (ht : Seq t) :
-    s ⊆ t ↔ lh s ≤ lh t ∧ ∀ i < lh s, znth s i = znth t i := by
-  constructor
-  · intro h
-    refine ⟨not_lt.mp fun hlt ↦ ?_, fun i hi ↦ (ht.znth_eq_of_mem (h (hs.znth hi))).symm⟩
-    exact _root_.lt_irrefl _ (ht.lt_lh_of_mem (h (hs.znth hlt)))
-  · rintro ⟨hl, h⟩ u hu
-    rw [← pair_unpair u] at hu ⊢
-    obtain ⟨hi, hx⟩ := (pair_mem_iff hs).1 hu
-    exact (pair_mem_iff ht).2 ⟨lt_of_lt_of_le hi hl, hx.trans (h _ hi)⟩
-
-private lemma seq_ext {s t : V} (hs : Seq s) (ht : Seq t) (hl : lh s = lh t)
-    (h : ∀ i < lh s, znth s i = znth t i) : s = t :=
-  hs.eq_of_eq_of_subset ht hl ((seq_subset_iff hs ht).2 ⟨hl.le, h⟩)
-
-private lemma znth_seqCons_of_lt {s x i : V} (hs : Seq s) (hi : i < lh s) :
-    znth (s ⁀' x) i = znth s i :=
-  (hs.seqCons x).znth_eq_of_mem (Seq.subset_seqCons s x (hs.znth hi))
-
-private lemma znth_seqCons_lh {s x : V} (hs : Seq s) : znth (s ⁀' x) (lh s) = x :=
-  (hs.seqCons x).znth_eq_of_mem (Seq.mem_seqCons s x)
-
-private lemma znth_restr {s j i : V} (hs : Seq s) (hj : j ≤ lh s) (hi : i < j) :
-    znth (s ↾ under j) i = znth s i :=
-  (hs.restr hj).znth_eq_of_mem
-    (pair_mem_restr_iff.2 ⟨hs.znth (lt_of_lt_of_le hi hj), by simpa using hi⟩)
-
-private lemma restr_succ {s j : V} (hs : Seq s) (hj : j < lh s) :
-    s ↾ under (j + 1) = (s ↾ under j) ⁀' znth s j := by
-  have hj' : j + 1 ≤ lh s := succ_le_iff_lt.2 hj
-  have hr := hs.restr hj.le
-  refine seq_ext (hs.restr hj') (hr.seqCons _)
-    (by rw [hs.restr_lh hj', hr.lh_seqCons, hs.restr_lh hj.le]) fun i hi ↦ ?_
-  rw [hs.restr_lh hj'] at hi
-  rcases lt_or_eq_of_le (lt_succ_iff_le.1 hi) with hi | rfl
-  · rw [znth_restr hs hj' (hi.trans (lt_add_one _)),
-      znth_seqCons_of_lt hr (by rwa [hs.restr_lh hj.le]), znth_restr hs hj.le hi]
-  · rw [znth_restr hs hj' (lt_add_one _)]
-    have := znth_seqCons_lh (x := znth s i) hr
-    rw [hs.restr_lh hj.le] at this
-    exact this.symm
-
-private lemma seqCons_subset {s t : V} (ht : Seq t) (hst : s ⊆ t) (hl : lh s < lh t) :
-    s ⁀' znth t (lh s) ⊆ t := by
-  intro u hu
-  rw [← pair_unpair u] at hu ⊢
-  rcases mem_seqCons_iff.1 hu with ⟨h₁, h₂⟩ | hu
-  · rw [h₁, h₂]; exact ht.znth hl
-  · exact hst hu
-
-/-- Binary sequences of length at most `n` are bounded. -/
-private lemma lt_exp_of_isBinarySeq {s n : V} (hs : IsBinarySeq s) (hn : lh s ≤ n) :
+/-- Binary sequences of length at most `n` are bounded, by `2 ^ ⟪n, 1⟫`: their elements are
+pairs `⟪i, b⟫` with `i < n` and `b ≤ 1`. -/
+lemma IsBinarySeq.lt_exp {s n : V} (hs : IsBinarySeq s) (hn : lh s ≤ n) :
     s < Exp.exp ⟪n, 1⟫ := by
   refine lt_exp_iff.2 fun u hu ↦ ?_
   rw [← pair_unpair u] at hu ⊢
-  obtain ⟨hi, hx⟩ := (pair_mem_iff hs.1).1 hu
+  obtain ⟨hi, hx⟩ := hs.1.pair_mem_iff.1 hu
   calc ⟪π₁ u, π₂ u⟫ ≤ ⟪π₁ u, 1⟫ :=
         pair_le_pair_right _ (by rcases hs.2 _ hi with h | h <;> simp [hx, h])
-    _ < ⟪n, 1⟫ := pair_lt_pair_left (lt_of_lt_of_le hi hn) 1
+    _ < ⟪n, 1⟫ := pair_lt_pair_left (hi.trans_le hn) 1
 
-end SeqLemmas
+end Trees
 
 /-! ### Binary trees -/
 
@@ -177,7 +116,7 @@ lemma exists_le_lh (hT : IsBinaryTree T) (hinf : IsInfinite T) (n : V) :
     ∃ s ∈ T, n ≤ lh s := by
   obtain ⟨s, hs, hlt⟩ := hinf (Exp.exp ⟪n, 1⟫)
   refine ⟨s, hs, not_lt.1 fun h ↦ ?_⟩
-  exact _root_.lt_asymm hlt (lt_exp_of_isBinarySeq (hT.isBinarySeq hs) h.le)
+  exact _root_.lt_asymm hlt ((hT.isBinarySeq hs).lt_exp h.le)
 
 end IsBinaryTree
 
@@ -231,7 +170,7 @@ lemma Extendible.seqCons (hT : IsBinaryTree T) (h : Extendible T s) :
   obtain ⟨⟨m₀, h₀⟩, ⟨m₁, h₁⟩⟩ := hc
   obtain ⟨t, ht, hst, hm⟩ := h.2 (m₀ + m₁ + lh s + 1)
   have hl : lh s < lh t := lt_of_lt_of_le (le_add_self.trans_lt (lt_add_one _)) hm
-  have hsub := seqCons_subset (hT.seq ht) hst hl
+  have hsub := (hT.seq ht).seqCons_znth_subset hst hl
   rcases (hT.isBinarySeq ht).2 _ hl with hb | hb <;> rw [hb] at hsub
   · exact absurd (h₀ t ht hsub)
       (not_lt.2 (le_trans (le_self_add.trans (le_self_add.trans le_self_add)) hm))
@@ -242,7 +181,7 @@ lemma Extendible.seqCons (hT : IsBinaryTree T) (h : Extendible T s) :
 lemma IsLeftmost.mono (h : IsLeftmost T s) (hs : Seq s) (ht : Seq t) (hts : t ⊆ s) :
     IsLeftmost T t := by
   intro u hu hut hl h1
-  have hts' := (seq_subset_iff ht hs).1 hts
+  have hts' := (ht.subset_iff hs).1 hts
   exact h u hu (subset_trans hut hts) (lt_of_lt_of_le hl hts'.1) (by rwa [← hts'.2 _ hl])
 
 /-- Extending a leftmost node by `0`, or by `1` when its `0`-child is not extendible, gives a
@@ -250,15 +189,15 @@ leftmost node. -/
 lemma IsLeftmost.seqCons (h : IsLeftmost T s) (hs : Seq s) {b : V}
     (hb : b = 1 → ¬Extendible T (s ⁀' 0)) : IsLeftmost T (s ⁀' b) := by
   intro u hu hus hl h1
-  have hus' := (seq_subset_iff hu (hs.seqCons b)).1 hus
+  have hus' := (hu.subset_iff (hs.seqCons b)).1 hus
   rw [hs.lh_seqCons] at hl
-  have hsub : lh u ≤ lh s → u ⊆ s := fun hle ↦ (seq_subset_iff hu hs).2
-    ⟨hle, fun i hi ↦ (hus'.2 i hi).trans (znth_seqCons_of_lt hs (lt_of_lt_of_le hi hle))⟩
+  have hsub : lh u ≤ lh s → u ⊆ s := fun hle ↦ (hu.subset_iff hs).2
+    ⟨hle, fun i hi ↦ (hus'.2 i hi).trans (hs.znth_seqCons_of_lt (hi.trans_le hle))⟩
   rcases lt_or_eq_of_le (lt_succ_iff_le.1 hl) with hl | he
-  · exact h u hu (hsub hl.le) hl (by rwa [znth_seqCons_of_lt hs hl] at h1)
+  · exact h u hu (hsub hl.le) hl (by rwa [hs.znth_seqCons_of_lt hl] at h1)
   · have hu_eq : u = s := hu.eq_of_eq_of_subset hs he (hsub he.le)
     subst hu_eq
-    exact hb (by rwa [znth_seqCons_lh hs] at h1)
+    exact hb (by rwa [hs.znth_seqCons_lh] at h1)
 
 /-- A leftmost extendible node has a leftmost extendible child. -/
 lemma exists_leftmost_succ (hT : IsBinaryTree T) (h : Extendible T s) (hl : IsLeftmost T s) :
@@ -275,7 +214,7 @@ private lemma eq_aux (hs : Extendible T s) (ht : IsLeftmost T t) (htseq : Seq t)
   have hjt' : j ≤ lh t := hjt.le
   refine ht (t ↾ under j) (htseq.restr hjt') (restr_subset_self _ _)
     (by rwa [htseq.restr_lh hjt']) (by rwa [htseq.restr_lh hjt']) ?_
-  rw [← heq, ← h₀, ← restr_succ hs.1 hj]
+  rw [← heq, ← h₀, ← hs.1.restr_succ hj]
   exact hs.mono (hs.1.restr (succ_le_iff_lt.2 hj)) (restr_subset_self _ _)
 
 /-- There is at most one leftmost extendible node of each length. -/
@@ -285,17 +224,17 @@ lemma IsLeftmost.eq (hT : IsBinaryTree T) (hs : Extendible T s) (hsl : IsLeftmos
   have hex : ∃ j, j < lh s ∧ znth s j ≠ znth t j := by
     by_contra hc
     push Not at hc
-    exact hne (seq_ext hs.1 ht.1 hl hc)
+    exact hne (hs.1.ext_znth ht.1 hl hc)
   obtain ⟨j, hj, hmin⟩ := hex
   obtain ⟨j, ⟨hj, hne⟩, hmin⟩ :=
     InductionOnHierarchy.least_number 𝚺 1 (P := fun j ↦ j < lh s ∧ znth s j ≠ znth t j)
       (by definability) ⟨hj, hmin⟩
   have hjt : j < lh t := hl ▸ hj
   have heq : s ↾ under j = t ↾ under j := by
-    refine seq_ext (hs.1.restr hj.le) (ht.1.restr hjt.le)
+    refine (hs.1.restr hj.le).ext_znth (ht.1.restr hjt.le)
       (by rw [hs.1.restr_lh hj.le, ht.1.restr_lh hjt.le]) fun i hi ↦ ?_
     rw [hs.1.restr_lh hj.le] at hi
-    rw [znth_restr hs.1 hj.le hi, znth_restr ht.1 hjt.le hi]
+    rw [hs.1.znth_restr hj.le hi, ht.1.znth_restr hjt.le hi]
     by_contra h
     exact hmin i hi ⟨hi.trans hj, h⟩
   rcases (hT.isBinarySeq (hs.mem hT)).2 j hj with b | b <;>
@@ -319,7 +258,7 @@ theorem isPath_leftmostPath (hT : IsBinaryTree T)
   have hrE : Extendible T (s ↾ under (i + 1)) := hs.mono hr (restr_subset_self _ _)
   have hrL : IsLeftmost T (s ↾ under (i + 1)) := hsl.mono hs.1 hr (restr_subset_self _ _)
   have hrl : lh (s ↾ under (i + 1)) = i + 1 := hs.1.restr_lh hi'
-  have hrz : znth (s ↾ under (i + 1)) i = znth s i := znth_restr hs.1 hi' (lt_add_one i)
+  have hrz : znth (s ↾ under (i + 1)) i = znth s i := hs.1.znth_restr hi' (lt_add_one i)
   constructor
   · intro h1
     exact ⟨_, hrE, hrl, hrL, hrz.trans h1⟩
@@ -371,85 +310,23 @@ variable {𝔐 : Model.{u}} [ACA₀ 𝔐]
 
 open Model
 
-/-- Arithmetical induction, from arithmetical comprehension and `Σ⁰₁` (set) induction. -/
+/-- Arithmetical induction, from arithmetical comprehension and `Σ⁰₁` (set) induction.
+(`ACA₀.induction`, in `Principles/ACA.lean`, is not available here.) -/
 private lemma arith_induction {P : 𝔐.N → Prop} (hP : 𝔐.DefinablePred .arith P) (zero : P 0)
     (succ : ∀ x, P x → P (x + 1)) (x : 𝔐.N) : P x :=
   RCA₀.induction (P := fun x ↦ x ∈ {x | P x}) zero succ x
     (Definable.mem (ACA₀.arith_comprehension P hP) (TermFn.var 0))
 
-omit [ACA₀ 𝔐] in
-private lemma definable_of_firstOrder {k : ℕ} {P : (Fin k → 𝔐.N) → Prop}
-    (h : Bounding.HierarchySymbol.Definable
-      (V := 𝔐.N) (⟨((𝚺 : Polarity) : SigmaPiDelta), 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) P) :
-    𝔐.Definable .arith P :=
-  Definable.arith_of_arithHier (Definable.of_firstOrder h)
-
-variable {T : Set 𝔐.N}
-
-private lemma definable_extendible (hT : T ∈ 𝔐.sets) :
-    𝔐.DefinablePred .arith (WKL.Extendible T) := by
-  have h₁ : 𝔐.Definable .arith fun w : Fin 3 → 𝔐.N ↦ w 0 ∈ T ∧ (w 2 ⊆ w 0 ∧ w 1 ≤ lh (w 0)) :=
-    Definable.arith_and (Definable.mem hT (TermFn.var 0))
-      (definable_of_firstOrder (by definability))
-  have h₂ : 𝔐.Definable .arith fun v : Fin 1 → 𝔐.N ↦ ∀ m, ∃ t, t ∈ T ∧ (v 0 ⊆ t ∧ m ≤ lh t) :=
-    Definable.arith_all (P' := fun m v ↦ ∃ t, t ∈ T ∧ (v 0 ⊆ t ∧ m ≤ lh t))
-      (Definable.arith_exs (P' := fun t (w : Fin 2 → 𝔐.N) ↦ t ∈ T ∧ (w 1 ⊆ t ∧ w 0 ≤ lh t)) h₁)
-  have h₀ : 𝔐.Definable .arith fun v : Fin 1 → 𝔐.N ↦ Seq (v 0) :=
-    definable_of_firstOrder (by definability)
-  exact Definable.arith_and h₀ h₂
-
-private lemma definable_extendible_comp (hT : T ∈ 𝔐.sets) {k : ℕ} (i : Fin k) :
-    𝔐.Definable .arith fun v : Fin k → 𝔐.N ↦ WKL.Extendible T (v i) :=
-  Definable.comp (R := fun v : Fin 1 → 𝔐.N ↦ WKL.Extendible T (v 0)) (definable_extendible hT)
-    (t := fun _ v ↦ v i) fun _ ↦ TermFn.var i
-
-private lemma definable_isLeftmost (hT : T ∈ 𝔐.sets) :
-    𝔐.DefinablePred .arith (WKL.IsLeftmost T) := by
-  have h₁ : 𝔐.Definable .arith fun x : Fin 3 → 𝔐.N ↦
-      x 0 = x 1 ⁀' 0 → ¬WKL.Extendible T (x 0) :=
-    Definable.arith_imp (definable_of_firstOrder (by definability))
-      (Definable.arith_not (definable_extendible_comp hT 0))
-  have h₂ : 𝔐.Definable .arith fun w : Fin 2 → 𝔐.N ↦
-      (Seq (w 0) ∧ w 0 ⊆ w 1 ∧ lh (w 0) < lh (w 1) ∧ znth (w 1) (lh (w 0)) = 1) →
-        ∀ u, u = w 0 ⁀' 0 → ¬WKL.Extendible T u :=
-    Definable.arith_imp (definable_of_firstOrder (by definability))
-      (Definable.arith_all
-        (P' := fun u (w : Fin 2 → 𝔐.N) ↦ u = w 0 ⁀' 0 → ¬WKL.Extendible T u) h₁)
-  refine (Definable.arith_all (P' := fun t (v : Fin 1 → 𝔐.N) ↦
-      (Seq t ∧ t ⊆ v 0 ∧ lh t < lh (v 0) ∧ znth (v 0) (lh t) = 1) →
-        ∀ u, u = t ⁀' 0 → ¬WKL.Extendible T u) h₂).of_iff fun v ↦ ?_
-  exact ⟨fun h t h₁ h₂ h₃ h₄ ↦ h t ⟨h₁, h₂, h₃, h₄⟩ _ rfl,
-    fun h t ⟨h₁, h₂, h₃, h₄⟩ u hu ↦ hu ▸ h t h₁ h₂ h₃ h₄⟩
-
-private lemma definable_isLeftmost_comp (hT : T ∈ 𝔐.sets) {k : ℕ} (i : Fin k) :
-    𝔐.Definable .arith fun v : Fin k → 𝔐.N ↦ WKL.IsLeftmost T (v i) :=
-  Definable.comp (R := fun v : Fin 1 → 𝔐.N ↦ WKL.IsLeftmost T (v 0)) (definable_isLeftmost hT)
-    (t := fun _ v ↦ v i) fun _ ↦ TermFn.var i
-
-private lemma definable_exists_leftmost (hT : T ∈ 𝔐.sets) :
-    𝔐.DefinablePred .arith fun n ↦ ∃ s, WKL.Extendible T s ∧ lh s = n ∧ WKL.IsLeftmost T s :=
-  Definable.arith_exs
-    (P' := fun s (v : Fin 1 → 𝔐.N) ↦ WKL.Extendible T s ∧ lh s = v 0 ∧ WKL.IsLeftmost T s)
-    (Definable.arith_and (definable_extendible_comp hT 0)
-      (Definable.arith_and (definable_of_firstOrder (by definability))
-        (definable_isLeftmost_comp hT 0)))
-
-private lemma definable_leftmostPath (hT : T ∈ 𝔐.sets) :
-    𝔐.DefinablePred .arith (· ∈ WKL.leftmostPath T) :=
-  Definable.arith_exs (P' := fun s (v : Fin 1 → 𝔐.N) ↦
-      WKL.Extendible T s ∧ lh s = v 0 + 1 ∧ WKL.IsLeftmost T s ∧ znth s (v 0) = 1)
-    (Definable.arith_and (definable_extendible_comp hT 0)
-      (Definable.arith_and (definable_of_firstOrder (by definability))
-        (Definable.arith_and (definable_isLeftmost_comp hT 0)
-          (definable_of_firstOrder (by definability)))))
-
 /-- `ACA₀` proves Weak König's Lemma: the leftmost path through the extendible nodes of an
 infinite binary tree is arithmetical in the tree. -/
 theorem wkl : WKL 𝔐 := by
   intro T hT hBT hinf
-  refine ⟨WKL.leftmostPath T, ACA₀.arith_comprehension _ (definable_leftmostPath hT),
+  refine ⟨WKL.leftmostPath T, ACA₀.arith_comprehension _ ?_,
     WKL.isPath_leftmostPath hBT fun n ↦ ?_⟩
-  refine arith_induction (definable_exists_leftmost hT)
+  · simp only [WKL.Extendible, WKL.IsLeftmost]
+    rm_definability
+  refine arith_induction (P := fun n ↦ ∃ s, WKL.Extendible T s ∧ lh s = n ∧ WKL.IsLeftmost T s)
+    (by simp only [WKL.Extendible, WKL.IsLeftmost]; rm_definability)
     ⟨∅, WKL.extendible_empty hBT hinf, lh_empty, WKL.isLeftmost_empty⟩ (fun n ih ↦ ?_) n
   obtain ⟨s, hs, hsl, hsL⟩ := ih
   obtain ⟨s', hs', hsl', hsL'⟩ := WKL.exists_leftmost_succ hBT hs hsL

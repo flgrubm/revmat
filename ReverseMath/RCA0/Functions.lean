@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Model.DefinableFn
+public import ReverseMath.Model.Seq
 public import ReverseMath.RCA0.Basic
 
 /-!
@@ -16,7 +17,7 @@ sense is `graph f` for exactly one such `f`.
 
 * `Model.graph f`, `Model.funs`: the functions of a model.
 * `RCA₀.fun_mem`: a function with a `Σ⁰₁`-definable graph is a function of the model
-  (Simpson, Lemma II.3.?: `Δ⁰₁` comprehension for graphs).
+  (Simpson, §II.3: `Δ⁰₁` comprehension for graphs).
 * `RCA₀.exists_seq`: the values of a definable function below `l` form a finite sequence.
 * `RCA₀.primrec`: definition by primitive recursion (Simpson, Theorem II.3.4).
 -/
@@ -66,18 +67,11 @@ lemma exists_mem_funs_of_isFunction {F : Set 𝔐.N} (hF : F ∈ 𝔐.sets)
       exact pair_mem_graph.2 (huniq n m (f n) hp (hf n))
   exact ⟨f, show graph f ∈ 𝔐.sets from hgraph ▸ hF, hgraph⟩
 
-omit [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
-/-- A unary function is definable iff the relation `y = f x` is `Σ⁰₁`-definable. -/
-private lemma definableFn_iff_definableRel {f : 𝔐.N → 𝔐.N} :
-    DefinableFn (k := 1) (fun v ↦ f (v 0)) ↔ 𝔐.DefinableRel (𝚺⁰ 1) fun y x ↦ y = f x :=
-  Iff.rfl
-
 /-- The functions of `𝔐` are definable functions. -/
 lemma DefinableFn.of_mem_funs {F : 𝔐.N → 𝔐.N} (hF : F ∈ 𝔐.funs) :
     DefinableFn (k := 1) fun v ↦ F (v 0) :=
-  definableFn_iff_definableRel.2 <|
-    (Definable.mem_fn (X := graph F) hF (by simp) (.pair (.var 1) (.var 0))).of_iff
-      fun _ ↦ pair_mem_graph
+  (Definable.mem_fn (X := graph F) hF (by simp) (.pair (.var 1) (.var 0))).of_iff
+    fun _ ↦ pair_mem_graph
 
 end Model
 
@@ -86,18 +80,11 @@ end Model
 goal `pi₁ ∈ 𝔐.funs`. -/
 attribute [aesop unsafe 80% apply (rule_sets := [RMDefinability])] Model.DefinableFn.of_mem_funs
 
-/-! ### Facts about Foundation's sequences -/
+/-! ### Computation sequences of primitive recursion -/
 
-section Seq
+section Primrec
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-private lemma znth_seqCons_of_lt {s x i : V} (hs : Seq s) (hi : i < lh s) :
-    znth (s ⁀' x) i = znth s i :=
-  (hs.seqCons x).znth_eq_of_mem (Seq.subset_seqCons s x (hs.znth hi))
-
-private lemma znth_seqCons_lh {s x : V} (hs : Seq s) : znth (s ⁀' x) (lh s) = x :=
-  (hs.seqCons x).znth_eq_of_mem (Seq.mem_seqCons s x)
 
 /-- `s` lists the values at `0, …, n` of the function defined by primitive recursion from `a`
 and `g`. -/
@@ -115,7 +102,7 @@ private lemma isPrimrecSeq_iff {a n s : V} {g : V → V → V} :
 private lemma isPrimrecSeq_zero (a : V) (g : V → V → V) : IsPrimrecSeq a g 0 (∅ ⁀' a) where
   seq := seq_empty.seqCons a
   lh_eq := by simp
-  znth_zero := by simpa using znth_seqCons_lh (x := a) (seq_empty : Seq (∅ : V))
+  znth_zero := by simpa only [lh_empty] using (seq_empty : Seq (∅ : V)).znth_seqCons_lh (x := a)
   znth_succ i hi := absurd hi (not_neg i)
 
 private lemma IsPrimrecSeq.seqCons {a n s : V} {g : V → V → V} (h : IsPrimrecSeq a g n s) :
@@ -123,35 +110,22 @@ private lemma IsPrimrecSeq.seqCons {a n s : V} {g : V → V → V} (h : IsPrimre
   obtain ⟨hs, hl, h0, hstep⟩ := h
   have hn : n < lh s := hl ▸ lt_add_one n
   refine ⟨hs.seqCons _, by rw [hs.lh_seqCons, hl], ?_, fun i hi ↦ ?_⟩
-  · rw [znth_seqCons_of_lt hs (pos_of_gt hn), h0]
+  · rw [hs.znth_seqCons_of_lt (pos_of_gt hn), h0]
   · rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
     · have hi' : i + 1 < lh s := hl ▸ lt_succ_iff_le.2 (succ_le_iff_lt.2 hi)
-      rw [znth_seqCons_of_lt hs hi', znth_seqCons_of_lt hs ((lt_add_one i).trans hi'),
+      rw [hs.znth_seqCons_of_lt hi', hs.znth_seqCons_of_lt ((lt_add_one i).trans hi'),
         hstep i hi]
-    · rw [znth_seqCons_of_lt hs hn, ← hl, znth_seqCons_lh hs]
-
-end Seq
-
-section Primrec
-
-variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
+    · rw [hs.znth_seqCons_of_lt hn, ← hl, hs.znth_seqCons_lh]
 
 /-- Sequences listing the values of a primitive recursion agree where both are defined. -/
-private lemma IsPrimrecSeq.znth_eq {a n m s t : 𝔐.N} {g : 𝔐.N → 𝔐.N → 𝔐.N}
-    (hs : IsPrimrecSeq a g n s) (ht : IsPrimrecSeq a g m t) {i : 𝔐.N} (hin : i ≤ n)
-    (him : i ≤ m) : znth s i = znth t i := by
-  have key : ∀ i, i ≤ n → i ≤ m → znth s i = znth t i := by
-    intro i
-    -- Not `rm_definability`: its safe rule `DefinableFn.of_mem_funs` fires on `znth s i`.
-    refine RCA₀.induction (P := fun i ↦ i ≤ n → i ≤ m → znth s i = znth t i)
-      (fun _ _ ↦ hs.znth_zero.trans ht.znth_zero.symm) ?_ i <|
-      .imp_sigma (.le (.var 0) (.const n)) <| .imp_sigma (.le (.var 0) (.const m)) <|
-        .eq_fn (by simp) (.znth (.const s) (.var 0)) (.znth (.const t) (.var 0))
-    intro i ih hin him
-    have hin : i < n := succ_le_iff_lt.1 hin
-    have him : i < m := succ_le_iff_lt.1 him
-    rw [hs.znth_succ i hin, ht.znth_succ i him, ih hin.le him.le]
-  exact key i hin him
+private lemma IsPrimrecSeq.znth_eq {𝔐 : Model.{u}} [RCA₀ 𝔐] {a n m s t : 𝔐.N}
+    {g : 𝔐.N → 𝔐.N → 𝔐.N} (hs : IsPrimrecSeq a g n s) (ht : IsPrimrecSeq a g m t) {i : 𝔐.N} :
+    i ≤ n → i ≤ m → znth s i = znth t i := by
+  refine RCA₀.induction (P := fun i ↦ i ≤ n → i ≤ m → znth s i = znth t i)
+    (fun _ _ ↦ hs.znth_zero.trans ht.znth_zero.symm) (fun i ih hin him ↦ ?_) i
+  have hin : i < n := succ_le_iff_lt.1 hin
+  have him : i < m := succ_le_iff_lt.1 him
+  rw [hs.znth_succ i hin, ht.znth_succ i him, ih hin.le him.le]
 
 end Primrec
 
@@ -163,10 +137,6 @@ variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
 `Δ⁰₁` comprehension applied to its graph. -/
 theorem fun_mem {f : 𝔐.N → 𝔐.N}
     (hf : Model.DefinableFn (k := 1) fun v ↦ f (v 0) := by rm_definability) : f ∈ 𝔐.funs := by
-  -- Not `rm_definability`: its safe rule `DefinableFn.of_mem_funs` fires on `π₂ p`.
-  have hdef {c : FormulaClass} (hc : c.ContainsDelta01) :
-      𝔐.DefinablePred c fun p ↦ π₂ p = f (π₁ p) :=
-    .eq_fn hc (.pi₂ (.var 0)) (.comp₁ hf (.pi₁ (.var 0)))
   have h : Model.graph f = {p | π₂ p = f (π₁ p)} := by
     ext p
     constructor
@@ -177,7 +147,7 @@ theorem fun_mem {f : 𝔐.N → 𝔐.N}
       exact Model.pair_mem_graph.2 hp
   change Model.graph f ∈ 𝔐.sets
   rw [h]
-  exact setOf_mem (hdef (by simp)) (hdef (by simp))
+  exact setOf_mem
 
 /-- The values of a definable function below `l` form a finite sequence of length `l`. -/
 theorem exists_seq {f : 𝔐.N → 𝔐.N} (l : 𝔐.N)
@@ -188,8 +158,8 @@ theorem exists_seq {f : 𝔐.N → 𝔐.N} (l : 𝔐.N)
   rintro l ⟨s, hs, hl, h⟩
   refine ⟨s ⁀' f l, hs.seqCons _, by rw [hs.lh_seqCons, hl], fun i hi ↦ ?_⟩
   rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
-  · rw [znth_seqCons_of_lt hs (hl ▸ hi), h i hi]
-  · rw [← hl, znth_seqCons_lh hs]
+  · rw [hs.znth_seqCons_of_lt (hl ▸ hi), h i hi]
+  · rw [← hl, hs.znth_seqCons_lh]
 
 /-- **Primitive recursion** (Simpson, Theorem II.3.4): a function of the model with `f 0 = a`
 and `f (n + 1) = g n (f n)`, for `g` with a definable graph. -/
@@ -210,8 +180,7 @@ theorem primrec (a : 𝔐.N) {g : 𝔐.N → 𝔐.N → 𝔐.N}
   have hsucc (n : 𝔐.N) : znth (s (n + 1)) (n + 1) = g n (znth (s n) n) := by
     rw [(hs (n + 1)).znth_succ n (lt_add_one n),
       (hs (n + 1)).znth_eq (hs n) (lt_add_one n).le le_rfl]
-  exact ⟨fun n ↦ znth (s n) n, fun_mem (Model.definableFn_iff_definableRel.2 hgraph),
-    (hs 0).znth_zero, hsucc⟩
+  exact ⟨fun n ↦ znth (s n) n, fun_mem hgraph, (hs 0).znth_zero, hsucc⟩
 
 end RCA₀
 

@@ -81,11 +81,6 @@ lemma of_delta01 (hc : c.ContainsDelta01) (hσ : 𝔐.Definable (𝚺⁰ 1) P)
   | analHier Γ s => exact analHier_of_arith (arith_of_arithHier hσ)
   | all => exact all_of hσ
 
-/-- Renaming the variables of a definition. -/
-private lemma comp_var {m : ℕ} {R : (Fin m → 𝔐.N) → Prop} (hR : 𝔐.Definable c R)
-    (e : Fin m → Fin k) : 𝔐.Definable c fun v ↦ R fun i ↦ v (e i) :=
-  hR.comp fun i ↦ .var (e i)
-
 end Definable
 
 /-- Renaming the variables of a definable function. -/
@@ -144,7 +139,7 @@ private lemma compFn_aux
     have hR' : 𝔐.Definable c fun w : Fin (k + 1 + m) → 𝔐.N ↦
         R (fun j ↦ w (Fin.castAdd m j.succ))
           (w (Fin.castAdd m 0) :> fun i ↦ w (Fin.natAdd (k + 1) i)) := by
-      refine (comp_var hR (Fin.append (fun j ↦ Fin.castAdd m j.succ)
+      refine (hR.comp_var (Fin.append (fun j ↦ Fin.castAdd m j.succ)
         (Fin.castAdd m 0 :> fun i ↦ Fin.natAdd (k + 1) i))).of_iff fun w ↦ ?_
       simp only [Fin.append_left, Fin.append_right]
       refine iff_of_eq (congrArg _ (funext fun i ↦ ?_))
@@ -162,7 +157,7 @@ private lemma compFn_of_cons
     {m : ℕ} {R : (Fin m → 𝔐.N) → Prop} (hR : 𝔐.Definable c R)
     {t : Fin m → (Fin k → 𝔐.N) → 𝔐.N} (ht : ∀ i, DefinableFn (t i)) :
     𝔐.Definable c fun v ↦ R fun i ↦ t i v :=
-  compFn_aux hcons (R := fun _ y ↦ R y) (comp_var hR (Fin.natAdd k)) ht
+  compFn_aux hcons (R := fun _ y ↦ R y) (hR.comp_var (Fin.natAdd k)) ht
 
 end Definable
 
@@ -222,8 +217,8 @@ lemma mul (hf : DefinableFn f) (hg : DefinableFn g) : DefinableFn fun v ↦ f v 
 lemma ite {P : (Fin k → 𝔐.N) → Prop} [∀ v, Decidable (P v)] (hP : 𝔐.DeltaDefinable 1 P)
     (hf : DefinableFn f) (hg : DefinableFn g) : DefinableFn fun v ↦ if P v then f v else g v := by
   obtain ⟨hσ, hπ⟩ := hP
-  refine (Definable.or (Definable.and (Definable.comp_var hσ Fin.succ) hf)
-    (Definable.and (Definable.not_sigma (Definable.comp_var hπ Fin.succ)) hg)).of_iff
+  refine (Definable.or (Definable.and (hσ.comp_var Fin.succ) hf)
+    (Definable.and (Definable.not_sigma (hπ.comp_var Fin.succ)) hg)).of_iff
     fun w ↦ ?_
   by_cases h : P fun i ↦ w i.succ <;> simp [h]
 
@@ -350,14 +345,14 @@ private lemma ball_var {P' : 𝔐.N → (Fin k → 𝔐.N) → Prop}
     (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable (.arithHier Γ s) fun u : Fin (k + 1) → 𝔐.N ↦
       ∀ x < u 0, P' x fun i ↦ u i.succ :=
-  ball (.var 0) ((comp_var hP (Fin.cases 0 fun i ↦ i.succ.succ)).of_iff fun w ↦ by simp)
+  ball (.var 0) ((hP.comp_var (Fin.cases 0 fun i ↦ i.succ.succ)).of_iff fun w ↦ by simp)
 
 /-- A bounded quantifier `∃ x < y`, with `y` a new first variable. -/
 private lemma bexs_var {P' : 𝔐.N → (Fin k → 𝔐.N) → Prop}
     (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable (.arithHier Γ s) fun u : Fin (k + 1) → 𝔐.N ↦
       ∃ x < u 0, P' x fun i ↦ u i.succ :=
-  bexs (.var 0) ((comp_var hP (Fin.cases 0 fun i ↦ i.succ.succ)).of_iff fun w ↦ by simp)
+  bexs (.var 0) ((hP.comp_var (Fin.cases 0 fun i ↦ i.succ.succ)).of_iff fun w ↦ by simp)
 
 /-- A bounded universal quantifier with a definable bound. -/
 lemma ball_fn {P' : 𝔐.N → (Fin k → 𝔐.N) → Prop} (hs : 0 < s) (hf : DefinableFn f)

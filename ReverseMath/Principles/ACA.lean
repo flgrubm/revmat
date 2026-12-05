@@ -154,16 +154,9 @@ has a witness iff `2n + 1` is in the range of `f`. -/
 private lemma exists_inj_witness {Θ : Set 𝔐.N} (hΘ : Θ ∈ 𝔐.sets) :
     ∃ f ∈ 𝔐.funs, Function.Injective f ∧ ∀ n, (∃ m, ⟪n, m⟫ ∈ Θ) ↔ ∃ p, f p = 2 * n + 1 := by
   classical
-  -- `rm_definability` misreads `π₁ p` and `π₂ p` as applications of functions of the model
-  -- (`DefinableFn.of_mem_funs`), so the definable functions `π₁ p`, `π₂ p` are given by hand.
-  have hcond (Γ : Polarity) : 𝔐.DefinablePred (.arithHier Γ 1)
-      fun p ↦ p ∈ Θ ∧ ∀ i < π₂ p, ⟪π₁ p, i⟫ ∉ Θ :=
-    .and (by rm_definability) (.ball_fn one_pos (.pi₂ (.var 0)) (by rm_definability))
   obtain ⟨f, hf, hfdef⟩ : ∃ f ∈ 𝔐.funs, ∀ p,
-      f p = if p ∈ Θ ∧ ∀ i < π₂ p, ⟪π₁ p, i⟫ ∉ Θ then 2 * π₁ p + 1 else 2 * p := by
-    refine ⟨_, fun_mem ?_, fun _ ↦ rfl⟩
-    exact .ite ⟨hcond 𝚺, hcond 𝚷⟩ (.add (.mul (.const 2) (.pi₁ (.var 0))) (.const 1))
-      (.mul (.const 2) (.var 0))
+      f p = if p ∈ Θ ∧ ∀ i < π₂ p, ⟪π₁ p, i⟫ ∉ Θ then 2 * π₁ p + 1 else 2 * p :=
+    ⟨_, fun_mem, fun _ ↦ rfl⟩
   refine ⟨f, hf, fun p q hpq ↦ ?_, fun n ↦ ⟨fun ⟨m, hm⟩ ↦ ?_, fun ⟨p, hp⟩ ↦ ?_⟩⟩
   · rw [hfdef, hfdef] at hpq
     split_ifs at hpq with hp hq hq
@@ -197,7 +190,6 @@ private lemma sigma01CA_of_rangeInj (h : RangeInj 𝔐) : Sigma01CA 𝔐 := by
     simp only [Set.mem_ofPred_eq, Set.mem_range, hPθ, hθΘ, hfΘ]
   have hR := h f hf hinj
   rw [key]
-  generalize Set.range f = R at hR ⊢
   exact setOf_mem
 
 /-- **Simpson, Lemma III.1.3**, (1) ↔ (3): over `RCA₀`, arithmetical comprehension is
