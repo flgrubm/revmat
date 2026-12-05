@@ -6,16 +6,29 @@ public import ReverseMath.Principles.WKL
 /-!
 # The cone-avoidance basis theorem
 
-**Theorem** (Jockusch and Soare, 1972). Let `C` be a set that is not computable from the
-countable family `𝓐`. Every infinite binary tree computable from `𝓐` has a path `P` such that
-`C` is not computable from `𝓐` and `P` together.
+**Theorem** ([JockuschSoare1972]). Let `C` be a set that is not computable from the countable
+family `𝓐`. Every infinite binary tree computable from `𝓐` has a path `P` such that `C` is not
+computable from `𝓐` and `P` together.
 
-Here "computable from" is `Δ⁰₁`-definability with parameters (`Model.deltaClosure`), so no
-oracle machines are needed; this is the basis theorem behind the ω-model of `WKL₀` that omits
-the halting set (`OmegaModel/ScottIdeal.lean`, Simpson §VIII.2, where the low basis theorem plays
-the same role).
+Here "computable from" is `Δ⁰₁`-definability with parameters (`Model.deltaClosure`), so no oracle
+machines are needed. This is the basis theorem behind the ω-model of
+[`WKL₀`](##ReverseMath.WKL₀) that omits the halting set
+([`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal); [Simpson2009], §VIII.2, where the
+low basis theorem plays the same role).
 
-## Proof
+## Main definitions
+
+* `Model.PiTree`: the forcing conditions, binary trees with nodes of every length that are `Π⁰₁`
+  in `𝓐`.
+* `Model.Forces`: a finite binary sequence forces a `Σ⁰₁` formula about the generic set.
+
+## Main results
+
+* `IsBinaryTree.exists_isPath`: a binary tree in `ℕ` with nodes of every length has a path.
+* `Model.exists_isPath_not_mem_deltaClosure`: the cone-avoidance basis theorem
+  ([JockuschSoare1972]).
+
+## Implementation notes
 
 Forcing with trees. The conditions are binary trees with nodes of every length that are `Π⁰₁`
 in `𝓐` (`PiTree`). A requirement is a pair `(φ, ψ)` of `Σ⁰₁` formulas over `𝓐` and a new set
@@ -40,11 +53,17 @@ intersection still has nodes of every length (there are finitely many binary seq
 length), so it has a path (König's lemma in the real world), and that path meets every
 requirement.
 
-## Main definitions and results
+## See also
 
-* `IsBinaryTree.exists_isPath`: a binary tree in `ℕ` with nodes of every length has a path.
-* `Model.PiTree`, `Model.Forces`.
-* `Model.exists_isPath_not_mem_deltaClosure`: the cone-avoidance basis theorem.
+* [`OmegaModel.DeltaClosure`](##ReverseMath.OmegaModel.DeltaClosure): the `Δ⁰₁` closure and the
+  split evaluation used here.
+* [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal): the ω-model of `WKL₀` built from
+  this theorem.
+
+## References
+
+* [JockuschSoare1972]
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -53,7 +72,7 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
-/-! ### Binary sequences and paths in `ℕ` -/
+/-! ## Binary sequences and paths in `ℕ` -/
 
 section Paths
 
@@ -127,7 +146,7 @@ namespace Model
 
 variable {𝓐 : Set (Set ℕ)}
 
-/-! ### Conditions: `Π⁰₁` trees -/
+/-! ## Conditions: `Π⁰₁` trees -/
 
 /-- A forcing condition: a binary tree with nodes of every length, `Π⁰₁` with parameters from
 `𝓐`. -/
@@ -192,7 +211,7 @@ def cone (T : PiTree 𝓐) (σ : ℕ) (hσ : σ ∈ T.carrier)
 
 end PiTree
 
-/-! ### Forcing -/
+/-! ## Forcing -/
 
 /-- Formulas with parameters from `𝓐`, a new set variable `none` (for the path being built) and
 one number variable. -/
@@ -283,7 +302,7 @@ lemma GEval.exists_forces {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) {P 
       | exact ⟨hx, (hs.2 x hx).resolve_right fun h1 ↦ hxP ((hsP x hx).1 h1)⟩
   | some Y => exact hx
 
-/-! ### Meeting one requirement -/
+/-! ## Meeting one requirement -/
 
 /-- The requirement for `(φ, ψ)`: read with `P` for the new set variable, `φ` and `ψ` do not
 define `C` and its complement. -/
@@ -422,9 +441,9 @@ theorem exists_req {C : Set ℕ} (hC : C ∉ deltaClosure 𝓐) (T : PiTree 𝓐
 
 end PiTree
 
-/-! ### The basis theorem -/
+/-! ## The basis theorem -/
 
-/-- **The cone-avoidance basis theorem** (Jockusch–Soare). If `C` is not `Δ⁰₁` in the countable
+/-- **The cone-avoidance basis theorem** ([JockuschSoare1972]). If `C` is not `Δ⁰₁` in the countable
 family `𝓐`, every condition has a path `P` such that `C` is not `Δ⁰₁` in `𝓐` and `P`. -/
 theorem PiTree.exists_isPath_not_mem_deltaClosure (h𝓐 : 𝓐.Countable) {C : Set ℕ}
     (hC : C ∉ deltaClosure 𝓐) (T : PiTree 𝓐) :

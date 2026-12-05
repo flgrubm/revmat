@@ -7,13 +7,31 @@ public import ReverseMath.OmegaModel.Basic
 /-!
 # Weak König's Lemma and `WKL₀`
 
-Weak König's Lemma, `WKL`: every infinite binary tree has a path, and the system `WKL₀`, which
-is `RCA₀` plus `WKL` (Simpson, *Subsystems of Second Order Arithmetic*, §I.10 and Chapter IV).
+Weak König's Lemma, `WKL`: every infinite binary tree has a path. The system `WKL₀` is
+[`RCA₀`](##ReverseMath.RCA₀) plus `WKL` ([Simpson2009], §I.10 and Chapter IV).
 
-## Coding
+## Main definitions
+
+* `WKL`: Weak König's Lemma holds in the model.
+* `WKL₀`: models of `WKL₀`, with `wkl₀_iff`.
+* `IsBinarySeq`, `IsBinaryTree`, `IsInfinite`, `IsPath`: binary trees and their paths.
+
+## Main results
+
+* `WKL.isPath_leftmostPath`: the leftmost path through the extendible nodes of a binary tree is a
+  path, provided leftmost extendible nodes exist at every length.
+* `ACA₀.wkl`: [`ACA₀`](##ReverseMath.ACA₀) proves `WKL` ([Simpson2009], §III.7): the extendible
+  nodes and the leftmost path through them are arithmetical, so the latter exists by arithmetical
+  comprehension, and arithmetical induction shows that it is a path.
+* `Model.full` is a model of `WKL₀` (König's lemma in the real world).
+
+## Implementation notes
+
+### Coding
 
 Finite sequences are coded by Foundation's hereditarily finite sets in models of `𝗜𝚺₁`
-(`Foundation/FirstOrder/Arithmetic/HFS/Seq.lean`), available in the first-order part of every
+([`HFS.Seq`](##Foundation.FirstOrder.Arithmetic.HFS.Seq)), available in the first-order part of
+every
 model of `RCA₀` through the instance `RCA₀.models_ISigma1`:
 
 * a number `s` codes the finite set of the positions of the `1` bits of its binary expansion
@@ -23,7 +41,8 @@ model of `RCA₀` through the instance `RCA₀.models_ISigma1`:
   range).
 
 For sequences `s` and `t`, `t ⊆ s` holds iff `t` is an initial segment of `s`
-(`Seq.subset_iff`, in `Model/Seq.lean`), so this inclusion is the initial-segment relation of
+(`Seq.subset_iff`, in [`Model.Seq`](##ReverseMath.Model.Seq)), so this inclusion is the
+initial-segment relation of
 trees.
 
 * `IsBinarySeq s`: `s` is a sequence of `0`s and `1`s (Simpson's `2^{<ℕ}`).
@@ -42,16 +61,18 @@ trees.
 These notions make sense, and are stated, for any model `V` of `𝗜𝚺₁`; for a model `𝔐` of
 second-order arithmetic they are used with `V = 𝔐.N`.
 
-## Main definitions and results
+## See also
 
-* `ReverseMath.WKL 𝔐`: Weak König's Lemma holds in `𝔐`.
-* `ReverseMath.WKL₀`: models of `WKL₀`, with `wkl₀_iff`.
-* `ReverseMath.WKL.isPath_leftmostPath`: the leftmost path through the extendible nodes of a
-  binary tree is a path, provided leftmost extendible nodes exist at every length.
-* `ReverseMath.Model.full` is a model of `WKL₀` (König's lemma in the real world).
-* `ReverseMath.ACA₀.wkl`: `ACA₀` proves `WKL` (Simpson, §III.7): the extendible nodes and the
-  leftmost path through them are arithmetical, so the latter exists by arithmetical
-  comprehension, and arithmetical induction shows that it is a path.
+* [`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep): `Σ⁰₁` separation, equivalent to
+  `WKL` over `RCA₀` ([Simpson2009], Lemma IV.4.4).
+* [`Principles.KL`](##ReverseMath.Principles.KL): König's lemma for finitely branching trees,
+  equivalent to `ACA₀`.
+* [`OmegaModel.Separation`](##ReverseMath.OmegaModel.Separation): the computable sets are not a
+  model of `WKL₀`, so `RCA₀` does not prove `WKL`.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -312,7 +333,7 @@ variable {𝔐 : Model.{u}} [ACA₀ 𝔐]
 open Model
 
 /-- Arithmetical induction, from arithmetical comprehension and `Σ⁰₁` (set) induction.
-(`ACA₀.induction`, in `Principles/ACA.lean`, is not available here.) -/
+(`ACA₀.induction`, in [`Principles.ACA`](##ReverseMath.Principles.ACA), is not available here.) -/
 private lemma arith_induction {P : 𝔐.N → Prop} (hP : 𝔐.DefinablePred .arith P) (zero : P 0)
     (succ : ∀ x, P x → P (x + 1)) (x : 𝔐.N) : P x :=
   RCA₀.induction (P := fun x ↦ x ∈ {x | P x}) zero succ x

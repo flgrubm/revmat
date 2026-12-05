@@ -5,29 +5,47 @@ public import ReverseMath.RCA0.NormalForm
 /-!
 # Arithmetical comprehension
 
-Simpson's Lemma III.1.3: over `RCA₀`, arithmetical comprehension is equivalent to `Σ⁰₁`
-comprehension and to the existence of the range of every injective function. This is the first
-reversal in the book, and the pattern for many others: a theorem of ordinary mathematics that
-implies "the range of every injection exists" implies `ACA₀`.
+Over [`RCA₀`](##ReverseMath.RCA₀), arithmetical comprehension is equivalent to `Σ⁰₁` comprehension
+and to the existence of the range of every injective function ([Simpson2009], Lemma III.1.3). This
+is the first reversal in the book, and the pattern for many others: a theorem of ordinary
+mathematics that implies "the range of every injection exists" implies
+[`ACA₀`](##ReverseMath.ACA₀).
+
+## Main definitions
+
+* `RangeInj`: the range of every injective function of the model exists.
+
+## Main results
+
+* `RCA₀.aca_iff_sigma01CA`: over `RCA₀`, [`ACA`](##ReverseMath.ACA) ↔
+  [`Sigma01CA`](##ReverseMath.Sigma01CA) ([Simpson2009], Lemma III.1.3).
+* `RCA₀.aca_iff_rangeInj`: over `RCA₀`, `ACA ↔ RangeInj` ([Simpson2009], Lemma III.1.3).
+* `aca₀_iff_rangeInj`: `ACA₀ = RCA₀ + RangeInj`.
+* `RCA₀.deltaDefinable_of_sigma01CA`: with `Σ⁰₁` comprehension, arithmetical relations are `Δ⁰₁`.
+* `ACA₀.induction`, `ACA₀.least_number`, `ACA₀.bounding`, `ACA₀.setOf_mem`: in `ACA₀` every
+  arithmetical predicate is `Δ⁰₁` with parameters, so the `RCA₀` toolkit applies to arithmetical
+  predicates.
+
+## Implementation notes
 
 * `ACA → Σ⁰₁-CA` is immediate.
 * `Σ⁰₁-CA → ACA` is an induction on arithmetical formulas. With `Σ⁰₁` comprehension every `Σ⁰₁`
-  relation `R` is `tup v ∈ Z` for a set `Z` (tuples coded by `Model.tup`), hence `Δ⁰₁`, so
-  quantifiers can be absorbed one at a time (`RCA₀.deltaDefinable_of_sigma01CA`).
+  relation `R` is `tup v ∈ Z` for a set `Z` (tuples coded by
+  [`Model.tup`](##ReverseMath.Model.tup)), hence `Δ⁰₁`, so quantifiers can be absorbed one at a
+  time.
 * `Σ⁰₁-CA → RangeInj`: the range of `f` is `Σ⁰₁` in `f`.
 * `RangeInj → Σ⁰₁-CA`: for `P n ↔ ∃ m, θ n m` with `θ` bounded (the normal form), the function
   sending `⟪n, m⟫` to `2n + 1` if `m` is the least witness for `n`, and to `2⟪n, m⟫` otherwise,
   is injective, and `P n ↔ 2n + 1 ∈ range f`.
 
-In `ACA₀` every arithmetical predicate is `Δ⁰₁` with parameters, so the `RCA₀` toolkit applies to
-arithmetical predicates: `ACA₀.induction`, `ACA₀.least_number`, `ACA₀.bounding`,
-`ACA₀.setOf_mem`.
+## See also
 
-## Main results
+* [`Principles.KL`](##ReverseMath.Principles.KL): König's lemma, also equivalent to `ACA`.
+* [`Principles.WKL`](##ReverseMath.Principles.WKL): weak König's lemma, strictly weaker than `ACA₀`.
 
-* `RangeInj`: the range of every injective function of the model exists.
-* `RCA₀.aca_iff_sigma01CA`, `RCA₀.aca_iff_rangeInj`: Simpson, Lemma III.1.3.
-* `aca₀_iff_rangeInj`: `ACA₀ = RCA₀ + RangeInj`.
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -38,7 +56,7 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
-/-- The range of every injective function of the model exists (Simpson, Lemma III.1.3 (3)). -/
+/-- The range of every injective function of the model exists ([Simpson2009], Lemma III.1.3 (3)). -/
 def RangeInj (𝔐 : Model.{u}) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : Prop :=
   ∀ f ∈ 𝔐.funs, Function.Injective f → Set.range f ∈ 𝔐.sets
 
@@ -126,7 +144,7 @@ theorem deltaDefinable_of_sigma01CA (hCA : Sigma01CA 𝔐) {k : ℕ} {P : (Fin k
   obtain ⟨hσ, hπ⟩ := deltaDefinable_realize hCA hφ
   exact ⟨hσ.of_iff fun v ↦ (hP v).symm, hπ.of_iff fun v ↦ (hP v).symm⟩
 
-/-- **Simpson, Lemma III.1.3**, (1) ↔ (2): over `RCA₀`, arithmetical comprehension is
+/-- **[Simpson2009], Lemma III.1.3**, (1) ↔ (2): over `RCA₀`, arithmetical comprehension is
 equivalent to `Σ⁰₁` comprehension. -/
 theorem aca_iff_sigma01CA : ACA 𝔐 ↔ Sigma01CA 𝔐 :=
   ⟨fun h P hP ↦ h P hP.arith_of_arithHier,
@@ -192,7 +210,7 @@ private lemma sigma01CA_of_rangeInj (h : RangeInj 𝔐) : Sigma01CA 𝔐 := by
   rw [key]
   exact setOf_mem
 
-/-- **Simpson, Lemma III.1.3**, (1) ↔ (3): over `RCA₀`, arithmetical comprehension is
+/-- **[Simpson2009], Lemma III.1.3**, (1) ↔ (3): over `RCA₀`, arithmetical comprehension is
 equivalent to the existence of the range of every injective function. -/
 theorem aca_iff_rangeInj : ACA 𝔐 ↔ RangeInj 𝔐 :=
   ⟨fun h f hf _ ↦ h (fun x ↦ ∃ m, f m = x) (by rm_definability),

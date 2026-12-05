@@ -6,18 +6,25 @@ public import ReverseMath.Model.Definable
 # Subsystems of second-order arithmetic
 
 The axiom schemes of second-order arithmetic, stated semantically for a model `𝔐` with
-parameters (Simpson, *Subsystems of Second Order Arithmetic*, §I.2, §I.7), and the subsystems
-as typeclasses on models:
+parameters ([Simpson2009], §I.2, §I.7), and the subsystems as typeclasses on models:
 
 | class | axioms |
 |---|---|
-| `RCA₀ 𝔐` | basic axioms, `Σ⁰₁` induction, `Δ⁰₁` comprehension |
-| `ACA₀ 𝔐` | `RCA₀` + arithmetical comprehension |
-| `Pi11CA₀ 𝔐` | `ACA₀` + `Π¹₁` comprehension |
-| `Z₂ 𝔐` | `ACA₀` + comprehension for all formulas |
+| [`RCA₀ 𝔐`](##ReverseMath.RCA₀) | basic axioms, `Σ⁰₁` induction, `Δ⁰₁` comprehension |
+| [`ACA₀ 𝔐`](##ReverseMath.ACA₀) | `RCA₀` + arithmetical comprehension |
+| [`Pi11CA₀ 𝔐`](##ReverseMath.Pi11CA₀) | `ACA₀` + `Π¹₁` comprehension |
+| [`Z₂ 𝔐`](##ReverseMath.Z₂) | `ACA₀` + comprehension for all formulas |
 
 `WKL₀` and `ATR₀` need codings of trees and well-orderings and are defined with them, in
-`ReverseMath/Principles/`.
+[`Principles.WKL`](##ReverseMath.Principles.WKL) and
+[`Principles.ATR`](##ReverseMath.Principles.ATR).
+
+## Main definitions
+
+* `Model.InductionScheme c`, `Model.ComprehensionScheme c`, `Model.DeltaComprehensionScheme s`:
+  the schemes for a class `c` of formulas, with parameters.
+* `RCA₀`, `ACA₀`, `Pi11CA₀`, `Z₂`: the subsystems.
+* `Entails T P` (notation `T ⊨ₛ P`): every model of `T` has the property `P`.
 
 ## Semantic consequence
 
@@ -26,17 +33,27 @@ and `P` are the meanings of an `L₂` theory and an `L₂` sentence or scheme, t
 consequence in Henkin semantics, which is provability in `T` by the completeness theorem for
 (two-sorted) first-order logic; neither the translation nor completeness is formalized.
 Nothing enforces that `P` is of this form: `P` may use notions of the metatheory with no `L₂`
-meaning, such as Lean's `Set.Finite`, which in a nonstandard model differs from Simpson's
-"finite" (bounded). Models are taken in `Type`: by the downward Löwenheim–Skolem theorem,
+meaning, such as Lean's `Set.Finite`, which in a nonstandard model differs from the "finite" of
+[Simpson2009] (bounded). Models are taken in `Type`: by the downward Löwenheim–Skolem theorem,
 countable models suffice. Countermodels need none of this: `¬(T ⊨ₛ P)` exhibits a structure.
 
 ## Design notes
 
 * The basic axioms are Foundation's `𝗣𝗔⁻` (discretely ordered commutative semirings with least
-  element) rather than Simpson's list; over `Σ⁰₁` induction the two are equivalent, and `𝗣𝗔⁻`
-  comes with Foundation's algebraic library.
+  element) rather than the list of [Simpson2009]; over `Σ⁰₁` induction the two are equivalent,
+  and `𝗣𝗔⁻` comes with Foundation's algebraic library.
 * `ACA₀` and `Pi11CA₀` extend `RCA₀` rather than adding only the set-induction axiom, as
-  Simpson does; with the stronger comprehension the resulting classes of models coincide.
+  [Simpson2009] does; with the stronger comprehension the resulting classes of models coincide.
+
+## See also
+
+* [`Theories.Induction`](##ReverseMath.Theories.Induction): fragments of induction and bounding.
+* [`RCA0.Basic`](##ReverseMath.RCA0.Basic): working inside a model of `RCA₀`.
+* [`Model.Definable`](##ReverseMath.Model.Definable): the side condition of every scheme.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -46,6 +63,8 @@ universe u
 namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
+
+/-! ## The schemes -/
 
 namespace Model
 
@@ -66,6 +85,8 @@ def DeltaComprehensionScheme (s : ℕ) : Prop :=
   ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred (𝚺⁰ s) P → 𝔐.DefinablePred (𝚷⁰ s) P → {x | P x} ∈ 𝔐.sets
 
 end Model
+
+/-! ## The subsystems -/
 
 /-- `𝔐` is a model of `RCA₀`: basic axioms, `Σ⁰₁` induction and `Δ⁰₁` comprehension. -/
 class RCA₀ (𝔐 : Model.{u}) : Prop where

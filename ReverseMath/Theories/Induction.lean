@@ -6,9 +6,8 @@ public import ReverseMath.RCA0.Basic
 # Induction, least number and bounding schemes
 
 The fragments of arithmetical induction, the least number principle and bounding (collection)
-of the arithmetical hierarchy, as properties of a model `𝔐` (Hájek–Pudlák, *Metamathematics of
-First-Order Arithmetic*, Ch. I.2; Simpson, *Subsystems of Second Order Arithmetic*, §II.3).
-All schemes allow parameters (number and set parameters of `𝔐`).
+of the arithmetical hierarchy, as properties of a model `𝔐` ([HajekPudlak1993], Ch. I.2;
+[Simpson2009], §II.3). All schemes allow parameters (number and set parameters of `𝔐`).
 
 | principle | scheme |
 |---|---|
@@ -19,26 +18,37 @@ All schemes allow parameters (number and set parameters of `𝔐`).
 The model is the last argument, as for `ACA`, so that `ISigma0 1` is a property of models and
 `RCA₀ ⊨ₛ ISigma0 1` makes sense.
 
-## Generalized classes
+## Main results
+
+* `iSigma0_iff_iPi0`, `iSigma0_iff_lPi0`, `iPi0_iff_lSigma0`, `iSigma0_iff_lSigma0`: over `𝗣𝗔⁻`
+  and for every `n` (also `n = 0`),
+  `IΣ⁰ₙ ↔ IΠ⁰ₙ ↔ LΣ⁰ₙ ↔ LΠ⁰ₙ` ([HajekPudlak1993], Ch. I.2).
+* `ISigma0.bSigma0`: `IΣ⁰ₙ → BΣ⁰ₙ` for `n ≥ 1`.
+* `ISigma0.mono`, `BSigma0.mono`, `BPi0.mono`, `BSigma0.bPi0_pred`: monotonicity in `n`.
+* `iSigma0_one`, `bSigma0_one`: `RCA₀` proves `IΣ⁰₁` and `BΣ⁰₁`.
+
+## Implementation notes
 
 The classes `Σ⁰ₙ`, `Π⁰ₙ` are the library's generalized ones, with bounded quantifiers anywhere
-(`Syntax/Hierarchy.lean`). For `n ≥ 2` they are larger than Simpson's strict classes unless
+([`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy)). For `n ≥ 2` they are larger than the
+strict classes of [Simpson2009] unless
 `BΣ⁰ₙ` holds. All statements below are for the generalized classes. The proofs only use closure
 of the classes under `∧`, `∨`, bounded quantifiers and the duality `Σ⁰ₙ ↔ Π⁰ₙ` by negation, so
 they are also valid for the strict classes wherever the strict classes have these closure
 properties; they do not use any other axiom, which is why the equivalences hold over `𝗣𝗔⁻`.
 
-## Main results
+## See also
 
-* `iSigma0_iff_iPi0`, `iSigma0_iff_lPi0`, `iPi0_iff_lSigma0`, `iSigma0_iff_lSigma0`: over `𝗣𝗔⁻`
-  and for every `n` (also `n = 0`),
-  `IΣ⁰ₙ ↔ IΠ⁰ₙ ↔ LΣ⁰ₙ ↔ LΠ⁰ₙ` (Hájek–Pudlák, Ch. I.2).
-* `ISigma0.bSigma0`: `IΣ⁰ₙ → BΣ⁰ₙ` for `n ≥ 1`.
-* `ISigma0.mono`, `BSigma0.mono`, `BPi0.mono`, `BSigma0.bPi0_pred`: monotonicity in `n`.
-* `iSigma0_one`, `bSigma0_one`: `RCA₀` proves `IΣ⁰₁` and `BΣ⁰₁`.
+* [`Theories.Collection`](##ReverseMath.Theories.Collection): the converse implications and the
+  relations between `BΣ⁰ₙ₊₁`, `BΠ⁰ₙ` and `IΣ⁰ₙ`.
+* [`Theories.ACAFragments`](##ReverseMath.Theories.ACAFragments): `ACA₀` proves all of these
+  schemes.
+* [`Theories.Basic`](##ReverseMath.Theories.Basic): the schemes `InductionScheme`, … and `RCA₀`.
 
-The converse implications and the relations between `BΣ⁰ₙ₊₁`, `BΠ⁰ₙ` and `IΣ⁰ₙ` are in
-`ReverseMath/Theories/Collection.lean`.
+## References
+
+* [HajekPudlak1993]
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -210,7 +220,7 @@ theorem lSigma0_iff_lPi0 : LSigma0 n 𝔐 ↔ LPi0 n 𝔐 :=
 
 /-! ### `IΣ⁰ₙ → BΣ⁰ₙ` -/
 
-/-- **`IΣ⁰ₙ → BΣ⁰ₙ`** for `n ≥ 1` (Hájek–Pudlák, Ch. I.2): induction on `c ≤ a` for the
+/-- **`IΣ⁰ₙ → BΣ⁰ₙ`** for `n ≥ 1` ([HajekPudlak1993], Ch. I.2): induction on `c ≤ a` for the
 `Σ⁰ₙ` formula `∃ b, ∀ x < c, ∃ y < b, R x y`. -/
 theorem ISigma0.bSigma0 (hn : 0 < n) (hI : ISigma0 n 𝔐) : BSigma0 n 𝔐 := by
   intro R hR a h

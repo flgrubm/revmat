@@ -18,7 +18,7 @@ coding functions enter definitions.
 * Foundation's pairing `⟪x, y⟫` and its inverses `π₁`, `π₂`;
 * Foundation's finite sequences: `lh s`, `znth s i`, `s ⁀' x`, and exponentiation `Exp.exp`;
 * hypotheses `DefinableFn (fun v ↦ g (v 0))` (and the binary analogue) about Lean functions `g`,
-  and the functions of the model (`RCA0/Functions.lean`);
+  and the functions of the model ([`RCA0.Functions`](##ReverseMath.RCA0.Functions));
 
 and the atomic formulas `f v = g v`, `f v < g v`, `f v ∈ X`, `Seq (f v)`, `f v ∈ g v` (Foundation's
 finite-set membership), … over them, at every class containing the `Δ⁰₁` predicates
@@ -30,6 +30,19 @@ finite-set membership), … over them, at every class containing the `Δ⁰₁` 
 * `FormulaClass.ContainsDelta01 c`: `c` contains every `Δ⁰₁` predicate.
 * `Model.tup v`: the code `⟪v 0, ⟪v 1, …⟪v (k-1), 0⟫…⟫⟫` of a tuple, an injective definable
   function.
+
+## Main results
+
+* `Model.DefinableFn.add`, `mul`, `ite`, `pair`, `pi₁`, `pi₂`, `lh`, `znth`, `seqCons`,
+  `exponential`: closure of definable functions under the operations above.
+* `Model.Definable.compFn`: substituting definable functions into a definition.
+* `Model.Definable.eq_fn`, `lt_fn`, `mem_fn`, `ball_fn`, `seq`, `hfsMem`, …: atomic formulas and
+  bounded quantifiers over definable functions.
+
+## See also
+
+* [`Model.Definable`](##ReverseMath.Model.Definable): definability of predicates.
+* [`Meta.Definability`](##ReverseMath.Meta.Definability): the tactic that uses these rules.
 -/
 
 @[expose] public section

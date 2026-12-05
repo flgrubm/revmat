@@ -8,8 +8,26 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Genera
 # `ARITH` is not a model of `ATR₀`
 
 `ARITH` is the ω-model whose sets are the arithmetical subsets of `ℕ`. It is the minimal ω-model
-of `ACA₀` (Simpson, §VIII.1), and it does not satisfy arithmetical transfinite
-recursion. Hence `ACA₀` does not prove `ATR₀`.
+of [`ACA₀`](##ReverseMath.ACA₀) ([Simpson2009], §VIII.1), and it does not satisfy arithmetical
+transfinite recursion. Hence `ACA₀` does not prove [`ATR₀`](##ReverseMath.ATR₀).
+
+## Main definitions
+
+* `Model.ARITH`: the ω-model of the arithmetical sets, a model of `ACA₀`.
+* `Model.satOp`: the arithmetical operator whose hierarchy along `≤` is satisfaction of prenex
+  formulas of every level.
+
+## Main results
+
+* `Model.arithSets_subset_of_aca₀`: every ω-model of `ACA₀` contains every arithmetical set
+  ([Simpson2009], §VIII.1).
+* `Model.exists_not_arithSets_of_atr`: an ω-model of `ACA₀` that satisfies `ATR` has a
+  non-arithmetical set.
+* `Model.not_atr₀_arith`: `ARITH` is not a model of `ATR₀`.
+* `not_aca₀_entails_atr₀`: `¬(ACA₀ ⊨ₛ ATR₀)`, that is, some model of `ACA₀` fails `ATR₀`
+  ([`Entails`](##ReverseMath.Entails)).
+
+## Implementation notes
 
 The proof iterates satisfaction along `(ℕ, ≤)`. Foundation defines satisfaction of a prenex
 formula with `s` alternating quantifiers over a bounded matrix, `PrenexSatisfied Γ s e p`: `e`
@@ -23,17 +41,14 @@ defined by a prenex formula `φ` with `m + 2` quantifiers. Evaluating `φ` at th
 matrix gives a contradiction. This is the diagonal argument for the strictness of the arithmetical
 hierarchy.
 
-## Main definitions and results
+## See also
 
-* `Model.ARITH`: the ω-model of the arithmetical sets, a model of `ACA₀`.
-* `Model.arithSets_subset_of_aca₀`: every ω-model of `ACA₀` contains every arithmetical set
-  (Simpson, §VIII.1).
-* `Model.satOp`: the arithmetical operator whose hierarchy along `≤` is satisfaction of prenex
-  formulas of every level.
-* `Model.exists_not_arithSets_of_atr`: an ω-model of `ACA₀` that satisfies `ATR` has a
-  non-arithmetical set.
-* `Model.not_atr₀_arith`: `ARITH` is not a model of `ATR₀`.
-* `not_aca₀_entails_atr₀`: `¬(ACA₀ ⊨ₛ ATR₀)`.
+* [`Principles.ATR`](##ReverseMath.Principles.ATR): the principle `ATR` that `ARITH` fails.
+* [`OmegaModel.Basic`](##ReverseMath.OmegaModel.Basic): ω-models.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -47,7 +62,7 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 namespace Model
 
-/-! ### `ARITH` and minimality -/
+/-! ## `ARITH` and minimality -/
 
 /-- The ω-model of the arithmetical sets: all subsets of `ℕ` definable in first-order arithmetic
 with parameters. -/
@@ -56,14 +71,14 @@ abbrev ARITH : Model.{0} := omega (arithSets ℕ)
 /-- `ARITH` is a model of `ACA₀`. -/
 instance : ACA₀ ARITH := inferInstanceAs (ACA₀ (ofFirstOrderArith ℕ))
 
-/-- **Minimality of `ARITH`** (Simpson, §VIII.1): every ω-model of `ACA₀` contains every
+/-- **Minimality of `ARITH`** ([Simpson2009], §VIII.1): every ω-model of `ACA₀` contains every
 arithmetical set, since arithmetical comprehension defines it. -/
 theorem arithSets_subset_of_aca₀ {𝓢 : Set (Set ℕ)} [ACA₀ (omega 𝓢)] : arithSets ℕ ⊆ 𝓢 := by
   rintro X ⟨s, hX⟩
   have h : (omega 𝓢).DefinablePred (.arithHier 𝚺 s) (· ∈ X) := Definable.of_firstOrder hX
   exact ACA₀.setOf_mem (𝔐 := omega 𝓢) (P := (· ∈ X)) (Definable.arith_of_arithHier h)
 
-/-! ### Satisfaction as a hierarchy -/
+/-! ## Satisfaction as a hierarchy -/
 
 section SatOp
 
@@ -161,7 +176,7 @@ lemma isHierarchy_sat {Y : Set ℕ} (h : IsHierarchy (𝔐 := omega 𝓢) satOp 
     simp only [pair_mem_colsBelow (𝔐 := omega 𝓢), ordLT_leSet (𝓢 := 𝓢), hlt, true_and, ih]
     by_cases hb : b = 0 <;> simp [hb]
 
-/-! ### The diagonal argument -/
+/-! ## The diagonal argument -/
 
 open Bounding.HierarchySymbol in
 /-- Satisfaction of `Σ`-prenex formulas with `m + 2` quantifiers is not `Σₘ₊₁`-definable in `ℕ`.
@@ -228,7 +243,7 @@ lemma not_definable_of_isHierarchy_sat {Y : Set ℕ} (m : ℕ)
   have := isHierarchy_sat h (m + 2) 0 (v 0) (v 1)
   simpa [satRow] using this.symm
 
-/-! ### Main results -/
+/-! ## `ARITH` does not satisfy `ATR` -/
 
 /-- An ω-model of `ACA₀` that satisfies `ATR` has a non-arithmetical set: the hierarchy of
 `satOp` along `≤`. -/

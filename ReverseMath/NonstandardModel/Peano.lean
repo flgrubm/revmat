@@ -6,16 +6,20 @@ public import ReverseMath.NonstandardModel.Incompleteness
 # Models of `ACA₀` from models of `𝗣𝗔`
 
 For a first-order model `M` of `𝗣𝗔`, `Model.ofFirstOrderArith M` is the `L₂` model whose sets are
-all the first-order definable subsets of `M` with parameters. It is a model of `ACA₀`
-(Simpson, §IX.1). With Gödel's second incompleteness theorem for `𝗣𝗔` this separates `ACA₀`
-from `Con(𝗣𝗔)` by a countermodel that is not an ω-model.
+all the first-order definable subsets of `M` with parameters. It is a model of
+[`ACA₀`](##ReverseMath.ACA₀) ([Simpson2009], §IX.1). With Gödel's second incompleteness theorem
+for `𝗣𝗔` this separates `ACA₀` from `Con(𝗣𝗔)` by a countermodel that is not an ω-model.
+
+## Main definitions
+
+* `Model.ofFirstOrderArith`: the model whose sets are the first-order definable subsets of `M`.
 
 ## Main results
 
-* `Model.ofFirstOrderArith M`: the model whose sets are the first-order definable subsets of `M`.
 * `Model.ofFirstOrderArith_aca₀`: it is a model of `ACA₀` if `M ⊧ 𝗣𝗔`.
 * `exists_model_peano_not_con`: a model of `𝗣𝗔` in `Type` in which `Con(𝗣𝗔)` fails.
-* `not_aca₀_entails_con_peano`: `¬(ACA₀ ⊨ₛ Con(𝗣𝗔))`.
+* `not_aca₀_entails_con_peano`: `¬(ACA₀ ⊨ₛ Con(𝗣𝗔))`, that is, some model of `ACA₀` fails
+  `Con(𝗣𝗔)` ([`Entails`](##ReverseMath.Entails)).
 * `exists_nonstandard_aca₀_not_con`: the countermodel has a nonstandard element.
 
 ## Implementation notes
@@ -23,6 +27,17 @@ from `Con(𝗣𝗔)` by a countermodel that is not an ω-model.
 A first-order formula of any complexity is `Σₛ` for some `s`; the arithmetical formulas of `L₂`
 with such set parameters then define relations that are `Σₛ` for some `s` (Foundation's
 `Bounding.HierarchySymbol.Definable`, which is closed under bounded quantification).
+
+## See also
+
+* [`NonstandardModel.Basic`](##ReverseMath.NonstandardModel.Basic): the analogous construction
+  `Model.ofFirstOrder` for `RCA₀`.
+* [`NonstandardModel.Incompleteness`](##ReverseMath.NonstandardModel.Incompleteness): the
+  corresponding countermodel for `RCA₀`.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -32,6 +47,8 @@ universe u
 namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
+
+/-! ## The model of first-order definable sets -/
 
 /-- The first-order definable subsets of `M`, with parameters from `M`: those that are `Σₛ` for
 some `s`. -/
@@ -64,6 +81,8 @@ private lemma definable_realize_toSecondOrder {n : ℕ} {ψ : FirstOrder.Semifor
   subst hφ
   exact (Bounding.definable_of_hierarchy (Γ := 𝚺) h id).of_iff fun v ↦
     realize_toSecondOrder (𝔐 := ofFirstOrderArith M) ψ v
+
+/-! ## `ofFirstOrderArith` is a model of `ACA₀` -/
 
 /-- An arithmetical formula of `ofFirstOrderArith M` defines a first-order definable relation
 of `M`: one that is `Σₛ` for some `s`. -/
@@ -140,6 +159,8 @@ instance ofFirstOrderArith_aca₀ [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : ACA₀ (ofFi
   arith_comprehension := ofFirstOrderArith_comprehension
 
 end Model
+
+/-! ## Separating `ACA₀` from `Con(𝗣𝗔)` -/
 
 /-- The consistency of `𝗣𝗔`, as a sentence of arithmetic. -/
 noncomputable abbrev conPeano : ArithmeticSentence := (𝗣𝗔 : ArithmeticTheory).consistent

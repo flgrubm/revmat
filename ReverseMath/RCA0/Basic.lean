@@ -6,9 +6,11 @@ public import ReverseMath.Meta.Definability
 /-!
 # Working in `RCA₀`
 
-The basic toolkit for proofs inside an arbitrary model `𝔐` of `RCA₀` (Simpson, §II.1–II.3).
-Definability side conditions are `autoParam`s discharged by `rm_definability`, so a typical
-use is
+The basic toolkit for proofs inside an arbitrary model `𝔐` of `RCA₀`
+([Simpson2009], §II.1–II.3): induction and least number principles, bounding, and `Δ⁰₁`
+comprehension in a form that can be applied directly. Definability side conditions are
+`autoParam`s discharged by [`rm_definability`](##ReverseMath.Meta.Definability), so a typical use
+is
 
 ```
 example [RCA₀ 𝔐] (X Y : Set 𝔐) (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) :
@@ -22,7 +24,19 @@ example [RCA₀ 𝔐] (X Y : Set 𝔐) (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.s
 * `RCA₀.least_number`, `RCA₀.pi01_least_number`: the `Σ⁰₁` and `Π⁰₁` least number principles.
 * `RCA₀.bounding`: `Σ⁰₁` bounding (collection), `BΣ⁰₁`.
 * `RCA₀.setOf_mem`, `RCA₀.exists_set`: `Δ⁰₁` comprehension in usable form.
-* Closure of `𝔐.sets` under the Boolean operations, initial segments, and `join`.
+* `RCA₀.empty_mem`, `compl_mem`, `inter_mem`, `union_mem`, `Iio_mem`, `join_mem`: closure of
+  `𝔐.sets` under the Boolean operations, initial segments, and `join`.
+
+## See also
+
+* [`Theories.Basic`](##ReverseMath.Theories.Basic): the definition of `RCA₀`.
+* [`RCA0.Functions`](##ReverseMath.RCA0.Functions): functions coded by sets.
+* [`Theories.Induction`](##ReverseMath.Theories.Induction): induction and bounding for other
+  levels.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -44,7 +58,8 @@ theorem induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x
     (hP : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability) : P x :=
   RCA₀.sigma01_induction P hP zero succ x
 
-/-- `Π⁰₁` induction (Simpson, Lemma II.3.4 style: from `Σ⁰₁` induction by induction downwards). -/
+/-- `Π⁰₁` induction (in the style of [Simpson2009], Lemma II.3.4: from `Σ⁰₁` induction by
+induction downwards). -/
 theorem pi01_induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x + 1)) (x : 𝔐.N)
     (hP : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) : P x := by
   by_contra hx

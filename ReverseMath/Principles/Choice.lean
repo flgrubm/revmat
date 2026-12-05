@@ -6,13 +6,10 @@ public import ReverseMath.Deduction.Substitution
 /-!
 # Choice schemes
 
-Simpson, *Subsystems of Second Order Arithmetic*, §VII.6 and §VIII.5: the schemes of
-`Σ¹ₖ` choice and dependent choice, and the systems `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀`.
+The schemes of `Σ¹ₖ` choice and dependent choice, the systems `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀`, and
+`Δ¹ₖ` comprehension ([Simpson2009], §VII.6 and §VIII.5).
 
-Both schemes quantify over formulas `θ` with a free set variable that are uniformly `Σ¹ₖ`
-(`Model.UDefinable (𝚺¹ k)`, `ReverseMath/Model/Uniform.lean`), with parameters. `Y_n` is the
-column `{m | ⟪n, m⟫ ∈ Y}` (`Model.column`) and `Yⁿ` the part of `Y` made of the columns `Y_i` with
-`i < n` (`Model.colsLT`).
+## Main definitions
 
 | scheme | statement |
 |---|---|
@@ -20,30 +17,53 @@ column `{m | ⟪n, m⟫ ∈ Y}` (`Model.column`) and `Yⁿ` the part of `Y` made
 | `Sigma1DC k` (`Σ¹ₖ-DC`) | `∀n ∀X ∃Y η(n, X, Y) → ∃Z ∀n η(n, Zⁿ, Z_n)` |
 | `Delta1CA k` (`Δ¹ₖ-CA`) | a set defined by a `Σ¹ₖ` and by a `Π¹ₖ` formula exists |
 
+* `Sigma1AC₀ 𝔐 k`, `Sigma1DC₀ 𝔐 k`: the systems, each [`ACA₀`](##ReverseMath.ACA₀) and the
+  scheme.
+* `Model.colsLT`: the part `Yⁿ` of `Y` made of the columns `Y_i` with `i < n`.
+
+## Main results
+
+* `Sigma1AC₀.delta1CA`: `Σ¹ₖ-AC₀` proves `Δ¹ₖ` comprehension ([Simpson2009], §VII.6): the set
+  `{n | P n}` is read off the sets `Y_n` chosen for `∀n ∃X [(0 ∈ X ∧ φ(n)) ∨ (0 ∉ X ∧ ¬ψ(n))]`.
+* `Sigma1DC₀.sigma1_ac`, `Sigma1DC₀.toSigma1AC₀`: `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀`.
+* `Sigma1AC.mono`, `Sigma1DC.mono`, `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le`: `Σ¹ₖ'-AC` implies
+  `Σ¹ₖ-AC` for `k ≤ k'`, likewise for `DC` and the systems.
+* `Model.sigma1AC_full`, `Model.sigma1DC_full`: the full ω-model satisfies both schemes, for
+  every `k` (instances `Sigma1AC₀ full k`, `Sigma1DC₀ full k`).
+* Closure of uniformly `Σ¹ₛ` families
+  ([`Model.UDefinable`](##ReverseMath.Model.UDefinable)): under `∧` and `∨`
+  (`Model.UDefinable.sigma1_and`, `Model.UDefinable.sigma1_or`; the connective moves under the
+  set quantifiers), under substituting an arithmetical family of sets for the set variable
+  (`Model.UDefinable.sigma1_comp_set`), and under `∃i` when an arithmetical condition determines
+  `i` (`Model.UDefinable.sigma1_exs_unique`). These need a set in the model; `ACA₀` gives `∅`.
+
+Not covered: `ATR₀` proves `Σ¹₁-AC₀` ([Simpson2009], §V.8), which needs the normal form
+theorem for `Σ¹₁` formulas and Kleene–Brouwer orderings of trees.
+
+## Implementation notes
+
+Both schemes quantify over formulas `θ` with a free set variable that are uniformly `Σ¹ₖ`
+([`Model.UDefinable (𝚺¹ k)`](##ReverseMath.Model.UDefinable), in
+[`Model.Uniform`](##ReverseMath.Model.Uniform)), with parameters. `Y_n` is the column
+`{m | ⟪n, m⟫ ∈ Y}` ([`Model.column`](##ReverseMath.Model.column)) and `Yⁿ` the part of `Y` made of
+the columns `Y_i` with `i < n` (`Model.colsLT`).
+
 The relation `η` of `Σ¹ₖ-DC` has two set variables, while a uniformly definable family has one
 (`Model.UDefinable`). `η` is therefore required to be uniformly `Σ¹ₖ` on the *join* of its two
 arguments: the family `Z ↦ η(n, Z₀, Z₁)` of the columns `Z₀`, `Z₁` of one set `Z`.
 
-The systems are `Sigma1AC₀ 𝔐 k` and `Sigma1DC₀ 𝔐 k`, each `ACA₀` and the scheme. The numbering
-follows `Pi11CA₀` (`Π¹₁`): `Sigma1` is `Σ¹`, and `k` the level.
+The numbering follows [`Pi11CA₀`](##ReverseMath.Pi11CA₀) (`Π¹₁`): `Sigma1` is `Σ¹`, and `k` the
+level.
 
-## Main results
+## See also
 
-* `Model.sigma1AC_full`, `Model.sigma1DC_full`: the full ω-model satisfies both schemes, for
-  every `k` (instances `Sigma1AC₀ full k`, `Sigma1DC₀ full k`).
-* `Sigma1AC.mono`, `Sigma1DC.mono`, `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le`: `Σ¹ₖ'-AC` implies
-  `Σ¹ₖ-AC` for `k ≤ k'`, likewise for `DC` and the systems.
-* `Sigma1DC₀.sigma1_ac`, `Sigma1DC₀.toSigma1AC₀`: `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀`.
-* `Sigma1AC₀.delta1CA`: `Σ¹ₖ-AC₀` proves `Δ¹ₖ` comprehension (Simpson, §VII.6): the set
-  `{n | P n}` is read off the sets `Y_n` chosen for `∀n ∃X [(0 ∈ X ∧ φ(n)) ∨ (0 ∉ X ∧ ¬ψ(n))]`.
-* Closure of uniformly `Σ¹ₛ` families (`Model.UDefinable`): under `∧` and `∨` (`sigma1_and`,
-  `sigma1_or`; the connective moves under the set quantifiers), under substituting an
-  arithmetical family of sets for the set variable (`sigma1_comp_set`), and under `∃i` when an
-  arithmetical condition determines `i` (`sigma1_exs_unique`). These need a set in the model;
-  `ACA₀` gives `∅`.
+* [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion, which
+  defines `Model.column`.
+* [`Model.Uniform`](##ReverseMath.Model.Uniform): uniformly definable families of predicates.
 
-Not covered: `ATR₀` proves `Σ¹₁-AC₀` (Simpson, §V.8), which needs the normal form
-theorem for `Σ¹₁` formulas and Kleene–Brouwer orderings of trees.
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -53,6 +73,8 @@ universe u
 namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
+
+/-! ## Closure of the analytical hierarchy under connectives and substitution -/
 
 section Prenex
 
@@ -499,7 +521,7 @@ private lemma exists_push {Γ : Polarity} {t N n : ℕ}
 
 end Push
 
-/-! ### Uniformly `Σ¹ₛ` families -/
+/-! ## Uniformly `Σ¹ₛ` families -/
 
 namespace Model
 
@@ -637,14 +659,16 @@ end Model
 
 open Model
 
-/-- `Δ¹ₖ` comprehension (Simpson, §VII.6): a set defined both by a `Σ¹ₖ` and by a `Π¹ₖ` formula
-with parameters is in the model. -/
+/-! ## The choice schemes and their systems -/
+
+/-- `Δ¹ₖ` comprehension ([Simpson2009], §VII.6): a set defined both by a `Σ¹ₖ` and by a `Π¹ₖ`
+formula with parameters is in the model. -/
 def Delta1CA (𝔐 : Model.{u}) (k : ℕ) : Prop :=
   ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred (𝚺¹ k) P → 𝔐.DefinablePred (𝚷¹ k) P → {x | P x} ∈ 𝔐.sets
 
 variable (𝔐 : Model.{u}) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- **`Σ¹ₖ` choice** (Simpson, Definition VII.6.1): if `∀n ∃X θ(n, X)` for a uniformly `Σ¹ₖ`
+/-- **`Σ¹ₖ` choice** ([Simpson2009], Definition VII.6.1): if `∀n ∃X θ(n, X)` for a uniformly `Σ¹ₖ`
 formula `θ` with
 parameters, then there is a set `Y` with `∀n θ(n, Y_n)`, where `Y_n` is the `n`-th column of
 `Y`. -/
@@ -652,7 +676,7 @@ def Sigma1AC (k : ℕ) : Prop :=
   ∀ Θ : Set 𝔐.N → 𝔐.N → Prop, 𝔐.UDefinablePred (𝚺¹ k) Θ →
     (∀ n, ∃ X ∈ 𝔐.sets, Θ X n) → ∃ Y ∈ 𝔐.sets, ∀ n, Θ (column Y n) n
 
-/-- **`Σ¹ₖ` dependent choice** (Simpson, Definition VII.6.1): if `∀n ∀X ∃Y η(n, X, Y)` for a
+/-- **`Σ¹ₖ` dependent choice** ([Simpson2009], Definition VII.6.1): if `∀n ∀X ∃Y η(n, X, Y)` for a
 relation `η` that is uniformly `Σ¹ₖ` with parameters on the join of its set arguments (the family
 `Z ↦ η(n, Z₀, Z₁)` of the columns `Z₀`, `Z₁` of `Z`), then there is a set `Z` with
 `∀n η(n, Zⁿ, Z_n)`, where `Zⁿ` is the part of `Z` below `n` and `Z_n` its `n`-th column. -/
@@ -682,7 +706,7 @@ lemma sigma1DC₀_iff_of_aca₀ (𝔐 : Model.{u}) [ACA₀ 𝔐] (k : ℕ) : Sig
 
 variable {𝔐}
 
-/-! ### Monotonicity in `k` -/
+/-! ## Monotonicity in `k` -/
 
 /-- `Σ¹ₖ₊ⱼ` choice implies `Σ¹ₖ` choice: a `Σ¹ₖ` formula is `Σ¹ₖ'` for `k ≤ k'`. -/
 lemma Sigma1AC.mono {k k' : ℕ} (hk : k ≤ k') (h : Sigma1AC 𝔐 k') : Sigma1AC 𝔐 k :=
@@ -702,7 +726,7 @@ omit [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 lemma Sigma1DC₀.of_le {k k' : ℕ} (hk : k ≤ k') [h : Sigma1DC₀ 𝔐 k'] : Sigma1DC₀ 𝔐 k :=
   { h.toACA₀ with sigma1_dc := Sigma1DC.mono hk h.sigma1_dc }
 
-/-! ### The full ω-model -/
+/-! ## The full ω-model -/
 
 namespace Model
 
@@ -745,13 +769,13 @@ instance (k : ℕ) : Sigma1DC₀ full k where
 
 end Model
 
-/-! ### `Δ¹ₖ` comprehension -/
+/-! ## `Δ¹ₖ` comprehension -/
 
 namespace Sigma1AC₀
 
 variable {k : ℕ} [Sigma1AC₀ 𝔐 k]
 
-/-- **`Σ¹ₖ-AC₀` proves `Δ¹ₖ` comprehension** (Simpson, §VII.6). For `P` defined by a `Σ¹ₖ`
+/-- **`Σ¹ₖ-AC₀` proves `Δ¹ₖ` comprehension** ([Simpson2009], §VII.6). For `P` defined by a `Σ¹ₖ`
 formula and by a `Π¹ₖ` formula, every `n` has a set `X` with `θ(n, X)`, where
 `θ(n, X)` is `(0 ∈ X ∧ P n) ∨ (0 ∉ X ∧ ¬P n)`, uniformly `Σ¹ₖ` as `¬P` is. The sets `Y_n` given
 by choice then decide `P`: `P n` iff `0 ∈ Y_n`, an arithmetical condition on `Y`. -/
@@ -780,7 +804,7 @@ theorem delta1CA : Delta1CA 𝔐 k := by
 
 end Sigma1AC₀
 
-/-! ### `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀` -/
+/-! ## `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀` -/
 
 namespace Sigma1DC₀
 

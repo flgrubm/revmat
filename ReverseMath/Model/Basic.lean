@@ -7,10 +7,9 @@ public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 # Models of second-order arithmetic
 
 A `ReverseMath.Model` is a structure for the language `L₂` of second-order arithmetic in the
-general (Henkin) sense of Simpson's *Subsystems of Second Order Arithmetic*, §I.2: a
-first-order part `𝔐.N` with `0, 1, +, ·, <`, and a second-order part `𝔐.sets ⊆ 𝒫(𝔐.N)`
-over which the set quantifiers range. Second-order objects are literal Lean sets of numbers,
-so membership and extensionality are Lean's own.
+general (Henkin) sense: a first-order part `𝔐.N` with `0, 1, +, ·, <`, and a second-order part
+`𝔐.sets ⊆ 𝒫(𝔐.N)` over which the set quantifiers range ([Simpson2009], §I.2). Second-order
+objects are literal Lean sets of numbers, so membership and extensionality are Lean's own.
 
 Formulas *with parameters* from `𝔐` are Foundation's second-order formulas whose free set
 variables are the sets of `𝔐` and whose free number variables are the numbers of `𝔐`:
@@ -19,11 +18,29 @@ at `v : Fin k → 𝔐`. This is how schemes "with parameters" are stated throug
 
 ## Main definitions
 
-* `ReverseMath.Model`, with coercion to the type of numbers.
+* `ReverseMath.Model`: a model, with coercion to the type of numbers.
 * `Model.toStruc`: the model as a Foundation second-order Tarski structure, and
   `Model.Models` for satisfaction of `L₂` sentences.
-* `Model.Formula`, `Model.Term`, `Model.Realize`, `Model.termVal`.
+* `Model.Formula`, `Model.Term`: formulas and terms with parameters.
+* `Model.Realize`, `Model.termVal`: their truth and value, with simp lemmas `realize_and`,
+  `realize_all`, `realize_ball`, … for each constructor.
 * `Model.TermFn`: functions `(Fin k → 𝔐) → 𝔐` given by `L₂` terms with parameters.
+
+## Implementation notes
+
+`sets` is an arbitrary set of sets and may be empty (see `Model`), unlike in the usual two-sorted
+semantics.
+
+## See also
+
+* [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy): the classes of formulas.
+* [`Model.Definable`](##ReverseMath.Model.Definable): formulas with parameters that define a
+  predicate.
+* [`Theories.Basic`](##ReverseMath.Theories.Basic): the subsystems as classes of models.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -74,6 +91,8 @@ variables) and `k` number variables. -/
 abbrev Formula (k : ℕ) := SecondOrder.Semiformula ℒₒᵣ 𝔐.sets 𝔐.N 0 k
 
 variable {𝔐}
+
+/-! ## Truth of formulas with parameters -/
 
 /-- The value of a term with parameters at `v`. -/
 abbrev termVal {k : ℕ} (t : 𝔐.Term k) (v : Fin k → 𝔐.N) : 𝔐.N := t.val v id
@@ -161,6 +180,8 @@ variable {k : ℕ} {φ ψ : 𝔐.Formula k} {v : Fin k → 𝔐.N}
   exact Iff.rfl
 
 end Realize
+
+/-! ## Term functions -/
 
 /-- `f` is given by an `L₂` term with parameters from `𝔐`. -/
 def TermFn {k : ℕ} (f : (Fin k → 𝔐.N) → 𝔐.N) : Prop :=

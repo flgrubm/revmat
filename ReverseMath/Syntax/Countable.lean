@@ -11,9 +11,19 @@ Foundation's second-order formulas over a countable language, with countably man
 number variables, form a countable type. Constructions that enumerate formulas, such as meeting
 one requirement per formula in a forcing argument, need this.
 
+## Main results
+
+* `FFL.SecondOrder.Semiformula.countable`: the instance `Countable (Semiformula L Ξ ξ N n)`.
+
+## Implementation notes
+
 The instance is built from an injection into `ℕ`, as Mathlib's `Countable` deriving handler would
 build it; the handler does not apply here, because it cannot take the countability of the
 language as a hypothesis.
+
+## See also
+
+* [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy): the classes of these formulas.
 -/
 
 @[expose] public section

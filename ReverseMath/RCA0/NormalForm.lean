@@ -6,23 +6,39 @@ public import ReverseMath.RCA0.Functions
 # The `Σ⁰₁` normal form
 
 This library's arithmetical hierarchy allows bounded quantifiers anywhere
-(`Syntax/Hierarchy.lean`). Simpson's strict `Σ⁰₁` formulas are `∃ m, θ` with `θ` bounded. In a
-model of `RCA₀` the two agree, with parameters: every `Σ⁰₁` predicate in the generalized sense
-is `∃ m, θ` for a bounded `θ`. The proof is an induction on the formula. A block of existential
-quantifiers is contracted into one, whose witness bounds the witnesses of the block, and
-bounding moves a bounded universal quantifier inside an existential one. Only bounding for
-bounded relations (`BΣ⁰₀`) is used, never induction, so the argument also applies inside
-Simpson's `RCA₀`, which proves `BΣ⁰₀` from its strict `Σ⁰₁` induction.
+([`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy)). The strict `Σ⁰₁` formulas of
+[Simpson2009] are `∃ m, θ` with `θ` bounded. In a model of `RCA₀` the two agree, with parameters:
+every `Σ⁰₁` predicate in the generalized sense is `∃ m, θ` for a bounded `θ`. As a consequence,
+`RCA₀` has the same models in both conventions.
 
-The normal form shows that `RCA₀` has the same models in both conventions. Simpson's `RCA₀`,
-with strict classes throughout, is `StrictRCA₀`, and `rca₀_iff_strictRCA₀` proves the
-equivalence.
+## Main definitions
+
+* `Model.StrictSigma01`, `Model.StrictPi01`: `Σ⁰₁` and `Π⁰₁` in Simpson's strict sense.
+* `StrictRCA₀`: `RCA₀` as defined in [Simpson2009], Definition II.1.5, with strict formula
+  classes.
 
 ## Main results
 
 * `RCA₀.sigma01_normalForm`, `RCA₀.pi01_normalForm`: the normal forms.
-* `Model.StrictSigma01`, `StrictRCA₀`: Simpson's strict `Σ⁰₁` and his `RCA₀`.
 * `rca₀_iff_strictRCA₀`: the two definitions of `RCA₀` have the same models.
+
+## Implementation notes
+
+The proof of the normal form is an induction on the formula. A block of existential quantifiers
+is contracted into one, whose witness bounds the witnesses of the block, and bounding moves a
+bounded universal quantifier inside an existential one. Only bounding for bounded relations
+(`BΣ⁰₀`) is used, never induction, so the argument also applies inside Simpson's `RCA₀`, which
+proves `BΣ⁰₀` from its strict `Σ⁰₁` induction.
+
+## See also
+
+* [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy): generalized versus strict classes.
+* [`Theories.Collection`](##ReverseMath.Theories.Collection): the same normal form at higher
+  levels, under bounding.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -37,11 +53,13 @@ namespace Model
 
 variable (𝔐 : Model.{u})
 
-/-- `P` is `Σ⁰₁` in Simpson's strict sense: `∃ m, θ` for a bounded `θ` with parameters. -/
+/-- `P` is `Σ⁰₁` in the strict sense of [Simpson2009]: `∃ m, θ` for a bounded `θ` with
+parameters. -/
 def StrictSigma01 {k : ℕ} (P : (Fin k → 𝔐.N) → Prop) : Prop :=
   ∃ θ : (Fin (k + 1) → 𝔐.N) → Prop, 𝔐.Definable (𝚺⁰ 0) θ ∧ ∀ v, P v ↔ ∃ m, θ (m :> v)
 
-/-- `P` is `Π⁰₁` in Simpson's strict sense: `∀ m, θ` for a bounded `θ` with parameters. -/
+/-- `P` is `Π⁰₁` in the strict sense of [Simpson2009]: `∀ m, θ` for a bounded `θ` with
+parameters. -/
 def StrictPi01 {k : ℕ} (P : (Fin k → 𝔐.N) → Prop) : Prop :=
   ∃ θ : (Fin (k + 1) → 𝔐.N) → Prop, 𝔐.Definable (𝚷⁰ 0) θ ∧ ∀ v, P v ↔ ∀ m, θ (m :> v)
 
@@ -218,7 +236,7 @@ private lemma boundedCollection : 𝔐.BoundedCollection :=
   fun _ hR _ h ↦ bounding h hR.arithHier_zero
 
 /-- **`Σ⁰₁` normal form.** In a model of `RCA₀`, a `Σ⁰₁` predicate (bounded quantifiers allowed
-anywhere) is `∃ m, θ` for a bounded `θ`: it is `Σ⁰₁` in Simpson's strict sense. -/
+anywhere) is `∃ m, θ` for a bounded `θ`: it is `Σ⁰₁` in the strict sense of [Simpson2009]. -/
 theorem sigma01_normalForm {P : (Fin k → 𝔐.N) → Prop} (h : 𝔐.Definable (𝚺⁰ 1) P) :
     ∃ θ : (Fin (k + 1) → 𝔐.N) → Prop, 𝔐.Definable (𝚺⁰ 0) θ ∧ ∀ v, P v ↔ ∃ m, θ (m :> v) :=
   Model.strictSigma01_of_definable boundedCollection h
@@ -237,8 +255,8 @@ theorem sigma01_normalForm₁ {P : 𝔐.N → Prop} (h : 𝔐.DefinablePred (�
 
 end RCA₀
 
-/-- Simpson's `RCA₀` (Definition II.1.5), with his strict formula classes: induction for strict
-`Σ⁰₁` predicates and comprehension for predicates both strict `Σ⁰₁` and strict `Π⁰₁`. The
+/-- `RCA₀` as in [Simpson2009], Definition II.1.5, with its strict formula classes: induction
+for strict `Σ⁰₁` predicates and comprehension for predicates both strict `Σ⁰₁` and strict `Π⁰₁`. The
 basic axioms are Foundation's `𝗣𝗔⁻`, as for `RCA₀`. -/
 class StrictRCA₀ (𝔐 : Model.{u}) : Prop where
   /-- The first-order part satisfies the basic axioms `𝗣𝗔⁻`. -/
@@ -250,7 +268,8 @@ class StrictRCA₀ (𝔐 : Model.{u}) : Prop where
   delta01_comprehension : ∀ P : 𝔐.N → Prop, 𝔐.StrictSigma01 (k := 1) (fun v ↦ P (v 0)) →
     𝔐.StrictPi01 (k := 1) (fun v ↦ P (v 0)) → {x | P x} ∈ 𝔐.sets
 
-/-- The first-order part of a model of Simpson's `RCA₀` satisfies the basic axioms. -/
+/-- The first-order part of a model of `RCA₀` in the sense of [Simpson2009] satisfies the basic
+axioms. -/
 instance (𝔐 : Model.{u}) [StrictRCA₀ 𝔐] : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := StrictRCA₀.basic
 
 namespace StrictRCA₀
@@ -281,8 +300,8 @@ private lemma boundedCollection : 𝔐.BoundedCollection := by
 
 end StrictRCA₀
 
-/-- The library's `RCA₀` (generalized hierarchy) and Simpson's (strict hierarchy) have the
-same models. -/
+/-- The library's `RCA₀` (generalized hierarchy) and that of [Simpson2009] (strict hierarchy)
+have the same models. -/
 theorem rca₀_iff_strictRCA₀ (𝔐 : Model.{u}) : RCA₀ 𝔐 ↔ StrictRCA₀ 𝔐 := by
   refine ⟨fun _ ↦ ⟨RCA₀.basic, fun P hP ↦ RCA₀.sigma01_induction P hP.definable,
     fun P hσ hπ ↦ RCA₀.delta01_comprehension P hσ.definable hπ.definable⟩, fun _ ↦ ?_⟩

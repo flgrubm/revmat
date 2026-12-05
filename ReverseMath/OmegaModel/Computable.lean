@@ -9,17 +9,23 @@ public import Foundation.FirstOrder.Arithmetic.R0.Representation
 # The ω-model `REC` of computable sets
 
 `REC`, the ω-model whose sets are the computable subsets of `ℕ`, is the minimal ω-model of
-`RCA₀` (Simpson, §VIII.1; minimality is not proved here). It is not a model of `ACA₀`: the
-halting set is `Σ⁰₁`-definable without parameters but not computable. Hence `RCA₀` does not
-prove `ACA₀`.
+[`RCA₀`](##ReverseMath.RCA₀) ([Simpson2009], §VIII.1; minimality is not proved here). It is not a
+model of [`ACA₀`](##ReverseMath.ACA₀): the halting set is `Σ⁰₁`-definable without parameters but
+not computable. Hence `RCA₀` does not prove `ACA₀`.
+
+## Main definitions
+
+* `Model.REC`: the ω-model of the computable sets.
+* `Model.haltingSet`: the halting set.
 
 ## Main results
 
-* `Model.REC`, `Model.rec_rca₀`: `REC` is a model of `RCA₀`.
-* `Model.haltingSet`: the halting set, r.e. (`Model.definable_haltingSet`) but not computable
-  (`Model.not_computablePred_haltingSet`).
+* `Model.rec_rca₀`: `REC` is a model of `RCA₀`.
+* `Model.definable_haltingSet`, `Model.not_computablePred_haltingSet`: the halting set is r.e.
+  but not computable.
 * `Model.not_aca₀_rec`: `REC` is not a model of `ACA₀`.
-* `not_rca₀_entails_aca`: `¬(RCA₀ ⊨ₛ ACA)`.
+* `not_rca₀_entails_aca`: `¬(RCA₀ ⊨ₛ ACA)`, that is, some model of `RCA₀` fails `ACA`
+  ([`Entails`](##ReverseMath.Entails)).
 
 ## Implementation notes
 
@@ -28,6 +34,16 @@ relation: replacing each atom `t ∈ X` by a first-order `Σ₁` definition of `
 `t ∉ X` by one of its complement, turns it into a first-order `Σ₁` formula
 (`Model.elimSetParams`), whose relation is r.e. by Foundation's `sigma1_re`. A `Δ⁰₁`-definable
 set is therefore r.e. with r.e. complement, hence computable.
+
+## See also
+
+* [`OmegaModel.Separation`](##ReverseMath.OmegaModel.Separation): `REC` is not a model of `WKL₀`.
+* [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal): an ω-model of `WKL₀` that omits
+  the halting set.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -38,7 +54,7 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 namespace Model
 
-/-! ### Eliminating set parameters -/
+/-! ## Eliminating set parameters -/
 
 section ElimSetParams
 
@@ -161,7 +177,7 @@ def recSets : Set (Set ℕ) := {X | ComputablePred (· ∈ X)}
 /-- The ω-model `REC` of the computable sets. -/
 abbrev REC : Model.{0} := omega recSets
 
-/-! ### `Σ⁰₁` formulas over `REC` define r.e. relations -/
+/-! ## `Σ⁰₁` formulas over `REC` define r.e. relations -/
 
 /-- A computable set and its complement have first-order `Σ₁` definitions with parameters. -/
 private lemma exists_sigma1_defs (X : Set ℕ) (hX : ComputablePred (· ∈ X)) :
@@ -201,7 +217,7 @@ instance rec_rca₀ : RCA₀ REC := by
       realize_neg.trans (not_congr (hPψ _).symm)
   exact ComputablePred.computable_iff_re_compl_re'.2 ⟨h₁, h₂⟩
 
-/-! ### The halting set -/
+/-! ## The halting set -/
 
 /-- The halting set: the codes of the partial recursive functions that halt on input `0`. -/
 def haltingSet : Set ℕ :=

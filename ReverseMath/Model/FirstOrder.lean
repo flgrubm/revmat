@@ -9,14 +9,24 @@ public import Foundation.FirstOrder.Arithmetic.HFS
 # The first-order part
 
 Foundation's first-order arithmetic embeds into `L₂` (`FirstOrder.Semiformula.toSecondOrder`).
-The embedding preserves truth and the arithmetical hierarchy. Two consequences:
+The embedding preserves truth and the arithmetical hierarchy. This lets Foundation's library on
+first-order arithmetic (pairing, sequences, exponentiation, …) be used inside models of `RCA₀`.
 
+## Main results
+
+* `Model.realize_toSecondOrder`: the embedding preserves truth.
+* `Model.isArithHier_toSecondOrder`: the embedding preserves the arithmetical hierarchy.
 * `Model.Definable.of_firstOrder`: a predicate that Foundation shows definable in the
   first-order part (for instance with its `definability` tactic, for all the functions of its
-  `𝗜𝚺₁` library: pairing, sequences, exponentiation, …) is definable in the model at the same
-  level. This is how Foundation's coding machinery feeds comprehension and induction.
-* The first-order part of a model of `RCA₀` is a model of `𝗜𝚺₁`, so all of Foundation's
-  `𝗜𝚺₁` library is available in `𝔐.N` (instance `RCA₀.models_ISigma1`).
+  `𝗜𝚺₁` library) is definable in the model at the same level. This is how Foundation's coding
+  machinery feeds comprehension and induction.
+* `RCA₀.models_ISigma1`: the first-order part of a model of `RCA₀` is a model of `𝗜𝚺₁`, so all
+  of Foundation's `𝗜𝚺₁` library is available in `𝔐.N`.
+
+## See also
+
+* [`Model.Definable`](##ReverseMath.Model.Definable): definability with parameters.
+* [`RCA0.Basic`](##ReverseMath.RCA0.Basic): the toolkit for proofs in `RCA₀`.
 -/
 
 @[expose] public section

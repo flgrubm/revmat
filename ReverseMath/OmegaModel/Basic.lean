@@ -6,15 +6,28 @@ public import ReverseMath.Theories.Basic
 # ω-models
 
 An ω-model has the standard natural numbers as its first-order part; it is determined by its
-second-order part `𝓢 ⊆ 𝒫(ℕ)` (Simpson, §VIII.1). In an ω-model induction holds for every
-formula, so being a model of `RCA₀`, `ACA₀`, … is a closure property of `𝓢` alone.
+second-order part `𝓢 ⊆ 𝒫(ℕ)` ([Simpson2009], §VIII.1). In an ω-model induction holds for every
+formula, so being a model of [`RCA₀`](##ReverseMath.RCA₀), [`ACA₀`](##ReverseMath.ACA₀), … is a
+closure property of `𝓢` alone.
 
-## Main definitions and results
+## Main definitions
 
-* `Model.omega 𝓢`: the ω-model with second-order part `𝓢`.
+* `Model.omega`: the ω-model with second-order part `𝓢`.
+* `Model.full`: the ω-model of all subsets of `ℕ`, a model of `Z₂`.
+
+## Main results
+
 * `Model.omega_inductionScheme`: full induction holds in every ω-model.
 * `Model.rca₀_omega_iff`, `Model.aca₀_omega_iff`: the ω-models of `RCA₀` and `ACA₀`.
-* `Model.full`: the ω-model of all subsets of `ℕ`, a model of `Z₂`.
+
+## See also
+
+* [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC`, the computable sets.
+* [`OmegaModel.Arith`](##ReverseMath.OmegaModel.Arith): `ARITH`, the arithmetical sets.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section

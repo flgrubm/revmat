@@ -7,16 +7,37 @@ public import ReverseMath.OmegaModel.Basic
 /-!
 # Arithmetical transfinite recursion
 
-Simpson, §V.2: arithmetical transfinite recursion iterates an arithmetical operator along a
-countable well-ordering. For a formula `θ(n, Z)` with a free set variable `Z`, and an ordering
-`X`, a hierarchy `Y` (Simpson's `H_θ(X, Y)`) has as its column `j`, for `j` in the field of `X`,
-the set `{n | θ(n, Yʲ)}`, where `Yʲ` is the part of `Y` below `j`: the columns `i <_X j`. The
-scheme `ATR` says that the hierarchy exists for every arithmetical `θ` with parameters and every
-well-ordering `X`; `ATR₀` is `ACA₀` with this scheme.
+Arithmetical transfinite recursion iterates an arithmetical operator along a countable
+well-ordering ([Simpson2009], §V.2). This file defines the scheme `ATR` and the system `ATR₀`
+(`ACA₀` plus `ATR`), and proves that hierarchies are unique and that
+[`Π¹₁-CA₀`](##ReverseMath.Pi11CA₀) proves `ATR₀`.
+
+## Main definitions
+
+* `Model.column`, `Model.colsBelow`: the column `Yⱼ` and the part `Yʲ` of `Y` below `j`.
+* `Model.IsHierarchy`: Simpson's `H_θ(X, Y)`; `Model.IsHierarchyBelow`: the same below `j`.
+* `ATR`: the scheme of arithmetical transfinite recursion.
+* `ATR₀`: the system `ATR₀`, as a class on models.
+
+## Main results
+
+* `ACA₀.isHierarchy_unique`: hierarchies are unique ([Simpson2009], §V.2).
+* `ATR₀.exists_isHierarchy`: the hierarchy exists along every well-ordering.
+* `Pi11CA₀.atr`, `Pi11CA₀.toATR₀`: `Π¹₁-CA₀` proves `ATR₀`.
+* `Model.exists_isHierarchy_of_wellFounded`: along a (really) well-founded ordering, hierarchies
+  exist as sets of numbers; [`Model.full`](##ReverseMath.Model.full) is a model of `ATR₀`.
+
+## Implementation notes
+
+For a formula `θ(n, Z)` with a free set variable `Z`, and an ordering `X`, a hierarchy `Y`
+(Simpson's `H_θ(X, Y)`) has as its column `j`, for `j` in the field of `X`, the set
+`{n | θ(n, Yʲ)}`, where `Yʲ` is the part of `Y` below `j`: the columns `i <_X j`. `ATR` says that
+the hierarchy exists for every arithmetical `θ` with parameters and every well-ordering `X`.
 
 Here `θ` is a family `Θ : Set 𝔐.N → 𝔐.N → Prop` that is uniformly arithmetical
-(`Model.UDefinablePred .arith Θ`, `ReverseMath/Model/Uniform.lean`): users write it as a Lean
-`fun Z n ↦ …`, and `rm_definability` proves the side condition.
+([`Model.UDefinablePred`](##ReverseMath.Model.UDefinablePred) with `.arith`, in
+[`Model.Uniform`](##ReverseMath.Model.Uniform)): users write it as a Lean `fun Z n ↦ …`, and
+`rm_definability` proves the side condition.
 
 ```
 example [ATR₀ 𝔐] {X A : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA : A ∈ 𝔐.sets) :
@@ -36,15 +57,14 @@ the hierarchy `W` below `j`", and its part below each `j` is the hierarchy below
 uniqueness. `rm_definability` proves the `Π¹₁` side conditions, with the set quantifier over the
 hierarchies `W` at their head.
 
-## Main definitions and results
+## See also
 
-* `Model.column`, `Model.colsBelow`: the column `Yⱼ` and the part `Yʲ` of `Y` below `j`.
-* `Model.IsHierarchy`: Simpson's `H_θ(X, Y)`; `Model.IsHierarchyBelow`: the same below `j`.
-* `ATR`, `ATR₀`: arithmetical transfinite recursion and the system `ATR₀`.
-* `ACA₀.isHierarchy_unique`: hierarchies are unique (Simpson, §V.2).
-* `Pi11CA₀.atr`, `Pi11CA₀.toATR₀`: `Π¹₁-CA₀` proves `ATR₀`.
-* `Model.exists_isHierarchy_of_wellFounded`: along a (really) well-founded ordering, hierarchies
-  exist as sets of numbers; `Model.full` is a model of `ATR₀`.
+* [`Principles.Ordering`](##ReverseMath.Principles.Ordering): well-orderings, used to state `ATR`.
+* [`Theories.Basic`](##ReverseMath.Theories.Basic): the theories `ACA₀` and `Π¹₁-CA₀`.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -151,7 +171,7 @@ open Model
 
 variable (𝔐 : Model.{u}) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- **Arithmetical transfinite recursion** (Simpson, §V.2): for every arithmetical formula
+/-- **Arithmetical transfinite recursion** ([Simpson2009], §V.2): for every arithmetical formula
 `θ(n, Z)` with parameters and every well-ordering `X` of the model, the hierarchy `H_θ(X, Y)`
 exists. -/
 def ATR : Prop :=
@@ -197,7 +217,7 @@ theorem eq_of_mem_iff_colsBelow {R : 𝔐.N → Prop} (hX : X ∈ 𝔐.sets) (hw
   rw [← pair_unpair p]
   exact key _ _
 
-/-- **Uniqueness of hierarchies** (Simpson, §V.2): in `ACA₀`, two hierarchies along a
+/-- **Uniqueness of hierarchies** ([Simpson2009], §V.2): in `ACA₀`, two hierarchies along a
 well-founded `X` that are sets of the model are equal, whatever `Θ`. -/
 theorem isHierarchy_unique (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
     (hY' : Y' ∈ 𝔐.sets) (h : IsHierarchy Θ X Y) (h' : IsHierarchy Θ X Y') : Y = Y' :=

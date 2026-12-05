@@ -6,21 +6,33 @@ public import ReverseMath.OmegaModel.Computable
 /-!
 # `REC` is not a model of `WKL₀`
 
-The two sets `{e | φₑ(e) = 0}` and `{e | φₑ(e) = 1}` are computably enumerable, disjoint and
-computably inseparable. If a computable `X` separated them, the index `e` of the
-characteristic function of `X` would satisfy `e ∈ X ↔ φₑ(e) = 1 ↔ e ∉ X`. So `Σ⁰₁` separation
-fails in `REC`. Because `WKL₀` proves `Σ⁰₁` separation (`Principles/SigmaSep.lean`), `REC` is not a
-model of `WKL₀`, and `RCA₀` does not prove weak König's lemma.
-
-This route avoids the Kleene tree. Mathlib provides the computability theory (codes,
-`Nat.Partrec.Code.eval`), and Foundation's representation theorem turns computably enumerable
-sets into `Σ₁` definitions.
+`REC`, the computable sets, does not satisfy `Σ⁰₁` separation, hence is not a model of
+[`WKL₀`](##ReverseMath.WKL₀). So [`RCA₀`](##ReverseMath.RCA₀) does not prove weak König's lemma.
 
 ## Main results
 
 * `Model.not_sigma01Sep_rec`: `Σ⁰₁` separation fails in `REC`.
 * `Model.not_wkl₀_rec`: `REC` is not a model of `WKL₀`.
-* `not_rca₀_entails_wkl₀`: `¬(RCA₀ ⊨ₛ WKL₀)`.
+* `not_rca₀_entails_wkl₀`: `¬(RCA₀ ⊨ₛ WKL₀)`, that is, some model of `RCA₀` fails `WKL₀`
+  ([`Entails`](##ReverseMath.Entails)).
+
+## Implementation notes
+
+The two sets `{e | φₑ(e) = 0}` and `{e | φₑ(e) = 1}` are computably enumerable, disjoint and
+computably inseparable. If a computable `X` separated them, the index `e` of the
+characteristic function of `X` would satisfy `e ∈ X ↔ φₑ(e) = 1 ↔ e ∉ X`. So `Σ⁰₁` separation
+fails in `REC`. Because `WKL₀` proves `Σ⁰₁` separation
+([`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep)), `REC` is not a model of `WKL₀`.
+
+This route avoids the Kleene tree. Mathlib provides the computability theory (codes,
+`Nat.Partrec.Code.eval`), and Foundation's representation theorem turns computably enumerable
+sets into `Σ₁` definitions.
+
+## See also
+
+* [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC` and its basic properties.
+* [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal): an ω-model of `WKL₀` that is not
+  a model of `ACA₀`.
 -/
 
 @[expose] public section

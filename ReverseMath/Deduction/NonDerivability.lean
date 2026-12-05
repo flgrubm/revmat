@@ -6,7 +6,7 @@ public import ReverseMath.OmegaModel.Computable
 /-!
 # A concrete non-derivability result
 
-`𝗥𝗖𝗔₀` does not prove `Σ⁰₁` comprehension for the halting set. The sentence
+`𝗥𝗖𝗔₀` does not prove `Σ⁰₁` comprehension for the halting set, while `ACA₀` does. The sentence
 `haltingComprehension` says that there is a set `X` such that `n ∈ X ↔ θ(n)` for every `n`,
 where `θ` is Foundation's `Σ₁` formula defining the halting set (`Model.haltingSet`). The
 countermodel is `Model.REC`, whose sets are the computable sets.
@@ -18,11 +18,17 @@ countermodel is `Model.REC`, whose sets are the computable sets.
 * `Deduction.rca₀_not_proves_haltingComprehension`: `¬(𝗥𝗖𝗔₀ ⊢ haltingComprehension)`.
 * `Deduction.aca₀_proves_haltingComprehension`, `exists_aca₀_axiom_not_provable_rca₀`.
 
-## Remaining gap
+## Implementation notes
 
 Completeness of the second-order calculus for Henkin semantics (the Henkin construction) is not
 formalized. Soundness gives "countermodel implies non-derivability", as here; the converse
-("non-derivable implies a countermodel") would make `⊨ₛ` coincide with provability.
+("non-derivable implies a countermodel") would make `⊨ₛ` ([`Entails`](##ReverseMath.Entails))
+coincide with provability.
+
+## See also
+
+* [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC`, the countermodel.
+* [`Deduction.Calculus`](##ReverseMath.Deduction.Calculus): soundness for `𝗥𝗖𝗔₀`.
 -/
 
 @[expose] public section
@@ -32,6 +38,8 @@ namespace ReverseMath
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 namespace Deduction
+
+/-! ## The halting set comprehension sentence -/
 
 /-- Foundation's `Σ₁` definition of the halting set (`Model.haltingSet`), as a formula of `L₂`
 with one number variable. -/
@@ -73,6 +81,8 @@ lemma models_haltingComprehension_iff (𝓢 : Set (Set ℕ)) :
   · intro h E _ w
     rw [Subsingleton.elim E ![], Subsingleton.elim w ![], eval_compBody]
     exact ⟨_, h, fun z ↦ (eval_haltingFormula 𝓢 ![] z).symm⟩
+
+/-! ## Non-derivability from `𝗥𝗖𝗔₀` -/
 
 /-- `RCA₀` does not prove `Σ⁰₁` comprehension for the halting set: `REC` is a countermodel. -/
 theorem rca₀_not_proves_haltingComprehension : ¬(𝗥𝗖𝗔₀ ⊢ haltingComprehension) := fun h ↦

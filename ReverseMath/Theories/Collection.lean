@@ -5,27 +5,38 @@ public import ReverseMath.Theories.Induction
 /-!
 # Collection and the induction hierarchy
 
-The relations between bounding and induction in the arithmetical hierarchy (Hájek–Pudlák,
-Ch. I.2; Simpson, §II.3): `BΣ⁰ₙ₊₁ ↔ BΠ⁰ₙ` and `BΣ⁰ₙ₊₁ → IΣ⁰ₙ`. Together with
-`ISigma0.bSigma0` (`IΣ⁰ₙ → BΣ⁰ₙ`) this gives the chain
+The relations between bounding and induction in the arithmetical hierarchy
+([HajekPudlak1993], Ch. I.2; [Simpson2009], §II.3): `BΣ⁰ₙ₊₁ ↔ BΠ⁰ₙ` and `BΣ⁰ₙ₊₁ → IΣ⁰ₙ`. Together
+with [`ISigma0.bSigma0`](##ReverseMath.ISigma0.bSigma0) (`IΣ⁰ₙ → BΣ⁰ₙ`) this gives the chain
 `IΣ⁰ₙ₊₁ → BΣ⁰ₙ₊₁ → IΣ⁰ₙ`. That the implications are strict needs nonstandard models and is not
 treated here.
-
-## The classes
-
-The classes are the generalized ones (see `Syntax/Hierarchy.lean`). The key tool is a normal form:
-with `BΠ⁰ₛ`, every generalized `Σ⁰ₛ₊₁` predicate is `∃ m, θ` for a generalized `Π⁰ₛ` predicate
-`θ` (`Model.SigmaNormalForm.of_definable`). The proof is the one of `RCA₀.sigma01_normalForm`, an
-induction on the formula where bounding moves a bounded universal quantifier past the unbounded
-existential one. So over `BΠ⁰ₛ` (equivalently `BΣ⁰ₛ₊₁`) the generalized `Σ⁰ₛ₊₁` formulas are, up
-to equivalence, the strict ones, which is the sense in which the two conventions agree in the
-presence of bounding.
 
 ## Main results
 
 * `Model.SigmaNormalForm.of_definable`: the normal form of `Σ⁰ₛ₊₁` predicates under `BΠ⁰ₛ`.
 * `bSigma0_succ_iff_bPi0`: `BΣ⁰ₙ₊₁ ↔ BΠ⁰ₙ`, over `𝗣𝗔⁻`.
 * `ISigma0.of_bSigma0_succ`: `BΣ⁰ₙ₊₁ → IΣ⁰ₙ`, over `RCA₀`.
+
+## Implementation notes
+
+The classes are the generalized ones (see
+[`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy)). The key tool is a normal form: with `BΠ⁰ₛ`,
+every generalized `Σ⁰ₛ₊₁` predicate is `∃ m, θ` for a generalized `Π⁰ₛ` predicate `θ`
+(`Model.SigmaNormalForm.of_definable`). The proof is the one of
+[`RCA₀.sigma01_normalForm`](##ReverseMath.RCA₀.sigma01_normalForm), an induction on the formula
+where bounding moves a bounded universal quantifier past the unbounded existential one. So
+over `BΠ⁰ₛ` (equivalently `BΣ⁰ₛ₊₁`) the generalized `Σ⁰ₛ₊₁` formulas are, up to equivalence, the
+strict ones, which is the sense in which the two conventions agree in the presence of bounding.
+
+## See also
+
+* [`Theories.Induction`](##ReverseMath.Theories.Induction): the schemes and `IΣ⁰ₙ → BΣ⁰ₙ`.
+* [`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm): the normal form at level `1`.
+
+## References
+
+* [HajekPudlak1993]
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -175,7 +186,7 @@ open Model
 
 variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {n : ℕ}
 
-/-- **`BΣ⁰ₙ₊₁ ↔ BΠ⁰ₙ`**, over `𝗣𝗔⁻` (Hájek–Pudlák, Ch. I.2): a `Σ⁰ₙ₊₁` relation is, by the
+/-- **`BΣ⁰ₙ₊₁ ↔ BΠ⁰ₙ`**, over `𝗣𝗔⁻` ([HajekPudlak1993], Ch. I.2): a `Σ⁰ₙ₊₁` relation is, by the
 normal form, `∃ z, θ` with `θ` a `Π⁰ₙ` relation, and two witnesses are contracted into one. -/
 theorem bSigma0_succ_iff_bPi0 : BSigma0 (n + 1) 𝔐 ↔ BPi0 n 𝔐 := by
   refine ⟨BSigma0.bPi0_pred, fun hB R hR a h ↦ ?_⟩
@@ -226,8 +237,8 @@ private theorem iSigma0_succ_of_iPi0 {s : ℕ} (hI : IPi0 s 𝔐) (hB : BSigma0 
     h₁ (x + 1) hx (succ x (h₂ x (ih ((le_self_add).trans hx)))) ) a le_rfl
   exact h₂ a key
 
-/-- **`BΣ⁰ₙ₊₁ → IΣ⁰ₙ`** over `RCA₀` (Hájek–Pudlák, Ch. I.2; Simpson, §II.3): induction on `n`,
-the case `n = 1` being `Σ⁰₁` induction of `RCA₀`. -/
+/-- **`BΣ⁰ₙ₊₁ → IΣ⁰ₙ`** over `RCA₀` ([HajekPudlak1993], Ch. I.2;
+[Simpson2009], §II.3): induction on `n`, the case `n = 1` being `Σ⁰₁` induction of `RCA₀`. -/
 theorem ISigma0.of_bSigma0_succ [RCA₀ 𝔐] : ∀ n : ℕ, BSigma0 (n + 1) 𝔐 → ISigma0 n 𝔐
   | 0, _ => ISigma0.mono (Nat.zero_le 1) (iSigma0_one 𝔐)
   | 1, _ => iSigma0_one 𝔐

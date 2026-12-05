@@ -8,7 +8,11 @@ public import Foundation.FirstOrder.Arithmetic.Basic.Model
 # Formula classes of second-order arithmetic
 
 Syntactic classes of formulas of the language `L₂` of second-order arithmetic, on top of
-Foundation's `FFL.SecondOrder.Semiformula ℒₒᵣ`:
+Foundation's `FFL.SecondOrder.Semiformula ℒₒᵣ`: the bounded formulas, the levels `Σ⁰ₛ`, `Π⁰ₛ` of
+the arithmetical hierarchy and `Σ¹ₛ`, `Π¹ₛ` of the analytical hierarchy ([Simpson2009], §I.2).
+These classes restrict the comprehension and induction schemes of the subsystems.
+
+## Main definitions
 
 * `IsBounded`: the bounded (`Σ⁰₀ = Π⁰₀ = Δ⁰₀`) formulas: no set quantifiers, every number
   quantifier bounded, `∀ x < t` or `∃ x < t`, by a term `t` not mentioning `x`.
@@ -16,21 +20,31 @@ Foundation's `FFL.SecondOrder.Semiformula ℒₒᵣ`:
 * `IsArith`: the arithmetical formulas (no set quantifiers): Foundation's
   `IsSecondOrderQuantifierFree`.
 * `IsAnalHier Γ s`: the `s`-th level `Σ¹ₛ` / `Π¹ₛ` of the analytical hierarchy.
+* `ltFormula t u`: the atomic formula `t < u`.
 
-## Conventions
+## Main results
 
-The arithmetical hierarchy follows Foundation's `FirstOrder.Bounding.Hierarchy` (and
-Hájek–Pudlák, *Metamathematics of First-Order Arithmetic*): bounded quantifiers may occur
-anywhere, so, for example, `∀ x < t, ∃ y, φ` with `φ` bounded is `Σ⁰₁`. Simpson's strict classes
-(a block of unbounded quantifiers in front of a bounded matrix) are a subclass. Unlike Simpson,
-quantifier blocks of the same kind are allowed (`∃ x ∃ y φ` is `Σ⁰₁`). The arithmetical formulas
-(`IsArith`) are the same in both conventions.
+* `IsBounded.neg`, `IsArithHier.neg`, `IsAnalHier.neg`: negation swaps `Σ` and `Π`.
+* `IsArithHier.mono`, `IsArithHier.succ`: lower levels are included in higher ones.
+* `IsArithHier.isArith`, `IsBounded.isArith`: every level is arithmetical.
+* `IsArith.exists_isArithHier`: every arithmetical formula is in some level.
+
+## Implementation notes
+
+The arithmetical hierarchy follows Foundation's `FirstOrder.Bounding.Hierarchy` and
+[HajekPudlak1993]: bounded quantifiers may occur anywhere, so, for example, `∀ x < t, ∃ y, φ`
+with `φ` bounded is `Σ⁰₁`. The strict classes of [Simpson2009] (a block of unbounded quantifiers
+in front of a bounded matrix) are a subclass. Unlike [Simpson2009], quantifier blocks of the same
+kind are allowed (`∃ x ∃ y φ` is `Σ⁰₁`). The arithmetical formulas (`IsArith`) are the same in
+both conventions.
 
 At level `1` the difference is harmless. In a model of `RCA₀`, every predicate defined by a
-generalized `Σ⁰₁` formula with parameters is defined by a strict one (`RCA₀.sigma01_normalForm`),
-and Simpson's `RCA₀`, with strict classes throughout, has the same models as the library's
-(`rca₀_iff_strictRCA₀`); both are in `RCA0/NormalForm.lean`. Since `WKL₀` adds a single axiom to
-`RCA₀`, it too has the same models in both conventions.
+generalized `Σ⁰₁` formula with parameters is defined by a strict one
+([`RCA₀.sigma01_normalForm`](##ReverseMath.RCA₀.sigma01_normalForm)), and Simpson's `RCA₀`, with
+strict classes throughout, has the same models as the library's
+([`rca₀_iff_strictRCA₀`](##ReverseMath.rca₀_iff_strictRCA₀)); both are in
+[`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm). Since `WKL₀` adds a single axiom to `RCA₀`, it
+too has the same models in both conventions.
 
 At level `s ≥ 2` the classes differ: moving a bounded quantifier in front of an unbounded block
 needs `BΣ⁰ₛ`, which `RCA₀` does not prove, so over `RCA₀` the generalized `Σ⁰₂` is larger than
@@ -40,7 +54,18 @@ version of it; no definition in the library is of this kind.
 
 The analytical classes are strict: a block of set quantifiers in front of an arithmetical
 matrix. Lower levels are included in higher ones (`lift`), as by dummy quantifiers (which needs
-a set to exist; see `Model`).
+a set to exist; see [`Model`](##ReverseMath.Model)).
+
+## See also
+
+* [`Model.Definable`](##ReverseMath.Model.Definable): predicates defined by formulas of these
+  classes.
+* [`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm): strict versus generalized `Σ⁰₁`.
+
+## References
+
+* [Simpson2009]
+* [HajekPudlak1993]
 -/
 
 @[expose] public section
@@ -50,6 +75,8 @@ namespace ReverseMath
 open FFL FFL.FirstOrder FFL.SecondOrder
 
 variable {Ξ ξ : Type*} {N : ℕ}
+
+/-! ## Definitions -/
 
 /-- The atomic formula `t < u` of `L₂`. -/
 abbrev ltFormula {n : ℕ} (t u : Semiterm ℒₒᵣ ξ n) : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n :=
@@ -158,6 +185,8 @@ inductive IsAnalHier : Polarity → ℕ → {N n : ℕ} → SecondOrder.Semiform
   /-- A `Γ¹ₛ` formula is `Γ'¹ₛ₊₁`, for either polarity `Γ'`. -/
   | lift (Γ Γ' : Polarity) {s N n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} :
     IsAnalHier Γ s φ → IsAnalHier Γ' (s + 1) φ
+
+/-! ## Negation, inclusions and normal forms -/
 
 section Neg
 

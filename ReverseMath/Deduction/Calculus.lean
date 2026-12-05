@@ -6,22 +6,36 @@ public import Foundation.SecondOrder.Arithmetic.ACA0
 /-!
 # Soundness for the deep axiom systems
 
-Corollaries of the soundness theorem (`ReverseMath/Deduction/Soundness.lean`) and of
-faithfulness (`ReverseMath/Deduction/Faithful.lean`).
+The deep axiom systems ([`Deduction.Axioms`](##ReverseMath.Deduction.Axioms)) with a proof
+calculus whose comprehension is limited to bounded formulas, and soundness corollaries: what
+`𝗥𝗖𝗔₀` and `ACA₀` prove holds in every model of `RCA₀`, respectively `ACA₀`. They follow from the
+soundness theorem ([`Deduction.Soundness`](##ReverseMath.Deduction.Soundness)) and from
+faithfulness ([`Deduction.Faithful`](##ReverseMath.Deduction.Faithful)).
 
-## Main results
+## Main definitions
 
 * `Deduction.rca₀Calculus` (notation `𝗥𝗖𝗔₀`), `Deduction.aca₀Calculus`: the deep axioms with a
   logic whose comprehension is limited to bounded formulas.
-* `Deduction.rca₀_sound`: `𝗥𝗖𝗔₀ ⊢ σ → ∀ 𝔐, RCA₀ 𝔐 → 𝔐.Models σ`; likewise `aca₀_sound`.
+
+## Main results
+
+* `Deduction.rca₀_sound`: `𝗥𝗖𝗔₀ ⊢ σ → ∀ 𝔐, RCA₀ 𝔐 → 𝔐.Models σ`; likewise
+  `Deduction.aca₀_sound`.
 * `Deduction.aca₀_iff_z₂`: `ACA₀ 𝔐 ↔ 𝔐.toStruc ⊧* 𝗭₂ ∧ 𝔐.ComprehensionScheme .arith`, so that
   Foundation's `𝗔𝗖𝗔₀` has the models of `ACA₀`, and `Deduction.aca₀_foundation_sound`.
 * `Deduction.provable_of_mem`: axioms are provable.
+
+## Implementation notes
 
 The calculus must not have comprehension for more than the models have: Foundation's
 `Theory.Proof` (comprehension for all formulas, in the logic) is only sound for models of full
 second-order arithmetic. Bounded comprehension holds in every model of `RCA₀` and is enough
 to instantiate set quantifiers by sets (`x ∈ X` is bounded).
+
+## See also
+
+* [`Deduction.NonDerivability`](##ReverseMath.Deduction.NonDerivability): a sentence that
+  `𝗥𝗖𝗔₀` does not prove.
 -/
 
 @[expose] public section
@@ -31,6 +45,8 @@ namespace ReverseMath
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 namespace Deduction
+
+/-! ## The calculi -/
 
 /-- `RCA₀` as a theory with restricted comprehension: the deep axioms `rca₀`, and a logic whose
 comprehension is limited to bounded formulas (with parameters). -/
@@ -47,6 +63,8 @@ def aca₀Calculus : TheoryRestrictedComprehension ℒₒᵣ where
   comprehension ψ := (𝚺⁰ 0).Mem ψ
 
 end Deduction
+
+/-! ## Induction and bounded comprehension in models -/
 
 namespace Model
 
@@ -90,6 +108,8 @@ lemma comprehension_bounded : 𝔐.ComprehensionScheme (𝚺⁰ 0) :=
 end RCA₀
 
 namespace Deduction
+
+/-! ## Soundness -/
 
 /-- Soundness of the calculus with the deep axioms of `RCA₀`: what it proves holds in every
 model of `RCA₀`. -/

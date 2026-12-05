@@ -12,7 +12,15 @@ public import ReverseMath.Model.Definable
 `DeltaDefinable`, `Model.DefinableFn`, `Model.TermFn`) by one pass over `φ`, dispatching on the
 head symbol of each subformula, in the manner of Mathlib's `fun_prop`. Each step applies one
 closure lemma whose arguments are read off the formula, so the cost is linear in the size of the
-formula and does not depend on the hypotheses in context, which are only indexed once.
+formula and does not depend on the hypotheses in context, which are only indexed once. The side
+conditions of comprehension and induction ([Simpson2009], §I.2) are proved this way.
+
+## Main definitions
+
+* `rm_definability`: the tactic. `rm_definability?` also prints the proof term it found.
+* `proveDefinability`: the procedure behind the tactic, on goal expressions.
+
+## How it works
 
 * Connectives `∧ ∨ ¬ → ↔` and the formula classes: the class of a subformula is determined by
   its position (`¬` and the left of `→` flip `Σ` and `Π`; `↔` needs both).
@@ -22,7 +30,7 @@ formula and does not depend on the hypotheses in context, which are only indexed
   connectives and quantifiers are arithmetical.
 * A subformula not mentioning the variables is a parameter (`Definable.const`).
 * Atomic formulas and function terms: the lemmas tagged `@[rm_definability]` for the head symbol
-  (`ReverseMath/Meta/Rules.lean`), tried in order.
+  ([`Meta.Rules`](##ReverseMath.Meta.Rules)), tried in order.
 * Hypotheses: `X ∈ 𝔐.sets`, `f ∈ 𝔐.funs`, and definability hypotheses, possibly quantified
   (`∀ n, 𝔐.DefinablePred c (P n)`): an atomic formula `θ t₁ … tₘ` is matched against a hypothesis
   `𝔐.Definable c' fun w ↦ θ (w i₁) … (w iₘ)`, so terms and definable functions can be substituted
@@ -31,19 +39,30 @@ formula and does not depend on the hypotheses in context, which are only indexed
   are used in the same way.
 * Otherwise an atomic formula or term whose head is a definition is unfolded, a few times at most
   (e.g. `≤` in models without `𝗣𝗔⁻`, where it means `x = y ∨ x < y`).
-* Families (`ReverseMath/Model/Uniform.lean`): a goal `𝔐.UDefinable c fun X v ↦ φ X v` is proved
-  by the same pass with the lemmas of the same names about `UDefinable`. A subformula not
-  mentioning the set variable `X` is proved definable as above and lifted; the new atom is
-  `t ∈ X`. A hypothesis `𝔐.UDefinable c fun Y w ↦ Θ Y (w 0)` about a family is used for atomic
-  formulas `Θ S t`: by substitution of `t` when `S` is the set variable, otherwise, in the
-  arithmetical class, by substitution of the family of sets `S` (`comp_family`), whose membership
-  is proved arithmetical in turn.
+* Families ([`Model.Uniform`](##ReverseMath.Model.Uniform)): a goal
+  `𝔐.UDefinable c fun X v ↦ φ X v` is proved by the same pass with the lemmas of the same names
+  about `UDefinable`. A subformula not mentioning the set variable `X` is proved definable as
+  above and lifted; the new atom is `t ∈ X`. A hypothesis `𝔐.UDefinable c fun Y w ↦ Θ Y (w 0)`
+  about a family is used for atomic formulas `Θ S t`: by substitution of `t` when `S` is the set
+  variable, otherwise, in the arithmetical class, by substitution of the family of sets `S`
+  (`comp_family`), whose membership is proved arithmetical in turn.
 * Set quantifiers: `∀ Y ∈ 𝔐.sets, φ Y v` at the head of a `Π¹ₛ` goal (`∃` in `Σ¹ₛ`), with `φ`
   uniformly arithmetical.
 
 There is no search: the only alternatives are the rules for one head symbol and the hypotheses
 about one head symbol, and these fail early (a term premise fails syntactically). When it fails,
 the error names the atomic formula or term it could not handle and what was tried.
+
+## See also
+
+* [`Model.Definable`](##ReverseMath.Model.Definable): the closure lemmas for predicates.
+* [`Model.DefinableFn`](##ReverseMath.Model.DefinableFn): the closure lemmas and rules for
+  functions.
+* [`Meta.Rules`](##ReverseMath.Meta.Rules): the `@[rm_definability]` attribute.
+
+## References
+
+* [Simpson2009]
 -/
 
 public meta section
@@ -161,7 +180,8 @@ private def lamHead? (P : Expr) : Option Name :=
 
 private def definableFnName : Name := `ReverseMath.Model.DefinableFn
 
-/-- Uniform definability (`ReverseMath/Model/Uniform.lean`, which this file does not import). -/
+/-- Uniform definability ([`Model.Uniform`](##ReverseMath.Model.Uniform), which this file does not
+import). -/
 private def udefinableName : Name := `ReverseMath.Model.UDefinable
 
 /-- The head of the body of a family `fun X v ↦ …`, under all its binders. -/
@@ -251,7 +271,7 @@ private def mkGoal (c k P : Expr) : M Expr := do
   mkDefinableFor (← read).setVar.isSome c k P
 
 /-- The closure lemma `base` about `Model.Definable`, or about `Model.UDefinable` if `uni`
-(`ReverseMath/Model/Uniform.lean` gives the lemmas the same names and arguments). -/
+([`Model.Uniform`](##ReverseMath.Model.Uniform) gives the lemmas the same names and arguments). -/
 private def lemNameFor (uni : Bool) (base : String) : Name :=
   (if uni then udefinableName else ``Model.Definable) ++ .mkSimple base
 

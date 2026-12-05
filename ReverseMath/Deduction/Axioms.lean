@@ -5,18 +5,11 @@ public import ReverseMath.Deduction.Soundness
 /-!
 # Axiom systems of second-order arithmetic as sets of sentences
 
-The library states `RCA₀`, `ACA₀`, … semantically, for models with parameters
-(`ReverseMath/Theories/Basic.lean`). Here they are *deep*: sets of sentences of
-`L₂` (Foundation's `SecondOrder.Sentence ℒₒᵣ`), the universal closures of the instances of the
-schemes, so that they can be used with Foundation's proof calculus. Faithfulness (the models are
-the same) is in `ReverseMath/Deduction/Faithful.lean`.
-
-## Parameters
-
-Library formulas carry set and number parameters (free variables ranging over the model).
-A sentence has none, so an instance of a scheme is a formula `φ` with `M` bound set variables
-and `K` bound number variables (de Bruijn indices; the variable of the scheme is the number
-variable `#0`), and the axiom is its closure `closure M K (body φ)`: `∀² … ∀² ∀¹ … ∀¹ body`.
+`RCA₀`, `ACA₀`, … as sets of sentences of the language `L₂` of second-order arithmetic, the way
+textbooks present them, so that they can be used with Foundation's proof calculus. The library
+states them semantically elsewhere ([`Theories.Basic`](##ReverseMath.Theories.Basic)), for models
+with parameters. This file gives the *deep* version: the universal closures of the instances of
+the schemes, as sentences of Foundation's `SecondOrder.Sentence ℒₒᵣ`.
 
 ## Main definitions
 
@@ -25,12 +18,26 @@ variable `#0`), and the axiom is its closure `closure M K (body φ)`: `∀² …
   comprehension axiom `∃ X ∀ z (z ∈ X ↔ φ(z))` and of `Δ` comprehension.
 * `inductionAxioms c`, `comprehensionAxioms c`, `deltaComprehensionAxioms s`: the closed
   instances for the formulas of a class.
-* `rca₀`: `𝗣𝗔⁻`, closures of `Σ⁰₁` induction and of `Δ⁰₁` comprehension; `aca₀`: `rca₀` and the
-  closures of arithmetical comprehension.
+* `rca₀`: `𝗣𝗔⁻`, closures of `Σ⁰₁` induction and of `Δ⁰₁` comprehension.
+* `aca₀`: `rca₀` and the closures of arithmetical comprehension.
+
+## Implementation notes
+
+Library formulas carry set and number parameters (free variables ranging over the model).
+A sentence has none, so an instance of a scheme is a formula `φ` with `M` bound set variables
+and `K` bound number variables (de Bruijn indices; the variable of the scheme is the number
+variable `#0`), and the axiom is its closure `closure M K (body φ)`: `∀² … ∀² ∀¹ … ∀¹ body`.
 
 Foundation's `𝗔𝗖𝗔₀` (`TheoryRestrictedComprehension.ArithmeticalComprehensionAxiom`) does not
 have this form: its theory is `𝗭₂`, the set induction axiom and `𝗣𝗔⁻`, and arithmetical
-comprehension is in the logic. It is related to `ACA₀` in `ReverseMath/Deduction/Calculus.lean`.
+comprehension is in the logic. It is related to `ACA₀` in
+[`Deduction.Calculus`](##ReverseMath.Deduction.Calculus).
+
+## See also
+
+* [`Deduction.Faithful`](##ReverseMath.Deduction.Faithful): the deep systems have the same models
+  as the semantic ones.
+* [`Deduction.Calculus`](##ReverseMath.Deduction.Calculus): the proof calculus for these axioms.
 -/
 
 @[expose] public section
@@ -43,7 +50,7 @@ namespace Deduction
 
 variable {Ξ ξ : Type*} {N n : ℕ}
 
-/-! ### Universal closure -/
+/-! ## Universal closure -/
 
 /-- Universal closure over the `K` bound number variables of a formula. -/
 def allNum : (K : ℕ) → SecondOrder.Semiformula ℒₒᵣ Ξ ξ N K → SecondOrder.Semiformula ℒₒᵣ Ξ ξ N 0
@@ -98,7 +105,7 @@ lemma eval_allSet {K : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ K n) (
       · simpa using hX
       · simpa using hE' _
 
-/-! ### Scheme bodies -/
+/-! ## Scheme bodies -/
 
 /-- The term `0`. -/
 abbrev zeroTerm : Semiterm ℒₒᵣ ξ n := Semiterm.Operator.Zero.zero.operator ![]
@@ -186,7 +193,7 @@ lemma eval_deltaBody {K : ℕ} (φ₁ φ₂ : SecondOrder.Semiformula ℒₒᵣ 
 
 end Deduction
 
-/-! ### The axiom sets -/
+/-! ## The axiom sets -/
 
 namespace Deduction
 

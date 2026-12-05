@@ -7,8 +7,20 @@ public import ReverseMath.RCA0.NormalForm
 # `Σ⁰₁` separation
 
 `Σ⁰₁` separation: for disjoint `Σ⁰₁` predicates `P` and `Q`, some set contains every `n` with
-`P n` and no `n` with `Q n`. Simpson's Lemma IV.4.4 shows that over `RCA₀` it is equivalent to
-weak König's lemma.
+`P n` and no `n` with `Q n`. Over [`RCA₀`](##ReverseMath.RCA₀) it is equivalent to weak König's
+lemma ([Simpson2009], Lemma IV.4.4).
+
+## Main definitions
+
+* `Sigma01Sep`: `Σ⁰₁` separation holds in the model.
+
+## Main results
+
+* `WKL₀.sigma01Sep`: [`WKL₀`](##ReverseMath.WKL₀) proves `Σ⁰₁` separation.
+* `RCA₀.wkl_of_sigma01Sep`: `Σ⁰₁` separation implies [`WKL`](##ReverseMath.WKL) over `RCA₀`.
+* `RCA₀.wkl_iff_sigma01Sep`: over `RCA₀`, `WKL ↔ Sigma01Sep` ([Simpson2009], Lemma IV.4.4).
+
+## Implementation notes
 
 * `WKL → Σ⁰₁-Sep`. Write `P n ↔ ∃ m, θ n m` and `Q n ↔ ∃ m, θ' n m` with `θ`, `θ'` bounded (the
   normal form). The binary sequences `σ` with `σ n = 1` whenever `θ n m`, and `σ n = 0` whenever
@@ -18,10 +30,15 @@ weak König's lemma.
   the reverse. These are disjoint `Σ⁰₁` sets. Separate them by `X`, and follow `0` at nodes in
   `X` and `1` elsewhere. This path never steps onto a dying node.
 
-## Main definitions and results
+## See also
 
-* `Sigma01Sep 𝔐`: `Σ⁰₁` separation holds in `𝔐`.
-* `WKL₀.sigma01Sep`, `RCA₀.wkl_of_sigma01Sep`, `RCA₀.wkl_iff_sigma01Sep`.
+* [`Principles.WKL`](##ReverseMath.Principles.WKL): weak König's lemma and `WKL₀`.
+* [`OmegaModel.Separation`](##ReverseMath.OmegaModel.Separation): `Σ⁰₁` separation fails in the
+  computable sets.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -239,7 +256,7 @@ theorem RCA₀.wkl_of_sigma01Sep [RCA₀ 𝔐] (h : Sigma01Sep 𝔐) : WKL 𝔐 
   · rw [(hseq n).2.2 i hi]
     by_cases hiX : f i ∈ X <;> simp [hiX]
 
-/-- **Simpson, Lemma IV.4.4**: over `RCA₀`, weak König's lemma is equivalent to `Σ⁰₁`
+/-- **[Simpson2009], Lemma IV.4.4**: over `RCA₀`, weak König's lemma is equivalent to `Σ⁰₁`
 separation. -/
 theorem RCA₀.wkl_iff_sigma01Sep [RCA₀ 𝔐] : WKL 𝔐 ↔ Sigma01Sep 𝔐 :=
   ⟨fun h ↦ haveI := (wkl₀_iff_of_rca₀ 𝔐).2 h; WKL₀.sigma01Sep, wkl_of_sigma01Sep⟩

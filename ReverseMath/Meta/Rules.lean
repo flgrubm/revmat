@@ -6,10 +6,12 @@ public meta import Lean.Meta.Basic
 /-!
 # Rules of `rm_definability`
 
-`rm_definability` (`ReverseMath/Meta/Definability.lean`) decomposes a definability goal along the
-predicate itself: connectives, number quantifiers, formula classes and hypotheses are built into
-it. Atomic formulas and function terms are left to lemmas tagged `@[rm_definability]`, indexed by
-the head symbol of the formula or term they are about, in the manner of Mathlib's `fun_prop`:
+The attribute `@[rm_definability]` marks the lemmas that the tactic
+[`rm_definability`](##ReverseMath.Meta.Definability) uses for atomic formulas and function terms.
+The tactic decomposes a definability goal along the predicate itself: connectives, number
+quantifiers, formula classes and hypotheses are built into it. Atomic formulas and function terms
+are left to the tagged lemmas, indexed by the head symbol of the formula or term they are about,
+in the manner of Mathlib's `fun_prop`:
 
 ```
 @[rm_definability] lemma Definable.seq (hc : c.ContainsDelta01) (hf : DefinableFn f) :
@@ -21,6 +23,17 @@ the head symbol of the formula or term they are about, in the manner of Mathlib'
 The tactic tries the rules for a head symbol in the order in which they were declared, and
 proves their hypotheses recursively. Lean requires the attribute to be declared in a module of
 its own, before the modules that use it.
+
+## Main definitions
+
+* `Rule`, `RuleKind`: a tagged lemma, and whether it is about an atomic formula or a function term.
+* `Rules`, `rulesExt`: the rules known, by head symbol.
+* `ruleOf`: reads off the kind and head symbol of a rule from its conclusion.
+
+## See also
+
+* [`Meta.Definability`](##ReverseMath.Meta.Definability): the tactic.
+* [`Model.DefinableFn`](##ReverseMath.Model.DefinableFn): the main source of rules.
 -/
 
 public meta section

@@ -7,19 +7,19 @@ public import Foundation.SecondOrder.LK.RestrictedComprehension
 /-!
 # Soundness of second-order LK with restricted comprehension
 
-Foundation's second-order sequent calculus (`FFL.SecondOrder.LK`) has *comprehension in the
-logic*: the rule `exs₂` instantiates a set quantifier by an arbitrary formula
-`ψ`, and `LK.Derivation.RestrictedComprehension C` restricts this to the formulas `ψ` with
-`C ψ`. A Henkin structure need not satisfy comprehension, so the unrestricted calculus is not
-sound for Henkin semantics; the restricted one is, for structures satisfying comprehension for
-`C` (`HenkinComprehension`). This is why a theory such as `RCA₀` is formalized with
-`TheoryRestrictedComprehension` and a weak `C` (bounded formulas), keeping its comprehension
-axioms as *axioms* (see `ReverseMath/Deduction/Axioms.lean`).
+Foundation's second-order sequent calculus is sound for Henkin semantics, the semantics of
+reverse mathematics, once its comprehension is restricted to a class of formulas that the
+structure satisfies. This is why `RCA₀` is formalized as a theory with a weak (bounded) logical
+comprehension and its comprehension schemes as axioms
+([`Deduction.Axioms`](##ReverseMath.Deduction.Axioms)).
 
-## Main results
+## Main definitions
 
 * `HenkinComprehension 𝓈 C`: the structure `𝓈` is closed under the sets defined by the formulas
   of `C`, with parameters.
+
+## Main results
+
 * `sound_aux`: a derivation with restricted comprehension is sound, under every valuation of the
   free variables (sets in `𝓈.sets`).
 * `sound_proof`: provability from a `TheoryRestrictedComprehension` implies truth in every
@@ -28,7 +28,22 @@ axioms as *axioms* (see `ReverseMath/Deduction/Axioms.lean`).
   `HenkinComprehension 𝔐.toStruc c.Mem` for every formula class `c` without set quantifiers
   (that is, all but the `𝚺¹`/`𝚷¹` classes).
 
+## Implementation notes
+
+Foundation's calculus (`FFL.SecondOrder.LK`) has *comprehension in the logic*: the rule `exs₂`
+instantiates a set quantifier by an arbitrary formula `ψ`, and
+`LK.Derivation.RestrictedComprehension C` restricts this to the formulas `ψ` with `C ψ`. A Henkin
+structure need not satisfy comprehension, so the unrestricted calculus is not sound for Henkin
+semantics; the restricted one is, for structures satisfying comprehension for `C`
+(`HenkinComprehension`).
+
 The structure needs a set because `∃² ⊤` is derivable.
+
+## See also
+
+* [`Deduction.Substitution`](##ReverseMath.Deduction.Substitution): the substitution lemma used
+  in the proof.
+* [`Deduction.Calculus`](##ReverseMath.Deduction.Calculus): the soundness corollaries for `𝗥𝗖𝗔₀`.
 -/
 
 @[expose] public section
@@ -39,12 +54,16 @@ open FFL FFL.FirstOrder FFL.SecondOrder
 
 variable {L : Language}
 
+/-! ## Henkin comprehension -/
+
 /-- The Henkin structure `𝓈` satisfies comprehension for the formulas of `C`, with all
 parameters (free set variables interpreted in `𝓈.sets`, free number variables arbitrarily). -/
 def HenkinComprehension (𝓈 : SecondOrder.Tarski.Struc L)
     (C : Semiproposition L 0 1 → Prop) : Prop :=
   ∀ ψ, C ψ → ∀ (F : ℕ → Set 𝓈.Dom) (f : ℕ → 𝓈.Dom), (∀ i, F i ∈ 𝓈.sets) →
     {x | ψ.Eval 𝓈.sets F f ![] ![x]} ∈ 𝓈.sets
+
+/-! ## Evaluation under shifts of variables -/
 
 section eval
 
@@ -95,6 +114,8 @@ lemma eval_free₁ (γ : SecondOrder.Semiformula L ℕ ℕ (N + 1) n) (F : ℕ �
   · funext Y; cases Y using Fin.lastCases <;> ext x <;> simp
 
 end eval
+
+/-! ## Soundness of derivations and proofs -/
 
 section sound
 
@@ -226,6 +247,8 @@ theorem sound_proof {T : TheoryRestrictedComprehension L} {σ : SecondOrder.Sent
     exact absurd ((eval_emb a _ _).2 hmem) (by simpa using hφe)
 
 end sound
+
+/-! ## Library models satisfy Henkin comprehension -/
 
 namespace Model
 

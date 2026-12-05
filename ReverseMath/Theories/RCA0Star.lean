@@ -7,24 +7,11 @@ public import ReverseMath.Meta.Definability
 /-!
 # `RCA₀*`
 
-Simpson's `RCA₀*` (*Subsystems of Second Order Arithmetic*, §X.4): the basic axioms, bounded
-(`Σ⁰₀`) induction, totality of exponentiation, and `Δ⁰₁` comprehension. It is `RCA₀` with `Σ⁰₁`
-induction replaced by `Σ⁰₀` induction and exponentiation; the second-order counterpart of
-Foundation's `𝗜𝚺₀ + exp`. Models of `RCA₀*` are the setting of the "finitistic" reverse
-mathematics of Simpson–Smith (`WKL₀*` and the like).
-
-## Exponentiation
-
-Totality of exponentiation is stated with Foundation's `Exponential x y`, the formula
-`y = 2ˣ` of `ℒₒᵣ` from its bounded-arithmetic library (`Foundation/FirstOrder/Arithmetic/
-Exponential/Exp.lean`). It is `Σ⁰₀` (a bounded formula of Gödel-β type: `y = 2ˣ` iff there are
-sequences `X, Y ≤ y⁴` coded in `y⁴` that witness the doubling), and over `𝗜𝚺₀` it has the
-properties of the graph of `2ˣ` (functionality, `Exponential x y → Exponential (x + 1) (2y)`, …).
-So the axiom `∀ x ∃ y, Exponential x y` says exactly what Simpson's `∀ x ∃ y (y = 2ˣ)` says,
-without a choice of coding, and the whole of Foundation's library on `Exponential` applies in a
-model of `RCA₀*` through the instance `RCA₀Star.Base.models_ISigma0`. The function `Exp.exp` of
-Foundation is available only over `𝗜𝚺₁` (its totality is proved there) and so is not used in the
-definition.
+The system `RCA₀*` ([Simpson2009], §X.4): the basic axioms, bounded (`Σ⁰₀`) induction, totality of
+exponentiation, and `Δ⁰₁` comprehension. It is `RCA₀` with `Σ⁰₁` induction replaced by `Σ⁰₀`
+induction and exponentiation; the second-order counterpart of Foundation's `𝗜𝚺₀ + exp`. Models
+of `RCA₀*` are the setting of the "finitistic" reverse mathematics of [SimpsonSmith1986]
+(`WKL₀*` and the like).
 
 ## Main results
 
@@ -36,7 +23,31 @@ definition.
 * `RCA₀Star.setOf_mem`, `exists_set`, and the closure of `𝔐.sets` under Boolean operations:
   the `Δ⁰₁` comprehension toolkit.
 
+## Implementation notes
+
+Totality of exponentiation is stated with Foundation's `Exponential x y`, the formula
+`y = 2ˣ` of `ℒₒᵣ` from its bounded-arithmetic library
+([`Exponential.Exp`](##Foundation.FirstOrder.Arithmetic.Exponential.Exp)). It is `Σ⁰₀` (a bounded
+formula of Gödel-β type: `y = 2ˣ` iff there are
+sequences `X, Y ≤ y⁴` coded in `y⁴` that witness the doubling), and over `𝗜𝚺₀` it has the
+properties of the graph of `2ˣ` (functionality, `Exponential x y → Exponential (x + 1) (2y)`, …).
+So the axiom `∀ x ∃ y, Exponential x y` says exactly what `∀ x ∃ y (y = 2ˣ)` says in
+[Simpson2009], without a choice of coding, and the whole of Foundation's library on `Exponential`
+applies in a model of `RCA₀*` through the instance `RCA₀Star.Base.models_ISigma0`. The function
+`Exp.exp` of Foundation is available only over `𝗜𝚺₁` (its totality is proved there) and so is not
+used in the definition.
+
 That `RCA₀*` does not prove `IΣ⁰₁` or `BΣ⁰₁` needs nonstandard models and is not shown here.
+
+## See also
+
+* [`Theories.Basic`](##ReverseMath.Theories.Basic): `RCA₀` and the other subsystems.
+* [`RCA0.Basic`](##ReverseMath.RCA0.Basic): the corresponding toolkit for `RCA₀`.
+
+## References
+
+* [Simpson2009]
+* [SimpsonSmith1986]
 -/
 
 @[expose] public section
@@ -46,6 +57,8 @@ universe u
 namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
+
+/-! ### The system -/
 
 /-- The part of `RCA₀*` needed to state totality of exponentiation: the basic axioms and `Σ⁰₀`
 induction. Foundation's `Exponential` is defined over `𝗜𝚺₀`, which this class provides
@@ -77,7 +90,7 @@ instance RCA₀Star.Base.models_ISigma0 (𝔐 : Model.{u}) [RCA₀Star.Base 𝔐
   rw [Model.realize_toSecondOrder, Semiformula.eval_rewriteMap, Matrix.fun_eq_vec_one v]
   rfl
 
-/-- `𝔐` is a model of `RCA₀*` (Simpson, §X.4): basic axioms, `Σ⁰₀` induction, totality of
+/-- `𝔐` is a model of `RCA₀*` ([Simpson2009], §X.4): basic axioms, `Σ⁰₀` induction, totality of
 exponentiation (`Exponential x y` is Foundation's bounded formula for `y = 2ˣ`), and `Δ⁰₁`
 comprehension. -/
 class RCA₀Star (𝔐 : Model.{u}) : Prop extends RCA₀Star.Base 𝔐 where
@@ -119,7 +132,8 @@ theorem induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x
     (hP : 𝔐.DefinablePred (𝚺⁰ 0) P := by rm_definability) : P x :=
   RCA₀Star.Base.sigma00_induction P hP zero succ x
 
-/-- Bounded induction is `IΣ⁰₀`, a principle in the sense of `Theories/Induction.lean`. -/
+/-- Bounded induction is `IΣ⁰₀`, a principle in the sense of
+[`Theories.Induction`](##ReverseMath.Theories.Induction). -/
 theorem iSigma0_zero : ISigma0 0 𝔐 := RCA₀Star.Base.sigma00_induction
 
 /-- Strong (course-of-values) bounded induction. -/

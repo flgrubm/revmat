@@ -7,7 +7,8 @@ public import Foundation.FirstOrder.Arithmetic.Definability.Absoluteness
 /-!
 # `RCA₀` does not prove the consistency of `𝗜𝚺₁`
 
-Gödel's second incompleteness theorem gives a countermodel that is not an ω-model.
+Gödel's second incompleteness theorem gives a model of [`RCA₀`](##ReverseMath.RCA₀) in which the
+consistency of `𝗜𝚺₁` fails. The model is not an ω-model.
 
 ## Main results
 
@@ -16,7 +17,8 @@ Gödel's second incompleteness theorem gives a countermodel that is not an ω-mo
   for arithmetic).
 * `exists_nonstandard_of_not_models`: a first-order model of `𝗣𝗔⁻` that fails a sentence true in
   `ℕ` has a nonstandard element.
-* `not_rca₀_entails_con_isigma1`: `¬(RCA₀ ⊨ₛ Con(𝗜𝚺₁))`.
+* `not_rca₀_entails_con_isigma1`: `¬(RCA₀ ⊨ₛ Con(𝗜𝚺₁))`, that is, some model of `RCA₀` fails
+  `Con(𝗜𝚺₁)` ([`Entails`](##ReverseMath.Entails)).
 * `exists_nonstandard_rca₀_not_con`: a model of `RCA₀` that falsifies `Con(𝗜𝚺₁)`, built as
   `Model.ofFirstOrder M`, whose first-order part has a nonstandard element.
 
@@ -25,6 +27,13 @@ Gödel's second incompleteness theorem gives a countermodel that is not an ω-mo
 Models live in `Type` (universe `0`), as `⊨ₛ` requires. Foundation's `Arithmetic.complete` is
 universe polymorphic: instantiated at universe `0`, it needs `Con(𝗜𝚺₁)` only in the models in
 `Type`, so a failure of provability yields a countermodel there, with no `ULift`.
+
+## See also
+
+* [`NonstandardModel.Basic`](##ReverseMath.NonstandardModel.Basic): `Model.ofFirstOrder`, the
+  construction of models of `RCA₀` from models of `𝗜𝚺₁`.
+* [`NonstandardModel.Peano`](##ReverseMath.NonstandardModel.Peano): the same for `ACA₀` and
+  `Con(𝗣𝗔)`.
 -/
 
 @[expose] public section

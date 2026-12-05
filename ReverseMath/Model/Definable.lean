@@ -9,7 +9,7 @@ public import ReverseMath.Meta.Rules
 `𝔐.Definable c P` says that the predicate `P : (Fin k → 𝔐) → Prop` is defined in the model `𝔐`
 by a formula of the class `c` (e.g. `𝚺⁰ 1`) with parameters from `𝔐`. This is the side
 condition of every comprehension and induction scheme, so this file also provides the closure
-lemmas behind the tactic `rm_definability` (`ReverseMath/Meta/Definability.lean`), which proves
+lemmas behind the tactic [`rm_definability`](##ReverseMath.Meta.Definability), which proves
 such side conditions compositionally:
 
 ```
@@ -20,8 +20,8 @@ example (X : Set 𝔐) (hX : X ∈ 𝔐.sets) (a : 𝔐) :
 
 ## Main definitions
 
-* `FormulaClass` with notation `𝚺⁰ s`, `𝚷⁰ s`, `𝚺¹ s`, `𝚷¹ s`; `FormulaClass.arith` (all
-  arithmetical formulas) and `FormulaClass.all`.
+* `FormulaClass`: the classes of formulas ([Simpson2009], §I.2), with notation `𝚺⁰ s`, `𝚷⁰ s`,
+  `𝚺¹ s`, `𝚷¹ s`; `FormulaClass.arith` (all arithmetical formulas) and `FormulaClass.all`.
 * `Model.Definable`, `Model.DefinablePred`, `Model.DefinableRel`, and `Model.DeltaDefinable`
   (`Δ⁰ₛ`: both `Σ⁰ₛ`- and `Π⁰ₛ`-definable).
 
@@ -29,6 +29,24 @@ The closure lemmas cover the arithmetical classes: atomic formulas, connectives,
 quantifiers (bounded at every level, unbounded at the matching level), and substitution of
 term functions. For the analytical classes only atomic formulas and the inclusion of the
 arithmetical formulas are provided.
+
+## Main results
+
+* `Model.Definable.and`, `or`, `not`, `imp`, `iff`: connectives, with the class dualities
+  (`not_sigma`, `not_pi`, `imp_sigma`, …).
+* `Model.Definable.ball`, `bexs`, `exs`, `all`: bounded and unbounded number quantifiers.
+* `Model.Definable.comp`: substitution of term functions.
+
+## See also
+
+* [`Model.DefinableFn`](##ReverseMath.Model.DefinableFn): definable functions.
+* [`Model.Uniform`](##ReverseMath.Model.Uniform): definability of families of predicates
+  indexed by a set.
+* [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy): the formula classes themselves.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section

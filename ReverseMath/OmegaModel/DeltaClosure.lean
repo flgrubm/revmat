@@ -8,11 +8,30 @@ public import ReverseMath.Syntax.Countable
 
 `deltaClosure 𝓐` is the family of sets `Δ⁰₁`-definable in the standard model `ℕ` with parameters
 from `𝓐`: the sets computable from finitely many members of `𝓐`, described logically rather than
-through oracle machines. It is the least ω-model of `RCA₀` containing `𝓐` (only the closure
-properties are proved here). Constructions of ω-models by adding sets one at a time, such as the
-ω-model of `WKL₀` built in `OmegaModel/ConeAvoidance.lean`, take `Δ⁰₁` closures.
+through oracle machines. It is the least ω-model of [`RCA₀`](##ReverseMath.RCA₀) containing `𝓐`
+(only the closure properties are proved here).
 
-## Split evaluation
+## Main definitions
+
+* `Model.deltaClosure`: the `Δ⁰₁` closure of a family of sets.
+* `EvalPN`: evaluation of a formula without set quantifiers, with separate readings of the
+  positive and negative set atoms.
+* `mapSets`: renaming of set variables.
+
+## Main results
+
+* `Model.rca₀_deltaClosure`: `deltaClosure 𝓐` is an ω-model of `RCA₀`.
+* `Model.deltaClosure_subset`: `𝓐 ⊆ deltaClosure 𝓑 → deltaClosure 𝓐 ⊆ deltaClosure 𝓑`.
+* `Model.deltaClosure_iUnion`: the `Δ⁰₁` closure of an increasing union is the union of the
+  closures, since a formula mentions finitely many parameters.
+* `Model.countable_deltaClosure`: the closure of a countable family is countable.
+
+## Implementation notes
+
+Constructions of ω-models by adding sets one at a time, such as the ω-model of `WKL₀` built in
+[`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal), take `Δ⁰₁` closures.
+
+### Split evaluation (`EvalPN`)
 
 The workhorse is `EvalPN P N f φ e`: the formula `φ`, without set quantifiers, evaluated with its
 positive set atoms `t ∈ X` read as `P X t` and its negative ones `t ∉ X` as `N X t`. When `N X` is
@@ -26,14 +45,12 @@ three-valued reading, monotone in `P` and `N` (`EvalPN.mono`). Two facts make it
   `Pₘ`, `Nₘ`, then `EvalPN Pₘ Nₘ φ` holds for some `m` (`EvalPN.exists_of_iUnion`). Reading a
   set through its finite initial segments, this is the use principle.
 
-## Main definitions and results
+## See also
 
-* `EvalPN`, `mapSets` (renaming set variables).
-* `Model.deltaClosure 𝓐` and `Model.rca₀_deltaClosure`: it is an ω-model of `RCA₀`.
-* `Model.deltaClosure_subset`: `𝓐 ⊆ deltaClosure 𝓑 → deltaClosure 𝓐 ⊆ deltaClosure 𝓑`.
-* `Model.deltaClosure_iUnion`: the `Δ⁰₁` closure of an increasing union is the union of the
-  closures, since a formula mentions finitely many parameters.
-* `Model.countable_deltaClosure`: the closure of a countable family is countable.
+* [`OmegaModel.ConeAvoidance`](##ReverseMath.OmegaModel.ConeAvoidance): uses `EvalPN` for the
+  forcing relation.
+* [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC`, the ω-model of the
+  computable sets.
 -/
 
 @[expose] public section
@@ -42,7 +59,7 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
-/-! ### Split evaluation -/
+/-! ## Split evaluation -/
 
 section EvalPN
 
@@ -188,7 +205,7 @@ lemma IsArithHier.mapSets {Γ : Polarity} {s : ℕ} {φ : SecondOrder.Semiformul
 
 end MapSets
 
-/-! ### Bounded quantifiers and compactness -/
+/-! ## Bounded quantifiers and compactness -/
 
 section Compactness
 
@@ -298,7 +315,7 @@ theorem EvalPN.exists_of_iUnion {Γ : Polarity} {s : ℕ} {φ : SecondOrder.Semi
 
 end Compactness
 
-/-! ### Substituting definitions for set parameters -/
+/-! ## Substituting definitions for set parameters -/
 
 section Substitution
 
@@ -471,7 +488,7 @@ end Model
 
 end Substitution
 
-/-! ### The `Δ⁰₁` closure -/
+/-! ## The `Δ⁰₁` closure -/
 
 section Support
 

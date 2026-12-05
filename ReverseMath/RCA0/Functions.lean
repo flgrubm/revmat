@@ -7,19 +7,32 @@ public import ReverseMath.RCA0.Basic
 /-!
 # Functions in models of `RCA₀`
 
-In `L₂` a function `f : ℕ → ℕ` is a set of pairs: one pair `⟪n, m⟫` for each `n` (Simpson,
-§II.3). In this library a function of a model is a Lean function `f : 𝔐.N → 𝔐.N` whose graph is
-a set of the model, `f ∈ 𝔐.funs`; it can be applied, composed and rewritten with as in Lean, and
-`rm_definability` treats `f x` as a definable function. Every set-coded function in Simpson's
-sense is `graph f` for exactly one such `f`.
+In `L₂` a function `f : ℕ → ℕ` is a set of pairs: one pair `⟪n, m⟫` for each `n`
+([Simpson2009], §II.3). In this library a function of a model is a Lean function
+`f : 𝔐.N → 𝔐.N` whose graph is a set of the model, `f ∈ 𝔐.funs`; it can be applied, composed and
+rewritten with as in Lean, and `rm_definability` treats `f x` as a definable function. Every
+set-coded function in Simpson's sense is `graph f` for exactly one such `f`.
 
-## Main definitions and results
+## Main definitions
 
-* `Model.graph f`, `Model.funs`: the functions of a model.
+* `Model.graph f`, `Model.funs`: the set coding a function, and the functions of a model.
+
+## Main results
+
 * `RCA₀.fun_mem`: a function with a `Σ⁰₁`-definable graph is a function of the model
-  (Simpson, §II.3: `Δ⁰₁` comprehension for graphs).
+  ([Simpson2009], §II.3: `Δ⁰₁` comprehension for graphs).
 * `RCA₀.exists_seq`: the values of a definable function below `l` form a finite sequence.
-* `RCA₀.primrec`: definition by primitive recursion (Simpson, Theorem II.3.4).
+* `RCA₀.primrec`: definition by primitive recursion ([Simpson2009], Theorem II.3.4).
+
+## See also
+
+* [`RCA0.Basic`](##ReverseMath.RCA0.Basic): induction and comprehension in `RCA₀`.
+* [`Model.DefinableFn`](##ReverseMath.Model.DefinableFn): definable functions.
+* [`Model.Seq`](##ReverseMath.Model.Seq): facts about finite sequences used in the proof.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -33,6 +46,8 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 namespace Model
 
 variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
+
+/-! ### Functions as sets -/
 
 /-- The graph `{⟪n, f n⟫ | n}` of a function, coded with Foundation's pairing. -/
 def graph (f : 𝔐.N → 𝔐.N) : Set 𝔐.N := {p | ∃ n, p = ⟪n, f n⟫}
@@ -51,8 +66,8 @@ variable (𝔐) in
 /-- The functions of `𝔐`: those whose graph is a set of `𝔐`. -/
 def funs : Set (𝔐.N → 𝔐.N) := {f | graph f ∈ 𝔐.sets}
 
-/-- A set of `𝔐` that codes a total function in Simpson's sense is the graph of a function of
-`𝔐`. -/
+/-- A set of `𝔐` that codes a total function in the sense of [Simpson2009], §II.3, is the graph
+of a function of `𝔐`. -/
 lemma exists_mem_funs_of_isFunction {F : Set 𝔐.N} (hF : F ∈ 𝔐.sets)
     (htot : ∀ n, ∃ m, ⟪n, m⟫ ∈ F) (huniq : ∀ n m m', ⟪n, m⟫ ∈ F → ⟪n, m'⟫ ∈ F → m = m')
     (hpair : ∀ p ∈ F, ∃ n m, p = ⟪n, m⟫) : ∃ f ∈ 𝔐.funs, graph f = F := by
@@ -168,7 +183,7 @@ theorem exists_seq {f : 𝔐.N → 𝔐.N} (l : 𝔐.N)
   · rw [hs.znth_seqCons_of_lt (hl ▸ hi), h i hi]
   · rw [← hl, hs.znth_seqCons_lh]
 
-/-- **Primitive recursion** (Simpson, Theorem II.3.4): a function of the model with `f 0 = a`
+/-- **Primitive recursion** ([Simpson2009], Theorem II.3.4): a function of the model with `f 0 = a`
 and `f (n + 1) = g n (f n)`, for `g` with a definable graph. -/
 theorem primrec (a : 𝔐.N) {g : 𝔐.N → 𝔐.N → 𝔐.N}
     (hg : Model.DefinableFn (k := 2) fun v ↦ g (v 0) (v 1) := by rm_definability) :

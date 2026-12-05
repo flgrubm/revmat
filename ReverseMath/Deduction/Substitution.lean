@@ -5,12 +5,10 @@ public import ReverseMath.Model.Definable
 /-!
 # Semantics of second-order substitution
 
-Foundation's second-order rewritings `Rew L Ξ₁ N₁ Ξ₂ N₂ ξ` (substitutions of formulas in one
-number variable for set variables) are evaluated in Henkin semantics: `Rew.app` evaluates as the
-original formula in the structure whose sets are the sets defined by the substituted formulas
-(`eval_app`). This is the substitution lemma behind the soundness theorem
-(`ReverseMath/Deduction/Soundness.lean`) and behind the translation between sentences with
-bound parameters and formulas with parameters (`ReverseMath/Deduction/Faithful.lean`).
+Substituting formulas for set variables, evaluated in Henkin semantics: the result evaluates as
+the original formula in the structure whose sets are the sets defined by the substituted
+formulas. This is the substitution lemma behind soundness and behind the translation between
+sentences and formulas with parameters.
 
 ## Main results
 
@@ -18,6 +16,18 @@ bound parameters and formulas with parameters (`ReverseMath/Deduction/Faithful.l
 * `eval_app`: the substitution lemma.
 * `SimpleRew`, `FormulaClass.Mem.app`: rewritings whose substituted formulas are bounded
   preserve the formula classes without set quantifiers (bounded, `Σ⁰ₛ`, `Π⁰ₛ`, arithmetical).
+
+## Implementation notes
+
+Foundation's second-order rewritings `Rew L Ξ₁ N₁ Ξ₂ N₂ ξ` are substitutions of formulas in one
+number variable for set variables. `Rew.app` evaluates as the original formula in the structure
+whose sets are those defined by the substituted formulas (`eval_app`).
+
+## See also
+
+* [`Deduction.Soundness`](##ReverseMath.Deduction.Soundness): uses the substitution lemma.
+* [`Deduction.Faithful`](##ReverseMath.Deduction.Faithful): uses it to translate between
+  sentences with bound parameters and formulas with parameters.
 -/
 
 @[expose] public section
@@ -27,6 +37,8 @@ namespace ReverseMath
 open FFL FFL.FirstOrder FFL.SecondOrder
 
 variable {L : Language} {Ξ ξ : Type*} {M : Type*} [FirstOrder.Tarski.Structure L M]
+
+/-! ## Renaming and single substitution -/
 
 /-- Renaming bound set variables evaluates by precomposition. -/
 lemma _root_.FFL.SecondOrder.Semiformula.eval_bmap {𝓢 : Set (Set M)} {F : Ξ → Set M}
@@ -70,6 +82,8 @@ lemma eval_subst_one {𝓢 : Set (Set M)} {F : Ξ → Set M} {f : ξ → M} {N n
     funext i; obtain rfl : i = 0 := Subsingleton.elim _ _; simp
   rw [h₁, h₂] at h
   exact h
+
+/-! ## The substitution lemma -/
 
 section app
 
@@ -119,6 +133,8 @@ lemma eval_app {N₁ N₂ n : ℕ} (Ω : SecondOrder.Rew L Ξ₁ N₁ Ξ₂ N₂
     rw [(q_sem Ω F f E X).1, (q_sem Ω F f E X).2]
 
 end app
+
+/-! ## Substitution preserves formula classes -/
 
 section classes
 

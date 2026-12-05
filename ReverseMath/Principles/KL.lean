@@ -6,30 +6,48 @@ public import ReverseMath.Principles.WKL
 /-!
 # König's lemma
 
-König's lemma: every infinite, finitely branching tree has a path. Simpson's Theorem III.7.2
-shows that over `RCA₀` it is equivalent to arithmetical comprehension.
+König's lemma says that every infinite, finitely branching tree has a path. Over
+[`RCA₀`](##ReverseMath.RCA₀) it is equivalent to arithmetical comprehension
+([Simpson2009], Theorem III.7.2).
+
+## Main definitions
+
+* `IsTree`, `IsFinitelyBranching`, `IsPathFn`: trees of finite sequences, finite branching, and
+  paths given by functions.
+* `KL`: König's lemma holds in the model.
+
+## Main results
+
+* `ACA₀.kl`: [`ACA₀`](##ReverseMath.ACA₀) proves König's lemma.
+* `RCA₀.rangeInj_of_kl`: König's lemma gives the range of every injection.
+* `RCA₀.kl_iff_aca`: over `RCA₀`, `KL ↔ ACA` ([Simpson2009], Theorem III.7.2).
+* `RCA₀.exists_isPathFn`: a set of sequences in which every node has a child has a path, built
+  by primitive recursion.
+* `IsTree.exists_le_lh`, `IsTree.exists_extendible_seqCons`: in `ACA₀`, an infinite, finitely
+  branching tree has nodes of every length, and its extendible nodes have extendible children.
+
+## Implementation notes
+
+Trees consist of finite sequences coded by Foundation's `Seq`. Paths are functions of the model.
 
 * `ACA₀ ⊢ KL`. Arithmetical comprehension gives the set of nodes with infinitely many
   extensions. Every such node has such a child, because the tree is finitely branching
   (arithmetical bounding). The leftmost path through these nodes is built by primitive
   recursion.
-* `KL → ACA`, through the ranges of injections (`Principles/ACA.lean`). Given an injective `f`,
-  take the tree of sequences `σ` such that, for each `i < lh σ`, either `σ i = 0` and no `j < lh σ`
-  has `f j = i`, or `σ i = j + 1` with `f j = i`. It is infinite and finitely branching (by
-  injectivity, at most two values at each node). Along a path `g`, `i ∈ range f ↔ g i ≠ 0`.
+* `KL → ACA`, through the ranges of injections
+  ([`Principles.ACA`](##ReverseMath.Principles.ACA)). Given an injective `f`, take the tree of
+  sequences `σ` such that, for each `i < lh σ`, either `σ i = 0` and no `j < lh σ` has `f j = i`,
+  or `σ i = j + 1` with `f j = i`. It is infinite and finitely branching (by injectivity, at most
+  two values at each node). Along a path `g`, `i ∈ range f ↔ g i ≠ 0`.
 
-Trees consist of finite sequences coded by Foundation's `Seq`. Paths are functions of the
-model.
+## See also
 
-## Main definitions and results
+* [`Principles.ACA`](##ReverseMath.Principles.ACA): arithmetical comprehension and `RangeInj`.
+* [`Principles.WKL`](##ReverseMath.Principles.WKL): weak König's lemma, for binary trees.
 
-* `IsTree`, `IsFinitelyBranching`, `IsPathFn`.
-* `KL 𝔐`: König's lemma holds in `𝔐`.
-* `RCA₀.exists_isPathFn`: a set of sequences in which every node has a child has a path, built
-  by primitive recursion.
-* `IsTree.exists_le_lh`, `IsTree.exists_extendible_seqCons`: in `ACA₀`, an infinite, finitely
-  branching tree has nodes of every length, and its extendible nodes have extendible children.
-* `ACA₀.kl`, `RCA₀.rangeInj_of_kl`, `RCA₀.kl_iff_aca`.
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -305,7 +323,7 @@ theorem RCA₀.rangeInj_of_kl [RCA₀ 𝔐] (h : KL 𝔐) : RangeInj 𝔐 := by
   rw [hrange]
   exact RCA₀.setOf_mem
 
-/-- **Simpson, Theorem III.7.2**: over `RCA₀`, König's lemma is equivalent to arithmetical
+/-- **[Simpson2009], Theorem III.7.2**: over `RCA₀`, König's lemma is equivalent to arithmetical
 comprehension. -/
 theorem RCA₀.kl_iff_aca [RCA₀ 𝔐] : KL 𝔐 ↔ ACA 𝔐 := by
   refine ⟨fun h ↦ RCA₀.aca_iff_rangeInj.2 (RCA₀.rangeInj_of_kl h), fun h ↦ ?_⟩

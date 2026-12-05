@@ -6,7 +6,7 @@ public import ReverseMath.Meta.Definability
 /-!
 # Uniform definability
 
-Simpson's arithmetical transfinite recursion (§V.2) iterates a formula `θ(n, X)` with a free
+Arithmetical transfinite recursion ([Simpson2009], §V.2) iterates a formula `θ(n, X)` with a free
 *set* variable `X`, which is instantiated with different sets. A formula with parameters is
 modelled in this library by the predicate it defines (`Model.Definable`); a formula with a free
 set variable is modelled by a *family* of predicates `Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop`,
@@ -41,6 +41,16 @@ for the set variable.
   for the set variable.
 * `Definable.all_sets`, `Definable.exs_sets`: a set quantifier over an arithmetical family is
   `Π¹ₛ` (`Σ¹ₛ`).
+
+## See also
+
+* [`Model.Definable`](##ReverseMath.Model.Definable): definability with parameters only.
+* [`Model.DefinableFn`](##ReverseMath.Model.DefinableFn): definable functions.
+* [`Meta.Definability`](##ReverseMath.Meta.Definability): the tactic `rm_definability`.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -293,7 +303,8 @@ def UDefinable (c : FormulaClass) {k : ℕ} (Θ : Set 𝔐.N → (Fin k → 𝔐
   ∃ φ : 𝔐.UFormula k, c.Mem φ ∧ ∀ X v, Θ X v ↔ 𝔐.URealize φ X v
 
 variable (𝔐) in
-/-- A family of unary predicates is uniformly definable: Simpson's formulas `θ(n, X)`. -/
+/-- A family of unary predicates is uniformly definable: the formulas `θ(n, X)` of
+[Simpson2009], §V.2. -/
 abbrev UDefinablePred (c : FormulaClass) (Θ : Set 𝔐.N → 𝔐.N → Prop) : Prop :=
   𝔐.UDefinable c (k := 1) fun X v ↦ Θ X (v 0)
 

@@ -6,8 +6,10 @@ public import ReverseMath.Model.FirstOrder
 /-!
 # Faithfulness of the deep axiom systems
 
-The deep axiom systems `rca₀` and `aca₀` (`ReverseMath/Deduction/Axioms.lean`) have the same
-models as the semantically stated `RCA₀` and `ACA₀`.
+The deep axiom systems `rca₀` and `aca₀` ([`Deduction.Axioms`](##ReverseMath.Deduction.Axioms))
+have the same models as the semantically stated [`RCA₀`](##ReverseMath.RCA₀) and
+[`ACA₀`](##ReverseMath.ACA₀). So proofs from the sentences and arguments about models of the
+classes agree.
 
 ## Main results
 
@@ -25,6 +27,11 @@ variables (`exists_support`). Given lists containing them, `abstract` replaces t
 and number variables by bound ones, with the same class (`Mem_abstract`), and `eval_abstract`
 evaluates the result at the listed parameters. Two formulas (for `Δ` comprehension) are
 abstracted with the concatenated lists (`Model.exists_closed₂`).
+
+## See also
+
+* [`Deduction.Substitution`](##ReverseMath.Deduction.Substitution): the substitution lemma used
+  here.
 -/
 
 @[expose] public section
@@ -34,6 +41,8 @@ namespace ReverseMath
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 namespace Deduction
+
+/-! ## Free variables and abstraction -/
 
 section support
 
@@ -176,7 +185,7 @@ end abstract
 
 end Deduction
 
-/-! ### From sentences to formulas with parameters, and back -/
+/-! ## From sentences to formulas with parameters, and back -/
 
 namespace Model
 

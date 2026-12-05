@@ -5,11 +5,32 @@ public import ReverseMath.Principles.ACA
 /-!
 # Countable orderings
 
-Simpson, §V.1: a countable ordering is a set `X` of pairs, `⟪i, j⟫ ∈ X` meaning `i ≤_X j`. Its
-field is `{i | i ≤_X i}`, and `i <_X j` means `i ≤_X j ∧ i ≠ j`. `X` is a linear ordering
-(Simpson's `LO(X)`) if it is a reflexive linear ordering of its field, well-founded (`WF(X)`) if
-there is no descending sequence `f 0 >_X f 1 >_X ⋯` among the functions of the model, and a
-well-ordering (`WO(X)`) if both.
+Countable linear orderings, well-foundedness and well-orderings as sets of the model, with the
+least element principle and transfinite induction in [`RCA₀`](##ReverseMath.RCA₀) and
+[`ACA₀`](##ReverseMath.ACA₀) ([Simpson2009], §V.1). They are the index orderings of
+[`ATR₀`](##ReverseMath.ATR₀).
+
+## Main definitions
+
+A countable ordering is a set `X` of pairs, `⟪i, j⟫ ∈ X` meaning `i ≤_X j`. Its field is
+`{i | i ≤_X i}`, and `i <_X j` means `i ≤_X j ∧ i ≠ j`.
+
+* `Model.field`, `Model.OrdLT`: the field of `X` and the strict ordering `i <_X j`.
+* `Model.LO`: Simpson's `LO(X)`, a reflexive linear ordering of its field.
+* `Model.WF`: Simpson's `WF(X)`, no descending sequence `f 0 >_X f 1 >_X ⋯` among the functions
+  of the model.
+* `Model.WO`: Simpson's `WO(X)`, a countable well-ordering: linear and well-founded.
+
+## Main results
+
+* `RCA₀.exists_minimal`, `RCA₀.exists_least`: least elements of sets along a well-ordering
+  ([Simpson2009], §V.1).
+* `ACA₀.wf_iff_exists_minimal`: `WF(X)` iff every nonempty set of the model has an `X`-minimal
+  element ([Simpson2009], §V.1).
+* `RCA₀.transfinite_induction`, `ACA₀.transfinite_induction`: transfinite induction along a
+  well-founded `X`, for `Δ⁰₁` and for arithmetical predicates.
+
+## Implementation notes
 
 Well-foundedness speaks of sequences; the least element principle speaks of sets. In `RCA₀`,
 `WF(X)` gives an `X`-minimal element of every nonempty set of the model: otherwise primitive
@@ -24,15 +45,15 @@ The least element principle gives transfinite induction along a well-founded `X`
 whose sets exist: `Δ⁰₁` predicates in `RCA₀` (`RCA₀.transfinite_induction`), arithmetical ones in
 `ACA₀` (`ACA₀.transfinite_induction`).
 
-## Main definitions and results
+## See also
 
-* `Model.field`, `Model.OrdLT`: the field of `X` and the strict ordering `i <_X j`.
-* `Model.LO`, `Model.WF`, `Model.WO`: Simpson's `LO(X)`, `WF(X)`, `WO(X)`.
-* `RCA₀.exists_minimal`, `RCA₀.exists_least`: least elements of sets along a well-ordering.
-* `ACA₀.wf_iff_exists_minimal`: `WF(X)` iff every nonempty set of the model has an `X`-minimal
-  element.
-* `RCA₀.transfinite_induction`, `ACA₀.transfinite_induction`: transfinite induction along a
-  well-founded `X`, for `Δ⁰₁` and for arithmetical predicates.
+* [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion along
+  well-orderings.
+* [`Principles.ACA`](##ReverseMath.Principles.ACA): the arithmetical comprehension toolkit.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -42,6 +63,8 @@ universe u
 namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
+
+/-! ## Orderings, linearity and well-foundedness -/
 
 namespace Model
 
@@ -155,13 +178,15 @@ lemma WF.mono (hX : WF X) (hYX : Y ⊆ X) : WF Y :=
 
 end Model
 
+/-! ## Least elements and transfinite induction in `RCA₀` -/
+
 namespace RCA₀
 
 open Model
 
 variable {𝔐 : Model.{u}} [RCA₀ 𝔐] {X Y : Set 𝔐.N}
 
-/-- **Least elements** (Simpson, §V.1): in `RCA₀`, every nonempty set of the model has an
+/-- **Least elements** ([Simpson2009], §V.1): in `RCA₀`, every nonempty set of the model has an
 `X`-minimal element if `X` is well-founded. Otherwise each element of the set has a smaller one
 in the set, and primitive recursion, taking the least such number at each step, builds a
 descending sequence. -/
@@ -206,6 +231,8 @@ theorem transfinite_induction (hX : X ∈ 𝔐.sets) (hwf : WF X) {P : 𝔐.N �
 
 end RCA₀
 
+/-! ## Well-foundedness and transfinite induction in `ACA₀` -/
+
 namespace ACA₀
 
 open Model
@@ -222,16 +249,16 @@ theorem wf_of_exists_minimal
     h {i | ∃ n, f n = i} (setOf_mem (P := fun i ↦ ∃ n, f n = i)) ⟨f 0, 0, rfl⟩
   exact hmin (f (n + 1)) ⟨n + 1, rfl⟩ (hdesc n)
 
-/-- **Well-foundedness and least elements** (Simpson, §V.1): in `ACA₀`, `X` is well-founded iff
-every nonempty set of the model has an `X`-minimal element. The forward direction holds in
+/-- **Well-foundedness and least elements** ([Simpson2009], §V.1): in `ACA₀`, `X` is well-founded
+iff every nonempty set of the model has an `X`-minimal element. The forward direction holds in
 `RCA₀` (`RCA₀.exists_minimal`). -/
 theorem wf_iff_exists_minimal (hX : X ∈ 𝔐.sets) :
     WF X ↔ ∀ Y ∈ 𝔐.sets, Y.Nonempty → ∃ i ∈ Y, ∀ j ∈ Y, ¬OrdLT X j i :=
   ⟨fun hwf _ hY hne ↦ RCA₀.exists_minimal hX hwf hY hne, wf_of_exists_minimal⟩
 
-/-- **Arithmetical transfinite induction** along a well-founded `X`, in `ACA₀` (Simpson, §V.1):
-the set of counterexamples exists by arithmetical comprehension, and an `X`-minimal one is not a
-counterexample. -/
+/-- **Arithmetical transfinite induction** along a well-founded `X`, in `ACA₀`
+([Simpson2009], §V.1): the set of counterexamples exists by arithmetical comprehension, and an
+`X`-minimal one is not a counterexample. -/
 theorem transfinite_induction (hX : X ∈ 𝔐.sets) (hwf : WF X) {P : 𝔐.N → Prop}
     (ind : ∀ j, (∀ i, OrdLT X i j → P i) → P j) (j : 𝔐.N)
     (hP : 𝔐.DefinablePred .arith P := by rm_definability) : P j :=

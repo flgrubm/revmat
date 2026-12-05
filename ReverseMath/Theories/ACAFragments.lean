@@ -7,16 +7,26 @@ public import ReverseMath.Principles.ACA
 # `ACA₀` proves all arithmetical induction and bounding
 
 In a model of `ACA₀` every arithmetical predicate is `Δ⁰₁` with parameters
-(`ACA₀.deltaDefinable`), so the induction, least number and bounding schemes for all arithmetical
-formulas hold: `IΣ⁰ₙ`, `IΠ⁰ₙ`, `LΣ⁰ₙ`, `LΠ⁰ₙ`, `BΣ⁰ₙ` and `BΠ⁰ₙ` for every `n` (Simpson, §III.1).
-The classes are the library's generalized ones; the schemes for the
-larger class of all arithmetical formulas are `ACA₀.inductionScheme`, `ACA₀.boundingScheme`.
+([`ACA₀.deltaDefinable`](##ReverseMath.ACA₀.deltaDefinable)), so the induction, least number and
+bounding schemes for all arithmetical formulas hold: `IΣ⁰ₙ`, `IΠ⁰ₙ`, `LΣ⁰ₙ`, `LΠ⁰ₙ`, `BΣ⁰ₙ` and
+`BΠ⁰ₙ` for every `n` ([Simpson2009], §III.1). The classes are the library's generalized ones; the
+schemes for the larger class of all arithmetical formulas are `ACA₀.inductionScheme`,
+`ACA₀.boundingScheme`.
 
 ## Main results
 
 * `ACA₀.inductionScheme`, `ACA₀.boundingScheme`, `ACA₀.leastNumberScheme`: the schemes for
   `FormulaClass.arith`.
 * `iSigma0_of_aca₀` and its companions, and `aca₀_entails_iSigma0`: `ACA₀ ⊨ IΣ⁰ₙ`, `BΣ⁰ₙ`, ….
+
+## See also
+
+* [`Theories.Induction`](##ReverseMath.Theories.Induction): the schemes `ISigma0`, `BSigma0`, ….
+* [`Principles.ACA`](##ReverseMath.Principles.ACA): arithmetical comprehension.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -26,6 +36,8 @@ universe u
 namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
+
+/-! ## Schemes for all arithmetical formulas -/
 
 namespace ACA₀
 
@@ -44,6 +56,8 @@ theorem boundingScheme : 𝔐.BoundingScheme .arith :=
   fun _ hR _ h ↦ bounding h hR
 
 end ACA₀
+
+/-! ## The fragments of the arithmetical hierarchy -/
 
 variable (𝔐 : Model.{u}) [ACA₀ 𝔐] (n : ℕ)
 

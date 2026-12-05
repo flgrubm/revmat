@@ -8,11 +8,16 @@ public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 
 From a first-order structure `M` we build the `L₂` model `Model.ofFirstOrder M` whose sets are the
 `Δ₁`-definable subsets of `M` with parameters. This is the standard construction of a model of
-`RCA₀` on top of a model of `𝗜𝚺₁` (Simpson, §IX.1; Hájek–Pudlák, §I.2).
+[`RCA₀`](##ReverseMath.RCA₀) on top of a model of `𝗜𝚺₁` ([Simpson2009], §IX.1;
+[HajekPudlak1993], §I.2).
+
+## Main definitions
+
+* `Model.ofFirstOrder`: the model of second-order arithmetic with sets the `Δ₁`-definable subsets
+  of `M`.
 
 ## Main results
 
-* `Model.ofFirstOrder M`: the model with sets the `Δ₁`-definable subsets of `M`.
 * `Model.definable_realize_of_isArithHier`: the key lemma. A formula of `L₂` of class `Σ⁰ₛ` or
   `Π⁰ₛ` with set parameters from `ofFirstOrder M` defines a relation that Foundation's
   first-order hierarchy puts in `Σₛ` or `Πₛ` (in `Δ₁` for bounded formulas).
@@ -28,6 +33,18 @@ Foundation's first-order hierarchy `ℬ[<, ℒₒᵣ].Hierarchy` allows bounded 
 over `IsArithHier`, with no substitution of formulas for set parameters. The collection
 principle `𝗕𝚺₁` is used inside Foundation, to identify the prenex and the broad induction
 schemes (`𝗜𝚺 s` and `𝗜𝚺⁺ s`).
+
+## See also
+
+* [`NonstandardModel.Peano`](##ReverseMath.NonstandardModel.Peano): the analogous model of
+  `ACA₀`, built from a model of `𝗣𝗔`.
+* [`NonstandardModel.Incompleteness`](##ReverseMath.NonstandardModel.Incompleteness): a model of
+  `RCA₀` in which `Con(𝗜𝚺₁)` fails.
+
+## References
+
+* [Simpson2009]
+* [HajekPudlak1993]
 -/
 
 @[expose] public section
@@ -195,7 +212,7 @@ theorem definable_realize_of_isArithHier {Γ : Polarity} {s n : ℕ}
 
 end Key
 
-/-! ### `Σ⁰ₙ` induction -/
+/-! ## `Σ⁰ₙ` induction -/
 
 /-- `Σ⁰ₙ` induction in `ofFirstOrder M` follows from `𝗜𝚺n`, for `n ≥ 1`. -/
 theorem ofFirstOrder_inductionScheme {n : ℕ} (hn : 1 ≤ n) [M↓[ℒₒᵣ] ⊧* 𝗜𝚺n] :
@@ -233,7 +250,7 @@ theorem ofFirstOrder_inductionScheme_iff {n : ℕ} (hn : 1 ≤ n) [M↓[ℒₒ�
   ⟨models_ISigma_of_inductionScheme (𝔐 := ofFirstOrder M),
     fun _ ↦ ofFirstOrder_inductionScheme hn⟩
 
-/-! ### `RCA₀` -/
+/-! ## `RCA₀` -/
 
 /-- **`ofFirstOrder M` is a model of `RCA₀`** when `M ⊧ 𝗜𝚺₁`: a set defined both by a `Σ⁰₁` and
 by a `Π⁰₁` formula with `Δ₁` parameters is `Δ₁`-definable. -/

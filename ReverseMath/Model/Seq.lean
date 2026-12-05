@@ -6,14 +6,25 @@ public import Foundation.FirstOrder.Arithmetic.HFS.Seq
 # Facts about Foundation's finite sequences
 
 Foundation codes finite sequences by hereditarily finite sets in models of `𝗜𝚺₁`
-(`Foundation/FirstOrder/Arithmetic/HFS/Seq.lean`): `Seq s` says that `s` is a set of pairs
+([`HFS.Seq`](##Foundation.FirstOrder.Arithmetic.HFS.Seq)): `Seq s` says that `s` is a set of pairs
 `⟪i, x⟫`, one for each `i < lh s`, and `znth s i` is the `i`-th entry (`0` out of range). This
 file adds the facts about entries, inclusion, appending `s ⁀' x` and restriction `s ↾ under j`
-that trees and paths need. The main one is that for sequences, inclusion is the
-initial-segment relation (`Seq.subset_iff`).
+that trees and paths need.
 
 The lemmas live in Foundation's namespace, so that dot notation works for `hs : Seq s` as it
 does for Foundation's own lemmas (`hs.seqCons x`, `hs.znth hi`, …).
+
+## Main results
+
+* `Seq.subset_iff`: for sequences, inclusion is the initial-segment relation.
+* `Seq.ext_znth`: sequences of the same length with the same entries are equal.
+* `Seq.restr_succ`: the initial segment of length `j + 1` is the one of length `j` followed by
+  entry `j`.
+
+## See also
+
+* [`Model.DefinableFn`](##ReverseMath.Model.DefinableFn): `rm_definability` rules for `lh`,
+  `znth` and `⁀'`.
 -/
 
 @[expose] public section
@@ -23,6 +34,8 @@ namespace FFL.FirstOrder.Arithmetic
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {s t x i j : V}
 
 namespace Seq
+
+/-! ## Entries and inclusion -/
 
 /-- The pairs in a sequence are its entries. -/
 lemma pair_mem_iff (hs : Seq s) : ⟪i, x⟫ ∈ s ↔ i < lh s ∧ x = znth s i :=
@@ -51,6 +64,8 @@ lemma subset_iff (hs : Seq s) (ht : Seq t) :
 lemma ext_znth (hs : Seq s) (ht : Seq t) (hl : lh s = lh t)
     (h : ∀ i < lh s, znth s i = znth t i) : s = t :=
   hs.eq_of_eq_of_subset ht hl ((hs.subset_iff ht).2 ⟨hl.le, h⟩)
+
+/-! ## Appending and restriction -/
 
 /-- Appending an element keeps the entries. -/
 lemma znth_seqCons_of_lt (hs : Seq s) (hi : i < lh s) : znth (s ⁀' x) i = znth s i :=

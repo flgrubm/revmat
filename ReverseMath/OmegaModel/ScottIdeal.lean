@@ -6,12 +6,20 @@ public import ReverseMath.OmegaModel.Computable
 /-!
 # An ω-model of `WKL₀` omitting the halting set
 
-The ω-models of `WKL₀` are the *Scott ideals*: families of sets closed under `Δ⁰₁` definability
-with parameters and containing a path through each of their infinite binary trees. For every set
-`C` that is not computable, some Scott ideal omits `C` (Simpson, §VIII.2). Every ω-model of
-`ACA₀` contains the halting set, so `WKL₀` does not prove `ACA₀`.
+The ω-models of [`WKL₀`](##ReverseMath.WKL₀) are the *Scott ideals*: families of sets closed under
+`Δ⁰₁` definability with parameters and containing a path through each of their infinite binary
+trees. For every set `C` that is not computable, some Scott ideal omits `C` ([Simpson2009],
+§VIII.2). Every ω-model of [`ACA₀`](##ReverseMath.ACA₀) contains the halting set, so `WKL₀` does
+not prove `ACA₀`.
 
-## Construction
+## Main results
+
+* `Model.exists_wkl₀_not_mem`: an ω-model of `WKL₀` omitting a given non-computable set
+  ([Simpson2009], §VIII.2).
+* `not_wkl₀_entails_aca`: `¬(WKL₀ ⊨ₛ ACA)`, that is, some model of `WKL₀` fails `ACA`
+  ([`Entails`](##ReverseMath.Entails)).
+
+## Implementation notes
 
 Paths are chosen in stages. A tree `Δ⁰₁` in the paths of the first `a` stages is the `k`-th such
 tree for some `k`, and is looked at in stage `⟪a, k⟫ ≥ a`; the path chosen there keeps `C` out of
@@ -20,10 +28,15 @@ the `Δ⁰₁` closure of the paths chosen so far (the cone-avoidance basis theo
 paths. It contains a path through each of its infinite binary trees, and it omits `C`, since a
 set `Δ⁰₁` in all the paths is `Δ⁰₁` in those of some stage (`Model.deltaClosure_iUnion`).
 
-## Main results
+## See also
 
-* `Model.exists_wkl₀_not_mem`: an ω-model of `WKL₀` omitting a given non-computable set.
-* `not_wkl₀_entails_aca`: `¬(WKL₀ ⊨ₛ ACA)`.
+* [`OmegaModel.ConeAvoidance`](##ReverseMath.OmegaModel.ConeAvoidance): the cone-avoidance basis
+  theorem used at each stage.
+* [`OmegaModel.Separation`](##ReverseMath.OmegaModel.Separation): `REC` is not a model of `WKL₀`.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -47,7 +60,7 @@ lemma not_mem_deltaClosure_empty (hC : ¬ComputablePred (· ∈ C)) : C ∉ delt
   fun h ↦ hC (show C ∈ recSets from
     deltaClosure_recSets ▸ deltaClosure_mono (Set.empty_subset recSets) h)
 
-/-! ### One stage -/
+/-! ## One stage -/
 
 open Classical in
 /-- A path through `T` keeping `C` out of the `Δ⁰₁` closure of `𝓐` and the path, if there is
@@ -89,7 +102,7 @@ lemma exists_enumDeltaClosure_eq {𝓑 : Set (Set ℕ)} (h𝓑 : 𝓑.Countable)
   obtain ⟨k, hk⟩ := hT
   exact ⟨k, by rw [enumDeltaClosure, dite_eq_left h, hk]⟩
 
-/-! ### The stages -/
+/-! ## The stages -/
 
 /-- The paths chosen in the first `j` stages. Stage `j`, with `j = ⟪a, k⟫`, looks at the `k`-th
 set `Δ⁰₁` in the paths of the first `a` stages. -/
@@ -145,7 +158,7 @@ lemma not_mem_deltaClosure_stageSets (hC : C ∉ deltaClosure ∅) (j : ℕ) :
     rw [stageSets_succ]
     exact not_mem_deltaClosure_insert_avoidingPath ih _
 
-/-! ### The model -/
+/-! ## The model -/
 
 /-- The sets `Δ⁰₁` in the paths chosen in some stage. -/
 def wklSets (C : Set ℕ) : Set (Set ℕ) := deltaClosure (⋃ j, stageSets C j)
@@ -181,7 +194,7 @@ theorem wkl_wklSets (hC : C ∉ deltaClosure ∅) : WKL (omega (wklSets C)) := b
 theorem wkl₀_wklSets (hC : C ∉ deltaClosure ∅) : WKL₀ (omega (wklSets C)) :=
   (wkl₀_iff_of_rca₀ _).2 (wkl_wklSets hC)
 
-/-- **An ω-model of `WKL₀` omitting a given non-computable set** (Simpson, §VIII.2). -/
+/-- **An ω-model of `WKL₀` omitting a given non-computable set** ([Simpson2009], §VIII.2). -/
 theorem exists_wkl₀_not_mem (hC : ¬ComputablePred (· ∈ C)) :
     ∃ 𝓢 : Set (Set ℕ), WKL₀ (omega 𝓢) ∧ C ∉ 𝓢 :=
   have hC := not_mem_deltaClosure_empty hC
