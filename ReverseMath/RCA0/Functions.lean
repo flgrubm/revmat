@@ -75,11 +75,6 @@ lemma DefinableFn.of_mem_funs {F : 𝔐.N → 𝔐.N} (hF : F ∈ 𝔐.funs) :
 
 end Model
 
-/- Unsafe, not safe: the conclusion matches every unary head applied to `v 0`, such as
-`π₁ (v 0)` or `znth s (v 0)`. A safe rule is never backtracked, and would leave the unprovable
-goal `pi₁ ∈ 𝔐.funs`. -/
-attribute [aesop unsafe 80% apply (rule_sets := [RMDefinability])] Model.DefinableFn.of_mem_funs
-
 /-! ### Computation sequences of primitive recursion -/
 
 section Primrec

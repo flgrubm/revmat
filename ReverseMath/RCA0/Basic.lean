@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Theories.Basic
+public import ReverseMath.Meta.Definability
 
 /-!
 # Working in `RCA₀`

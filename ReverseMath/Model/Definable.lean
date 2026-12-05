@@ -1,15 +1,16 @@
 module
 
 public import ReverseMath.Model.Basic
-public import ReverseMath.Meta.RuleSet
+public import ReverseMath.Meta.Rules
 
 /-!
 # Definability with parameters
 
 `𝔐.Definable c P` says that the predicate `P : (Fin k → 𝔐) → Prop` is defined in the model `𝔐`
 by a formula of the class `c` (e.g. `𝚺⁰ 1`) with parameters from `𝔐`. This is the side
-condition of every comprehension and induction scheme, so this file also provides closure
-lemmas and the tactic `rm_definability`, which proves such side conditions compositionally:
+condition of every comprehension and induction scheme, so this file also provides the closure
+lemmas behind the tactic `rm_definability` (`ReverseMath/Meta/Definability.lean`), which proves
+such side conditions compositionally:
 
 ```
 example (X : Set 𝔐) (hX : X ∈ 𝔐.sets) (a : 𝔐) :
@@ -23,7 +24,6 @@ example (X : Set 𝔐) (hX : X ∈ 𝔐.sets) (a : 𝔐) :
   arithmetical formulas) and `FormulaClass.all`.
 * `Model.Definable`, `Model.DefinablePred`, `Model.DefinableRel`, and `Model.DeltaDefinable`
   (`Δ⁰ₛ`: both `Σ⁰ₛ`- and `Π⁰ₛ`-definable).
-* The tactic `rm_definability`.
 
 The closure lemmas cover the arithmetical classes: atomic formulas, connectives, number
 quantifiers (bounded at every level, unbounded at the matching level), and substitution of
@@ -357,6 +357,12 @@ lemma const_true : 𝔐.Definable c fun _ : Fin k → 𝔐.N ↦ True := by
 lemma const_false : 𝔐.Definable c fun _ : Fin k → 𝔐.N ↦ False := by
   exact ⟨⊥, FormulaClass.mem_of_isBounded .falsum, fun v ↦ by simp⟩
 
+/-- A proposition not depending on the variables is defined by `⊤` or by `⊥`. -/
+lemma const (p : Prop) : 𝔐.Definable c fun _ : Fin k → 𝔐.N ↦ p := by
+  by_cases hp : p
+  · exact const_true.of_iff fun _ ↦ (iff_true_intro hp).symm
+  · exact const_false.of_iff fun _ ↦ (iff_false_intro hp).symm
+
 lemma eq (hf : TermFn f) (hg : TermFn g) : 𝔐.Definable c fun v ↦ f v = g v := by
   obtain ⟨t, ht⟩ := hf
   obtain ⟨u, hu⟩ := hg
@@ -436,6 +442,22 @@ lemma imp_sigma (hP : 𝔐.Definable (𝚷⁰ s) P) (hQ : 𝔐.Definable (𝚺�
 lemma imp_pi (hP : 𝔐.Definable (𝚺⁰ s) P) (hQ : 𝔐.Definable (𝚷⁰ s) Q) :
     𝔐.Definable (𝚷⁰ s) fun v ↦ P v → Q v := by
   exact imp (Γ := 𝚷) hP hQ
+
+/-- `not` for a polarity given as `Γ` rather than as an alternative. -/
+lemma not_of_alt (hP : 𝔐.Definable (.arithHier Γ.alt s) P) :
+    𝔐.Definable (.arithHier Γ s) fun v ↦ ¬P v := by
+  simpa only [Polarity.alt_alt] using not hP
+
+/-- `imp` for a polarity given as an alternative `Γ.alt`. -/
+lemma imp_alt (hP : 𝔐.Definable (.arithHier Γ s) P) (hQ : 𝔐.Definable (.arithHier Γ.alt s) Q) :
+    𝔐.Definable (.arithHier Γ.alt s) fun v ↦ P v → Q v := by
+  exact imp (by rwa [Polarity.alt_alt]) hQ
+
+/-- `↔` of two formulas that are in both `Σ⁰ₛ` and `Π⁰ₛ`. -/
+lemma iff (hP : 𝔐.Definable (.arithHier Γ s) P) (hP' : 𝔐.Definable (.arithHier Γ.alt s) P)
+    (hQ : 𝔐.Definable (.arithHier Γ s) Q) (hQ' : 𝔐.Definable (.arithHier Γ.alt s) Q) :
+    𝔐.Definable (.arithHier Γ s) fun v ↦ P v ↔ Q v := by
+  exact (or (and hP hQ) (and (not_of_alt hP') (not_of_alt hQ'))).of_iff fun v ↦ by tauto
 
 /-- Bounded formulas are closed under `↔`. -/
 lemma iff_zero (hP : 𝔐.Definable (.arithHier Γ 0) P) (hQ : 𝔐.Definable (.arithHier Γ 0) Q) :
@@ -605,66 +627,28 @@ end DeltaDefinable
 
 end Model
 
-/-! ### The `rm_definability` tactic -/
+/-! ### Support for `rm_definability`
 
-attribute [aesop norm unfold (rule_sets := [RMDefinability])]
-  Model.DefinablePred Model.DefinableRel Model.DeltaDefinablePred Model.DeltaDefinable
+The atomic formulas over term functions are rules of `rm_definability`; its other steps use the
+closure lemmas above directly. The two lemmas below prove the hypotheses `∀ i, TermFn (t i)` of
+`Definable.comp` when `t` is a vector literal `![t₀, …, tₘ]`, as the tactic builds it when it
+substitutes terms into a hypothesis `𝔐.DefinableRel c θ`. -/
 
-attribute [aesop safe apply (rule_sets := [RMDefinability])]
-  Model.TermFn.const Model.TermFn.var Model.TermFn.add Model.TermFn.mul
-  Model.Definable.const_true Model.Definable.const_false
-  Model.Definable.and Model.Definable.or Model.Definable.not_sigma Model.Definable.not_pi
-  Model.Definable.imp_sigma Model.Definable.imp_pi
-  Model.Definable.arith_and Model.Definable.arith_or Model.Definable.arith_not
-  Model.Definable.arith_imp Model.Definable.arith_iff
-  Model.Definable.arith_exs Model.Definable.arith_all
+attribute [rm_definability]
+  Model.Definable.eq Model.Definable.ne Model.Definable.lt Model.Definable.le Model.Definable.mem
 
--- Atomic formulas and bounded quantifiers over term functions. Not `safe`: Aesop never
--- backtracks a safe rule, and when a side condition `TermFn f` fails, the variants over
--- definable functions (`Model/DefinableFn.lean`) must still be tried.
-attribute [aesop unsafe 90% apply (rule_sets := [RMDefinability])]
-  Model.Definable.eq Model.Definable.ne Model.Definable.lt Model.Definable.not_lt
-  Model.Definable.le Model.Definable.mem Model.Definable.not_mem
-  Model.Definable.ball Model.Definable.bexs Model.Definable.ball_le Model.Definable.bexs_le
+namespace Definability
 
-attribute [aesop unsafe 70% apply (rule_sets := [RMDefinability])]
-  Model.Definable.exs Model.Definable.all Model.Definable.exs_of_pi Model.Definable.all_of_sigma
-  Model.Definable.arith_of_arithHier Model.Definable.analHier_of_arith Model.Definable.all_of
+/-- A property holds of every entry of `Matrix.vecCons a f` if it holds of `a` and of every
+entry of `f`. -/
+theorem forall_vecCons {α : Type u} {p : α → Prop} {n : ℕ} {a : α} {f : Fin n → α} (ha : p a)
+    (hf : ∀ i, p (f i)) : ∀ i, p (Matrix.vecCons a f i) :=
+  fun i ↦ Fin.cases (motive := fun i ↦ p (Matrix.vecCons a f i)) ha hf i
 
-attribute [aesop unsafe 30% apply (rule_sets := [RMDefinability])]
-  Model.Definable.arithHier_of_pred Model.Definable.arithHier_zero Model.Definable.iff_zero
-  Model.DeltaDefinable.of_zero
+/-- Every entry of the empty vector has every property. -/
+theorem forall_vecEmpty {α : Type u} {p : α → Prop} : ∀ i, p (Matrix.vecEmpty i : α) :=
+  fun i ↦ i.elim0
 
-/-- Proves definability side conditions `𝔐.Definable c P`, `𝔐.DefinablePred c P`, … by
-decomposing `P` along its logical structure. Fails if it cannot close the goal.
-
-Hypotheses such as `hX : X ∈ 𝔐.sets` or `hf : f ∈ 𝔐.funs` are used as leaves. Other
-hypotheses are not used to rewrite the goal (Aesop's `useSimpAll` is off): a hypothesis
-`∀ n, n ∈ X ↔ φ n` in context would otherwise unfold `n ∈ X` into a more complex `φ n`.
-Normalisation uses a small dedicated simp set rather than the default one. The search budget
-is raised from Aesop's default: definitions of trees and functions branch a lot. -/
-macro (name := rmDefinability) "rm_definability" : tactic =>
-  `(tactic| set_option maxRecDepth 8192 in
-    aesop
-      (config := { terminal := true, maxRuleApplications := 3000, useSimpAll := false,
-                   useDefaultSimpSet := false })
-      (rule_sets := [RMDefinability]))
-
-/-- Like `rm_definability`, but prints the proof it found. -/
-macro (name := rmDefinability?) "rm_definability?" : tactic =>
-  `(tactic| set_option maxRecDepth 8192 in
-    aesop?
-      (config := { terminal := true, maxRuleApplications := 3000, useSimpAll := false,
-                   useDefaultSimpSet := false })
-      (rule_sets := [RMDefinability]))
+end Definability
 
 end ReverseMath
-
--- `rm_definability` normalises goals with this simp set only (`useDefaultSimpSet := false`):
--- index arithmetic from the quantifier rules and their side conditions `0 < s`. With the
--- default simp set, normalisation took half of the search time. Registered outside the
--- namespace, where `zero_lt_one` does not clash with Foundation's.
-attribute [aesop norm simp (rule_sets := [RMDefinability])]
-  Fin.succ_zero_eq_one Fin.succ_one_eq_two Set.mem_ofPred_eq Function.comp_apply
-  Nat.add_one_sub_one Nat.sub_self Nat.lt_add_one Nat.zero_lt_succ zero_lt_one
-  zero_lt_two Nat.reduceAdd Nat.reduceSub Nat.reduceLT

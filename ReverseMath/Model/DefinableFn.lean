@@ -459,30 +459,12 @@ end Model
 
 /-! ### `rm_definability` rules -/
 
-attribute [aesop norm simp (rule_sets := [RMDefinability])]
-  FormulaClass.containsDelta01_arithHier FormulaClass.containsDelta01_arith
-  FormulaClass.containsDelta01_analHier FormulaClass.containsDelta01_all
-
-attribute [aesop safe apply (rule_sets := [RMDefinability])]
-  Model.DefinableFn.var Model.DefinableFn.const Model.DefinableFn.add Model.DefinableFn.mul
-  Model.DefinableFn.ite
+attribute [rm_definability]
+  Model.DefinableFn.add Model.DefinableFn.mul Model.DefinableFn.ite
   Model.DefinableFn.pair Model.DefinableFn.pi₁ Model.DefinableFn.pi₂
   Model.DefinableFn.lh Model.DefinableFn.znth Model.DefinableFn.seqCons
   Model.DefinableFn.exponential
-
-attribute [aesop unsafe 50% apply (rule_sets := [RMDefinability])]
-  Model.DefinableFn.comp₁ Model.DefinableFn.comp₂
-  Model.Definable.eq_fn Model.Definable.ne_fn Model.Definable.lt_fn Model.Definable.not_lt_fn
-  Model.Definable.le_fn Model.Definable.not_le_fn Model.Definable.mem_fn
-  Model.Definable.not_mem_fn
-  Model.Definable.ball_fn Model.Definable.bexs_fn Model.Definable.ball_le_fn
-  Model.Definable.bexs_le_fn
-
--- Foundation's predicates are definitions (`Seq s` is a conjunction, `t ⊆ s` a bounded
--- quantification) that the connective rules would unfold at default transparency, committing
--- to goals about Foundation's internals; these rules must come first.
-attribute [aesop safe 0 apply (rule_sets := [RMDefinability])]
-  Model.Definable.seq Model.Definable.not_seq Model.Definable.hfsMem Model.Definable.not_hfsMem
-  Model.Definable.hfsSubset
+  Model.Definable.eq_fn Model.Definable.ne_fn Model.Definable.lt_fn Model.Definable.le_fn
+  Model.Definable.mem_fn Model.Definable.seq Model.Definable.hfsMem Model.Definable.hfsSubset
 
 end ReverseMath
