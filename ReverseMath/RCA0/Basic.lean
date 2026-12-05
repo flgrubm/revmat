@@ -1,4 +1,6 @@
-import ReverseMath.Theories.Basic
+module
+
+public import ReverseMath.Theories.Basic
 
 /-!
 # Working in `RCA₀`
@@ -21,6 +23,8 @@ example [RCA₀ 𝔐] (X Y : Set 𝔐) (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.s
 * `RCA₀.setOf_mem`, `RCA₀.exists_set`: `Δ⁰₁` comprehension in usable form.
 * Closure of `𝔐.sets` under the Boolean operations, initial segments, and `join`.
 -/
+
+@[expose] public section
 
 universe u
 

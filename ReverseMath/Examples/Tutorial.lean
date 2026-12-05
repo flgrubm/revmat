@@ -1,4 +1,6 @@
-import ReverseMath
+module
+
+public import ReverseMath
 
 /-!
 # A tour of the library for reverse mathematicians
@@ -23,6 +25,8 @@ Sections:
    and Foundation's `𝗜𝚺₁` library.
 4. Countermodels and entailments.
 -/
+
+@[expose] public section
 
 namespace ReverseMath.Tutorial
 

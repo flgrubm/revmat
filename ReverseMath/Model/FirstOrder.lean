@@ -1,7 +1,9 @@
-import ReverseMath.RCA0.Basic
-import Foundation.FirstOrder.Arithmetic.Schemata
-import Foundation.FirstOrder.Arithmetic.Definability
-import Foundation.FirstOrder.Arithmetic.HFS
+module
+
+public import ReverseMath.RCA0.Basic
+public import Foundation.FirstOrder.Arithmetic.Schemata
+public import Foundation.FirstOrder.Arithmetic.Definability
+public import Foundation.FirstOrder.Arithmetic.HFS
 
 /-!
 # The first-order part
@@ -17,6 +19,8 @@ draws two consequences:
 * The first-order part of a model of `RCA₀` is a model of `𝗜𝚺₁`, so all of Foundation's
   `𝗜𝚺₁` library is available in `𝔐.N` (instance `RCA₀.models_ISigma1`).
 -/
+
+@[expose] public section
 
 universe u
 

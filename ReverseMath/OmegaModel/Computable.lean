@@ -1,7 +1,9 @@
-import ReverseMath.OmegaModel.Basic
-import ReverseMath.Model.FirstOrder
-import Mathlib.Computability.Halting
-import Foundation.FirstOrder.Arithmetic.R0.Representation
+module
+
+public import ReverseMath.OmegaModel.Basic
+public import ReverseMath.Model.FirstOrder
+public import Mathlib.Computability.Halting
+public import Foundation.FirstOrder.Arithmetic.R0.Representation
 
 /-!
 # The ω-model `REC` of computable sets
@@ -25,6 +27,8 @@ relation: replacing each atom `t ∈ X` by a first-order `Σ₁` definition of `
 (`Model.elimSetParams`), whose relation is r.e. by Foundation's `sigma1_re`. A `Δ⁰₁`-definable
 set is therefore r.e. with r.e. complement, hence computable.
 -/
+
+@[expose] public section
 
 namespace ReverseMath
 

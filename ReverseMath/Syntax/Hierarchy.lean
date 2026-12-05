@@ -1,6 +1,8 @@
-import Foundation.SecondOrder.Tarski.Basic
-import Foundation.SecondOrder.Syntax.BinderNotation
-import Foundation.FirstOrder.Arithmetic.Basic.Model
+module
+
+public import Foundation.SecondOrder.Tarski.Basic
+public import Foundation.SecondOrder.Syntax.BinderNotation
+public import Foundation.FirstOrder.Arithmetic.Basic.Model
 
 /-!
 # Formula classes of second-order arithmetic
@@ -38,6 +40,8 @@ The analytical classes are strict: a block of set quantifiers in front of an ari
 matrix. Lower levels are included in higher ones (`lift`), as by dummy quantifiers (which needs
 a set to exist; see `Model`).
 -/
+
+@[expose] public section
 
 namespace ReverseMath
 

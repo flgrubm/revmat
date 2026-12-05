@@ -1,4 +1,6 @@
-import ReverseMath.Theories.Basic
+module
+
+public import ReverseMath.Theories.Basic
 
 /-!
 # ω-models
@@ -14,6 +16,8 @@ formula, so being a model of `RCA₀`, `ACA₀`, … is a closure property of `�
 * `Model.rca₀_omega_iff`, `Model.aca₀_omega_iff`: the ω-models of `RCA₀` and `ACA₀`.
 * `Model.full`: the ω-model of all subsets of `ℕ`, a model of `Z₂`.
 -/
+
+@[expose] public section
 
 namespace ReverseMath
 

@@ -1,4 +1,6 @@
-import ReverseMath.Model.Definable
+module
+
+public import ReverseMath.Model.Definable
 
 /-!
 # Subsystems of second-order arithmetic
@@ -36,6 +38,8 @@ countable models suffice. Countermodels need none of this: `¬(T ⊨ₛ P)` exhi
 * `ACA₀` and `Pi11CA₀` extend `RCA₀` rather than adding only the set-induction axiom, as
   Simpson does; with the stronger comprehension the resulting classes of models coincide.
 -/
+
+@[expose] public section
 
 universe u
 

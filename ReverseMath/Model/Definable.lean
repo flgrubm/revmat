@@ -1,5 +1,7 @@
-import ReverseMath.Model.Basic
-import ReverseMath.Meta.RuleSet
+module
+
+public import ReverseMath.Model.Basic
+public import ReverseMath.Meta.RuleSet
 
 /-!
 # Definability with parameters
@@ -28,6 +30,8 @@ quantifiers (bounded at every level, unbounded at the matching level), and subst
 term functions. For the analytical classes only atomic formulas and the inclusion of the
 arithmetical formulas are provided.
 -/
+
+@[expose] public section
 
 universe u
 
@@ -604,14 +608,19 @@ attribute [aesop norm unfold (rule_sets := [RMDefinability])]
 attribute [aesop safe apply (rule_sets := [RMDefinability])]
   Model.TermFn.const Model.TermFn.var Model.TermFn.add Model.TermFn.mul
   Model.Definable.const_true Model.Definable.const_false
-  Model.Definable.eq Model.Definable.ne Model.Definable.lt Model.Definable.not_lt
-  Model.Definable.le Model.Definable.mem Model.Definable.not_mem
   Model.Definable.and Model.Definable.or Model.Definable.not_sigma Model.Definable.not_pi
   Model.Definable.imp_sigma Model.Definable.imp_pi
   Model.Definable.arith_and Model.Definable.arith_or Model.Definable.arith_not
   Model.Definable.arith_imp Model.Definable.arith_iff
-  Model.Definable.ball Model.Definable.bexs Model.Definable.ball_le Model.Definable.bexs_le
   Model.Definable.arith_exs Model.Definable.arith_all
+
+-- Atomic formulas and bounded quantifiers over term functions. Not `safe`: Aesop never
+-- backtracks a safe rule, and when a side condition `TermFn f` fails, the variants over
+-- definable functions (`Model/DefinableFn.lean`) must still be tried.
+attribute [aesop unsafe 90% apply (rule_sets := [RMDefinability])]
+  Model.Definable.eq Model.Definable.ne Model.Definable.lt Model.Definable.not_lt
+  Model.Definable.le Model.Definable.mem Model.Definable.not_mem
+  Model.Definable.ball Model.Definable.bexs Model.Definable.ball_le Model.Definable.bexs_le
 
 attribute [aesop unsafe 70% apply (rule_sets := [RMDefinability])]
   Model.Definable.exs Model.Definable.all Model.Definable.exs_of_pi Model.Definable.all_of_sigma
@@ -622,12 +631,17 @@ attribute [aesop unsafe 30% apply (rule_sets := [RMDefinability])]
   Model.DeltaDefinable.of_zero
 
 /-- Proves definability side conditions `𝔐.Definable c P`, `𝔐.DefinablePred c P`, … by
-decomposing `P` along its logical structure. Fails if it cannot close the goal. -/
+decomposing `P` along its logical structure. Fails if it cannot close the goal. The search
+budget is raised from Aesop's default: definitions of trees and functions branch a lot. -/
 macro (name := rmDefinability) "rm_definability" : tactic =>
-  `(tactic| aesop (config := { terminal := true }) (rule_sets := [RMDefinability]))
+  `(tactic| set_option maxRecDepth 8192 in
+    aesop (config := { terminal := true, maxRuleApplications := 3000 })
+      (rule_sets := [RMDefinability]))
 
 /-- Like `rm_definability`, but prints the proof it found. -/
 macro (name := rmDefinability?) "rm_definability?" : tactic =>
-  `(tactic| aesop? (config := { terminal := true }) (rule_sets := [RMDefinability]))
+  `(tactic| set_option maxRecDepth 8192 in
+    aesop? (config := { terminal := true, maxRuleApplications := 3000 })
+      (rule_sets := [RMDefinability]))
 
 end ReverseMath

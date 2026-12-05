@@ -1,9 +1,18 @@
-import ReverseMath.Syntax.Hierarchy
-import ReverseMath.Model.Basic
-import ReverseMath.Model.Definable
-import ReverseMath.Model.FirstOrder
-import ReverseMath.Theories.Basic
-import ReverseMath.RCA0.Basic
-import ReverseMath.OmegaModel.Basic
-import ReverseMath.OmegaModel.Computable
-import ReverseMath.Principles.WKL
+module
+
+public import ReverseMath.Syntax.Hierarchy
+public import ReverseMath.Model.Basic
+public import ReverseMath.Model.Definable
+public import ReverseMath.Model.FirstOrder
+public import ReverseMath.Model.DefinableFn
+public import ReverseMath.Theories.Basic
+public import ReverseMath.RCA0.Basic
+public import ReverseMath.RCA0.Functions
+public import ReverseMath.RCA0.NormalForm
+public import ReverseMath.OmegaModel.Basic
+public import ReverseMath.OmegaModel.Computable
+public import ReverseMath.OmegaModel.Separation
+public import ReverseMath.Principles.WKL
+public import ReverseMath.Principles.ACA
+public import ReverseMath.Principles.KL
+public import ReverseMath.Principles.SigmaSep

@@ -1,5 +1,7 @@
-import ReverseMath.Syntax.Hierarchy
-import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
+module
+
+public import ReverseMath.Syntax.Hierarchy
+public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 
 /-!
 # Models of second-order arithmetic
@@ -23,6 +25,8 @@ at `v : Fin k → 𝔐`. This is how schemes "with parameters" are stated throug
 * `Model.Formula`, `Model.Term`, `Model.Realize`, `Model.termVal`.
 * `Model.TermFn`: functions `(Fin k → 𝔐) → 𝔐` given by `L₂` terms with parameters.
 -/
+
+@[expose] public section
 
 universe u
 

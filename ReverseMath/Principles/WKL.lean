@@ -1,6 +1,8 @@
-import ReverseMath.Model.FirstOrder
-import ReverseMath.OmegaModel.Basic
-import Foundation.FirstOrder.Arithmetic.HFS.Seq
+module
+
+public import ReverseMath.Model.FirstOrder
+public import ReverseMath.OmegaModel.Basic
+public import Foundation.FirstOrder.Arithmetic.HFS.Seq
 
 /-!
 # Weak König's Lemma and `WKL₀`
@@ -50,6 +52,8 @@ second-order arithmetic they are used with `V = 𝔐.N`.
   leftmost path through them are arithmetical, so the latter exists by arithmetical
   comprehension, and arithmetical induction shows that it is a path.
 -/
+
+@[expose] public section
 
 universe u
 

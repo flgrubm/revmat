@@ -52,5 +52,44 @@ example (hX : X ∈ 𝔐.sets) (h0 : ∃ y, 0 + y ∈ X)
 
 end RCA₀
 
+section Functions
+
+variable {𝔐 : Model} [RCA₀ 𝔐] {T : Set 𝔐.N} {f g : 𝔐.N → 𝔐.N}
+
+/-- Functions of the model inside definitions: the range of `f` is `Σ⁰₁`. -/
+example (hf : f ∈ 𝔐.funs) : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ ∃ m, f m = x := by
+  rm_definability
+
+/-- Compositions of functions of the model are functions of the model. -/
+example (hf : f ∈ 𝔐.funs) (hg : g ∈ 𝔐.funs) : (fun x ↦ g (f x) + x * x) ∈ 𝔐.funs :=
+  RCA₀.fun_mem
+
+/-- Foundation's finite sequences: the induction predicate behind `RCA₀.exists_seq`. -/
+example (hf : Model.DefinableFn (k := 1) fun v ↦ f (v 0)) :
+    𝔐.DefinablePred (𝚺⁰ 1) fun l ↦ ∃ s, Seq s ∧ lh s = l ∧ ∀ i < l, znth s i = f i := by
+  rm_definability
+
+/-- A tree is closed under initial segments: a `Π⁰₁` condition. -/
+example (hT : T ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚷⁰ 1) fun s ↦ ∀ t : 𝔐.N, Seq t → t ⊆ s → t ∈ T := by
+  rm_definability
+
+/-- The tree of the reversal `KL → ACA` is `Δ⁰₁` in `f`. -/
+example (hf : f ∈ 𝔐.funs) : 𝔐.DeltaDefinablePred 1 fun σ ↦ Seq σ ∧ ∀ i < lh σ,
+    (znth σ i = 0 ∧ ∀ j < lh σ, f j ≠ i) ∨ (∃ j < znth σ i, znth σ i = j + 1 ∧ f j = i) := by
+  rm_definability
+
+/-- Extendible nodes of a tree: `Π⁰₂`. -/
+example (hT : T ∈ 𝔐.sets) :
+    𝔐.DefinablePred (𝚷⁰ 2) fun s ↦ ∀ m, ∃ t ∈ T, s ⊆ t ∧ m ≤ lh t := by
+  rm_definability
+
+open scoped Classical in
+/-- Definition by cases on a `Δ⁰₁` condition. -/
+example (l : 𝔐.N) (hT : T ∈ 𝔐.sets) :
+    Model.DefinableFn (k := 1) fun v ↦ if ∃ m < l, v 0 + m ∈ T then (1 : 𝔐.N) else 0 := by
+  rm_definability
+
+end Functions
+
 /-- The headline separation. -/
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
