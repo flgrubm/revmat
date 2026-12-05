@@ -1,11 +1,55 @@
 # reverse-math
 
-A Lean 4 library for reverse mathematics in second-order arithmetic: proving that a theorem
-holds at a given axiom level (`RCA₀`, `WKL₀`, `ACA₀`, …) and proving non-implications by
-countermodels, written the way they are written on paper. It is built on the
-[Foundation](https://github.com/FormalizedFormalLogic/Foundation) library's syntax and
-semantics of second-order arithmetic and reuses its first-order arithmetic (`𝗜𝚺₁`, coding of
-sequences) inside every model of `RCA₀`.
+A Lean 4 library for reverse mathematics in second-order arithmetic, following Simpson,
+*Subsystems of Second Order Arithmetic*. It proves that a theorem holds over a subsystem
+(`RCA₀`, `WKL₀`, `ACA₀`, `ATR₀`, `Π¹₁-CA₀`, `Σ¹ₖ-AC₀`, …), proves reversals (equivalences over
+`RCA₀`), and proves non-implications by countermodels, in the way these arguments are written
+on paper: "argue in `RCA₀`; by `Δ⁰₁` comprehension let `X = {n | …}`". The bookkeeping of
+formula classes (is this formula `Σ⁰₁`?) is done by a tactic. Proofs work in arbitrary, possibly
+nonstandard, models. The library is built on
+[Foundation](https://github.com/FormalizedFormalLogic/Foundation), which supplies the syntax and
+semantics of second-order arithmetic and the first-order arithmetic (`𝗜𝚺₁`, coding of finite
+sequences) used inside every model of `RCA₀`. Every result listed below is checked by Lean; there
+is no `sorry` in the library.
+
+API documentation: <https://flgrubm.github.io/revmat/>. Introduction for readers who know
+Simpson's book but not Lean: `ReverseMath/Examples/Tutorial.lean`. Design decisions and prior
+art: `DESIGN.md`.
+
+## How it works
+
+A `Model` is a structure for the language `L₂` in the general (Henkin) sense: a type of numbers
+`𝔐.N` with `0 1 + · <`, and a collection of sets `𝔐.sets : Set (Set 𝔐.N)`. Sets are Lean
+sets, so membership and extensionality are Lean's own.
+
+- **Subsystems are classes of models.** `RCA₀ 𝔐`, `ACA₀ 𝔐`, `WKL₀ 𝔐`, `ATR₀ 𝔐`, `Pi11CA₀ 𝔐`,
+  `Z₂ 𝔐`, `Sigma1AC₀ 𝔐 k`, `Sigma1DC₀ 𝔐 k`. Each scheme is stated with `𝔐.Definable c P`: `P`
+  is defined, with parameters from `𝔐`, by a formula of class `c` (`𝚺⁰ 1`, `𝚷⁰ 2`, `.arith`,
+  `𝚷¹ 1`, …) of Foundation's language.
+- **A proof in `T` is a Lean proof** about an arbitrary model `𝔐` with `[T 𝔐]`.
+- **Consequence.** `T ⊨ₛ P` says that the property `P` of models holds in every model of `T`. A
+  non-implication `¬(T ⊨ₛ P)` is a model of `T` in which `P` fails. When `T` and `P` have an
+  `L₂` meaning, `T ⊨ₛ P` is provability in `T` by Gödel's completeness theorem for two-sorted
+  first-order logic; this theorem is not formalized (see "Not formalized").
+- **`rm_definability`.** Side conditions of comprehension, induction and bounding ("this
+  predicate is `Σ⁰₁`") are discharged by this tactic, which reads the formula once from the
+  outside in. Toolkit lemmas take the side condition as an `autoParam`, so it does not appear in
+  the proof.
+- **Functions.** A function of a model is a Lean function `f : 𝔐.N → 𝔐.N` whose graph is a set
+  of the model (`f ∈ 𝔐.funs`). It is applied and rewritten as in Lean, and `rm_definability`
+  treats `f x`, pairing and finite sequences as definable terms.
+- **Operators on sets.** A formula `θ(n, Z)` with a free set variable is a Lean `fun Z n ↦ …`,
+  uniformly definable (`𝔐.UDefinablePred c`); this is what `ATR₀` and the choice schemes quantify
+  over.
+- **Countermodels.** `Model.omega 𝓢` is the ω-model with sets `𝓢`; `Model.REC` (computable
+  sets), `Model.ARITH` (arithmetical sets), `Model.full` (all sets) are instances. Models that are
+  not ω-models come from first-order models (`Model.ofFirstOrder`, `Model.ofFirstOrderArith`).
+- **Link to deduction.** The axiom systems also exist as sets of `L₂` sentences, with the same
+  models as the semantic definitions, and a proof calculus (Foundation's second-order LK with
+  restricted comprehension) that is sound for them. This makes `¬(T ⊨ₛ P)` a statement of
+  non-derivability.
+
+Examples (all compile; see `ReverseMathTest.lean` and the tutorial):
 
 ```lean
 import ReverseMath
@@ -14,7 +58,7 @@ open ReverseMath FFL FFL.FirstOrder.Arithmetic
 
 variable {𝔐 : Model} [RCA₀ 𝔐] {X Y : Set 𝔐.N}
 
--- Δ⁰₁ comprehension inside an arbitrary (possibly nonstandard) model of RCA₀:
+-- Δ⁰₁ comprehension in an arbitrary (possibly nonstandard) model of RCA₀:
 -- that the defining formula is Σ⁰₁ and Π⁰₁ is found by `rm_definability`.
 example (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : {x | x ∈ X ∧ x + 1 ∉ Y} ∈ 𝔐.sets :=
   RCA₀.setOf_mem
@@ -24,173 +68,161 @@ example (hX : X ∈ 𝔐.sets) (h0 : ∃ y, 0 + y ∈ X)
     (hs : ∀ x, (∃ y, x + y ∈ X) → ∃ y, x + 1 + y ∈ X) (x : 𝔐.N) : ∃ y, x + y ∈ X :=
   RCA₀.induction (P := fun x ↦ ∃ y, x + y ∈ X) h0 hs x
 
--- Functions of the model and primitive recursion: a factorial in every model of RCA₀.
+-- Primitive recursion: a factorial in every model of RCA₀.
 example : ∃ f ∈ 𝔐.funs, f 0 = 1 ∧ ∀ n, f (n + 1) = (n + 1) * f n :=
   RCA₀.primrec 1 (g := fun n y ↦ (n + 1) * y)
 
 -- A reversal (Simpson, Theorem III.7.2): over RCA₀, König's lemma is equivalent to ACA.
 example : KL 𝔐 ↔ ACA 𝔐 := RCA₀.kl_iff_aca
 
--- Separations: the ω-model of computable sets satisfies RCA₀ but neither ACA nor WKL.
+-- Separations by countermodels.
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
 example : ¬(RCA₀ ⊨ₛ WKL₀) := not_rca₀_entails_wkl₀
-
--- An ω-model of WKL₀ without the halting set (cone avoidance): WKL₀ does not prove ACA.
 example : ¬(WKL₀ ⊨ₛ ACA) := not_wkl₀_entails_aca
+example : ¬(ACA₀ ⊨ₛ ATR₀) := not_aca₀_entails_atr₀
 
--- Arithmetical transfinite recursion along a well-ordering X (Simpson, §V.2): the operator
--- θ(n, Z) is a Lean function, uniformly arithmetical by `rm_definability`.
-example {𝔐 : Model} [ATR₀ 𝔐] {X A : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hwo : Model.WO X)
-    (hA : A ∈ 𝔐.sets) :
-    ∃ Y ∈ 𝔐.sets, Model.IsHierarchy (fun Z n ↦ n ∈ A ∨ ∃ i m, ⟪i, ⟪m, n⟫⟫ ∈ Z) X Y :=
-  ATR₀.exists_isHierarchy hX hwo
+-- Non-derivability in a proof calculus: RCA₀ does not prove Σ⁰₁ comprehension for the halting set.
+example : ¬(Deduction.rca₀Calculus ⊢ Deduction.haltingComprehension) :=
+  Deduction.rca₀_not_proves_haltingComprehension
 ```
 
-`DESIGN.md` records the design decisions and the research behind them: the strategies
-considered (deep embedding, shallow ω-models, semantic consequence over Henkin models),
-related projects, why this is a separate library on top of Foundation rather than part of it,
-and the roadmap. `ReverseMath/Examples/Tutorial.lean` is a worked introduction.
+## What is formalized
 
-## How it works
+References are to Simpson's book. Names are in the namespace `ReverseMath`.
 
-A `Model` is a Henkin structure for second-order arithmetic: a type of numbers `𝔐.N` with
-`0 1 + · <` and a collection `𝔐.sets : Set (Set 𝔐.N)`. Subsystems are typeclasses on models
-(`RCA₀ 𝔐`, `ACA₀ 𝔐`, `WKL₀ 𝔐`, `ATR₀ 𝔐`, `Pi11CA₀ 𝔐`, `Z₂ 𝔐`), each scheme stated with
-`𝔐.Definable c P`: the predicate `P` is defined by a formula of class `c` (`𝚺⁰ 1`, `𝚷⁰ 2`,
-`.arith`, `𝚷¹ 1`, …) of Foundation's second-order language, with parameters from the model.
-`T ⊨ₛ P` says `P` holds in every model of `T`. When `P` expresses an `L₂` sentence, this is
-provability in `T` by the completeness theorem, which is not formalized here.
+### Systems and toolkits
 
-- **Proving in a subsystem.** Assume `[RCA₀ 𝔐]` and argue in Lean. The toolkit
-  (`ReverseMath/RCA0/Basic.lean`) provides induction and the least number principle for
-  `Σ⁰₁` and `Π⁰₁` predicates, `Σ⁰₁` bounding, and closure of `𝔐.sets` under Boolean
-  operations, each taking its definability side condition as an `autoParam` discharged by
-  `rm_definability`. The tactic reads the formula from the outside in and applies, at each
-  connective, quantifier or atom, the closure lemma of `ReverseMath/Model/Definable.lean` for
-  it, so its cost grows linearly with the formula. Every model of `RCA₀` is an instance of
-  `𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁`, so Foundation's `𝗜𝚺₁` library (pairing, exponentiation, finite
-  sequences) applies to `𝔐.N` directly, and its `definability` tactic's results transfer
-  through `Definable.of_firstOrder`.
-- **Functions and coding.** A function of a model is a Lean function `f : 𝔐.N → 𝔐.N` whose
-  graph is a set of the model, `f ∈ 𝔐.funs`; it is applied and rewritten as in Lean, and
-  `rm_definability` treats `f x`, pairing `⟪x, y⟫` and Foundation's sequence operations
-  (`lh`, `znth`, `s ⁀' x`) as definable function terms. `RCA₀.fun_mem` and `RCA₀.primrec`
-  produce functions; trees are sets of Foundation's finite sequences.
-- **Transfinite recursion.** A formula `θ(n, Z)` with a free set variable is a family
-  `Θ : Set 𝔐.N → 𝔐.N → Prop` defined by one formula for every set `Z`
-  (`𝔐.UDefinablePred c Θ`); `rm_definability` proves this from a Lean `fun Z n ↦ …`, with
-  `t ∈ Z` as a new atom, and substitutes such families at sets defined from other sets.
-  Countable orderings are sets of pairs (`Model.WO X`), and `Model.IsHierarchy Θ X Y` is
-  Simpson's `H_θ(X, Y)`.
-- **Reversals.** A principle is a `Prop` about a model (`KL 𝔐`, `Sigma01Sep 𝔐`, `RangeInj 𝔐`),
-  and an equivalence over `RCA₀` is a Lean `↔` under `[RCA₀ 𝔐]`. In `ACA₀` the toolkit extends
-  to arithmetical predicates (`ACA₀.setOf_mem`, `ACA₀.induction`, …).
-- **Countermodels.** `Model.omega 𝓢` is the ω-model with second-order part `𝓢`; for it the
-  subsystems reduce to closure properties of `𝓢` (`rca₀_omega_iff`, `aca₀_omega_iff`).
-  `Model.REC` (computable sets) is a model of `RCA₀` and not of `ACA₀`; `Model.full` is a model
-  of `Z₂`. Computably inseparable c.e. sets show that `REC` is not a model of `WKL₀`. Relative
-  computability is `Δ⁰₁` definability with parameters (`Model.deltaClosure`); with it the
-  cone-avoidance basis theorem builds an ω-model of `WKL₀` without the halting set
-  (`Model.exists_wkl₀_not_mem`).
+| system or topic | Lean | reference |
+|---|---|---|
+| `RCA₀`: `Δ⁰₁` comprehension, `Σ⁰₁` induction, least number, bounding, Boolean closure | `RCA₀`, `RCA₀.setOf_mem`, `RCA₀.induction`, `RCA₀.bounding` | II.1–II.3 |
+| functions of a model, finite sequences of values, primitive recursion | `Model.funs`, `RCA₀.fun_mem`, `RCA₀.primrec` | II.3.4 |
+| `Σ⁰₁` normal form; Simpson's strict `RCA₀` has the same models | `RCA₀.sigma01_normalForm`, `rca₀_iff_strictRCA₀` | — |
+| induction, least number, bounding fragments `IΣ⁰ₙ`, `IΠ⁰ₙ`, `LΣ⁰ₙ`, `LΠ⁰ₙ`, `BΣ⁰ₙ`, `BΠ⁰ₙ`; equivalences and `BΣ⁰ₙ₊₁ ↔ BΠ⁰ₙ`, `BΣ⁰ₙ₊₁ → IΣ⁰ₙ`, `IΣ⁰ₙ → BΣ⁰ₙ` | `ISigma0`, `BSigma0`, `iSigma0_iff_iPi0`, `bSigma0_succ_iff_bPi0`, `ISigma0.of_bSigma0_succ`, `ISigma0.bSigma0` | Hájek–Pudlák, Ch. I |
+| `RCA₀` proves `IΣ⁰₁`, `BΣ⁰₁`; `ACA₀` proves `IΣ⁰ₙ`, `BΣ⁰ₙ` for all `n` | `iSigma0_one`, `bSigma0_one`, `aca₀_entails_iSigma0` | — |
+| `RCA₀*` (`Σ⁰₀` induction, exponentiation, `Δ⁰₁` comprehension); `RCA₀ ↔ RCA₀* + IΣ⁰₁` | `RCA₀Star`, `rca₀_iff_rca₀Star` | X.4 |
 
-| module | contents |
-|---|---|
-| `Syntax/Hierarchy` | the arithmetical and analytical hierarchies on Foundation's `L₂` formulas |
-| `Syntax/Countable` | countability of `L₂` formulas |
-| `Model/Basic` | `Model`, evaluation of formulas, simp lemmas for `Realize` |
-| `Model/Definable` | `Definable` and its closure lemmas |
-| `Meta/Rules`, `Meta/Definability` | the `rm_definability` tactic and the attribute registering its lemmas for atoms and functions |
-| `Model/FirstOrder` | first-order formulas inside `L₂`; models of `RCA₀` are models of `𝗜𝚺₁` |
-| `Model/Seq` | facts about Foundation's finite sequences: entries, inclusion as initial segment, appending |
-| `Model/DefinableFn` | definable functions (`Σ⁰₁` graphs) and their use inside formulas; tuple coding |
-| `Model/Uniform` | uniform definability of families `Θ : Set N → (Fin k → N) → Prop` (formulas with a set variable), substitution of families of sets, set quantifiers |
-| `Theories/Basic` | the schemes, the subsystems as classes, `⊨ₛ` |
-| `RCA0/Basic` | the `RCA₀` toolkit |
-| `RCA0/Functions` | functions of a model (`𝔐.funs`), finite sequences of values, primitive recursion |
-| `RCA0/NormalForm` | the `Σ⁰₁` normal form; Simpson's strict `RCA₀` has the same models |
-| `Principles/WKL` | trees, paths, weak König's lemma, `WKL₀` |
-| `Principles/ACA` | `ACA ↔ Σ⁰₁-CA ↔` ranges of injections (Simpson III.1.3); the `ACA₀` toolkit |
-| `Principles/KL` | König's lemma `↔ ACA` (Simpson III.7.2) |
-| `Principles/SigmaSep` | `WKL ↔ Σ⁰₁` separation (Simpson IV.4.4) |
-| `Principles/Ordering` | countable orderings (`LO`, `WF`, `WO`), least elements, transfinite induction (Simpson §V.1) |
-| `Principles/ATR` | hierarchies `H_θ(X, Y)`, `ATR₀`, uniqueness in `ACA₀`, `Π¹₁-CA₀ ⊢ ATR₀`, the full model (Simpson §V.2) |
-| `OmegaModel/Basic`, `OmegaModel/Computable` | ω-models, `REC`, the separation of `RCA₀` from `ACA₀` |
-| `OmegaModel/Separation` | `REC ⊭ WKL₀`, hence `¬(RCA₀ ⊨ₛ WKL₀)` |
-| `OmegaModel/DeltaClosure` | the `Δ⁰₁` closure of a family of sets (relative computability); evaluation with separate readings of `∈` and `∉`, its definability and the use principle |
-| `OmegaModel/ConeAvoidance` | the cone-avoidance basis theorem (Jockusch–Soare), by forcing with `Π⁰₁` trees |
-| `OmegaModel/ScottIdeal` | an ω-model of `WKL₀` without the halting set, hence `¬(WKL₀ ⊨ₛ ACA)` |
-| `Examples/Tutorial` | worked examples |
+### Reversals over `RCA₀`
 
-## Status
+| equivalence | Lean | reference |
+|---|---|---|
+| `ACA ↔ Σ⁰₁-CA ↔` the range of every injection exists | `RCA₀.aca_iff_sigma01CA`, `RCA₀.aca_iff_rangeInj` | Lemma III.1.3 |
+| König's lemma `↔ ACA` | `RCA₀.kl_iff_aca` | Theorem III.7.2 |
+| `WKL ↔ Σ⁰₁` separation | `RCA₀.wkl_iff_sigma01Sep` | Lemma IV.4.4 |
+| `ACA₀ ⊢ WKL` | `ACA₀.wkl` | III.7 |
 
-Everything listed is proved, with no `sorry`. The headline results depend only on Lean's
-standard axioms (`propext`, `Classical.choice`, `Quot.sound`). About 6.9k lines.
+### Implications between systems
 
-- **Formula classes.** The generalized arithmetical hierarchy and the analytical hierarchy on
-  Foundation's `L₂` formulas. Lemmas: negation, monotonicity, preservation under substitution.
-- **Definability.** Closure under connectives, bounded and unbounded quantifiers, substitution
-  of terms and of definable functions (`Σ⁰₁` graphs). `rm_definability` closes every side
-  condition in the tests, the tutorial and the proofs of the classical equivalences, including
-  trees defined with function bounds and sequence operations.
-- **`RCA₀`.** Induction, strong induction and the least number principle for `Σ⁰₁` and `Π⁰₁`
-  predicates; `Σ⁰₁` bounding; `Δ⁰₁` comprehension; Boolean closure of the sets; joins;
-  functions of the model, finite sequences of their values, primitive recursion (Simpson,
-  Theorem II.3.4).
-- **Strict and generalized hierarchy.** The `Σ⁰₁` normal form (every `Σ⁰₁` predicate with
-  bounded quantifiers anywhere is `∃ m, θ` with `θ` bounded) and `rca₀_iff_strictRCA₀`: Simpson's
-  `RCA₀`, with strict formula classes, has the same models as the library's.
-- **First-order bridge.** The embedding of Foundation's first-order formulas preserves truth and
-  level. Every model of `RCA₀` is a model of `𝗜𝚺₁`.
-- **Classical equivalences over `RCA₀`.**
-  - `ACA ↔ Σ⁰₁-CA ↔` "the range of every injection exists" (Simpson, Lemma III.1.3);
-  - König's lemma `↔ ACA` (Simpson, Theorem III.7.2);
-  - `WKL ↔ Σ⁰₁` separation (Simpson, Lemma IV.4.4).
-- **`WKL₀`.** Binary trees and paths coded with Foundation's finite sequences; `ACA₀ ⊢ WKL`
-  through the leftmost path; the full ω-model satisfies `WKL₀`.
-- **Countable orderings and `ATR₀`** (Simpson, §V.1–V.2). Orderings as sets of pairs with
-  Simpson's `LO`, `WF` and `WO`. In `RCA₀`, `WF(X)` gives minimal elements of the nonempty sets
-  of the model; in `ACA₀` the converse holds, and transfinite induction holds for arithmetical
-  predicates (for `Δ⁰₁` ones in `RCA₀`). Uniform definability of formulas `θ(n, Z)` with a set
-  variable, with `rm_definability` support. Hierarchies `H_θ(X, Y)`, the scheme `ATR` and
-  `ATR₀`; hierarchies are unique in `ACA₀`; `Π¹₁-CA₀` proves `ATR₀`; the full ω-model
-  satisfies `ATR₀`.
-- **ω-models.** `RCA₀` and `ACA₀` as closure conditions; the full model satisfies `Z₂`;
-  `REC ⊨ RCA₀`, `REC ⊭ ACA` and `REC ⊭ WKL`, hence `¬(RCA₀ ⊨ₛ ACA)` and `¬(RCA₀ ⊨ₛ WKL₀)`.
-  The cone-avoidance basis theorem (Jockusch–Soare): an infinite binary tree `Δ⁰₁` in a
-  countable family of sets has a path that keeps a set not `Δ⁰₁` in the family out of the
-  `Δ⁰₁` closure of the family and the path. From it, an ω-model of `WKL₀` without the halting
-  set, hence `¬(WKL₀ ⊨ₛ ACA)`.
+| result | Lean | reference |
+|---|---|---|
+| `Π¹₁-CA₀ ⊢ ATR₀` | `Pi11CA₀.toATR₀` | V.2 |
+| hierarchies `H_θ(X, Y)` are unique in `ACA₀` | `ACA₀.isHierarchy_unique` | V.2 |
+| `Σ¹ₖ-DC₀ ⊢ Σ¹ₖ-AC₀` | `Sigma1DC₀.toSigma1AC₀` | VII.6 |
+| `Σ¹ₖ-AC₀ ⊢ Δ¹ₖ-CA` | `Sigma1AC₀.delta1CA` | VII.6 |
+| `Σ¹ₖ'-AC₀ ⊢ Σ¹ₖ-AC₀` and likewise for `DC` when `k ≤ k'` | `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le` | VII.6 |
+| countable orderings: least elements from `WF(X)`, transfinite induction (`Δ⁰₁` in `RCA₀`, arithmetical in `ACA₀`) | `RCA₀.exists_minimal`, `ACA₀.wf_iff_exists_minimal`, `ACA₀.transfinite_induction` | V.1 |
 
-Not yet done (`DESIGN.md` has the roadmap):
-- a formal link between `⊨ₛ` and Foundation's derivability: Foundation has no soundness or
-  completeness theorem for second-order logic yet;
-- the theorems of `ATR₀` (comparability of countable well-orderings, `Σ¹₁` separation, …) and
-  `¬(ACA₀ ⊨ₛ ATR₀)` (through `ARITH`); closure lemmas for the analytical hierarchy beyond set
-  quantifiers at the head of a formula; the converse of "`WF(X)` gives minimal elements" in
-  `RCA₀`, which needs a finite pigeonhole principle;
-- codings of integers, rationals, reals and countable structures, and the equivalences that
-  need them (Heine–Borel, Bolzano–Weierstraß, …).
+### Separations
+
+| non-implication | Lean | model |
+|---|---|---|
+| `RCA₀ ⊬ ACA₀` | `not_rca₀_entails_aca` | `REC`, the computable sets |
+| `RCA₀ ⊬ WKL₀` | `not_rca₀_entails_wkl₀` | `REC` (computably inseparable c.e. sets) |
+| `WKL₀ ⊬ ACA₀` | `not_wkl₀_entails_aca` | an ω-model omitting the halting set (cone avoidance, Jockusch–Soare) |
+| `ACA₀ ⊬ ATR₀` | `not_aca₀_entails_atr₀` | `ARITH`, the arithmetical sets, the minimal ω-model of `ACA₀` |
+| `RCA₀ ⊬ Con(𝗜𝚺₁)` | `not_rca₀_entails_con_isigma1` | nonstandard model, by Gödel's second theorem |
+| `ACA₀ ⊬ Con(𝗣𝗔)` | `not_aca₀_entails_con_peano` | nonstandard model, by Gödel's second theorem |
+| `𝗥𝗖𝗔₀ ⊬ Σ⁰₁` comprehension for the halting set | `Deduction.rca₀_not_proves_haltingComprehension` | `REC` and soundness of the calculus |
+
+The full model `Model.full` satisfies `Z₂`, `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀` for every
+`k` (`Model.sigma1AC_full`, `Model.sigma1DC_full`).
+
+### Deduction
+
+`ReverseMath/Deduction/` connects the semantic definitions to Foundation's proof calculus.
+
+- `Deduction.rca₀`, `Deduction.aca₀`: the axiom systems as sets of `L₂` sentences.
+- Faithfulness: `Deduction.rca₀_iff_models`, `Deduction.aca₀_iff_models`.
+- Soundness of second-order LK with restricted comprehension for Henkin structures
+  (`Deduction.rca₀_sound`, `Deduction.aca₀_sound`). Foundation's calculus with full comprehension
+  is not sound for Henkin semantics; the restricted one is.
+- `Deduction.aca₀_iff_z₂`: Foundation's `𝗔𝗖𝗔₀` has the models of `ACA₀`.
+
+## Not formalized
+
+- **Completeness** of the second-order calculus for Henkin semantics. Soundness gives "model
+  implies non-derivable"; the converse, which would make `⊨ₛ` coincide with `⊢`, is missing.
+  Until then `⊨ₛ` is a semantic notion, and `P` must be stated with `L₂` meaning (for example
+  "bounded", not Lean's `Set.Finite`).
+- **`ATR₀ ⊢ Σ¹₁-AC₀`** (§V.8) and the other theorems of `ATR₀`: comparability of countable
+  well-orderings, `Σ¹₁` separation. They need the `Σ¹₁` normal form and Kleene–Brouwer
+  orderings.
+- **Hyperarithmetic and higher separations**, such as `ATR₀ ⊬ Π¹₁-CA₀`, and strictness of the
+  `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies. The reversals of `ATR₀` and `Π¹₁-CA₀` are also missing.
+- **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `RCA₀* ⊬ IΣ⁰₁`) and minimality
+  of `REC` among ω-models of `RCA₀`: these need further nonstandard and ω-models.
+- **`rm_definability` for analytical formulas** beyond a set quantifier at the head of a `Σ¹ₛ`
+  or `Π¹ₛ` goal. The `Σ¹ₖ` side goals with `k ≥ 1` of the choice schemes are not closed by the
+  tactic; they use closure lemmas applied by hand (`sigma1_and`, `sigma1_or`, `sigma1_comp_set`, `sigma1_exs_unique`).
+- **Codings** of integers, rationals, reals and countable structures, and the reversals that
+  need them (Heine–Borel, Bolzano–Weierstraß, …); finite-set comprehension.
+- **The `RCA₀` version of "every nonempty set has a minimal element, so `WF(X)`"**: it is proved
+  in `ACA₀` (`ACA₀.wf_iff_exists_minimal`); in `RCA₀` it needs a finite pigeonhole principle.
 
 ## Usage
 
-Enter the devshell, automatically through [`direnv`](https://direnv.net/) (`direnv allow`
-once) or by hand with `nix develop`. Then:
+Enter the dev shell, automatically through [`direnv`](https://direnv.net/) (`direnv allow`
+once) or with `nix develop`. Then:
 
 ```sh
 cache        # download Mathlib's and Foundation's build artifacts (first thing after cloning)
 lake build   # the library
-lake test    # ReverseMathTest.lean: the examples above and more must keep elaborating
+lake test    # ReverseMathTest.lean: examples must elaborate; every theorem has a docstring
+lake lint    # every definition has a docstring, plus Mathlib's linters
 check        # lake build, test, lint, then nix flake check
+docs         # build the API docs locally into .lake/build/doc
 ```
 
-`menu` lists the shell's commands; `up` updates the flake inputs and commits `flake.lock`
-with jj. Editors start the language server through `lake serve` on `PATH`; run `cache` and
+`menu` lists the shell's commands; `up` updates the flake inputs and commits `flake.lock` with
+jj. Editors start the language server through `lake serve` on `PATH`; run `cache` and
 `lake build` before opening a file.
 
-### Dependencies and toolchain
+The API docs are rebuilt by `.github/workflows/docs.yml` on every push to `main` and published at
+<https://flgrubm.github.io/revmat/>. The local build is about 370 MB, because doc-gen4 also
+documents Foundation, Mathlib and Lean core. Serve it over HTTP, since `file://` breaks search:
 
-Foundation has no release tags: it is pinned to a commit in `lakefile.toml`, and Mathlib and
-the Lean toolchain follow whatever Foundation pins. To move it, edit `rev`, then
+```sh
+python3 -m http.server -d .lake/build/doc
+```
+
+## Module layout
+
+| module | contents |
+|---|---|
+| `Syntax/Hierarchy`, `Syntax/Countable` | arithmetical and analytical hierarchies on Foundation's `L₂` formulas; countability of formulas |
+| `Model/Basic` | `Model`, evaluation of formulas |
+| `Model/Definable` | `Definable` and its closure lemmas |
+| `Model/FirstOrder`, `Model/Seq` | Foundation's first-order formulas inside `L₂` (models of `RCA₀` are models of `𝗜𝚺₁`); facts about its finite sequences |
+| `Model/DefinableFn` | definable functions (`Σ⁰₁` graphs), tuple coding |
+| `Model/Uniform` | uniformly definable families of predicates (formulas with a set variable), set quantifiers |
+| `Meta/Rules`, `Meta/Definability` | the `rm_definability` tactic |
+| `Theories/Basic` | the schemes, `RCA₀`, `ACA₀`, `Π¹₁-CA₀`, `Z₂`, `⊨ₛ` |
+| `Theories/Induction`, `Collection`, `ACAFragments` | `IΣ⁰ₙ`, `BΣ⁰ₙ` and their relations; `ACA₀` proves them |
+| `Theories/RCA0Star` | `RCA₀*` |
+| `RCA0/Basic`, `Functions`, `NormalForm` | the `RCA₀` toolkit; functions and primitive recursion; the `Σ⁰₁` normal form |
+| `Principles/WKL`, `ACA`, `KL`, `SigmaSep` | `WKL₀` and the classical reversals |
+| `Principles/Ordering`, `ATR` | countable orderings; `ATR₀` |
+| `Principles/Choice` | `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`, `Δ¹ₖ-CA` |
+| `OmegaModel/Basic`, `Computable`, `Separation` | ω-models; `REC`; `RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀` |
+| `OmegaModel/DeltaClosure`, `ConeAvoidance`, `ScottIdeal` | relative computability as `Δ⁰₁` definability; the cone-avoidance basis theorem; `WKL₀ ⊬ ACA₀` |
+| `OmegaModel/Arith` | `ARITH`; `ACA₀ ⊬ ATR₀` |
+| `NonstandardModel/Basic`, `Incompleteness`, `Peano` | models of `RCA₀` and `ACA₀` from first-order models; `Con(𝗜𝚺₁)`, `Con(𝗣𝗔)` |
+| `Deduction/Substitution`, `Soundness`, `Axioms`, `Faithful`, `Calculus`, `NonDerivability` | the proof-calculus link |
+| `Examples/Tutorial` | guided tour |
+
+## Dependencies and toolchain
+
+Lean `v4.36.0`. Foundation has no release tags: it is pinned to a commit in `lakefile.toml`, and
+Mathlib and the Lean toolchain follow whatever Foundation pins. To move it, edit `rev`, then
 
 ```sh
 lake update Foundation   # rewrites lake-manifest.json and lean-toolchain
@@ -199,12 +231,12 @@ lake build
 ```
 
 `cache` fetches Mathlib's oleans with `lake exe cache get` and Foundation's artifacts from
-Foundation's own cache service, named in `lake-cache.toml`, so neither is compiled locally.
-The toolchain is managed by [elan](https://github.com/leanprover/elan) from nixpkgs;
+Foundation's own cache service, named in `lake-cache.toml`, so neither is compiled locally. The
+toolchain is managed by [elan](https://github.com/leanprover/elan) from nixpkgs;
 `modules/toolchain.nix` explains why the project builds with Lake in the shell rather than with
-`nix build`.
+`nix build`. The repository states no license.
 
-### Layout of the flake
+## Layout of the flake
 
 `flake.nix` is `mkFlake { inherit inputs; } (inputs.import-tree ./modules)`, the
 [dendritic pattern](https://github.com/mightyiam/dendritic): every `.nix` file under `modules/`
@@ -212,12 +244,12 @@ configures one aspect of the flake and explains itself in its header comment (`t
 `devshell`, `treefmt`, `checks`, `systems`). `nix fmt` formats everything except the Lean
 sources (there is no Lean formatter yet).
 
-`.github/workflows/` runs CI (`lean-action`, with both caches, and `docgen-action`) and tags
+`.github/workflows/` runs CI (`lean-action` with both caches), publishes the API docs, and tags
 releases when `lean-toolchain` changes. For a new GitHub repository: under **Settings →
 Actions → General** allow GitHub Actions to create and approve pull requests, and under
 **Settings → Pages** select "GitHub Actions" as the source.
 
-### Version control and Claude Code
+## Version control and Claude Code
 
 A `jj` repository colocated with Git. Nix sees only files in the Git tree, so run `jj st` after
 creating a file and before `nix flake check`. `.claude/settings.json` registers the author's

@@ -70,10 +70,12 @@ in which `P` fails. The side conditions of comprehension and induction (a predic
   functions, the `Σ⁰₁` normal form.
 * `Principles`: principles over `RCA₀` and their reversals: `WKL₀`, arithmetical comprehension
   (Simpson, Lemma III.1.3), König's lemma (Theorem III.7.2), `Σ⁰₁` separation (Lemma IV.4.4),
-  countable well-orderings (§V.1) and `ATR₀` (§V.2).
+  countable well-orderings (§V.1), `ATR₀` (§V.2), and the choice schemes `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`
+  (§VII.6).
 * `OmegaModel`: ω-models and the separations they give: the computable sets `REC`
   (`RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀`), and an ω-model of `WKL₀` omitting the halting set
-  (`WKL₀ ⊬ ACA₀`), via the cone-avoidance basis theorem.
+  (`WKL₀ ⊬ ACA₀`), via the cone-avoidance basis theorem; the arithmetical sets `ARITH`, the
+  minimal ω-model of `ACA₀` (`ACA₀ ⊬ ATR₀`).
 * `NonstandardModel`: models of `RCA₀` and `ACA₀` built from nonstandard first-order models,
   showing `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`.
 * `Deduction`: the axiom systems as sets of sentences for Foundation's proof calculus, their
