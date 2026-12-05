@@ -50,13 +50,15 @@ trees.
 * `IsInfinite T`: `T` is unbounded, `∀ n, ∃ s ∈ T, n < s`, which is Simpson's "infinite" for
   sets. An infinite binary tree has elements of every length, since the binary sequences of
   length at most `n` are all below `2 ^ ⟪n, 1⟫` (`IsBinarySeq.lt_exp`,
-  `IsBinaryTree.exists_le_lh`); the converse is easy but not proved here, as nothing needs it.
+  `IsBinaryTree.exists_le_lh`). Conversely, a binary tree with elements of every length is
+  infinite ([`IsBinaryTree.isInfinite_iff`](##ReverseMath.IsBinaryTree.isInfinite_iff)).
 * `IsPath T X`: the set `X` is a path through `T`: for every `n`, the length-`n` initial segment
   of the characteristic function of `X` lies in `T`. Paths are sets rather than functions
   `ℕ → 2` as in Simpson, and the coding is Foundation's rather than Simpson's. Over `RCA₀` the
-  versions are equivalent (the translations are `Δ⁰₁`, and initial segments `X ↾ n` exist by
-  bounded `Σ⁰₁` comprehension), but this is not formalized, so the statements here match the
-  literature up to this translation.
+  versions are equivalent: [`Principles.TreePaths`](##ReverseMath.Principles.TreePaths) defines
+  Simpson's function paths and proves `WKL ↔ WKLFun`
+  ([`wkl_iff_wklFun`](##ReverseMath.wkl_iff_wklFun)). Only the coding of sequences differs from
+  Simpson's.
 
 These notions make sense, and are stated, for any model `V` of `𝗜𝚺₁`; for a model `𝔐` of
 second-order arithmetic they are used with `V = 𝔐.N`.
