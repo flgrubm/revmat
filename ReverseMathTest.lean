@@ -298,6 +298,19 @@ example [Pi11CA₀ 𝔐] : ATR₀ 𝔐 := inferInstance
 
 end ATR
 
+section Choice
+
+open Model
+
+example (k : ℕ) : Sigma1AC₀ full k := inferInstance
+example (k : ℕ) : Sigma1DC₀ full k := inferInstance
+example {𝔐 : Model} (k : ℕ) [Sigma1DC₀ 𝔐 k] : Sigma1AC₀ 𝔐 k := inferInstance
+example {𝔐 : Model} (k : ℕ) [Sigma1AC₀ 𝔐 k] : Delta1CA 𝔐 k := Sigma1AC₀.delta1CA
+example {𝔐 : Model} (k : ℕ) [Sigma1AC₀ 𝔐 (k + 1)] : Sigma1AC₀ 𝔐 k :=
+  Sigma1AC₀.of_le (Nat.le_succ k)
+
+end Choice
+
 section ARITH
 
 open Model

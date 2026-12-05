@@ -28,6 +28,7 @@ public import ReverseMath.Principles.KL
 public import ReverseMath.Principles.SigmaSep
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.ATR
+public import ReverseMath.Principles.Choice
 public import ReverseMath.Deduction.Substitution
 public import ReverseMath.Deduction.Soundness
 public import ReverseMath.Deduction.Axioms
