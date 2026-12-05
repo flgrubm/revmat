@@ -46,26 +46,173 @@ namespace RCA₀
 
 variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
 
+/-! ### `Σ⁰₁` comprehension and arithmetical comprehension -/
+
+/-- The `i`-th entry of the tuple coded by `c` (see `Model.tup`). -/
+private noncomputable def tupEntry (i : ℕ) (c : 𝔐.N) : 𝔐.N := π₁ (pi₂^[i] c)
+
+private lemma tupEntry_tup {k : ℕ} (v : Fin k → 𝔐.N) (i : Fin k) :
+    tupEntry i (Model.tup v) = v i := by
+  induction k with
+  | zero => exact i.elim0
+  | succ k ih =>
+    cases i using Fin.cases with
+    | zero => simp [tupEntry]
+    | succ i => simpa [tupEntry, Function.iterate_succ_apply] using ih (fun j ↦ v j.succ) i
+
+private lemma definableFn_tupEntry (i : ℕ) :
+    Model.DefinableFn fun w : Fin 1 → 𝔐.N ↦ tupEntry i (w 0) := by
+  refine .pi₁ ?_
+  induction i with
+  | zero => exact .var 0
+  | succ i ih => simpa only [Function.iterate_succ_apply'] using ih.pi₂
+
+/-- Under `Σ⁰₁` comprehension a `Σ⁰₁` predicate `P` is `Δ⁰₁`: `P v` says that the code `tup v`
+belongs to the set `Z` of codes of tuples satisfying `P`. -/
+private lemma deltaDefinable_of_sigma (hCA : Sigma01CA 𝔐) {k : ℕ} {P : (Fin k → 𝔐.N) → Prop}
+    (h : 𝔐.Definable (𝚺⁰ 1) P) : 𝔐.DeltaDefinable 1 P := by
+  have hdec (i : Fin k) := definableFn_tupEntry (𝔐 := 𝔐) i
+  obtain ⟨Z, hZ, hPZ⟩ : ∃ Z ∈ 𝔐.sets, ∀ v, Model.tup v ∈ Z ↔ P v := by
+    refine ⟨_, hCA (fun c ↦ c = Model.tup (fun i : Fin k ↦ tupEntry i c) ∧
+      P fun i ↦ tupEntry i c) ?_, fun v ↦ by simp [tupEntry_tup]⟩
+    exact .and (.eq_fn (by simp) (.var 0) (.tup hdec)) (.compFn one_pos h hdec)
+  have htup : Model.DefinableFn fun v : Fin k → 𝔐.N ↦ Model.tup v :=
+    .tup (t := fun i v ↦ v i) .var
+  have hmem (Γ : Polarity) := Model.Definable.mem_fn (c := .arithHier Γ 1) hZ (by simp) htup
+  exact ⟨(hmem 𝚺).of_iff hPZ, (hmem 𝚷).of_iff hPZ⟩
+
+/-- Under `Σ⁰₁` comprehension a `Π⁰₁` predicate is `Δ⁰₁`. -/
+private lemma deltaDefinable_of_pi (hCA : Sigma01CA 𝔐) {k : ℕ} {P : (Fin k → 𝔐.N) → Prop}
+    (h : 𝔐.Definable (𝚷⁰ 1) P) : 𝔐.DeltaDefinable 1 P := by
+  obtain ⟨hσ, hπ⟩ := deltaDefinable_of_sigma hCA h.not_sigma
+  exact ⟨hπ.not_sigma.of_iff fun _ ↦ not_not, hσ.not_pi.of_iff fun _ ↦ not_not⟩
+
+/-- Under `Σ⁰₁` comprehension every arithmetical formula defines a `Δ⁰₁` predicate. -/
+private lemma deltaDefinable_realize (hCA : Sigma01CA 𝔐) {k : ℕ} {φ : 𝔐.Formula k}
+    (hφ : IsArith φ) : 𝔐.DeltaDefinable 1 (𝔐.Realize φ) := by
+  have bdd {n : ℕ} {ψ : 𝔐.Formula n} (hψ : IsBounded ψ) : 𝔐.DeltaDefinable 1 (𝔐.Realize ψ) :=
+    .of_zero (Γ := 𝚺) ⟨ψ, .bounded _ _ hψ, fun _ ↦ Iff.rfl⟩
+  have htail {n : ℕ} {ψ : 𝔐.Formula (n + 1)} :
+      ∀ w : Fin (n + 1) → 𝔐.N, 𝔐.Realize ψ w ↔ 𝔐.Realize ψ (w 0 :> fun i ↦ w i.succ) := by
+    simp
+  induction hφ with
+  | rel R v => exact bdd (.rel R v)
+  | nrel R v => exact bdd (.nrel R v)
+  | bvar => exact bdd (.bvar _ _)
+  | nbvar => exact bdd (.nbvar _ _)
+  | fvar => exact bdd (.fvar _ _)
+  | nfvar => exact bdd (.nfvar _ _)
+  | verum => exact bdd .verum
+  | falsum => exact bdd .falsum
+  | and _ _ _ _ ih₁ ih₂ =>
+    exact ⟨(ih₁.1.and ih₂.1).of_iff fun _ ↦ Model.realize_and.symm,
+      (ih₁.2.and ih₂.2).of_iff fun _ ↦ Model.realize_and.symm⟩
+  | or _ _ _ _ ih₁ ih₂ =>
+    exact ⟨(ih₁.1.or ih₂.1).of_iff fun _ ↦ Model.realize_or.symm,
+      (ih₁.2.or ih₂.2).of_iff fun _ ↦ Model.realize_or.symm⟩
+  | all₁ ψ _ ih =>
+    refine deltaDefinable_of_pi hCA ((Model.Definable.all one_pos ?_).of_iff
+      fun _ ↦ Model.realize_all.symm)
+    exact ih.2.of_iff htail
+  | exs₁ ψ _ ih =>
+    refine deltaDefinable_of_sigma hCA ((Model.Definable.exs one_pos ?_).of_iff
+      fun _ ↦ Model.realize_exs.symm)
+    exact ih.1.of_iff htail
+
 /-- Under `Σ⁰₁` comprehension every arithmetical predicate is `Δ⁰₁` with parameters. -/
 theorem deltaDefinable_of_sigma01CA (hCA : Sigma01CA 𝔐) {k : ℕ} {P : (Fin k → 𝔐.N) → Prop}
     (h : 𝔐.Definable .arith P) : 𝔐.DeltaDefinable 1 P := by
-  sorry
+  obtain ⟨φ, hφ, hP⟩ := h
+  obtain ⟨hσ, hπ⟩ := deltaDefinable_realize hCA hφ
+  exact ⟨hσ.of_iff fun v ↦ (hP v).symm, hπ.of_iff fun v ↦ (hP v).symm⟩
 
 /-- **Simpson, Lemma III.1.3**, (1) ↔ (2): over `RCA₀`, arithmetical comprehension is
 equivalent to `Σ⁰₁` comprehension. -/
-theorem aca_iff_sigma01CA : ACA 𝔐 ↔ Sigma01CA 𝔐 := by
-  sorry
+theorem aca_iff_sigma01CA : ACA 𝔐 ↔ Sigma01CA 𝔐 :=
+  ⟨fun h P hP ↦ h P hP.arith_of_arithHier,
+    fun h P hP ↦ h P (deltaDefinable_of_sigma01CA h hP).1⟩
+
+/-! ### Ranges of injections -/
+
+private lemma two_mul_add_one_ne_two_mul (a b : 𝔐.N) : 2 * a + 1 ≠ 2 * b := by
+  intro h
+  rcases lt_or_ge a b with hab | hab
+  · exact (two_mul_add_one_lt_two_mul_of_lt hab).ne h
+  · exact (lt_of_le_of_lt (mul_le_mul_left hab) (lt_add_one _)).ne' h
+
+/-- A bounded relation `θ` is coded by a set: `θ n m ↔ ⟪n, m⟫ ∈ Θ`. -/
+private lemma exists_set_pair {θ : 𝔐.N → 𝔐.N → Prop} (hθ : 𝔐.DefinableRel (𝚺⁰ 0) θ) :
+    ∃ Θ ∈ 𝔐.sets, ∀ n m, θ n m ↔ ⟪n, m⟫ ∈ Θ := by
+  have hθ' (Γ : Polarity) : 𝔐.DefinablePred (.arithHier Γ 1) fun p ↦ θ (π₁ p) (π₂ p) :=
+    Model.Definable.compFn one_pos hθ.arithHier_zero (t := ![fun w ↦ π₁ (w 0), fun w ↦ π₂ (w 0)])
+      (Fin.forall_fin_two.2 ⟨.pi₁ (.var 0), .pi₂ (.var 0)⟩)
+  exact ⟨_, setOf_mem (hθ' 𝚺) (hθ' 𝚷), fun n m ↦ by simp⟩
+
+/-- The injection of the reversal `RangeInj → Σ⁰₁-CA`, for a set `Θ` coding a relation `θ`:
+`f ⟪n, m⟫ = 2n + 1` if `m` is the least witness of `θ n ·`, and `f p = 2p` otherwise. Then `n`
+has a witness iff `2n + 1` is in the range of `f`. -/
+private lemma exists_inj_witness {Θ : Set 𝔐.N} (hΘ : Θ ∈ 𝔐.sets) :
+    ∃ f ∈ 𝔐.funs, Function.Injective f ∧ ∀ n, (∃ m, ⟪n, m⟫ ∈ Θ) ↔ ∃ p, f p = 2 * n + 1 := by
+  classical
+  -- `rm_definability` misreads `π₁ p` and `π₂ p` as applications of functions of the model
+  -- (`DefinableFn.of_mem_funs`), so the definable functions `π₁ p`, `π₂ p` are given by hand.
+  have hcond (Γ : Polarity) : 𝔐.DefinablePred (.arithHier Γ 1)
+      fun p ↦ p ∈ Θ ∧ ∀ i < π₂ p, ⟪π₁ p, i⟫ ∉ Θ :=
+    .and (by rm_definability) (.ball_fn one_pos (.pi₂ (.var 0)) (by rm_definability))
+  obtain ⟨f, hf, hfdef⟩ : ∃ f ∈ 𝔐.funs, ∀ p,
+      f p = if p ∈ Θ ∧ ∀ i < π₂ p, ⟪π₁ p, i⟫ ∉ Θ then 2 * π₁ p + 1 else 2 * p := by
+    refine ⟨_, fun_mem ?_, fun _ ↦ rfl⟩
+    exact .ite ⟨hcond 𝚺, hcond 𝚷⟩ (.add (.mul (.const 2) (.pi₁ (.var 0))) (.const 1))
+      (.mul (.const 2) (.var 0))
+  refine ⟨f, hf, fun p q hpq ↦ ?_, fun n ↦ ⟨fun ⟨m, hm⟩ ↦ ?_, fun ⟨p, hp⟩ ↦ ?_⟩⟩
+  · rw [hfdef, hfdef] at hpq
+    split_ifs at hpq with hp hq hq
+    · -- both are least witnesses for the same number
+      have h₁ : π₁ p = π₁ q := mul_left_cancel₀ two_ne_zero (add_right_cancel hpq)
+      have h₂ : π₂ p = π₂ q := by
+        rcases lt_trichotomy (π₂ p) (π₂ q) with hlt | heq | hlt
+        · exact absurd (by rw [← h₁, pair_unpair]; exact hp.1) (hq.2 _ hlt)
+        · exact heq
+        · exact absurd (by rw [h₁, pair_unpair]; exact hq.1) (hp.2 _ hlt)
+      rw [← pair_unpair p, ← pair_unpair q, h₁, h₂]
+    · exact absurd hpq (two_mul_add_one_ne_two_mul _ _)
+    · exact absurd hpq.symm (two_mul_add_one_ne_two_mul _ _)
+    · exact mul_left_cancel₀ two_ne_zero hpq
+  · obtain ⟨m, hm, hmin⟩ := least_number (P := fun m ↦ ⟪n, m⟫ ∈ Θ) hm
+    exact ⟨⟪n, m⟫, by rw [hfdef, ite_eq_left (by simpa using ⟨hm, hmin⟩)]; simp⟩
+  · rw [hfdef] at hp
+    split_ifs at hp with hc
+    · obtain rfl : π₁ p = n := mul_left_cancel₀ two_ne_zero (add_right_cancel hp)
+      exact ⟨π₂ p, by rw [pair_unpair]; exact hc.1⟩
+    · exact absurd hp.symm (two_mul_add_one_ne_two_mul _ _)
+
+/-- `RangeInj → Σ⁰₁-CA`: a `Σ⁰₁` set is `{n | 2n + 1 ∈ range f}` for an injection `f`. -/
+private lemma sigma01CA_of_rangeInj (h : RangeInj 𝔐) : Sigma01CA 𝔐 := by
+  intro P hP
+  obtain ⟨θ, hθ, hPθ⟩ := sigma01_normalForm₁ hP
+  obtain ⟨Θ, hΘ, hθΘ⟩ := exists_set_pair hθ
+  obtain ⟨f, hf, hinj, hfΘ⟩ := exists_inj_witness hΘ
+  have key : {x | P x} = {n | 2 * n + 1 ∈ Set.range f} := by
+    ext n
+    simp only [Set.mem_ofPred_eq, Set.mem_range, hPθ, hθΘ, hfΘ]
+  have hR := h f hf hinj
+  rw [key]
+  generalize Set.range f = R at hR ⊢
+  exact setOf_mem
 
 /-- **Simpson, Lemma III.1.3**, (1) ↔ (3): over `RCA₀`, arithmetical comprehension is
 equivalent to the existence of the range of every injective function. -/
-theorem aca_iff_rangeInj : ACA 𝔐 ↔ RangeInj 𝔐 := by
-  sorry
+theorem aca_iff_rangeInj : ACA 𝔐 ↔ RangeInj 𝔐 :=
+  ⟨fun h f hf _ ↦ h (fun x ↦ ∃ m, f m = x) (by rm_definability),
+    fun h ↦ aca_iff_sigma01CA.2 (sigma01CA_of_rangeInj h)⟩
 
 end RCA₀
 
 /-- `ACA₀` is `RCA₀` plus the existence of ranges of injective functions. -/
 theorem aca₀_iff_rangeInj (𝔐 : Model.{u}) : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, RangeInj 𝔐 := by
-  sorry
+  rw [aca₀_iff]
+  exact ⟨fun ⟨hRCA, h⟩ ↦ ⟨hRCA, RCA₀.aca_iff_rangeInj.1 h⟩,
+    fun ⟨hRCA, h⟩ ↦ ⟨hRCA, RCA₀.aca_iff_rangeInj.2 h⟩⟩
 
 namespace ACA₀
 
@@ -73,28 +220,28 @@ variable {𝔐 : Model.{u}} [ACA₀ 𝔐]
 
 /-- In `ACA₀` every arithmetical predicate is `Δ⁰₁` with parameters. -/
 theorem deltaDefinable {k : ℕ} {P : (Fin k → 𝔐.N) → Prop} (h : 𝔐.Definable .arith P) :
-    𝔐.DeltaDefinable 1 P := by
-  sorry
+    𝔐.DeltaDefinable 1 P :=
+  RCA₀.deltaDefinable_of_sigma01CA (RCA₀.aca_iff_sigma01CA.1 arith_comprehension) h
 
 /-- Arithmetical comprehension with the side condition found automatically. -/
 theorem setOf_mem {P : 𝔐.N → Prop} (hP : 𝔐.DefinablePred .arith P := by rm_definability) :
-    {x | P x} ∈ 𝔐.sets := by
-  sorry
+    {x | P x} ∈ 𝔐.sets :=
+  arith_comprehension P hP
 
 /-- Arithmetical induction. -/
 theorem induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x + 1)) (x : 𝔐.N)
-    (hP : 𝔐.DefinablePred .arith P := by rm_definability) : P x := by
-  sorry
+    (hP : 𝔐.DefinablePred .arith P := by rm_definability) : P x :=
+  RCA₀.induction zero succ x (deltaDefinable hP).1
 
 /-- The arithmetical least number principle. -/
 theorem least_number {P : 𝔐.N → Prop} {a : 𝔐.N} (ha : P a)
-    (hP : 𝔐.DefinablePred .arith P := by rm_definability) : ∃ x, P x ∧ ∀ y < x, ¬P y := by
-  sorry
+    (hP : 𝔐.DefinablePred .arith P := by rm_definability) : ∃ x, P x ∧ ∀ y < x, ¬P y :=
+  RCA₀.least_number ha (deltaDefinable hP).1
 
 /-- Arithmetical bounding. -/
 theorem bounding {R : 𝔐.N → 𝔐.N → Prop} {a : 𝔐.N} (h : ∀ x < a, ∃ y, R x y)
-    (hR : 𝔐.DefinableRel .arith R := by rm_definability) : ∃ b, ∀ x < a, ∃ y < b, R x y := by
-  sorry
+    (hR : 𝔐.DefinableRel .arith R := by rm_definability) : ∃ b, ∀ x < a, ∃ y < b, R x y :=
+  RCA₀.bounding h (deltaDefinable hR).1
 
 end ACA₀
 
