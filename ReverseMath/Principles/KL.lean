@@ -90,17 +90,6 @@ variable {𝔐 : Model.{u}}
 
 /-! ### Paths built by primitive recursion -/
 
-/-- A function picking the least witness of a relation `P` is a definable function, provided
-that "`x` is the least witness for `s`" is `Σ⁰₁`. -/
-private lemma definableFn_of_least [RCA₀ 𝔐] {P : 𝔐.N → 𝔐.N → Prop} {μ : 𝔐.N → 𝔐.N}
-    (hμ : ∀ s, P s (μ s)) (hμmin : ∀ s, ∀ y < μ s, ¬P s y)
-    (hP : 𝔐.Definable (𝚺⁰ 1) fun v : Fin 2 → 𝔐.N ↦ P (v 1) (v 0) ∧ ∀ y < v 0, ¬P (v 1) y) :
-    Model.DefinableFn (k := 1) fun v ↦ μ (v 0) := by
-  refine hP.of_iff fun v ↦ ⟨fun ⟨h₁, h₂⟩ ↦ ?_, fun h ↦ ?_⟩
-  · exact le_antisymm (not_lt.1 fun h ↦ h₂ _ h (hμ _)) (not_lt.1 fun h ↦ hμmin _ _ h h₁)
-  · rw [h]
-    exact ⟨hμ _, hμmin _⟩
-
 /-- In `RCA₀`, a set `E` of sequences that contains the root and in which every node has a child
 has a path: the leftmost one, built by primitive recursion, appending to each node its least
 child. -/
@@ -115,7 +104,7 @@ theorem RCA₀.exists_isPathFn [RCA₀ 𝔐] {E : Set 𝔐.N} (hE : E ∈ 𝔐.s
     · exact RCA₀.least_number (a := 0) (.inr hs)
   choose μ hμ hμmin using hex
   have hμfn : Model.DefinableFn (k := 1) fun v ↦ μ (v 0) :=
-    definableFn_of_least hμ hμmin (by rm_definability)
+    RCA₀.definableFn_of_least hμ hμmin
   -- `p n` is the node of length `n` of the path
   obtain ⟨p, hp, hp0, hpS⟩ := RCA₀.primrec (∅ : 𝔐.N) (g := fun _ s ↦ s ⁀' μ s)
   have hpE (n : 𝔐.N) : p n ∈ E ∧ lh (p n) = n := by

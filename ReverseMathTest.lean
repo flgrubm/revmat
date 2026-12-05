@@ -245,5 +245,25 @@ example {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinablePred (𝚺�
 
 end Uniform
 
+section Orderings
+
+open Model
+
+variable {𝔐 : Model} {X Y : Set 𝔐.N}
+
+/-- Arithmetical transfinite induction, with the side condition found by `rm_definability`
+through the definitions of `OrdLT` and `field`. -/
+example [ACA₀ 𝔐] (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) (hwo : WO X)
+    (h : ∀ j ∈ field X, (∀ i, OrdLT X i j → ∃ m, ⟪i, m⟫ ∈ Y) → ∃ m, ⟪j, m⟫ ∈ Y) {j : 𝔐.N}
+    (hj : j ∈ field X) : ∃ m, ⟪j, m⟫ ∈ Y :=
+  ACA₀.transfinite_induction_field hX hwo h hj
+
+/-- Least elements along a well-ordering, in `RCA₀`. -/
+example [RCA₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hY : Y ∈ 𝔐.sets) (hYX : Y ⊆ field X)
+    {a : 𝔐.N} (ha : a ∈ Y) : ∃ i ∈ Y, ∀ j ∈ Y, ⟪i, j⟫ ∈ X :=
+  RCA₀.exists_least hX hwo hY hYX ⟨a, ha⟩
+
+end Orderings
+
 /-- The headline separation. -/
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca

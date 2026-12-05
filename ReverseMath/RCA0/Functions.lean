@@ -144,6 +144,18 @@ theorem fun_mem {f : 𝔐.N → 𝔐.N}
   rw [h]
   exact setOf_mem
 
+/-- A function picking the least witness of a relation `P` is a definable function, provided
+that "`y` is the least witness for `x`" is `Σ⁰₁`. -/
+theorem definableFn_of_least {P : 𝔐.N → 𝔐.N → Prop} {μ : 𝔐.N → 𝔐.N}
+    (hμ : ∀ x, P x (μ x)) (hμmin : ∀ x, ∀ y < μ x, ¬P x y)
+    (hP : 𝔐.Definable (𝚺⁰ 1) (fun v : Fin 2 → 𝔐.N ↦ P (v 1) (v 0) ∧ ∀ y < v 0, ¬P (v 1) y) := by
+      rm_definability) :
+    Model.DefinableFn (k := 1) fun v ↦ μ (v 0) := by
+  refine hP.of_iff fun v ↦ ⟨fun ⟨h₁, h₂⟩ ↦ ?_, fun h ↦ ?_⟩
+  · exact le_antisymm (not_lt.1 fun h ↦ h₂ _ h (hμ _)) (not_lt.1 fun h ↦ hμmin _ _ h h₁)
+  · rw [h]
+    exact ⟨hμ _, hμmin _⟩
+
 /-- The values of a definable function below `l` form a finite sequence of length `l`. -/
 theorem exists_seq {f : 𝔐.N → 𝔐.N} (l : 𝔐.N)
     (hf : Model.DefinableFn (k := 1) fun v ↦ f (v 0) := by rm_definability) :

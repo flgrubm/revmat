@@ -1,0 +1,232 @@
+module
+
+public import ReverseMath.Principles.ACA
+
+/-!
+# Countable orderings
+
+Simpson, §V.1: a countable ordering is a set `X` of pairs, `⟪i, j⟫ ∈ X` meaning `i ≤_X j`. Its
+field is `{i | i ≤_X i}`, and `i <_X j` means `i ≤_X j ∧ i ≠ j`. `X` is a linear ordering
+(Simpson's `LO(X)`) if it is a reflexive linear ordering of its field, well-founded (`WF(X)`) if
+there is no descending sequence `f 0 >_X f 1 >_X ⋯` among the functions of the model, and a
+well-ordering (`WO(X)`) if both.
+
+Well-foundedness speaks of sequences; the least element principle speaks of sets. In `RCA₀`,
+`WF(X)` gives an `X`-minimal element of every nonempty set of the model: otherwise primitive
+recursion, picking at each step the least number below the last one, builds a descending sequence
+(`RCA₀.exists_minimal`). Conversely, if every nonempty set has a minimal element, then `WF(X)`: the
+range of a descending sequence would have none. This direction is proved in `ACA₀`
+(`ACA₀.wf_iff_exists_minimal`), where the range is a set; in `RCA₀` one would first pass to a
+subsequence increasing in the order of `ℕ`, whose range is `Δ⁰₁`, which needs a finite pigeonhole
+principle not formalized here.
+
+The least element principle gives transfinite induction along a well-founded `X` for predicates
+whose sets exist: `Δ⁰₁` predicates in `RCA₀` (`RCA₀.transfinite_induction`), arithmetical ones in
+`ACA₀` (`ACA₀.transfinite_induction`).
+
+## Main definitions and results
+
+* `Model.field`, `Model.OrdLT`: the field of `X` and the strict ordering `i <_X j`.
+* `Model.LO`, `Model.WF`, `Model.WO`: Simpson's `LO(X)`, `WF(X)`, `WO(X)`.
+* `RCA₀.exists_minimal`, `RCA₀.exists_least`: least elements of sets along a well-ordering.
+* `ACA₀.wf_iff_exists_minimal`: `WF(X)` iff every nonempty set of the model has an `X`-minimal
+  element.
+* `RCA₀.transfinite_induction`, `ACA₀.transfinite_induction`: transfinite induction along a
+  well-founded `X`, for `Δ⁰₁` and for arithmetical predicates.
+-/
+
+@[expose] public section
+
+universe u
+
+namespace ReverseMath
+
+open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
+
+namespace Model
+
+variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {X Y : Set 𝔐.N} {i j k : 𝔐.N}
+
+/-- The field of the countable ordering `X`: the `i` with `i ≤_X i`, that is `⟪i, i⟫ ∈ X`. -/
+def field (X : Set 𝔐.N) : Set 𝔐.N := {i | ⟪i, i⟫ ∈ X}
+
+/-- The strict ordering `i <_X j` of the countable ordering `X`: `⟪i, j⟫ ∈ X` and `i ≠ j`. -/
+def OrdLT (X : Set 𝔐.N) (i j : 𝔐.N) : Prop := ⟪i, j⟫ ∈ X ∧ i ≠ j
+
+@[simp] lemma mem_field : i ∈ field X ↔ ⟪i, i⟫ ∈ X := Iff.rfl
+
+lemma ordLT_iff : OrdLT X i j ↔ ⟪i, j⟫ ∈ X ∧ i ≠ j := Iff.rfl
+
+lemma OrdLT.mem (h : OrdLT X i j) : ⟪i, j⟫ ∈ X := h.1
+
+lemma OrdLT.ne (h : OrdLT X i j) : i ≠ j := h.2
+
+lemma not_ordLT_self : ¬OrdLT X i i := fun h ↦ h.2 rfl
+
+/-- A suborder of `X` has fewer descending pairs. -/
+lemma OrdLT.mono (h : OrdLT X i j) (hXY : X ⊆ Y) : OrdLT Y i j := ⟨hXY h.1, h.2⟩
+
+/-- Simpson's `LO(X)`: `X` is a reflexive linear ordering of its field. -/
+structure LO (X : Set 𝔐.N) : Prop where
+  left_mem_field {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → i ∈ field X
+  right_mem_field {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → j ∈ field X
+  antisymm {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → ⟪j, i⟫ ∈ X → i = j
+  trans {i j k : 𝔐.N} : ⟪i, j⟫ ∈ X → ⟪j, k⟫ ∈ X → ⟪i, k⟫ ∈ X
+  total {i j : 𝔐.N} : i ∈ field X → j ∈ field X → ⟪i, j⟫ ∈ X ∨ ⟪j, i⟫ ∈ X
+
+/-- Simpson's `WF(X)`: there is no descending sequence `f 0 >_X f 1 >_X ⋯` among the functions of
+the model. -/
+def WF (X : Set 𝔐.N) : Prop := ¬∃ f ∈ 𝔐.funs, ∀ n, OrdLT X (f (n + 1)) (f n)
+
+/-- Simpson's `WO(X)`: `X` is a countable well-ordering. -/
+structure WO (X : Set 𝔐.N) : Prop where
+  lo : LO X
+  wf : WF X
+
+namespace LO
+
+variable (hX : LO X)
+include hX
+
+lemma ordLT_left_mem_field (h : OrdLT X i j) : i ∈ field X := hX.left_mem_field h.1
+
+lemma ordLT_right_mem_field (h : OrdLT X i j) : j ∈ field X := hX.right_mem_field h.1
+
+lemma ordLT_trans (hij : OrdLT X i j) (hjk : OrdLT X j k) : OrdLT X i k := by
+  refine ⟨hX.trans hij.1 hjk.1, fun hik ↦ hij.2 (hX.antisymm hij.1 ?_)⟩
+  rw [hik]
+  exact hjk.1
+
+lemma ordLT_of_mem_of_ordLT (hij : ⟪i, j⟫ ∈ X) (hjk : OrdLT X j k) : OrdLT X i k := by
+  refine ⟨hX.trans hij hjk.1, fun hik ↦ hjk.2 (hX.antisymm hjk.1 ?_)⟩
+  rw [← hik]
+  exact hij
+
+lemma ordLT_of_ordLT_of_mem (hij : OrdLT X i j) (hjk : ⟪j, k⟫ ∈ X) : OrdLT X i k := by
+  refine ⟨hX.trans hij.1 hjk, fun hik ↦ hij.2 (hX.antisymm hij.1 ?_)⟩
+  rw [hik]
+  exact hjk
+
+lemma ordLT_asymm (hij : OrdLT X i j) : ¬OrdLT X j i := fun hji ↦
+  not_ordLT_self (hX.ordLT_trans hij hji)
+
+/-- `i ≤_X j` is the negation of `j <_X i`, on the field. -/
+lemma not_ordLT_iff (hi : i ∈ field X) (hj : j ∈ field X) : ¬OrdLT X j i ↔ ⟪i, j⟫ ∈ X := by
+  refine ⟨fun h ↦ ?_, fun hij hji ↦ hji.2 (hX.antisymm hji.1 hij)⟩
+  rcases hX.total hi hj with hij | hji
+  · exact hij
+  · by_cases hji' : j = i
+    · rw [hji'] at hji ⊢
+      exact hji
+    · exact absurd ⟨hji, hji'⟩ h
+
+/-- Trichotomy on the field. -/
+lemma ordLT_trichotomy (hi : i ∈ field X) (hj : j ∈ field X) :
+    OrdLT X i j ∨ i = j ∨ OrdLT X j i := by
+  by_cases hij : i = j
+  · exact .inr (.inl hij)
+  rcases hX.total hi hj with h | h
+  · exact .inl ⟨h, hij⟩
+  · exact .inr (.inr ⟨h, Ne.symm hij⟩)
+
+end LO
+
+/-- A suborder of a well-founded ordering is well-founded. -/
+lemma WF.mono (hX : WF X) (hYX : Y ⊆ X) : WF Y :=
+  fun ⟨f, hf, hdesc⟩ ↦ hX ⟨f, hf, fun n ↦ (hdesc n).mono hYX⟩
+
+end Model
+
+namespace RCA₀
+
+open Model
+
+variable {𝔐 : Model.{u}} [RCA₀ 𝔐] {X Y : Set 𝔐.N}
+
+/-- **Least elements** (Simpson, §V.1): in `RCA₀`, every nonempty set of the model has an
+`X`-minimal element if `X` is well-founded. Otherwise each element of the set has a smaller one
+in the set, and primitive recursion, taking the least such number at each step, builds a
+descending sequence. -/
+theorem exists_minimal (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets) (hne : Y.Nonempty) :
+    ∃ i ∈ Y, ∀ j ∈ Y, ¬OrdLT X j i := by
+  by_contra! h
+  obtain ⟨a, ha⟩ := hne
+  -- `μ x` is the least `y ∈ Y` with `y <_X x` if `x ∈ Y`, and `0` otherwise
+  let P (x y : 𝔐.N) : Prop := y ∈ Y ∧ OrdLT X y x ∨ x ∉ Y
+  have hex (x : 𝔐.N) : ∃ y, P x y ∧ ∀ z < y, ¬P x z := by
+    by_cases hx : x ∈ Y
+    · obtain ⟨y, hy, hyx⟩ := h x hx
+      exact least_number (P := P x) (.inl ⟨hy, hyx⟩)
+    · exact least_number (P := P x) (a := 0) (.inr hx)
+  choose μ hμ hμmin using hex
+  have hμfn : Model.DefinableFn (k := 1) fun v ↦ μ (v 0) := definableFn_of_least hμ hμmin
+  obtain ⟨f, hf, hf0, hfS⟩ := primrec a (g := fun _ x ↦ μ x)
+  have hfY (n : 𝔐.N) : f n ∈ Y := by
+    refine induction (P := fun n ↦ f n ∈ Y) (hf0 ▸ ha) (fun n hn ↦ ?_) n
+    rw [hfS]
+    exact ((hμ (f n)).resolve_right (not_not.2 hn)).1
+  refine hwf ⟨f, hf, fun n ↦ ?_⟩
+  rw [hfS]
+  exact ((hμ (f n)).resolve_right (not_not.2 (hfY n))).2
+
+/-- Least elements of nonempty subsets of the field of a well-ordering, in `RCA₀`. -/
+theorem exists_least (hX : X ∈ 𝔐.sets) (hwo : WO X) (hY : Y ∈ 𝔐.sets) (hYX : Y ⊆ field X)
+    (hne : Y.Nonempty) : ∃ i ∈ Y, ∀ j ∈ Y, ⟪i, j⟫ ∈ X := by
+  obtain ⟨i, hi, hmin⟩ := exists_minimal hX hwo.wf hY hne
+  exact ⟨i, hi, fun j hj ↦ (hwo.lo.not_ordLT_iff (hYX hi) (hYX hj)).1 (hmin j hj)⟩
+
+/-- **Transfinite induction** along a well-founded `X` in `RCA₀`, for `Δ⁰₁` predicates. -/
+theorem transfinite_induction (hX : X ∈ 𝔐.sets) (hwf : WF X) {P : 𝔐.N → Prop}
+    (ind : ∀ j, (∀ i, OrdLT X i j → P i) → P j) (j : 𝔐.N)
+    (hσ : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability)
+    (hπ : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) : P j := by
+  by_contra hj
+  have hY : {x | ¬P x} ∈ 𝔐.sets := setOf_mem (Model.Definable.not_sigma hπ)
+    (Model.Definable.not_pi hσ)
+  obtain ⟨i, hi, hmin⟩ := exists_minimal hX hwf hY ⟨j, hj⟩
+  exact hi (ind i fun i' hi' ↦ not_not.1 fun h ↦ hmin i' h hi')
+
+end RCA₀
+
+namespace ACA₀
+
+open Model
+
+variable {𝔐 : Model.{u}} [ACA₀ 𝔐] {X : Set 𝔐.N}
+
+/-- In `ACA₀`, if every nonempty set of the model has an `X`-minimal element, then `X` is
+well-founded: the range of a descending sequence, a set by arithmetical comprehension, has
+none. -/
+theorem wf_of_exists_minimal
+    (h : ∀ Y ∈ 𝔐.sets, Y.Nonempty → ∃ i ∈ Y, ∀ j ∈ Y, ¬OrdLT X j i) : WF X := by
+  rintro ⟨f, hf, hdesc⟩
+  obtain ⟨i, ⟨n, rfl⟩, hmin⟩ :=
+    h {i | ∃ n, f n = i} (setOf_mem (P := fun i ↦ ∃ n, f n = i)) ⟨f 0, 0, rfl⟩
+  exact hmin (f (n + 1)) ⟨n + 1, rfl⟩ (hdesc n)
+
+/-- **Well-foundedness and least elements** (Simpson, §V.1): in `ACA₀`, `X` is well-founded iff
+every nonempty set of the model has an `X`-minimal element. The forward direction holds in
+`RCA₀` (`RCA₀.exists_minimal`). -/
+theorem wf_iff_exists_minimal (hX : X ∈ 𝔐.sets) :
+    WF X ↔ ∀ Y ∈ 𝔐.sets, Y.Nonempty → ∃ i ∈ Y, ∀ j ∈ Y, ¬OrdLT X j i :=
+  ⟨fun hwf _ hY hne ↦ RCA₀.exists_minimal hX hwf hY hne, wf_of_exists_minimal⟩
+
+/-- **Arithmetical transfinite induction** along a well-founded `X`, in `ACA₀` (Simpson, §V.1):
+the set of counterexamples exists by arithmetical comprehension, and an `X`-minimal one is not a
+counterexample. -/
+theorem transfinite_induction (hX : X ∈ 𝔐.sets) (hwf : WF X) {P : 𝔐.N → Prop}
+    (ind : ∀ j, (∀ i, OrdLT X i j → P i) → P j) (j : 𝔐.N)
+    (hP : 𝔐.DefinablePred .arith P := by rm_definability) : P j :=
+  RCA₀.transfinite_induction hX hwf ind j (deltaDefinable hP).1 (deltaDefinable hP).2
+
+/-- Arithmetical transfinite induction over the field of a linear ordering. -/
+theorem transfinite_induction_field (hX : X ∈ 𝔐.sets) (hwo : WO X) {P : 𝔐.N → Prop}
+    (ind : ∀ j ∈ field X, (∀ i, OrdLT X i j → P i) → P j) {j : 𝔐.N} (hj : j ∈ field X)
+    (hP : 𝔐.DefinablePred .arith P := by rm_definability) : P j :=
+  transfinite_induction hX hwo.wf (P := fun j ↦ j ∈ field X → P j)
+    (fun j ih hj ↦ ind j hj fun i hi ↦ ih i hi (hwo.lo.ordLT_left_mem_field hi)) j
+    (by rm_definability) hj
+
+end ACA₀
+
+end ReverseMath

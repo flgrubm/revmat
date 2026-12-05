@@ -26,6 +26,7 @@ public import ReverseMath.Principles.WKL
 public import ReverseMath.Principles.ACA
 public import ReverseMath.Principles.KL
 public import ReverseMath.Principles.SigmaSep
+public import ReverseMath.Principles.Ordering
 public import ReverseMath.Deduction.Substitution
 public import ReverseMath.Deduction.Soundness
 public import ReverseMath.Deduction.Axioms
