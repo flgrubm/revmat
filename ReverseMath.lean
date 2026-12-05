@@ -37,3 +37,4 @@ public import ReverseMath.Deduction.NonDerivability
 public import ReverseMath.NonstandardModel.Basic
 public import ReverseMath.NonstandardModel.Incompleteness
 public import ReverseMath.NonstandardModel.Peano
+public import ReverseMath.OmegaModel.Arith

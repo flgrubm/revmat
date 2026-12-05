@@ -290,5 +290,20 @@ example [Pi11CA₀ 𝔐] : ATR₀ 𝔐 := inferInstance
 
 end ATR
 
+section ARITH
+
+open Model
+
+example : ACA₀ ARITH := inferInstance
+example {𝓢 : Set (Set ℕ)} [ACA₀ (omega 𝓢)] : arithSets ℕ ⊆ 𝓢 := arithSets_subset_of_aca₀
+example : ¬ATR₀ ARITH := not_atr₀_arith
+example {𝓢 : Set (Set ℕ)} [ACA₀ (omega 𝓢)] (h : ATR (omega 𝓢)) : ∃ Y ∈ 𝓢, Y ∉ arithSets ℕ :=
+  exists_not_arithSets_of_atr h
+
+end ARITH
+
+/-- `ACA₀` does not prove `ATR₀`: `ARITH` separates them. -/
+example : ¬(ACA₀ ⊨ₛ ATR₀) := not_aca₀_entails_atr₀
+
 /-- The headline separation. -/
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
