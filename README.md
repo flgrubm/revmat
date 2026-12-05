@@ -234,7 +234,9 @@ lake build
 Foundation's own cache service, named in `lake-cache.toml`, so neither is compiled locally. The
 toolchain is managed by [elan](https://github.com/leanprover/elan) from nixpkgs;
 `modules/toolchain.nix` explains why the project builds with Lake in the shell rather than with
-`nix build`. The repository states no license.
+`nix build`.
+
+Licensed under the Apache License 2.0 (`LICENSE`), like Foundation.
 
 ## Layout of the flake
 
