@@ -1,0 +1,253 @@
+module
+
+public import ReverseMath.Model.FirstOrder
+public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
+
+/-!
+# Models of second-order arithmetic from first-order models
+
+From a first-order structure `M` we build the `L₂` model `Model.ofFirstOrder M` whose sets are the
+`Δ₁`-definable subsets of `M` with parameters. This is the standard construction of a model of
+`RCA₀` on top of a model of `𝗜𝚺₁` (Simpson, §IX.1; Hájek–Pudlák, §I.2).
+
+## Main results
+
+* `Model.ofFirstOrder M`: the model with sets the `Δ₁`-definable subsets of `M`.
+* `Model.definable_realize_of_isArithHier`: the key lemma. A formula of `L₂` of class `Σ⁰ₛ` or
+  `Π⁰ₛ` with set parameters from `ofFirstOrder M` defines a relation that Foundation's
+  first-order hierarchy puts in `Σₛ` or `Πₛ` (in `Δ₁` for bounded formulas).
+* `Model.ofFirstOrder_rca₀`: `ofFirstOrder M` is a model of `RCA₀` if `M ⊧ 𝗜𝚺₁`.
+* `Model.ofFirstOrder_inductionScheme`: `Σ⁰ₙ` induction in `ofFirstOrder M` follows from
+  `M ⊧ 𝗜𝚺n`, for `n ≥ 1`; `Model.models_ISigma_of_inductionScheme` is the converse.
+
+## Implementation notes
+
+Foundation's first-order hierarchy `ℬ[<, ℒₒᵣ].Hierarchy` allows bounded quantifiers anywhere, as
+`IsArithHier` does, and its definability predicates are closed under them
+(`Bounding.HierarchySymbol.Definable.ball`). The key lemma is therefore a plain induction
+over `IsArithHier`, with no substitution of formulas for set parameters. The collection
+principle `𝗕𝚺₁` is used inside Foundation, to identify the prenex and the broad induction
+schemes (`𝗜𝚺 s` and `𝗜𝚺⁺ s`).
+-/
+
+@[expose] public section
+
+universe u
+
+namespace ReverseMath
+
+open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
+
+/-- The `Δ₁`-definable subsets of `M`, with parameters from `M`. -/
+def deltaSets (M : Type u) [ORingStructure M] : Set (Set M) :=
+  {X | Bounding.HierarchySymbol.DefinablePred
+    (V := M) (⟨𝚫, 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) (· ∈ X)}
+
+namespace Model
+
+/-- The `L₂` model on a first-order structure `M` whose sets are its `Δ₁`-definable subsets with
+parameters. It is a model of `RCA₀` when `M ⊧ 𝗜𝚺₁` (`Model.ofFirstOrder_rca₀`). -/
+abbrev ofFirstOrder (M : Type u) [ORingStructure M] : Model.{u} := ⟨M, deltaSets M⟩
+
+variable {M : Type u} [ORingStructure M]
+
+lemma mem_deltaSets {X : Set M} :
+    X ∈ deltaSets M ↔ Bounding.HierarchySymbol.DefinablePred
+      (V := M) (⟨𝚫, 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) (· ∈ X) := Iff.rfl
+
+/-- The level `Γ s` of the hierarchy, except that level `0` is replaced by `Δ₁`: the first-order
+class that the bounded formulas of `ofFirstOrder M` reach. -/
+def hierSym (Γ : Polarity) : ℕ → Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]
+  | 0 => ⟨𝚫, 1⟩
+  | s + 1 => ⟨(Γ : SigmaPiDelta), s + 1⟩
+
+section Key
+
+local notation "𝚫₁" => (⟨𝚫, 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ])
+
+private lemma definable_of_hierarchy_zero {n : ℕ} {ψ : FirstOrder.Semiformula ℒₒᵣ M n}
+    (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 ψ) :
+    Bounding.HierarchySymbol.Definable (V := M) 𝚫₁ fun v ↦ ψ.Eval v id :=
+  Bounding.HierarchySymbol.Definable.of_zero (Γ' := 𝚺)
+    (Bounding.definable_of_hierarchy h id)
+
+private lemma definable_realize_toSecondOrder {n : ℕ} {ψ : FirstOrder.Semiformula ℒₒᵣ M n}
+    (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 ψ) {φ : (ofFirstOrder M).Formula n}
+    (hφ : φ = ψ.toSecondOrder (deltaSets M) 0) :
+    Bounding.HierarchySymbol.Definable (V := M) 𝚫₁
+      fun v ↦ (ofFirstOrder M).Realize φ v := by
+  subst hφ
+  exact (definable_of_hierarchy_zero h).of_iff fun v ↦
+    realize_toSecondOrder (𝔐 := ofFirstOrder M) ψ v
+
+/-- A bounded formula of `ofFirstOrder M` defines a `Δ₁` relation of `M`. -/
+lemma definable_realize_of_isBounded {n : ℕ} {φ : (ofFirstOrder M).Formula n}
+    (h : IsBounded φ) :
+    Bounding.HierarchySymbol.Definable (V := M) 𝚫₁ fun v ↦ (ofFirstOrder M).Realize φ v := by
+  induction h with
+  | verum =>
+    exact definable_realize_toSecondOrder (ψ := ⊤) (Bounding.Hierarchy.verum _ _ _) rfl
+  | falsum =>
+    exact definable_realize_toSecondOrder (ψ := ⊥) (Bounding.Hierarchy.falsum _ _ _) rfl
+  | rel R v =>
+    exact definable_realize_toSecondOrder (ψ := .rel R v) (Bounding.Hierarchy.rel _ _ R v) rfl
+  | nrel R v =>
+    exact definable_realize_toSecondOrder (ψ := .nrel R v) (Bounding.Hierarchy.nrel _ _ R v) rfl
+  | bvar X t => exact X.elim0
+  | nbvar X t => exact X.elim0
+  | @fvar _ X t =>
+    have hX : Bounding.HierarchySymbol.Definable (V := M) 𝚫₁ fun v : Fin 1 → M ↦ v 0 ∈ X.1 :=
+      X.2
+    exact (hX.retractiont ![t]).of_iff fun v ↦ realize_mem
+  | @nfvar _ X t =>
+    have hX : Bounding.HierarchySymbol.Definable (V := M) 𝚫₁ fun v : Fin 1 → M ↦ v 0 ∈ X.1 :=
+      X.2
+    exact ((hX.retractiont ![t]).notDelta).of_iff fun v ↦ realize_nmem
+  | and _ _ ih₁ ih₂ => exact (ih₁.and ih₂).of_iff fun v ↦ realize_and
+  | or _ _ ih₁ ih₂ => exact (ih₁.or ih₂).of_iff fun v ↦ realize_or
+  | @ball n φ t ht _ ih =>
+    obtain ⟨t, rfl⟩ := Rew.positive_iff.1 ht
+    refine (Bounding.HierarchySymbol.Definable.arithmetic_ball
+      (P := fun v x ↦ (ofFirstOrder M).Realize φ (x :> v)) (ih.of_iff fun w ↦ ?_) t).of_iff
+      fun v ↦ ?_
+    · simp
+    · rw [realize_ball]; simp [Semiterm.val_bShift]
+  | @bexs n φ t ht _ ih =>
+    obtain ⟨t, rfl⟩ := Rew.positive_iff.1 ht
+    refine (Bounding.HierarchySymbol.Definable.arithmetic_bexs
+      (P := fun v x ↦ (ofFirstOrder M).Realize φ (x :> v)) (ih.of_iff fun w ↦ ?_) t).of_iff
+      fun v ↦ ?_
+    · simp
+    · rw [realize_bexs]; simp [Semiterm.val_bShift]
+
+/-- **Key lemma.** A formula of class `Σ⁰ₛ`/`Π⁰ₛ` of `ofFirstOrder M`, with set parameters,
+defines a relation that is `Σₛ`/`Πₛ` in Foundation's first-order hierarchy over `M` (`Δ₁` if
+`s = 0`). -/
+theorem definable_realize_of_isArithHier {Γ : Polarity} {s n : ℕ}
+    {φ : (ofFirstOrder M).Formula n} (h : IsArithHier Γ s φ) :
+    Bounding.HierarchySymbol.Definable (V := M) (hierSym Γ s)
+      fun v ↦ (ofFirstOrder M).Realize φ v := by
+  induction h with
+  | @bounded Γ s n φ hφ =>
+    have hb := definable_realize_of_isBounded hφ
+    cases s with
+    | zero => exact hb
+    | succ s => exact Bounding.HierarchySymbol.Definable.of_deltaOne hb
+  | and _ _ ih₁ ih₂ => exact (ih₁.and ih₂).of_iff fun v ↦ realize_and
+  | or _ _ ih₁ ih₂ => exact (ih₁.or ih₂).of_iff fun v ↦ realize_or
+  | @ball Γ s n φ t ht _ ih =>
+    obtain ⟨t, rfl⟩ := Rew.positive_iff.1 ht
+    refine (Bounding.HierarchySymbol.Definable.arithmetic_ball
+      (P := fun v x ↦ (ofFirstOrder M).Realize φ (x :> v)) (ih.of_iff fun w ↦ ?_) t).of_iff
+      fun v ↦ ?_
+    · simp
+    · rw [realize_ball]; simp [Semiterm.val_bShift]
+  | @bexs Γ s n φ t ht _ ih =>
+    obtain ⟨t, rfl⟩ := Rew.positive_iff.1 ht
+    refine (Bounding.HierarchySymbol.Definable.arithmetic_bexs
+      (P := fun v x ↦ (ofFirstOrder M).Realize φ (x :> v)) (ih.of_iff fun w ↦ ?_) t).of_iff
+      fun v ↦ ?_
+    · simp
+    · rw [realize_bexs]; simp [Semiterm.val_bShift]
+  | exs _ ih =>
+    exact (Bounding.HierarchySymbol.Definable.exsCons ih).of_iff fun v ↦ realize_exs
+  | all _ ih =>
+    refine (Bounding.HierarchySymbol.Definable.all
+      (P := fun v x ↦ (ofFirstOrder M).Realize _ (x :> v)) (ih.of_iff fun w ↦ ?_)).of_iff
+      fun v ↦ realize_all
+    simp
+  | @sigma s n φ _ ih =>
+    cases s with
+    | zero =>
+      exact (Bounding.HierarchySymbol.Definable.exsCons
+        (Bounding.HierarchySymbol.Definable.of_delta (Γ := 𝚺) ih)).of_iff fun v ↦ realize_exs
+    | succ t =>
+      exact (Bounding.HierarchySymbol.Definable.exsCons
+        (Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) ih (Nat.lt_succ_self _))).of_iff
+        fun v ↦ realize_exs
+  | @pi s n φ _ ih =>
+    cases s with
+    | zero =>
+      refine (Bounding.HierarchySymbol.Definable.all
+        (P := fun v x ↦ (ofFirstOrder M).Realize φ (x :> v))
+        ((Bounding.HierarchySymbol.Definable.of_delta (Γ := 𝚷) ih).of_iff fun w ↦ ?_)).of_iff
+        fun v ↦ realize_all
+      simp
+    | succ t =>
+      refine (Bounding.HierarchySymbol.Definable.all
+        (P := fun v x ↦ (ofFirstOrder M).Realize φ (x :> v))
+        ((Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚷) ih
+          (Nat.lt_succ_self _)).of_iff fun w ↦ ?_)).of_iff
+        fun v ↦ realize_all
+      simp
+  | @dummy_sigma s n φ _ ih =>
+    refine Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) (C := ⟨𝚷, s + 1⟩)
+      ((Bounding.HierarchySymbol.Definable.all
+        (P := fun v x ↦ (ofFirstOrder M).Realize φ (x :> v))
+        (ih.of_iff fun w ↦ ?_)).of_iff fun v ↦ realize_all) (Nat.lt_succ_self _)
+    simp
+  | @dummy_pi s n φ _ ih =>
+    refine Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚷) (C := ⟨𝚺, s + 1⟩)
+      ((Bounding.HierarchySymbol.Definable.exsCons ih).of_iff fun v ↦ realize_exs)
+      (Nat.lt_succ_self _)
+
+end Key
+
+/-! ### `Σ⁰ₙ` induction -/
+
+/-- `Σ⁰ₙ` induction in `ofFirstOrder M` follows from `𝗜𝚺n`, for `n ≥ 1`. -/
+theorem ofFirstOrder_inductionScheme {n : ℕ} (hn : 1 ≤ n) [M↓[ℒₒᵣ] ⊧* 𝗜𝚺n] :
+    (ofFirstOrder M).InductionScheme (𝚺⁰ n) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  rintro P ⟨φ, hφ, hP⟩ h0 hs
+  have hD : Bounding.HierarchySymbol.DefinablePred (V := M)
+      (⟨𝚺, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) P :=
+    (definable_realize_of_isArithHier hφ).of_iff hP
+  exact InductionOnHierarchy.succ_induction 𝚺 (m + 1) hD h0 hs
+
+variable {𝔐 : Model.{u}}
+
+/-- `Σ⁰ₙ` induction in a model `𝔐` whose first-order part satisfies `𝗣𝗔⁻` gives `𝗜𝚺n` in its
+first-order part. -/
+theorem models_ISigma_of_inductionScheme {n : ℕ} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
+    (h : 𝔐.InductionScheme (𝚺⁰ n)) : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺n := by
+  simp only [ISigma, InductionOnPrenexHierarchy, Semantics.ModelsSet.union_iff]
+  refine ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
+  rintro _ ⟨φ, hφ, rfl⟩
+  suffices ∀ f : ℕ → 𝔐.N, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
+      ∀ x, φ.Eval ![x] f by
+    simpa [FirstOrder.models_iff, Semiformula.eval_univCl, succInd,
+      Matrix.constant_eq_singleton, Semiformula.eval_substs]
+  intro f hzero hsucc
+  refine h (fun x ↦ φ.Eval ![x] f) ?_ hzero hsucc
+  refine ⟨(Rew.rewriteMap f ▹ φ).toSecondOrder 𝔐.sets 0,
+    isArithHier_toSecondOrder (hφ.hierarchy.rew _), fun v ↦ ?_⟩
+  rw [realize_toSecondOrder, Semiformula.eval_rewriteMap, Matrix.fun_eq_vec_one v]
+  rfl
+
+/-- For `n ≥ 1`, `Σ⁰ₙ` induction in `ofFirstOrder M` is equivalent to `𝗜𝚺n` in `M`. -/
+theorem ofFirstOrder_inductionScheme_iff {n : ℕ} (hn : 1 ≤ n) [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] :
+    (ofFirstOrder M).InductionScheme (𝚺⁰ n) ↔ M↓[ℒₒᵣ] ⊧* 𝗜𝚺n :=
+  ⟨models_ISigma_of_inductionScheme (𝔐 := ofFirstOrder M),
+    fun _ ↦ ofFirstOrder_inductionScheme hn⟩
+
+/-! ### `RCA₀` -/
+
+/-- **`ofFirstOrder M` is a model of `RCA₀`** when `M ⊧ 𝗜𝚺₁`: a set defined both by a `Σ⁰₁` and
+by a `Π⁰₁` formula with `Δ₁` parameters is `Δ₁`-definable. -/
+instance ofFirstOrder_rca₀ [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : RCA₀ (ofFirstOrder M) where
+  basic := mod_paMinus_of_ISigma (s := 1)
+  sigma01_induction := ofFirstOrder_inductionScheme le_rfl
+  delta01_comprehension := by
+    rintro P ⟨φ, hφ, hPφ⟩ ⟨ψ, hψ, hPψ⟩
+    have h₁ : Bounding.HierarchySymbol.DefinablePred (V := M)
+        (⟨𝚺, 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) P :=
+      (definable_realize_of_isArithHier hφ).of_iff hPφ
+    have h₂ : Bounding.HierarchySymbol.DefinablePred (V := M)
+        (⟨𝚷, 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) P :=
+      (definable_realize_of_isArithHier hψ).of_iff hPψ
+    exact Bounding.HierarchySymbol.Definable.delta_iff_sigma_and_pi.mpr ⟨h₂, h₁⟩
+
+end Model
+
+end ReverseMath

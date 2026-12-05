@@ -32,3 +32,5 @@ public import ReverseMath.Deduction.Axioms
 public import ReverseMath.Deduction.Faithful
 public import ReverseMath.Deduction.Calculus
 public import ReverseMath.Deduction.NonDerivability
+public import ReverseMath.NonstandardModel.Basic
+public import ReverseMath.NonstandardModel.Incompleteness
