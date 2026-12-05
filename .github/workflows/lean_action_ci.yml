@@ -17,5 +17,17 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+      # elan and Mathlib's cache only: Foundation's artifacts come from its
+      # own cache service (lake-cache.toml), fetched before building, as the
+      # devshell's `cache` command does.
       - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+      - name: Fetch Foundation's build artifacts
+        run: >-
+          LAKE_CONFIG=lake-cache.toml lake cache get --service ffl --max-revs=100
+          --repo FormalizedFormalLogic/Foundation --package Foundation
+      - run: lake build
+      - run: lake test
       - uses: leanprover-community/docgen-action@v1

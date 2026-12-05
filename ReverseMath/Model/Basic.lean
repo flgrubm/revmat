@@ -77,56 +77,64 @@ section Realize
 variable {k : ℕ} {φ ψ : 𝔐.Formula k} {v : Fin k → 𝔐.N}
 
 @[simp] lemma realize_verum : 𝔐.Realize ⊤ v := by
-  sorry
+  simp [Realize]
 
 @[simp] lemma realize_falsum : ¬𝔐.Realize ⊥ v := by
-  sorry
+  simp [Realize]
 
 @[simp] lemma realize_and : 𝔐.Realize (φ ⋏ ψ) v ↔ 𝔐.Realize φ v ∧ 𝔐.Realize ψ v := by
-  sorry
+  simp [Realize]
 
 @[simp] lemma realize_or : 𝔐.Realize (φ ⋎ ψ) v ↔ 𝔐.Realize φ v ∨ 𝔐.Realize ψ v := by
-  sorry
+  simp [Realize]
 
 @[simp] lemma realize_neg : 𝔐.Realize (∼φ) v ↔ ¬𝔐.Realize φ v := by
-  sorry
+  simp [Realize]
 
 @[simp] lemma realize_imp : 𝔐.Realize (φ 🡒 ψ) v ↔ (𝔐.Realize φ v → 𝔐.Realize ψ v) := by
-  sorry
+  simp [Realize]
 
 @[simp] lemma realize_all {φ : 𝔐.Formula (k + 1)} :
     𝔐.Realize (∀¹ φ) v ↔ ∀ x, 𝔐.Realize φ (x :> v) := by
-  sorry
+  simp [Realize]
 
 @[simp] lemma realize_exs {φ : 𝔐.Formula (k + 1)} :
     𝔐.Realize (∃¹ φ) v ↔ ∃ x, 𝔐.Realize φ (x :> v) := by
-  sorry
+  simp [Realize]
 
 @[simp] lemma realize_lt {t u : 𝔐.Term k} :
     𝔐.Realize (ltFormula t u) v ↔ termVal t v < termVal u v := by
-  sorry
+  simp only [Realize, ltFormula, SecondOrder.Semiformula.eval_rel]
+  exact Iff.rfl
 
 @[simp] lemma realize_eq {t u : 𝔐.Term k} :
     𝔐.Realize (.rel Language.ORing.Rel.eq ![t, u]) v ↔ termVal t v = termVal u v := by
-  sorry
+  simp only [Realize, SecondOrder.Semiformula.eval_rel]
+  exact Iff.rfl
 
 @[simp] lemma realize_mem {X : 𝔐.sets} {t : 𝔐.Term k} :
     𝔐.Realize (.fvar X t) v ↔ termVal t v ∈ (X : Set 𝔐.N) := by
-  sorry
+  simp [Realize]
 
 @[simp] lemma realize_nmem {X : 𝔐.sets} {t : 𝔐.Term k} :
     𝔐.Realize (.nfvar X t) v ↔ termVal t v ∉ (X : Set 𝔐.N) := by
-  sorry
+  simp [Realize]
 
-@[simp] lemma realize_ball {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} (ht : t.Positive) :
+@[simp] lemma realize_ball {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.Realize (∀¹[ltFormula #0 t] φ) v ↔
       ∀ x, x < termVal t (x :> v) → 𝔐.Realize φ (x :> v) := by
-  sorry
+  simp only [Realize, FirstOrder.ball, ltFormula, Semiformula.eval_fal₀, Nat.succ_eq_add_one,
+    LogicalConnective.HomClass.map_imply, SecondOrder.Semiformula.eval_rel, Matrix.comp₂,
+    Nat.reduceAdd, Semiterm.val_bvar, Matrix.cons_val_zero, LogicalConnective.Prop.arrow_eq]
+  exact Iff.rfl
 
-@[simp] lemma realize_bexs {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} (ht : t.Positive) :
+@[simp] lemma realize_bexs {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.Realize (∃¹[ltFormula #0 t] φ) v ↔
       ∃ x, x < termVal t (x :> v) ∧ 𝔐.Realize φ (x :> v) := by
-  sorry
+  simp only [Realize, FirstOrder.bexs, ltFormula, Semiformula.eval_exs₀, Nat.succ_eq_add_one,
+    LogicalConnective.HomClass.map_and, SecondOrder.Semiformula.eval_rel, Matrix.comp₂,
+    Nat.reduceAdd, Semiterm.val_bvar, Matrix.cons_val_zero, LogicalConnective.Prop.and_eq]
+  exact Iff.rfl
 
 end Realize
 
@@ -139,26 +147,31 @@ namespace TermFn
 variable {k : ℕ} {f g : (Fin k → 𝔐.N) → 𝔐.N}
 
 lemma const (c : 𝔐.N) : TermFn (fun _ : Fin k → 𝔐.N ↦ c) := by
-  sorry
+  exact ⟨&c, fun v ↦ by simp⟩
 
 lemma var (i : Fin k) : TermFn (fun v : Fin k → 𝔐.N ↦ v i) := by
-  sorry
+  exact ⟨#i, fun v ↦ by simp⟩
 
 lemma zero : TermFn (fun _ : Fin k → 𝔐.N ↦ (0 : 𝔐.N)) := const 0
 
 lemma one : TermFn (fun _ : Fin k → 𝔐.N ↦ (1 : 𝔐.N)) := const 1
 
 lemma add (hf : TermFn f) (hg : TermFn g) : TermFn (fun v ↦ f v + g v) := by
-  sorry
+  obtain ⟨t, ht⟩ := hf
+  obtain ⟨u, hu⟩ := hg
+  exact ⟨Semiterm.Operator.Add.add.operator ![t, u], fun v ↦ by simp [ht, hu]⟩
 
 lemma mul (hf : TermFn f) (hg : TermFn g) : TermFn (fun v ↦ f v * g v) := by
-  sorry
+  obtain ⟨t, ht⟩ := hf
+  obtain ⟨u, hu⟩ := hg
+  exact ⟨Semiterm.Operator.Mul.mul.operator ![t, u], fun v ↦ by simp [ht, hu]⟩
 
 /-- A term function can be read with one more variable in front, as needed under a quantifier;
 the term witnessing this does not mention the new variable. -/
 lemma exists_positive (hf : TermFn f) :
     ∃ t : 𝔐.Term (k + 1), t.Positive ∧ ∀ (x : 𝔐.N) v, f v = termVal t (x :> v) := by
-  sorry
+  obtain ⟨t, ht⟩ := hf
+  exact ⟨Rew.bShift t, by simp, fun x v ↦ by simp [ht]⟩
 
 end TermFn
 

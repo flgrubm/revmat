@@ -6,3 +6,4 @@ import ReverseMath.Theories.Basic
 import ReverseMath.RCA0.Basic
 import ReverseMath.OmegaModel.Basic
 import ReverseMath.OmegaModel.Computable
+import ReverseMath.Principles.WKL

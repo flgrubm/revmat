@@ -39,36 +39,120 @@ theorem induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x
     (hP : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability) : P x :=
   RCA₀.sigma01_induction P hP zero succ x
 
+omit [RCA₀ 𝔐] in
+/-- A definable unary predicate stays definable when read at a term of other variables. -/
+private lemma definable_comp {c : FormulaClass} {P : 𝔐.N → Prop} {k : ℕ}
+    (h : 𝔐.DefinablePred c P) {f : (Fin k → 𝔐.N) → 𝔐.N} (hf : Model.TermFn f) :
+    𝔐.Definable c fun v ↦ P (f v) :=
+  Model.Definable.comp (R := fun v : Fin 1 → 𝔐.N ↦ P (v 0)) h (t := fun _ ↦ f) fun _ ↦ hf
+
 /-- `Π⁰₁` induction (Simpson, Lemma II.3.4 style: from `Σ⁰₁` induction by induction downwards). -/
 theorem pi01_induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x + 1)) (x : 𝔐.N)
     (hP : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) : P x := by
-  sorry
+  by_contra hx
+  have hQ : 𝔐.DefinablePred (𝚺⁰ 1) fun y ↦ ∃ z, z + y = x ∧ ¬P z := by
+    have h0 : 𝔐.Definable (𝚷⁰ 1) fun w : Fin 2 → 𝔐.N ↦ P (w 0) :=
+      definable_comp hP (Model.TermFn.var 0)
+    exact Model.Definable.exs (by norm_num) (Model.Definable.and
+      (Model.Definable.eq (Model.TermFn.add (Model.TermFn.var 0) (Model.TermFn.var 1))
+        (Model.TermFn.const x))
+      (Model.Definable.not_sigma h0))
+  have key : ∀ y, ∃ z, z + y = x ∧ ¬P z := by
+    intro y
+    refine induction (P := fun y ↦ ∃ z, z + y = x ∧ ¬P z) ⟨x, by simp, hx⟩ ?_ y hQ
+    rintro y ⟨z, hz, hnz⟩
+    rcases eq_or_ne z 0 with rfl | hz0
+    · exact absurd zero hnz
+    · obtain ⟨w, rfl⟩ := eq_succ_of_pos
+        (pos_iff_ne_zero.mpr hz0)
+      exact ⟨w, (by rw [← hz, add_assoc, add_comm 1 y]), fun hw ↦ hnz (succ w hw)⟩
+  obtain ⟨z, hz, hnz⟩ := key x
+  have : z = 0 := by simpa using hz
+  exact hnz (this ▸ zero)
 
 /-- Strong (course-of-values) `Σ⁰₁` induction. -/
 theorem strong_induction {P : 𝔐.N → Prop} (ind : ∀ x, (∀ y < x, P y) → P x) (x : 𝔐.N)
     (hP : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability) : P x := by
-  sorry
+  have hQ : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ ∀ y < x, P y :=
+    Model.Definable.ball (P' := fun y v ↦ P y) (f := fun v ↦ v 0) (Model.TermFn.var 0)
+      (definable_comp hP (Model.TermFn.var 0))
+  have : ∀ x, ∀ y < x, P y := by
+    intro x
+    refine induction (P := fun x ↦ ∀ y < x, P y) (by simp) ?_ x hQ
+    intro x hx y hy
+    rcases (lt_succ_iff_le.mp hy).lt_or_eq with h | rfl
+    · exact hx y h
+    · exact ind y hx
+  exact ind x (this x)
 
 /-- Strong (course-of-values) `Π⁰₁` induction. -/
 theorem pi01_strong_induction {P : 𝔐.N → Prop} (ind : ∀ x, (∀ y < x, P y) → P x) (x : 𝔐.N)
     (hP : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) : P x := by
-  sorry
+  have hQ : 𝔐.DefinablePred (𝚷⁰ 1) fun x ↦ ∀ y < x, P y :=
+    Model.Definable.ball (P' := fun y v ↦ P y) (f := fun v ↦ v 0) (Model.TermFn.var 0)
+      (definable_comp hP (Model.TermFn.var 0))
+  have : ∀ x, ∀ y < x, P y := by
+    intro x
+    refine pi01_induction (P := fun x ↦ ∀ y < x, P y) (by simp) ?_ x hQ
+    intro x hx y hy
+    rcases (lt_succ_iff_le.mp hy).lt_or_eq with h | rfl
+    · exact hx y h
+    · exact ind y hx
+  exact ind x (this x)
 
 /-- The `Σ⁰₁` least number principle. -/
 theorem least_number {P : 𝔐.N → Prop} {a : 𝔐.N} (ha : P a)
     (hP : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability) : ∃ x, P x ∧ ∀ y < x, ¬P y := by
-  sorry
+  by_contra h
+  push Not at h
+  have := pi01_strong_induction (P := fun x ↦ ¬P x) (fun x hx hPx ↦ by
+    obtain ⟨y, hy, hPy⟩ := h x hPx
+    exact hx y hy hPy) a (Model.Definable.not_pi hP)
+  exact this ha
 
 /-- The `Π⁰₁` least number principle. -/
 theorem pi01_least_number {P : 𝔐.N → Prop} {a : 𝔐.N} (ha : P a)
     (hP : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) : ∃ x, P x ∧ ∀ y < x, ¬P y := by
-  sorry
+  by_contra h
+  push Not at h
+  have := strong_induction (P := fun x ↦ ¬P x) (fun x hx hPx ↦ by
+    obtain ⟨y, hy, hPy⟩ := h x hPx
+    exact hx y hy hPy) a (Model.Definable.not_sigma hP)
+  exact this ha
 
 /-- `Σ⁰₁` bounding (collection): a `Σ⁰₁` relation that is total on `[0, a)` has its witnesses
 bounded. -/
 theorem bounding {R : 𝔐.N → 𝔐.N → Prop} {a : 𝔐.N} (h : ∀ x < a, ∃ y, R x y)
     (hR : 𝔐.DefinableRel (𝚺⁰ 1) R := by rm_definability) : ∃ b, ∀ x < a, ∃ y < b, R x y := by
-  sorry
+  have h1 : 𝔐.Definable (𝚺⁰ 1) fun w : Fin 4 → 𝔐.N ↦ R (w 1) (w 0) :=
+    Model.Definable.comp (R := fun v : Fin 2 → 𝔐.N ↦ R (v 0) (v 1)) hR
+      (t := fun i w ↦ w (![1, 0] i)) fun i ↦ Model.TermFn.var _
+  have h2 : 𝔐.Definable (𝚺⁰ 1) fun w : Fin 3 → 𝔐.N ↦ ∃ y < w 1, R (w 0) y :=
+    Model.Definable.bexs (P' := fun y w ↦ R (w 0) y) (f := fun w ↦ w 1)
+      (Model.TermFn.var 1) h1
+  have h3 : 𝔐.Definable (𝚺⁰ 1) fun w : Fin 2 → 𝔐.N ↦ ∀ x < w 1, ∃ y < w 0, R x y :=
+    Model.Definable.ball (P' := fun x w ↦ ∃ y < w 0, R x y) (f := fun w ↦ w 1)
+      (Model.TermFn.var 1) h2
+  have h4 : 𝔐.Definable (𝚺⁰ 1) fun w : Fin 1 → 𝔐.N ↦
+      ∃ b, ∀ x < w 0, ∃ y < b, R x y :=
+    Model.Definable.exs (P' := fun b w ↦ ∀ x < w 0, ∃ y < b, R x y) (by norm_num) h3
+  have hQ : 𝔐.DefinablePred (𝚺⁰ 1) fun c ↦ c ≤ a → ∃ b, ∀ x < c, ∃ y < b, R x y :=
+    Model.Definable.imp_sigma (P := fun w : Fin 1 → 𝔐.N ↦ w 0 ≤ a)
+      (Model.Definable.le (Model.TermFn.var 0) (Model.TermFn.const a)) h4
+  have key : ∀ c, c ≤ a → ∃ b, ∀ x < c, ∃ y < b, R x y := by
+    intro c
+    refine induction (P := fun c ↦ c ≤ a → ∃ b, ∀ x < c, ∃ y < b, R x y) ?_ ?_ c hQ
+    · exact fun _ ↦ ⟨0, fun x hx ↦ absurd hx (by simp)⟩
+    · intro c ih hc
+      have hca : c < a := lt_of_lt_of_le (lt_add_one c) (by simpa using hc)
+      obtain ⟨b, hb⟩ := ih (le_of_lt hca)
+      obtain ⟨y, hy⟩ := h c hca
+      refine ⟨b + (y + 1), fun x hx ↦ ?_⟩
+      rcases (lt_succ_iff_le.mp hx).lt_or_eq with hx' | rfl
+      · obtain ⟨z, hz, hRz⟩ := hb x hx'
+        exact ⟨z, lt_of_lt_of_le hz (le_self_add), hRz⟩
+      · exact ⟨y, lt_of_lt_of_le (lt_add_one y) (le_add_self), hy⟩
+  exact key a le_rfl
 
 /-! ### Comprehension -/
 
@@ -85,37 +169,54 @@ theorem exists_set {P : 𝔐.N → Prop} (hσ : 𝔐.DefinablePred (𝚺⁰ 1) P
   ⟨{x | P x}, setOf_mem hσ hπ, fun _ ↦ Iff.rfl⟩
 
 lemma empty_mem : (∅ : Set 𝔐.N) ∈ 𝔐.sets := by
-  sorry
+  have : (∅ : Set 𝔐.N) = {_x | False} := by ext; simp
+  rw [this]; exact setOf_mem
 
 lemma univ_mem : (Set.univ : Set 𝔐.N) ∈ 𝔐.sets := by
-  sorry
+  have : (Set.univ : Set 𝔐.N) = {_x | True} := by ext; simp
+  rw [this]; exact setOf_mem
 
 variable {X Y : Set 𝔐.N}
 
 lemma compl_mem (hX : X ∈ 𝔐.sets) : Xᶜ ∈ 𝔐.sets := by
-  sorry
+  have : Xᶜ = {x | x ∉ X} := rfl
+  rw [this]; exact setOf_mem
 
 lemma inter_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X ∩ Y ∈ 𝔐.sets := by
-  sorry
+  have : X ∩ Y = {x | x ∈ X ∧ x ∈ Y} := rfl
+  rw [this]; exact setOf_mem
 
 lemma union_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X ∪ Y ∈ 𝔐.sets := by
-  sorry
+  have : X ∪ Y = {x | x ∈ X ∨ x ∈ Y} := rfl
+  rw [this]; exact setOf_mem
 
 lemma diff_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X \ Y ∈ 𝔐.sets := by
-  sorry
+  have : X \ Y = {x | x ∈ X ∧ x ∉ Y} := rfl
+  rw [this]; exact setOf_mem
 
 lemma Iio_mem (a : 𝔐.N) : Set.Iio a ∈ 𝔐.sets := by
-  sorry
+  have : Set.Iio a = {x | x < a} := rfl
+  rw [this]; exact setOf_mem
 
 lemma singleton_mem (a : 𝔐.N) : ({a} : Set 𝔐.N) ∈ 𝔐.sets := by
-  sorry
+  have : ({a} : Set 𝔐.N) = {x | x = a} := rfl
+  rw [this]; exact setOf_mem
 
 /-- The join `X ⊕ Y = {2x | x ∈ X} ∪ {2y + 1 | y ∈ Y}`. -/
 def join (X Y : Set 𝔐.N) : Set 𝔐.N :=
   {z | (∃ x ∈ X, z = x + x) ∨ (∃ y ∈ Y, z = y + y + 1)}
 
 lemma join_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : join X Y ∈ 𝔐.sets := by
-  sorry
+  have : join X Y = {z | (∃ x < z + 1, x ∈ X ∧ z = x + x) ∨
+      (∃ y < z + 1, y ∈ Y ∧ z = y + y + 1)} := by
+    ext z
+    simp only [join, Set.mem_ofPred_eq]
+    refine or_congr ?_ ?_
+    · refine ⟨fun ⟨x, hx, e⟩ ↦ ⟨x, ?_, hx, e⟩, fun ⟨x, _, hx, e⟩ ↦ ⟨x, hx, e⟩⟩
+      exact lt_succ_iff_le.mpr (e ▸ le_self_add)
+    · refine ⟨fun ⟨x, hx, e⟩ ↦ ⟨x, ?_, hx, e⟩, fun ⟨x, _, hx, e⟩ ↦ ⟨x, hx, e⟩⟩
+      exact lt_of_le_of_lt (e ▸ (le_self_add.trans le_self_add)) (lt_add_one _)
+  rw [this]; exact setOf_mem
 
 end RCA₀
 

@@ -22,7 +22,7 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 namespace Model
 
 /-- The ω-model with second-order part `𝓢`. -/
-def omega (𝓢 : Set (Set ℕ)) : Model.{0} := ⟨ℕ, 𝓢⟩
+abbrev omega (𝓢 : Set (Set ℕ)) : Model.{0} := ⟨ℕ, 𝓢⟩
 
 @[simp] lemma omega_N (𝓢 : Set (Set ℕ)) : (omega 𝓢).N = ℕ := rfl
 
@@ -31,27 +31,34 @@ def omega (𝓢 : Set (Set ℕ)) : Model.{0} := ⟨ℕ, 𝓢⟩
 variable (𝓢 : Set (Set ℕ))
 
 lemma omega_basic : (omega 𝓢).N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := by
-  sorry
+  exact inferInstanceAs (ℕ↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻)
 
 /-- Induction holds in an ω-model for every formula. -/
-lemma omega_inductionScheme (c : FormulaClass) : (omega 𝓢).InductionScheme c := by
-  sorry
+lemma omega_inductionScheme (c : FormulaClass) : (omega 𝓢).InductionScheme c :=
+  fun _ _ h0 hs x ↦ Nat.rec h0 (fun n ih ↦ hs n ih) x
 
 /-- An ω-model is a model of `RCA₀` iff its second-order part is closed under `Δ⁰₁`
 definability with parameters. -/
-lemma rca₀_omega_iff : RCA₀ (omega 𝓢) ↔ (omega 𝓢).DeltaComprehensionScheme 1 := by
-  sorry
+lemma rca₀_omega_iff : RCA₀ (omega 𝓢) ↔ (omega 𝓢).DeltaComprehensionScheme 1 :=
+  ⟨fun h ↦ h.delta01_comprehension, fun h ↦
+    { basic := omega_basic 𝓢
+      sigma01_induction := omega_inductionScheme 𝓢 _
+      delta01_comprehension := h }⟩
 
 /-- An ω-model is a model of `ACA₀` iff its second-order part is closed under arithmetical
 definability with parameters. -/
-lemma aca₀_omega_iff : ACA₀ (omega 𝓢) ↔ (omega 𝓢).ComprehensionScheme .arith := by
-  sorry
+lemma aca₀_omega_iff : ACA₀ (omega 𝓢) ↔ (omega 𝓢).ComprehensionScheme .arith :=
+  ⟨fun h ↦ h.arith_comprehension, fun h ↦
+    { (rca₀_omega_iff 𝓢).2 fun P h₁ _ ↦
+        h P (Model.Definable.arith_of_arithHier h₁) with
+      arith_comprehension := h }⟩
 
 /-- The full ω-model: all subsets of `ℕ`. -/
 abbrev full : Model.{0} := omega Set.univ
 
-instance : Z₂ full := by
-  sorry
+instance : Z₂ full where
+  toACA₀ := (aca₀_omega_iff _).2 fun _ _ ↦ Set.mem_univ _
+  full_comprehension _ _ := Set.mem_univ _
 
 end Model
 

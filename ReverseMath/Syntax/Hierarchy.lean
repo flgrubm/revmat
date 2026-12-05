@@ -114,17 +114,62 @@ inductive IsAnalHier : Polarity → ℕ → {N n : ℕ} → SecondOrder.Semiform
   | lift (Γ Γ' : Polarity) {s N n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} :
     IsAnalHier Γ s φ → IsAnalHier Γ' (s + 1) φ
 
+section Neg
+
+variable {n : ℕ}
+
+private lemma neg_ball₁ (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1))
+    (t : Semiterm ℒₒᵣ ξ (n + 1)) :
+    ∼(∀¹[ltFormula #0 t] φ) = ∃¹[ltFormula #0 t] ∼φ := by
+  change ∃¹ (∼∼(ltFormula #0 t) ⋏ ∼φ) = _
+  rw [SecondOrder.Semiformula.neg_neg]
+  rfl
+
+private lemma neg_bexs₁ (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1))
+    (t : Semiterm ℒₒᵣ ξ (n + 1)) :
+    ∼(∃¹[ltFormula #0 t] φ) = ∀¹[ltFormula #0 t] ∼φ := by
+  change ∀¹ (∼(ltFormula #0 t) ⋎ ∼φ) = _
+  rfl
+
+end Neg
+
 namespace IsBounded
 
 variable {n : ℕ} {φ ψ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
 
 /-- Bounded formulas are arithmetical. -/
 lemma isArith (h : IsBounded φ) : IsArith φ := by
-  sorry
+  induction h with
+  | verum => exact .verum
+  | falsum => exact .falsum
+  | rel R v => exact .rel R v
+  | nrel R v => exact .nrel R v
+  | bvar X t => exact .bvar
+  | nbvar X t => exact .nbvar
+  | fvar X t => exact .fvar
+  | nfvar X t => exact .nfvar
+  | and _ _ ih₁ ih₂ => exact .and _ _ ih₁ ih₂
+  | or _ _ ih₁ ih₂ => exact .or _ _ ih₁ ih₂
+  | ball _ _ ih => exact .all₁ _ (.or _ _ (.nrel _ _) ih)
+  | bexs _ _ ih => exact .exs₁ _ (.and _ _ (.rel _ _) ih)
 
 /-- Bounded formulas are closed under negation. -/
 lemma neg (h : IsBounded φ) : IsBounded (∼φ) := by
-  sorry
+  induction h with
+  | verum => exact .falsum
+  | falsum => exact .verum
+  | rel R v => exact .nrel R v
+  | nrel R v => exact .rel R v
+  | bvar X t => exact .nbvar X t
+  | nbvar X t => exact .bvar X t
+  | fvar X t => exact .nfvar X t
+  | nfvar X t => exact .fvar X t
+  | and _ _ ih₁ ih₂ => exact .or ih₁ ih₂
+  | or _ _ ih₁ ih₂ => exact .and ih₁ ih₂
+  | ball ht _ ih =>
+    simpa only [neg_ball₁] using IsBounded.bexs ht ih
+  | bexs ht _ ih =>
+    simpa only [neg_bexs₁] using IsBounded.ball ht ih
 
 end IsBounded
 
@@ -134,25 +179,124 @@ variable {Γ Γ' : Polarity} {s n : ℕ} {φ ψ : SecondOrder.Semiformula ℒₒ
 
 /-- Negation swaps `Σ⁰ₛ` and `Π⁰ₛ`. -/
 lemma neg (h : IsArithHier Γ s φ) : IsArithHier Γ.alt s (∼φ) := by
-  sorry
+  induction h with
+  | bounded Γ s h => exact .bounded _ _ h.neg
+  | and _ _ ih₁ ih₂ => exact .or ih₁ ih₂
+  | or _ _ ih₁ ih₂ => exact .and ih₁ ih₂
+  | ball ht _ ih =>
+    simpa only [neg_ball₁] using IsArithHier.bexs ht ih
+  | bexs ht _ ih =>
+    simpa only [neg_bexs₁] using IsArithHier.ball ht ih
+  | exs _ ih => exact .all ih
+  | all _ ih => exact .exs ih
+  | sigma _ ih => exact .pi ih
+  | pi _ ih => exact .sigma ih
+  | dummy_sigma _ ih => exact .dummy_pi ih
+  | dummy_pi _ ih => exact .dummy_sigma ih
+
+private lemma succ_aux {Γ : Polarity} {s : ℕ} :
+    ∀ {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n},
+      IsArithHier Γ s φ → ∀ Γ', IsArithHier Γ' (s + 1) φ
+  | _, _, .bounded _ _ h, _ => .bounded _ _ h
+  | _, _, .and hp hq, _ => .and (succ_aux hp _) (succ_aux hq _)
+  | _, _, .or hp hq, _ => .or (succ_aux hp _) (succ_aux hq _)
+  | _, _, .ball ht hp, _ => .ball ht (succ_aux hp _)
+  | _, _, .bexs ht hp, _ => .bexs ht (succ_aux hp _)
+  | _, _, .all hp, Γ => by
+    cases Γ
+    · exact .dummy_sigma hp
+    · exact .all (succ_aux hp _)
+  | _, _, .exs hp, Γ => by
+    cases Γ
+    · exact .exs (succ_aux hp _)
+    · exact .dummy_pi hp
+  | _, _, .sigma hp, Γ => by
+    cases Γ
+    · exact .exs (succ_aux (succ_aux hp 𝚺) 𝚺)
+    · exact .dummy_pi (succ_aux hp 𝚺)
+  | _, _, .pi hp, Γ => by
+    cases Γ
+    · exact .dummy_sigma (succ_aux hp 𝚷)
+    · exact .all (succ_aux (succ_aux hp 𝚷) 𝚷)
+  | _, _, .dummy_sigma hp, Γ => by
+    cases Γ
+    · exact .dummy_sigma (succ_aux hp 𝚷)
+    · exact .all (succ_aux (succ_aux hp 𝚷) 𝚷)
+  | _, _, .dummy_pi hp, Γ => by
+    cases Γ
+    · exact .exs (succ_aux (succ_aux hp 𝚺) 𝚺)
+    · exact .dummy_pi (succ_aux hp 𝚺)
 
 /-- The hierarchy is cumulative. -/
-lemma succ (h : IsArithHier Γ s φ) : IsArithHier Γ' (s + 1) φ := by
-  sorry
+lemma succ (h : IsArithHier Γ s φ) : IsArithHier Γ' (s + 1) φ := succ_aux h _
 
 lemma mono {s' : ℕ} (h : IsArithHier Γ s φ) (hs : s < s') : IsArithHier Γ' s' φ := by
-  sorry
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hs
+  clear hs
+  induction d generalizing Γ' with
+  | zero => exact h.succ
+  | succ d ih => exact (ih (Γ' := Γ')).succ
 
 /-- Formulas of the arithmetical hierarchy are arithmetical. -/
 lemma isArith (h : IsArithHier Γ s φ) : IsArith φ := by
-  sorry
+  induction h with
+  | bounded Γ s h => exact h.isArith
+  | and _ _ ih₁ ih₂ => exact .and _ _ ih₁ ih₂
+  | or _ _ ih₁ ih₂ => exact .or _ _ ih₁ ih₂
+  | ball _ _ ih => exact .all₁ _ (.or _ _ (.nrel _ _) ih)
+  | bexs _ _ ih => exact .exs₁ _ (.and _ _ (.rel _ _) ih)
+  | exs _ ih => exact .exs₁ _ ih
+  | all _ ih => exact .all₁ _ ih
+  | sigma _ ih => exact .exs₁ _ ih
+  | pi _ ih => exact .all₁ _ ih
+  | dummy_sigma _ ih => exact .all₁ _ ih
+  | dummy_pi _ ih => exact .exs₁ _ ih
 
 end IsArithHier
 
 /-- Every arithmetical formula lies at some level of the arithmetical hierarchy. -/
 lemma IsArith.exists_isArithHier {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
     (h : IsArith φ) : ∃ s, IsArithHier 𝚺 s φ := by
-  sorry
+  induction h with
+  | rel R v => exact ⟨0, .bounded _ _ (.rel R v)⟩
+  | nrel R v => exact ⟨0, .bounded _ _ (.nrel R v)⟩
+  | bvar => exact ⟨0, .bounded _ _ (.bvar _ _)⟩
+  | nbvar => exact ⟨0, .bounded _ _ (.nbvar _ _)⟩
+  | fvar => exact ⟨0, .bounded _ _ (.fvar _ _)⟩
+  | nfvar => exact ⟨0, .bounded _ _ (.nfvar _ _)⟩
+  | verum => exact ⟨0, .bounded _ _ .verum⟩
+  | falsum => exact ⟨0, .bounded _ _ .falsum⟩
+  | and _ _ _ _ ih₁ ih₂ =>
+    obtain ⟨s₁, h₁⟩ := ih₁
+    obtain ⟨s₂, h₂⟩ := ih₂
+    exact ⟨max s₁ s₂ + 1, .and (h₁.mono (by omega)) (h₂.mono (by omega))⟩
+  | or _ _ _ _ ih₁ ih₂ =>
+    obtain ⟨s₁, h₁⟩ := ih₁
+    obtain ⟨s₂, h₂⟩ := ih₂
+    exact ⟨max s₁ s₂ + 1, .or (h₁.mono (by omega)) (h₂.mono (by omega))⟩
+  | all₁ _ _ ih =>
+    obtain ⟨s, h⟩ := ih
+    exact ⟨s + 2, .dummy_sigma (h.succ (Γ' := 𝚷))⟩
+  | exs₁ _ _ ih =>
+    obtain ⟨s, h⟩ := ih
+    exact ⟨s + 1, .exs (h.succ (Γ' := 𝚺))⟩
+
+/-- Arithmetical formulas are closed under negation. -/
+private lemma isArith_neg {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArith φ) :
+    IsArith (∼φ) := by
+  induction h with
+  | rel R v => exact .nrel R v
+  | nrel R v => exact .rel R v
+  | bvar => exact .nbvar
+  | nbvar => exact .bvar
+  | fvar => exact .nfvar
+  | nfvar => exact .fvar
+  | verum => exact .falsum
+  | falsum => exact .verum
+  | and _ _ _ _ ih₁ ih₂ => exact .or _ _ ih₁ ih₂
+  | or _ _ _ _ ih₁ ih₂ => exact .and _ _ ih₁ ih₂
+  | all₁ _ _ ih => exact .exs₁ _ ih
+  | exs₁ _ _ ih => exact .all₁ _ ih
 
 namespace IsAnalHier
 
@@ -160,7 +304,13 @@ variable {Γ : Polarity} {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ 
 
 /-- Negation swaps `Σ¹ₛ` and `Π¹ₛ`. -/
 lemma neg (h : IsAnalHier Γ s φ) : IsAnalHier Γ.alt s (∼φ) := by
-  sorry
+  induction h with
+  | arith Γ s h => exact .arith _ _ (isArith_neg h)
+  | exs _ ih => exact .all ih
+  | all _ ih => exact .exs ih
+  | sigma _ ih => exact .pi ih
+  | pi _ ih => exact .sigma ih
+  | lift Γ Γ' _ ih => exact .lift _ _ ih
 
 end IsAnalHier
 

@@ -1,4 +1,5 @@
 import ReverseMath
+import ReverseMath.Examples.Tutorial
 
 /-!
 # Tests

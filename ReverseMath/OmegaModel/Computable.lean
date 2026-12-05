@@ -15,6 +15,14 @@ without parameters but not computable. Hence `RCA₀` does not prove `ACA₀`.
 * `Model.REC`, `Model.rec_rca₀`: `REC` is a model of `RCA₀`.
 * `Model.not_aca₀_rec`: `REC` is not a model of `ACA₀`.
 * `not_rca₀_entails_aca`: `¬(RCA₀ ⊨ₛ ACA)`.
+
+## Implementation notes
+
+A `Σ⁰₁` formula whose set parameters are computable sets defines a recursively enumerable
+relation: replacing each atom `t ∈ X` by a first-order `Σ₁` definition of `X`, and each atom
+`t ∉ X` by one of its complement, turns it into a first-order `Σ₁` formula
+(`Model.elimSetParams`), whose relation is r.e. by Foundation's `sigma1_re`. A `Δ⁰₁`-definable
+set is therefore r.e. with r.e. complement, hence computable.
 -/
 
 namespace ReverseMath
@@ -23,20 +31,187 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 namespace Model
 
+/-! ### Eliminating set parameters -/
+
+section ElimSetParams
+
+variable {Ξ ξ : Type*}
+
+/-- Replace every atom `t ∈ X` of a second-order formula by the first-order formula `σ X` at `t`,
+and every atom `t ∉ X` by `τ X` at `t`. Atoms with bound set variables and set quantifiers,
+which do not occur in the formulas this is used for, become `⊥`. -/
+def elimSetParams (σ τ : Ξ → FirstOrder.Semiformula ℒₒᵣ ξ 1) :
+    {N n : ℕ} → SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n → FirstOrder.Semiformula ℒₒᵣ ξ n
+  | _, _, .rel R v => .rel R v
+  | _, _, .nrel R v => .nrel R v
+  | _, _, .bvar _ _ => ⊥
+  | _, _, .nbvar _ _ => ⊥
+  | _, _, .fvar X t => σ X ⇜ ![t]
+  | _, _, .nfvar X t => τ X ⇜ ![t]
+  | _, _, .verum => ⊤
+  | _, _, .falsum => ⊥
+  | _, _, .and φ ψ => elimSetParams σ τ φ ⋏ elimSetParams σ τ ψ
+  | _, _, .or φ ψ => elimSetParams σ τ φ ⋎ elimSetParams σ τ ψ
+  | _, _, .all₁ φ => ∀¹ elimSetParams σ τ φ
+  | _, _, .exs₁ φ => ∃¹ elimSetParams σ τ φ
+  | _, _, .all₂ _ => ⊥
+  | _, _, .exs₂ _ => ⊥
+
+variable {σ τ : Ξ → FirstOrder.Semiformula ℒₒᵣ ξ 1} {N : ℕ}
+
+/-- `elimSetParams` commutes with bounded universal quantification. -/
+lemma elimSetParams_ball {n : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1))
+    (t : Semiterm ℒₒᵣ ξ (n + 1)) :
+    elimSetParams σ τ (∀¹[ltFormula #0 t] φ) =
+      ∀¹[Semiformula.Operator.LT.lt.operator ![#0, t]] elimSetParams σ τ φ := by
+  rw [Semiformula.Operator.lt_def]
+  rfl
+
+/-- `elimSetParams` commutes with bounded existential quantification. -/
+lemma elimSetParams_bexs {n : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1))
+    (t : Semiterm ℒₒᵣ ξ (n + 1)) :
+    elimSetParams σ τ (∃¹[ltFormula #0 t] φ) =
+      ∃¹[Semiformula.Operator.LT.lt.operator ![#0, t]] elimSetParams σ τ φ := by
+  rw [Semiformula.Operator.lt_def]
+  rfl
+
+/-- `elimSetParams` preserves truth in `ℕ`, when `σ X` defines `F X` and `τ X` its
+complement. -/
+lemma eval_elimSetParams {𝓢 : Set (Set ℕ)} {F : Ξ → Set ℕ} {f : ξ → ℕ}
+    (hσ : ∀ X x, (σ X).Eval ![x] f ↔ x ∈ F X) (hτ : ∀ X x, (τ X).Eval ![x] f ↔ x ∉ F X)
+    {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ 0 n} (hφ : φ.IsSecondOrderQuantifierFree)
+    (e : Fin n → ℕ) :
+    (elimSetParams σ τ φ).Eval e f ↔ φ.Eval 𝓢 F f ![] e := by
+  induction hφ with
+  | rel R v => exact Iff.rfl
+  | nrel R v => exact Iff.rfl
+  | @bvar _ X t => exact X.elim0
+  | @nbvar _ X t => exact X.elim0
+  | @fvar _ X t => simpa [elimSetParams] using hσ X (t.val e f)
+  | @nfvar _ X t => simpa [elimSetParams] using hτ X (t.val e f)
+  | verum => simp [elimSetParams]
+  | falsum => simp [elimSetParams]
+  | and φ ψ _ _ ihφ ihψ => simp [elimSetParams, ihφ, ihψ]
+  | or φ ψ _ _ ihφ ihψ => simp [elimSetParams, ihφ, ihψ]
+  | all₁ φ _ ih => simp [elimSetParams, ih]
+  | exs₁ φ _ ih => simp [elimSetParams, ih]
+
+variable (hσ : ∀ X, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (σ X)) (hτ : ∀ X, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (τ X))
+include hσ hτ
+
+/-- With `Σ₁` formulas for the atoms, `elimSetParams` takes bounded formulas to `Σ₁` ones. -/
+lemma hierarchy_elimSetParams_of_isBounded {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
+    (h : IsBounded φ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (elimSetParams σ τ φ) := by
+  induction h with
+  | verum => exact Bounding.Hierarchy.verum _ _ _
+  | falsum => exact Bounding.Hierarchy.falsum _ _ _
+  | rel R v => exact Bounding.Hierarchy.rel _ _ R v
+  | nrel R v => exact Bounding.Hierarchy.nrel _ _ R v
+  | bvar X t => exact Bounding.Hierarchy.falsum _ _ _
+  | nbvar X t => exact Bounding.Hierarchy.falsum _ _ _
+  | fvar X t => exact (hσ X).rew _
+  | nfvar X t => exact (hτ X).rew _
+  | and _ _ ihφ ihψ => exact ihφ.and ihψ
+  | or _ _ ihφ ihψ => exact ihφ.or ihψ
+  | ball ht _ ih =>
+    rw [elimSetParams_ball]
+    exact Bounding.Hierarchy.ball (R := Semiformula.Operator.LT.lt) rfl ht ih
+  | bexs ht _ ih =>
+    rw [elimSetParams_bexs]
+    exact Bounding.Hierarchy.bexs (R := Semiformula.Operator.LT.lt) rfl ht ih
+
+/-- With `Σ₁` formulas for the atoms, `elimSetParams` takes `Σ⁰₁` formulas (and `Σ⁰₀`, `Π⁰₀`
+ones) to `Σ₁` ones. -/
+lemma hierarchy_elimSetParams {Γ : Polarity} {s n : ℕ}
+    {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArithHier Γ s φ)
+    (hs : s = 0 ∨ (Γ = 𝚺 ∧ s = 1)) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (elimSetParams σ τ φ) := by
+  induction h with
+  | bounded _ _ h => exact hierarchy_elimSetParams_of_isBounded hσ hτ h
+  | and _ _ ihφ ihψ => exact (ihφ hs).and (ihψ hs)
+  | or _ _ ihφ ihψ => exact (ihφ hs).or (ihψ hs)
+  | ball ht _ ih =>
+    rw [elimSetParams_ball]
+    exact Bounding.Hierarchy.ball (R := Semiformula.Operator.LT.lt) rfl ht (ih hs)
+  | bexs ht _ ih =>
+    rw [elimSetParams_bexs]
+    exact Bounding.Hierarchy.bexs (R := Semiformula.Operator.LT.lt) rfl ht (ih hs)
+  | @exs s _ _ _ ih =>
+    obtain rfl : s = 0 := by simpa using hs
+    exact (ih (.inr ⟨rfl, rfl⟩)).exs
+  | all _ _ => simp at hs
+  | @sigma s _ _ _ ih =>
+    obtain rfl : s = 0 := by simpa using hs
+    exact (ih (.inl rfl)).exs
+  | pi _ _ => simp at hs
+  | dummy_sigma _ _ => simp at hs
+  | dummy_pi _ _ => simp at hs
+
+end ElimSetParams
+
 /-- The computable subsets of `ℕ`. -/
 def recSets : Set (Set ℕ) := {X | ComputablePred (· ∈ X)}
 
 /-- The ω-model `REC` of the computable sets. -/
 abbrev REC : Model.{0} := omega recSets
 
+/-! ### `Σ⁰₁` formulas over `REC` define r.e. relations -/
+
+/-- A computable set and its complement have first-order `Σ₁` definitions with parameters. -/
+private lemma exists_sigma1_defs (X : Set ℕ) (hX : ComputablePred (· ∈ X)) :
+    ∃ σ τ : FirstOrder.Semiformula ℒₒᵣ ℕ 1,
+      ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ ∧ ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 τ ∧
+      ∀ x, (σ.Eval ![x] id ↔ x ∈ X) ∧ (τ.Eval ![x] id ↔ x ∉ X) := by
+  obtain ⟨h₁, h₂⟩ := ComputablePred.computable_iff_re_compl_re'.mp hX
+  obtain ⟨⟨σ, hσ⟩⟩ := rePred_iff_sigma1.mp h₁
+  obtain ⟨⟨τ, hτ⟩⟩ := rePred_iff_sigma1.mp h₂
+  exact ⟨σ.val, τ.val, σ.sigma_prop, τ.sigma_prop, fun x ↦ ⟨hσ ![x], hτ ![x]⟩⟩
+
+/-- A `Σ⁰₁` formula with parameters from `REC` defines an r.e. relation. -/
+lemma rePred_realize_of_sigma1 {k : ℕ} {φ : REC.Formula k} (hφ : IsArithHier 𝚺 1 φ) :
+    REPred fun v : List.Vector ℕ k ↦ REC.Realize φ v.get := by
+  have key (X : REC.sets) : ∃ σ τ : FirstOrder.Semiformula ℒₒᵣ ℕ 1,
+      ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 σ ∧ ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 τ ∧
+      ∀ x, (σ.Eval ![x] id ↔ x ∈ X.1) ∧ (τ.Eval ![x] id ↔ x ∉ X.1) :=
+    exists_sigma1_defs X.1 X.2
+  choose σ τ hσ hτ hστ using key
+  have h := sigma1_re (ε := (id : REC.N → ℕ))
+    (hierarchy_elimSetParams (σ := σ) (τ := τ) hσ hτ hφ (.inr ⟨rfl, rfl⟩))
+  exact h.of_eq fun v ↦ eval_elimSetParams (𝓢 := REC.sets) (F := Subtype.val)
+    (fun X x ↦ (hστ X x).1) (fun X x ↦ (hστ X x).2) hφ.isArith v.get
+
 /-- `REC` is a model of `RCA₀`: a set that is `Δ⁰₁`-definable from computable parameters is
 computable. -/
 instance rec_rca₀ : RCA₀ REC := by
-  sorry
+  refine (rca₀_omega_iff recSets).2 fun P hS hP ↦ ?_
+  obtain ⟨φ, hφ, hPφ⟩ := hS
+  obtain ⟨ψ, hψ, hPψ⟩ := hP
+  have hcons : Computable fun x : ℕ ↦ x ::ᵥ List.Vector.nil :=
+    Primrec.to_comp (Primrec.vector_cons.comp .id (.const _))
+  have h₁ : REPred fun x : ℕ ↦ P x :=
+    ((rePred_realize_of_sigma1 hφ).comp hcons).of_eq fun x ↦ (hPφ _).symm
+  have h₂ : REPred fun x : ℕ ↦ ¬P x :=
+    ((rePred_realize_of_sigma1 hψ.neg).comp hcons).of_eq fun x ↦
+      realize_neg.trans (not_congr (hPψ _).symm)
+  exact ComputablePred.computable_iff_re_compl_re'.2 ⟨h₁, h₂⟩
 
 /-- `REC` is not a model of `ACA₀`. -/
 theorem not_aca₀_rec : ¬ACA₀ REC := by
-  sorry
+  intro h
+  let K : ℕ → Prop := fun c ↦
+    (Nat.Partrec.Code.eval (Denumerable.ofNat Nat.Partrec.Code c) 0).Dom
+  have hK : REPred K :=
+    (ComputablePred.halting_problem_re 0).comp (Computable.ofNat Nat.Partrec.Code)
+  have hKc : ¬ComputablePred K := by
+    intro hc
+    apply ComputablePred.halting_problem_not_re 0
+    have := (ComputablePred.computable_iff_re_compl_re'.mp hc).2.comp
+      (Computable.encode (α := Nat.Partrec.Code))
+    simpa [K] using this
+  apply hKc
+  have hdef : REC.DefinablePred .arith K :=
+    Definable.arith_of_arithHier (Γ := 𝚺) (s := 1)
+      (Definable.of_firstOrder (rePred_iff_sigma1.mp hK))
+  exact h.arith_comprehension K hdef
 
 end Model
 
