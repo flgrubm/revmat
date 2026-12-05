@@ -37,10 +37,26 @@ jobs:
       - run: lake build
       # doc-gen4 is in the workspace because Foundation requires it. Source
       # links point to flgrubm/revmat on GitHub, at the built commit.
+      # doc-gen4 runs one memory-heavy process per module in parallel, which can
+      # exhaust the runner's memory; swap on the temporary disk makes room, and
+      # a failed attempt is retried, resuming where it stopped.
+      - name: Add swap space
+        continue-on-error: true
+        run: |
+          sudo fallocate -l 16G /mnt/docs.swap
+          sudo chmod 600 /mnt/docs.swap
+          sudo mkswap /mnt/docs.swap
+          sudo swapon /mnt/docs.swap
+          free -h
       - name: Build the API docs
         env:
           DOCGEN_SRC: github
-        run: lake build ReverseMath:docs
+        run: |
+          for attempt in 1 2 3; do
+            lake build ReverseMath:docs && exit 0
+            echo "::warning::docs build attempt $attempt failed; retrying"
+          done
+          exit 1
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .lake/build/doc
