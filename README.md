@@ -55,8 +55,9 @@ provability in `T` by the completeness theorem, which is not formalized here.
   (`ReverseMath/RCA0/Basic.lean`) provides induction and the least number principle for
   `Σ⁰₁` and `Π⁰₁` predicates, `Σ⁰₁` bounding, and closure of `𝔐.sets` under Boolean
   operations, each taking its definability side condition as an `autoParam` discharged by
-  `rm_definability` (an Aesop rule set over the closure lemmas of
-  `ReverseMath/Model/Definable.lean`). Every model of `RCA₀` is an instance of
+  `rm_definability`. The tactic reads the formula from the outside in and applies, at each
+  connective, quantifier or atom, the closure lemma of `ReverseMath/Model/Definable.lean` for
+  it, so its cost grows linearly with the formula. Every model of `RCA₀` is an instance of
   `𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁`, so Foundation's `𝗜𝚺₁` library (pairing, exponentiation, finite
   sequences) applies to `𝔐.N` directly, and its `definability` tactic's results transfer
   through `Definable.of_firstOrder`.
@@ -77,7 +78,8 @@ provability in `T` by the completeness theorem, which is not formalized here.
 |---|---|
 | `Syntax/Hierarchy` | the arithmetical and analytical hierarchies on Foundation's `L₂` formulas |
 | `Model/Basic` | `Model`, evaluation of formulas, simp lemmas for `Realize` |
-| `Model/Definable` | `Definable`, closure lemmas, the `rm_definability` tactic |
+| `Model/Definable` | `Definable` and its closure lemmas |
+| `Meta/Rules`, `Meta/Definability` | the `rm_definability` tactic and the attribute registering its lemmas for atoms and functions |
 | `Model/FirstOrder` | first-order formulas inside `L₂`; models of `RCA₀` are models of `𝗜𝚺₁` |
 | `Model/Seq` | facts about Foundation's finite sequences: entries, inclusion as initial segment, appending |
 | `Model/DefinableFn` | definable functions (`Σ⁰₁` graphs) and their use inside formulas; tuple coding |

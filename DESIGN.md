@@ -57,9 +57,10 @@ The pieces:
   `Σ⁰₁` induction and `Δ⁰₁` comprehension, each stated with `Definable`; `ACA₀`, `Pi11CA₀`, `Z₂`
   extend it; `WKL₀` is defined with its coding of trees.
 - `T ⊨ₛ P` (`Entails`): `P` holds in every model of `T`. Separations are `¬(RCA₀ ⊨ₛ ACA)`.
-- `rm_definability`: an Aesop rule set over the closure lemmas; the toolkit theorems take their
-  definability hypotheses as `autoParam`s, so `RCA₀.setOf_mem : {x | x ∈ X ∧ x + 1 ∉ Y} ∈ 𝔐.sets`
-  needs no visible side-condition proof.
+- `rm_definability`: a tactic that reads the formula from the outside in and applies the
+  closure lemma for each connective, quantifier and atom, in the style of `fun_prop`; the
+  toolkit theorems take their definability hypotheses as `autoParam`s, so
+  `RCA₀.setOf_mem : {x | x ∈ X ∧ x + 1 ∉ Y} ∈ 𝔐.sets` needs no visible side-condition proof.
 - The first-order bridge: Foundation's first-order formulas embed into `L₂` preserving truth
   and level, so (a) anything Foundation's `definability` tactic proves definable (pairing,
   sequences, exponentiation, …) is definable in our sense, and (b) the first-order part of
@@ -134,12 +135,13 @@ the owner's call).
 | `sets` may be empty | standard two-sorted semantics has nonempty sorts; harmless for every theory containing `Δ⁰₁` comprehension (`∅` is then a set), documented on `Model`. |
 | `Entails` over `Model.{0}` | countable models suffice (downward Löwenheim–Skolem); avoids universe parameters in every separation. |
 | Definability side conditions as trailing `autoParam`s | positional arguments still work (`RCA₀.induction h0 hs x`), the side condition disappears. |
-| Quantifier closure lemmas in curried form `P' x v` with premise `fun w ↦ P' (w 0) fun i ↦ w i.succ` | the obvious form `P' (x :> v)` defeats higher-order unification, so Aesop could not apply it. |
-| Offsets as side conditions (`0 < s`, `s - 1`) in Aesop-facing lemmas | Aesop's index does not match the literal `1` against `s + 1`. |
-| Class notations `𝚺⁰ s` built from Foundation's `𝚺`/`𝚷` symbols | Foundation's simp set rewrites `Polarity.pi` to `𝚷`; Aesop normalises goals with simp, after which lemmas stated with `Polarity.pi` no longer match. |
-| Lean's module system (`module`, `public import`, `@[expose] public section`) | as Mathlib and Foundation use it: an explicit public interface, and rebuilds that skip importers when only proofs change. Everything is exposed, because definitions such as `Model.Definable` and `RCA₀` are unfolded by users and by Aesop. The test file stays a plain (non-module) file, so it checks what a downstream user sees. |
+| Quantifier closure lemmas in curried form `P' x v` with premise `fun w ↦ P' (w 0) fun i ↦ w i.succ` | the obvious form `P' (x :> v)` defeats higher-order unification, so neither `apply` nor Aesop could use it; `rm_definability` passes `P'` explicitly. |
+| Offsets as side conditions (`0 < s`, `s - 1`) in the quantifier lemmas | chosen for Aesop, whose index did not match the literal `1` against `s + 1`; `rm_definability` proves `0 < s` by evaluating `s`. |
+| Class notations `𝚺⁰ s` built from Foundation's `𝚺`/`𝚷` symbols | Foundation's simp set rewrites `Polarity.pi` to `𝚷`, so after `simp` a lemma stated with `Polarity.pi` would no longer match syntactically. `rm_definability` reads both forms. |
+| Lean's module system (`module`, `public import`, `@[expose] public section`) | as Mathlib and Foundation use it: an explicit public interface, and rebuilds that skip importers when only proofs change. Everything is exposed, because definitions such as `Model.Definable` and `RCA₀` are unfolded by users and by `rm_definability`. The test file stays a plain (non-module) file, so it checks what a downstream user sees. |
 | Functions of a model as Lean functions with a set graph (`f ∈ 𝔐.funs`), not sets of pairs | proofs apply, compose and rewrite them as in Lean; `rm_definability` treats `f x` as a `Σ⁰₁`-definable function term (`Model.DefinableFn`), so atoms mentioning `f` are `Δ⁰₁`. Every set coding a total function in Simpson's sense is `graph f` for a unique `f` (`exists_mem_funs_of_isFunction`). |
-| Aesop priorities for definability: term atoms `unsafe 90%`, function atoms and composition `unsafe 50%`, Foundation's coded predicates `safe 0`, raised budget (`maxRuleApplications := 3000`) | safe rules are never backtracked, so a safe term-atom rule blocked the function variant; Foundation's `Seq` unfolded through the safe `∧` rule at default transparency unless its own rule fires first. |
+| `rm_definability` as a procedure that dispatches on the head symbol of the formula (`Meta/Definability.lean`), not an Aesop rule set | Aesop's index cannot see inside `fun v ↦ …`, so every rule was unified with every goal (747 goals for the `KL → ACA` tree), and its `simp at *` normalisation made the cost grow with the hypotheses in context. The dispatcher visits each subformula once: a connective or quantifier has one lemma per class (a bounded quantifier two: for a term bound and for a function bound); an atom tries the lemmas registered for its head symbol (`@[rm_definability]`, `Meta/Rules.lean`), then the hypotheses about it, then unfolds it. Hypotheses are read, never rewritten. 20–300 times fewer heartbeats on the library's goals (§9, item 7). |
+| Definability facts in context are composed, not matched | a hypothesis `𝔐.DefinableRel c θ` proves `θ (π₁ p) (π₂ p)` and `θ y x` by `Definable.comp` or `Definable.compFn` with the argument vector read off the goal, and converts its class (`Σ⁰₀ ⊆ Δ⁰₁`, `Σ⁰₁ ⊆ Π⁰₂`, …). |
 | Sequence lemmas (`Model/Seq.lean`) in Foundation's namespace `FFL.FirstOrder.Arithmetic.Seq` | dot notation works as for Foundation's own lemmas (`hs.subset_iff ht`); they state facts about Foundation's coding only, and are the first candidates for a contribution upstream. |
 | Trees and paths coded with Foundation's `Seq`/`lh`/`znth` | one coding shared by the deep and the semantic layer (the reverse-mathlib-foundation lesson); available in every model of `RCA₀` via the `𝗜𝚺₁` instance. |
 
@@ -223,8 +225,15 @@ The profile while fixing them showed that normalisation with the default simp se
 of the search time; a dedicated simp set halved the cost. A cleanup agent then replaced most
 workarounds with plain `autoParam`s, among them the seven hand-written definability helpers
 of `ACA₀.wkl`, and moved the duplicated sequence lemmas into `Model/Seq.lean` (net −158
-lines). Three helper lemmas stay, because proving their side conditions in a smaller context
-halves the cost (roadmap item 7).
+lines). Three helper lemmas stayed, because proving their side conditions in a smaller
+context halved the cost (roadmap item 7).
+
+### Third run: the definability tactic
+
+A side session (Opus 5.5) replaced the Aesop rule set behind `rm_definability` with a procedure
+that dispatches on the head symbol of the formula (§5), after measuring the heavy goals of the
+library with `#count_heartbeats`. It kept every use in the library, the tests and the tutorial
+working unchanged, and inlined the three helper lemmas again (roadmap item 7 has the numbers).
 
 ## 8. Status
 
@@ -247,16 +256,28 @@ See the "Status" section of `README.md`, updated with each milestone.
    `RCA₀`; `ARITH` as the least ω-model of `ACA₀`; the low basis theorem, for `WKL₀ ⊬ ACA`.
 6. Problems and reductions (computable, Weihrauch) for the Ramsey-type catalogue
    (`RT²₂`, `SRT²₂`, `COH`, `ADS`, `CAC`, …).
-7. A faster definability tactic. Aesop's index cannot see inside the `fun v ↦ …` bodies, so
-   every rule is unified with every goal: the `Δ⁰₁` tree of the `KL → ACA` reversal takes
-   747 goals and about 4 s. A `fun_prop`-style procedure that dispatches on the head symbol of
-   the body would be linear in the size of the formula. Also:
-   - Normalisation runs `simp at *`, so the cost grows with the hypotheses in context: six
-     unrelated hypotheses take a goal from 18.5k to 31k heartbeats.
-   - In a `Π` class, nested bounded quantifiers with function bounds cost about three times
-     as much as in `Σ`. Raising the priority of `ball_fn` over `Definable.all` does not help.
-   - A hypothesis `𝔐.DefinableRel c θ` cannot yet be composed with function terms or with
-     reordered variables (`fun x y ↦ θ y x`); this goes through `Definable.compFn` and
-     `Definable.comp_var` by hand.
+7. ~~A faster definability tactic~~ (done). `rm_definability` now dispatches on the head
+   symbol of the formula (§5) instead of running an Aesop search. On the goals that motivated
+   this item (`#count_heartbeats`, before → after):
+
+   | goal | before | after |
+   |---|---|---|
+   | `Δ⁰₁` tree of `KL → ACA` | 108k | 650 |
+   | `sepTree` of `WKL → Σ⁰₁-Sep` | 84k | 834 |
+   | the same with 8 more hypotheses in context | 136k | 1.3k |
+   | `Σ⁰₁` nested bounds `∀ i < lh σ, ∀ j < lh σ` | 15.6k | 149 |
+   | `Π⁰₁` nested bounds, same formula | 42.6k | 149 |
+   | the leftmost path of `ACA₀.wkl` (arithmetical) | 18.5k | 1.0k |
+   | primitive recursion step of `exists_pathFn` | 32k | 179 |
+   | `θ (π₁ p) (π₂ p)`, `θ y x` from `hθ : 𝔐.DefinableRel c θ` | fails | 139, 62 |
+
+   The three findings: hypotheses are read once and never rewritten, so they add a small
+   constant each; `Σ` and `Π` cost the same; definability facts in context are composed with
+   function terms and permuted variables. The helper lemmas kept for cost
+   (`definable_seq_forall`, `sepTree_mem`, `exists_pathFn`) are inlined again. Whole
+   declarations, with the helpers counted in: `WKL₀.sigma01Sep` 79k → 1.9k,
+   `RCA₀.wkl_of_sigma01Sep` 119k → 2.8k, `rangeTree_mem` 23k → 0.4k, `definable_diesBefore`
+   39k → 0.5k. Elaborating `SigmaSep.lean` takes 1.6 s instead of 10.2 s, `KL.lean` 1.8 s
+   instead of 5.2 s, and a clean build of the library 12 s instead of 22 s.
 8. Analytical definability automation and a `#rm_level`-style command reporting the classes
    a proof used.
