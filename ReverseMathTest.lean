@@ -285,6 +285,9 @@ example [ACA₀ 𝔐] {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinab
 /-- The full ω-model satisfies `ATR₀`. -/
 example : ATR₀ full := inferInstance
 
+/-- `Π¹₁-CA₀` proves `ATR₀`. -/
+example [Pi11CA₀ 𝔐] : ATR₀ 𝔐 := inferInstance
+
 end ATR
 
 /-- The headline separation. -/

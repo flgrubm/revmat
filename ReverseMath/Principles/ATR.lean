@@ -29,12 +29,20 @@ columns (`ACA₀.isHierarchy_unique`); this needs neither that `θ` be arithmeti
 linear. In the full ω-model the hierarchy is built by well-founded recursion, so the full model
 satisfies `ATR₀`.
 
+`Π¹₁-CA₀` proves `ATR₀`. The hierarchies below the indices `j` exist, by transfinite induction
+for the `Σ¹₁` property "the hierarchy below `j` exists", whose counterexamples form a set by `Π¹₁`
+comprehension; then the hierarchy is defined by a `Σ¹₁` formula, "`p = ⟪j, n⟫` with `n ∈ Θ W` for
+the hierarchy `W` below `j`", and its part below each `j` is the hierarchy below `j` by
+uniqueness. `rm_definability` proves the `Π¹₁` side conditions, with the set quantifier over the
+hierarchies `W` at their head.
+
 ## Main definitions and results
 
 * `Model.column`, `Model.colsBelow`: the column `Yⱼ` and the part `Yʲ` of `Y` below `j`.
-* `Model.IsHierarchy`: Simpson's `H_θ(X, Y)`.
+* `Model.IsHierarchy`: Simpson's `H_θ(X, Y)`; `Model.IsHierarchyBelow`: the same below `j`.
 * `ATR`, `ATR₀`: arithmetical transfinite recursion and the system `ATR₀`.
 * `ACA₀.isHierarchy_unique`: hierarchies are unique (Simpson, §V.2).
+* `Pi11CA₀.atr`, `Pi11CA₀.toATR₀`: `Π¹₁-CA₀` proves `ATR₀`.
 * `Model.exists_isHierarchy_of_wellFounded`: along a (really) well-founded ordering, hierarchies
   exist as sets of numbers; `Model.full` is a model of `ATR₀`.
 -/
@@ -62,6 +70,11 @@ def colsBelow (X Y : Set 𝔐.N) (j : 𝔐.N) : Set 𝔐.N := {p | OrdLT X (π�
 `j` is `{n | Θ Yʲ n}` for `j` in the field of `X`, and empty otherwise. -/
 def IsHierarchy (Θ : Set 𝔐.N → 𝔐.N → Prop) (X Y : Set 𝔐.N) : Prop :=
   ∀ j n, ⟪j, n⟫ ∈ Y ↔ j ∈ field X ∧ Θ (colsBelow X Y j) n
+
+/-- `Y` is the hierarchy obtained by iterating `Θ` along `X` below `j`: Simpson's
+`H_θ(X↾j, Y)`, whose columns are indexed by the `i <_X j`. -/
+def IsHierarchyBelow (Θ : Set 𝔐.N → 𝔐.N → Prop) (X : Set 𝔐.N) (j : 𝔐.N) (Y : Set 𝔐.N) : Prop :=
+  ∀ i n, ⟪i, n⟫ ∈ Y ↔ OrdLT X i j ∧ Θ (colsBelow X Y i) n
 
 @[simp] lemma mem_column : n ∈ column Y j ↔ ⟪j, n⟫ ∈ Y := Iff.rfl
 
@@ -94,6 +107,23 @@ lemma column_eq_empty (h : IsHierarchy Θ X Y) (hj : j ∉ field X) : column Y j
   exact fun h ↦ absurd h hj
 
 end IsHierarchy
+
+/-- Along a linear ordering, the part below `i` of the part below `j`, for `i ≤_X j`, is the part
+below `i`. -/
+lemma colsBelow_colsBelow (hlo : LO X) (hij : ⟪i, j⟫ ∈ X) :
+    colsBelow X (colsBelow X Y j) i = colsBelow X Y i := by
+  ext p
+  simp only [mem_colsBelow]
+  exact and_congr_right fun hp ↦ and_iff_right (hlo.ordLT_of_ordLT_of_mem hp hij)
+
+/-- The part below `i ≤_X j` of a hierarchy below `j` is the hierarchy below `i`. -/
+lemma IsHierarchyBelow.colsBelow {Θ : Set 𝔐.N → 𝔐.N → Prop} (hlo : LO X)
+    (h : IsHierarchyBelow Θ X j Y) (hij : ⟪i, j⟫ ∈ X) :
+    IsHierarchyBelow Θ X i (colsBelow X Y i) := by
+  intro i' n
+  rw [pair_mem_colsBelow, h]
+  exact and_congr_right fun hlt ↦ by
+    rw [colsBelow_colsBelow hlo hlt.mem, and_iff_right (hlo.ordLT_of_ordLT_of_mem hlt hij)]
 
 /-- Along a well-founded relation `<_X` of the metatheory, the hierarchy exists as a set of
 numbers: its columns are built by well-founded recursion. -/
@@ -132,17 +162,28 @@ class ATR₀ (𝔐 : Model.{u}) : Prop extends ACA₀ 𝔐 where
 lemma atr₀_iff_of_aca₀ (𝔐 : Model.{u}) [ACA₀ 𝔐] : ATR₀ 𝔐 ↔ ATR 𝔐 :=
   ⟨fun h ↦ h.atr, fun h ↦ { atr := h }⟩
 
+namespace RCA₀
+
+variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
+
+/-- The part of a set of the model below `j` is a set of the model. -/
+lemma colsBelow_mem {X Y : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) (j : 𝔐.N) :
+    colsBelow X Y j ∈ 𝔐.sets :=
+  setOf_mem (P := fun p ↦ OrdLT X (π₁ p) j ∧ p ∈ Y)
+
+end RCA₀
+
 namespace ACA₀
 
-variable {𝔐 : Model.{u}} [ACA₀ 𝔐] {X Y Y' : Set 𝔐.N}
+variable {𝔐 : Model.{u}} [ACA₀ 𝔐] {X Y Y' : Set 𝔐.N} {Θ : Set 𝔐.N → 𝔐.N → Prop}
 
-/-- **Uniqueness of hierarchies** (Simpson, §V.2): in `ACA₀`, two hierarchies along a
-well-founded `X` that are sets of the model are equal, whatever `Θ`. By arithmetical transfinite
-induction, their columns agree: if they agree below `j`, the parts below `j` are equal, and so
-are the columns `j`. -/
-theorem isHierarchy_unique {Θ : Set 𝔐.N → 𝔐.N → Prop} (hX : X ∈ 𝔐.sets) (hwf : WF X)
-    (hY : Y ∈ 𝔐.sets) (hY' : Y' ∈ 𝔐.sets) (h : IsHierarchy Θ X Y) (h' : IsHierarchy Θ X Y') :
-    Y = Y' := by
+/-- Two sets of the model whose columns, on the same indices `R`, are given by `Θ` from their
+parts below along a well-founded `X` are equal. By arithmetical transfinite induction, their
+columns agree: if they agree below `j`, the parts below `j` are equal, and so are the columns
+`j`. -/
+theorem eq_of_mem_iff_colsBelow {R : 𝔐.N → Prop} (hX : X ∈ 𝔐.sets) (hwf : WF X)
+    (hY : Y ∈ 𝔐.sets) (hY' : Y' ∈ 𝔐.sets) (h : ∀ j n, ⟪j, n⟫ ∈ Y ↔ R j ∧ Θ (colsBelow X Y j) n)
+    (h' : ∀ j n, ⟪j, n⟫ ∈ Y' ↔ R j ∧ Θ (colsBelow X Y' j) n) : Y = Y' := by
   have key (j : 𝔐.N) : ∀ n, ⟪j, n⟫ ∈ Y ↔ ⟪j, n⟫ ∈ Y' := by
     refine transfinite_induction hX hwf (P := fun j ↦ ∀ n, ⟪j, n⟫ ∈ Y ↔ ⟪j, n⟫ ∈ Y')
       (fun j ih n ↦ ?_) j
@@ -150,6 +191,18 @@ theorem isHierarchy_unique {Θ : Set 𝔐.N → 𝔐.N → Prop} (hX : X ∈ �
   ext p
   rw [← pair_unpair p]
   exact key _ _
+
+/-- **Uniqueness of hierarchies** (Simpson, §V.2): in `ACA₀`, two hierarchies along a
+well-founded `X` that are sets of the model are equal, whatever `Θ`. -/
+theorem isHierarchy_unique (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
+    (hY' : Y' ∈ 𝔐.sets) (h : IsHierarchy Θ X Y) (h' : IsHierarchy Θ X Y') : Y = Y' :=
+  eq_of_mem_iff_colsBelow hX hwf hY hY' h h'
+
+/-- Uniqueness of hierarchies below `j`. -/
+theorem isHierarchyBelow_unique {j : 𝔐.N} (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
+    (hY' : Y' ∈ 𝔐.sets) (h : IsHierarchyBelow Θ X j Y) (h' : IsHierarchyBelow Θ X j Y') :
+    Y = Y' :=
+  eq_of_mem_iff_colsBelow hX hwf hY hY' h h'
 
 end ACA₀
 
@@ -173,6 +226,67 @@ theorem existsUnique_isHierarchy {Θ : Set 𝔐.N → 𝔐.N → Prop} (hX : X �
     ACA₀.isHierarchy_unique hX hwo.wf hY' hY h' h⟩
 
 end ATR₀
+
+namespace Pi11CA₀
+
+variable {𝔐 : Model.{u}} [Pi11CA₀ 𝔐] {X : Set 𝔐.N} {Θ : Set 𝔐.N → 𝔐.N → Prop}
+
+/-- In `Π¹₁-CA₀`, if hierarchies below every index `i` with `R i` exist, then so does the
+hierarchy on these indices, for `R` arithmetical and downward closed: it is defined by a `Σ¹₁`
+formula, "`p = ⟪i, n⟫` with `R i` and `n ∈ Θ W` for some hierarchy `W` below `i`", and
+uniqueness makes its part below each `i` the hierarchy below `i`. -/
+private lemma exists_hierarchyOn (hlo : LO X) (hX : X ∈ 𝔐.sets) (hwf : WF X)
+    (hΘ : 𝔐.UDefinablePred .arith Θ) {R : 𝔐.N → Prop} (hR : 𝔐.DefinablePred .arith R)
+    (hdown : ∀ i i', R i → OrdLT X i' i → R i')
+    (hE : ∀ i, R i → ∃ W ∈ 𝔐.sets, IsHierarchyBelow Θ X i W) :
+    ∃ Z ∈ 𝔐.sets, ∀ i n, ⟪i, n⟫ ∈ Z ↔ R i ∧ Θ (colsBelow X Z i) n := by
+  let S : Set 𝔐.N :=
+    {p | ∀ W ∈ 𝔐.sets, ¬(R (π₁ p) ∧ IsHierarchyBelow Θ X (π₁ p) W ∧ Θ W (π₂ p))}
+  have hS : S ∈ 𝔐.sets := Pi11CA₀.pi11_comprehension _ (by rm_definability)
+  have hmem (i n : 𝔐.N) :
+      ⟪i, n⟫ ∈ Sᶜ ↔ ∃ W ∈ 𝔐.sets, R i ∧ IsHierarchyBelow Θ X i W ∧ Θ W n := by
+    simp [S]
+  -- the part of `Sᶜ` below `i` is the hierarchy below `i`
+  have hbelow {i : 𝔐.N} (hi : R i) {W : Set 𝔐.N} (hW : W ∈ 𝔐.sets)
+      (h : IsHierarchyBelow Θ X i W) : colsBelow X Sᶜ i = W := by
+    ext p
+    rw [← pair_unpair p, pair_mem_colsBelow, hmem, h]
+    refine and_congr_right fun hlt ↦ ⟨fun ⟨W', hW', _, h', hΘW'⟩ ↦ ?_, fun hΘW ↦ ?_⟩
+    · rwa [ACA₀.isHierarchyBelow_unique hX hwf hW' (RCA₀.colsBelow_mem hX hW _) h'
+        (h.colsBelow hlo hlt.mem)] at hΘW'
+    · exact ⟨_, RCA₀.colsBelow_mem hX hW _, hdown i _ hi hlt, h.colsBelow hlo hlt.mem, hΘW⟩
+  refine ⟨Sᶜ, RCA₀.compl_mem hS, fun i n ↦ (hmem i n).trans ⟨?_, ?_⟩⟩
+  · rintro ⟨W, hW, hi, h, hΘW⟩
+    rw [← hbelow hi hW h] at hΘW
+    exact ⟨hi, hΘW⟩
+  · rintro ⟨hi, hΘi⟩
+    obtain ⟨W, hW, h⟩ := hE i hi
+    rw [hbelow hi hW h] at hΘi
+    exact ⟨W, hW, hi, h, hΘi⟩
+
+/-- **`Π¹₁-CA₀` proves `ATR`.** Hierarchies below every index exist, by transfinite induction for
+the `Σ¹₁` property "the hierarchy below `j` exists", whose counterexamples form a set by `Π¹₁`
+comprehension; the hierarchy is then defined by a `Σ¹₁` formula. -/
+theorem atr : ATR 𝔐 := by
+  intro Θ hΘ X hX hwo
+  have hE (j : 𝔐.N) : ∃ W ∈ 𝔐.sets, IsHierarchyBelow Θ X j W := by
+    let B : Set 𝔐.N := {j | ∀ W ∈ 𝔐.sets, ¬IsHierarchyBelow Θ X j W}
+    have hB : B ∈ 𝔐.sets := Pi11CA₀.pi11_comprehension _ (by rm_definability)
+    by_contra! hj
+    obtain ⟨j, hj, hmin⟩ := RCA₀.exists_minimal hX hwo.wf hB ⟨j, hj⟩
+    obtain ⟨Z, hZ, h⟩ := exists_hierarchyOn hwo.lo hX hwo.wf hΘ (R := (OrdLT X · j))
+      (by rm_definability) (fun _ _ hi hi' ↦ hwo.lo.ordLT_trans hi' hi) fun i hi ↦ by
+        by_contra! h
+        exact hmin i h hi
+    exact hj Z hZ h
+  exact exists_hierarchyOn hwo.lo hX hwo.wf hΘ (R := (· ∈ field X)) (by rm_definability)
+    (fun _ _ _ hi' ↦ hwo.lo.ordLT_left_mem_field hi') fun i _ ↦ hE i
+
+/-- Every model of `Π¹₁-CA₀` is a model of `ATR₀`. -/
+instance (priority := 100) toATR₀ : ATR₀ 𝔐 where
+  atr := atr
+
+end Pi11CA₀
 
 namespace Model
 
