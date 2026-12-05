@@ -631,17 +631,35 @@ attribute [aesop unsafe 30% apply (rule_sets := [RMDefinability])]
   Model.DeltaDefinable.of_zero
 
 /-- Proves definability side conditions `𝔐.Definable c P`, `𝔐.DefinablePred c P`, … by
-decomposing `P` along its logical structure. Fails if it cannot close the goal. The search
-budget is raised from Aesop's default: definitions of trees and functions branch a lot. -/
+decomposing `P` along its logical structure. Fails if it cannot close the goal.
+
+Hypotheses such as `hX : X ∈ 𝔐.sets` or `hf : f ∈ 𝔐.funs` are used as leaves. Other
+hypotheses are not used to rewrite the goal (Aesop's `useSimpAll` is off): a hypothesis
+`∀ n, n ∈ X ↔ φ n` in context would otherwise unfold `n ∈ X` into a more complex `φ n`.
+Normalisation uses a small dedicated simp set rather than the default one. The search budget
+is raised from Aesop's default: definitions of trees and functions branch a lot. -/
 macro (name := rmDefinability) "rm_definability" : tactic =>
   `(tactic| set_option maxRecDepth 8192 in
-    aesop (config := { terminal := true, maxRuleApplications := 3000 })
+    aesop
+      (config := { terminal := true, maxRuleApplications := 3000, useSimpAll := false,
+                   useDefaultSimpSet := false })
       (rule_sets := [RMDefinability]))
 
 /-- Like `rm_definability`, but prints the proof it found. -/
 macro (name := rmDefinability?) "rm_definability?" : tactic =>
   `(tactic| set_option maxRecDepth 8192 in
-    aesop? (config := { terminal := true, maxRuleApplications := 3000 })
+    aesop?
+      (config := { terminal := true, maxRuleApplications := 3000, useSimpAll := false,
+                   useDefaultSimpSet := false })
       (rule_sets := [RMDefinability]))
 
 end ReverseMath
+
+-- `rm_definability` normalises goals with this simp set only (`useDefaultSimpSet := false`):
+-- index arithmetic from the quantifier rules and their side conditions `0 < s`. With the
+-- default simp set, normalisation took half of the search time. Registered outside the
+-- namespace, where `zero_lt_one` does not clash with Foundation's.
+attribute [aesop norm simp (rule_sets := [RMDefinability])]
+  Fin.succ_zero_eq_one Fin.succ_one_eq_two Set.mem_ofPred_eq Function.comp_apply
+  Nat.add_one_sub_one Nat.sub_self Nat.lt_add_one Nat.zero_lt_succ zero_lt_one
+  zero_lt_two Nat.reduceAdd Nat.reduceSub Nat.reduceLT

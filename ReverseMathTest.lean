@@ -89,6 +89,26 @@ example (l : 𝔐.N) (hT : T ∈ 𝔐.sets) :
     Model.DefinableFn (k := 1) fun v ↦ if ∃ m < l, v 0 + m ∈ T then (1 : 𝔐.N) else 0 := by
   rm_definability
 
+/-- Unary heads that are not functions of the model: pairing, projections, sequence entries. -/
+example (s t : 𝔐.N) : 𝔐.DefinablePred (𝚺⁰ 1) fun i ↦ π₁ i = π₂ i ∧ znth s i = znth t i := by
+  rm_definability
+
+/-- Least-witness coding, as in `Σ⁰₁-CA → RangeInj` (`Principles/ACA.lean`). -/
+example {Θ : Set 𝔐.N} (hΘ : Θ ∈ 𝔐.sets) :
+    𝔐.DefinablePred (𝚺⁰ 1) fun p ↦ p ∈ Θ ∧ ∀ i < π₂ p, ⟪π₁ p, i⟫ ∉ Θ := by
+  rm_definability
+
+/-- Extending a fixed sequence, as in the path construction of `ACA₀.kl`. -/
+example {E : Set 𝔐.N} (hE : E ∈ 𝔐.sets) (s : 𝔐.N) :
+    𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ s ⁀' x ∈ E := by
+  rm_definability
+
+/-- Hypotheses in context do not rewrite the goal: `_hRf` would unfold `2 * n + 1 ∈ R` into an
+unbounded existential. -/
+example {R : Set 𝔐.N} (hR : R ∈ 𝔐.sets) (_hRf : ∀ x, x ∈ R ↔ ∃ p, f p = x) :
+    {n | 2 * n + 1 ∈ R} ∈ 𝔐.sets :=
+  RCA₀.setOf_mem
+
 end Functions
 
 /-- The headline separation. -/

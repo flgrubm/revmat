@@ -464,6 +464,10 @@ end Model
 
 /-! ### `rm_definability` rules -/
 
+attribute [aesop norm simp (rule_sets := [RMDefinability])]
+  FormulaClass.containsDelta01_arithHier FormulaClass.containsDelta01_arith
+  FormulaClass.containsDelta01_analHier FormulaClass.containsDelta01_all
+
 attribute [aesop safe apply (rule_sets := [RMDefinability])]
   Model.DefinableFn.var Model.DefinableFn.const Model.DefinableFn.add Model.DefinableFn.mul
   Model.DefinableFn.ite
