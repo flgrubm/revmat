@@ -24,6 +24,13 @@ that formalizing reverse mathematics on a computer is feasible.
   theorems and lemmas (`#lint only docBlameThm` in `ReverseMathTest.lean`).
 - Every file starts with a `/-! … -/` module docstring: what the file contains, its main
   results, and the literature reference where there is one.
-- A theorem that formalizes a textbook result names it, e.g. "Simpson, Lemma III.1.3".
+- Module docstrings follow Mathlib's outline: title and summary, `## Main definitions`,
+  `## Main results`, `## Implementation notes`, `## See also`, `## References` (omit empty ones).
+- Cite with the keys of `docs/references.bib`: "[Simpson2009], Lemma III.1.3". doc-gen4 links
+  them to the References page. Cite a theorem number only when it is certain; otherwise the
+  section.
+- doc-gen4 links a code span only if it is a full name, a module name, or a name from the same
+  module. Link other names explicitly: [`RCA₀`](##ReverseMath.RCA₀); modules likewise. Do not
+  write file paths (`Model/Uniform.lean`) in docstrings; link the module.
 - The API docs are built with doc-gen4: `docs` in the dev shell builds them locally; CI
   publishes them to GitHub Pages.
