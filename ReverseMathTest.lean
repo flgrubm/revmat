@@ -265,5 +265,27 @@ example [RCA₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hY : Y ∈ 𝔐.sets)
 
 end Orderings
 
+section ATR
+
+open Model
+
+variable {𝔐 : Model} {X A : Set 𝔐.N}
+
+/-- The operator of a hierarchy is a Lean `fun Z n ↦ …`, which `rm_definability` proves uniformly
+arithmetical. -/
+example [ATR₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA : A ∈ 𝔐.sets) :
+    ∃ Y ∈ 𝔐.sets, IsHierarchy (fun Z n ↦ n ∈ A ∨ ∃ m, ⟪m, n⟫ ∈ Z) X Y :=
+  ATR₀.exists_isHierarchy hX hwo
+
+/-- Being a hierarchy is arithmetical, uniformly in the hierarchy. -/
+example [ACA₀ 𝔐] {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinablePred .arith Θ)
+    (hX : X ∈ 𝔐.sets) : 𝔐.UDefinable .arith (k := 0) fun Z _ ↦ IsHierarchy Θ X Z := by
+  rm_definability
+
+/-- The full ω-model satisfies `ATR₀`. -/
+example : ATR₀ full := inferInstance
+
+end ATR
+
 /-- The headline separation. -/
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
