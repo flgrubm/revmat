@@ -99,6 +99,7 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | `RCA₀`: `Δ⁰₁` comprehension, `Σ⁰₁` induction, least number, bounding, Boolean closure | `RCA₀`, `RCA₀.setOf_mem`, `RCA₀.induction`, `RCA₀.bounding` | II.1–II.3 |
 | functions of a model, finite sequences of values, primitive recursion | `Model.funs`, `RCA₀.fun_mem`, `RCA₀.primrec` | II.3.4 |
 | `Σ⁰₁` normal form; Simpson's strict `RCA₀` has the same models | `RCA₀.sigma01_normalForm`, `rca₀_iff_strictRCA₀` | — |
+| bounded `Σ⁰₁` and `Π⁰₁` comprehension: `{i < n ∣ φ(i)}` is a set and has a finite-set code | `RCA₀.bounded_sigma01_comprehension`, `RCA₀.bounded_pi01_comprehension`, `RCA₀.exists_code_of_sigma01` | II.3 |
 | induction, least number, bounding fragments `IΣ⁰ₙ`, `IΠ⁰ₙ`, `LΣ⁰ₙ`, `LΠ⁰ₙ`, `BΣ⁰ₙ`, `BΠ⁰ₙ`; equivalences and `BΣ⁰ₙ₊₁ ↔ BΠ⁰ₙ`, `BΣ⁰ₙ₊₁ → IΣ⁰ₙ`, `IΣ⁰ₙ → BΣ⁰ₙ` | `ISigma0`, `BSigma0`, `iSigma0_iff_iPi0`, `bSigma0_succ_iff_bPi0`, `ISigma0.of_bSigma0_succ`, `ISigma0.bSigma0` | Hájek–Pudlák, Ch. I |
 | `RCA₀` proves `IΣ⁰₁`, `BΣ⁰₁`; `ACA₀` proves `IΣ⁰ₙ`, `BΣ⁰ₙ` for all `n` | `iSigma0_one`, `bSigma0_one`, `aca₀_entails_iSigma0` | — |
 | `RCA₀*` (`Σ⁰₀` induction, exponentiation, `Δ⁰₁` comprehension); `RCA₀ ↔ RCA₀* + IΣ⁰₁` | `RCA₀Star`, `rca₀_iff_rca₀Star` | X.4 |
@@ -120,6 +121,8 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | hierarchies `H_θ(X, Y)` are unique in `ACA₀` | `ACA₀.isHierarchy_unique` | V.2 |
 | `Σ¹ₖ-DC₀ ⊢ Σ¹ₖ-AC₀` | `Sigma1DC₀.toSigma1AC₀` | VII.6 |
 | `Σ¹ₖ-AC₀ ⊢ Δ¹ₖ-CA` | `Sigma1AC₀.delta1CA` | VII.6 |
+| `Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA` and `Σ¹ₖ-CA`; so `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`, hence `ATR₀` | `Sigma1AC₀.pi1_comprehension`, `Sigma1AC₀.sigma1_comprehension`, `Sigma1AC₀.toPi11CA₀` | VII.6 |
+| `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | `comprehension_pi_iff_sigma`, `Pi11CA₀.of_sigma11_comprehension` | I.5 |
 | `Σ¹ₖ'-AC₀ ⊢ Σ¹ₖ-AC₀` and likewise for `DC` when `k ≤ k'` | `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le` | VII.6 |
 | countable orderings: least elements from `WF(X)`, transfinite induction (`Δ⁰₁` in `RCA₀`, arithmetical in `ACA₀`) | `RCA₀.exists_minimal`, `ACA₀.wf_iff_exists_minimal`, `ACA₀.transfinite_induction` | V.1 |
 
@@ -127,13 +130,17 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 
 | non-implication | Lean | model |
 |---|---|---|
-| `RCA₀ ⊬ ACA₀` | `not_rca₀_entails_aca` | `REC`, the computable sets |
+| `RCA₀ ⊬ ACA₀` | `not_rca₀_entails_aca` | `REC`, the computable sets, the minimum ω-model of `RCA₀` (`Model.recSets_subset_of_rca₀`) |
 | `RCA₀ ⊬ WKL₀` | `not_rca₀_entails_wkl₀` | `REC` (computably inseparable c.e. sets) |
 | `WKL₀ ⊬ ACA₀` | `not_wkl₀_entails_aca` | an ω-model omitting the halting set (cone avoidance, Jockusch–Soare) |
-| `ACA₀ ⊬ ATR₀` | `not_aca₀_entails_atr₀` | `ARITH`, the arithmetical sets, the minimal ω-model of `ACA₀` |
+| `ACA₀ ⊬ ATR₀` | `not_aca₀_entails_atr₀` | `ARITH`, the arithmetical sets, the minimum ω-model of `ACA₀` (`Model.arithSets_subset_of_aca₀`) |
+| `ACA₀ ⊬ Σ¹ₖ-AC₀` for every `k` | `not_aca₀_entails_sigma1AC₀` | `ARITH` fails arithmetical choice (`Model.not_sigma1AC_arith`) |
 | `RCA₀ ⊬ Con(𝗜𝚺₁)` | `not_rca₀_entails_con_isigma1` | nonstandard model, by Gödel's second theorem |
 | `ACA₀ ⊬ Con(𝗣𝗔)` | `not_aca₀_entails_con_peano` | nonstandard model, by Gödel's second theorem |
 | `𝗥𝗖𝗔₀ ⊬ Σ⁰₁` comprehension for the halting set | `Deduction.rca₀_not_proves_haltingComprehension` | `REC` and soundness of the calculus |
+
+`Theories.Zoo` derives the remaining combinations, such as `RCA₀ ⊬ Z₂` and
+`WKL₀ ⊬ Σ¹ₖ-DC₀`, and lists all implications and separations in two tables.
 
 The full model `Model.full` satisfies `Z₂`, `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀` for every
 `k` (`Model.sigma1AC_full`, `Model.sigma1DC_full`).
@@ -160,13 +167,13 @@ The full model `Model.full` satisfies `Z₂`, `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀
   orderings.
 - **Hyperarithmetic and higher separations**, such as `ATR₀ ⊬ Π¹₁-CA₀`, and strictness of the
   `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies. The reversals of `ATR₀` and `Π¹₁-CA₀` are also missing.
-- **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `RCA₀* ⊬ IΣ⁰₁`) and minimality
-  of `REC` among ω-models of `RCA₀`: these need further nonstandard and ω-models.
+- **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `RCA₀* ⊬ IΣ⁰₁`): it needs further
+  nonstandard models.
 - **`rm_definability` for analytical formulas** beyond a set quantifier at the head of a `Σ¹ₛ`
   or `Π¹ₛ` goal. The `Σ¹ₖ` side goals with `k ≥ 1` of the choice schemes are not closed by the
   tactic; they use closure lemmas applied by hand (`sigma1_and`, `sigma1_or`, `sigma1_comp_set`, `sigma1_exs_unique`).
 - **Codings** of integers, rationals, reals and countable structures, and the reversals that
-  need them (Heine–Borel, Bolzano–Weierstraß, …); finite-set comprehension.
+  need them (Heine–Borel, Bolzano–Weierstraß, …).
 - **The `RCA₀` version of "every nonempty set has a minimal element, so `WF(X)`"**: it is proved
   in `ACA₀` (`ACA₀.wf_iff_exists_minimal`); in `RCA₀` it needs a finite pigeonhole principle.
 

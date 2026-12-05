@@ -230,14 +230,16 @@ Humans should check the statements: the definitions in `Theories/`, `Principles/
 
 ## 8. Status
 
-Everything listed in `README.md` is proved (about 12k lines in `ReverseMath/`):
+Everything listed in `README.md` is proved (about 14k lines in `ReverseMath/`):
 
-- the semantic core, the tactic, the `RCA₀` and `ACA₀` toolkits, the induction and bounding
-  fragments, `RCA₀*`;
+- the semantic core, the tactic, the `RCA₀` and `ACA₀` toolkits (with bounded `Σ⁰₁`
+  comprehension), the induction and bounding fragments, `RCA₀*`;
 - the reversals of Simpson III.1.3, III.7.2 and IV.4.4, and `ACA₀ ⊢ WKL`;
-- countable orderings, `ATR₀`, `Π¹₁-CA₀ ⊢ ATR₀`, the choice schemes and their relations;
-- the separations `RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀ ⊬ ATR₀`, `RCA₀ ⊬ Con(𝗜𝚺₁)`,
-  `ACA₀ ⊬ Con(𝗣𝗔)`;
+- countable orderings, `ATR₀`, `Π¹₁-CA₀ ⊢ ATR₀`, the choice schemes and their relations
+  (`Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA`), `Π¹ₖ-CA ↔ Σ¹ₖ-CA`;
+- `REC` and `ARITH` as the minimum ω-models of `RCA₀` and `ACA₀`;
+- the separations `RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀ ⊬ ATR₀`, `ACA₀ ⊬ Σ¹ₖ-AC₀`,
+  `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)`, and the separations they imply (`Theories.Zoo`);
 - faithful deep axiom systems and soundness of the calculus, with a concrete non-derivability
   result.
 
@@ -252,13 +254,11 @@ What is not done:
    orderings), comparability of countable well-orderings, `Σ¹₁` separation and the other
    equivalences of Simpson's Chapter V.
 3. **Separations above `ACA₀`**: `Π¹₁-CA₀` versus `ATR₀` and the hyperarithmetic ω-models,
-   strictness of the `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies. Minimality
-   of `REC` among ω-models of `RCA₀` (Turing ideals via Mathlib's `Nat.RecursiveIn`) and the low
-   basis theorem are also missing; `WKL₀ ⊬ ACA₀` is proved by cone avoidance instead.
+   strictness of the `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies. The low basis theorem
+   is also missing; `WKL₀ ⊬ ACA₀` is proved by cone avoidance instead.
 4. **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `BΣ⁰ₙ₊₁ ⊬ IΣ⁰ₙ₊₁`, `RCA₀* ⊬ IΣ⁰₁`)
    by nonstandard models.
-5. **Codings**: finite sets (bounded `Σ⁰₁` comprehension via Foundation's HFS), integers,
-   rationals, reals, countable structures; equivalence of the tree and path coding with
+5. **Codings**: integers, rationals, reals, countable structures; equivalence of the tree and path coding with
    Simpson's (`IsPath T X ↔ ∀ n, X ↾ n ∈ T`).
 6. **More equivalences**: `WKL ↔` Heine–Borel and the other Chapter IV results once reals exist;
    an `RCA₀` version of "every nonempty set has a minimal element, so `WF(X)`" (needs a finite

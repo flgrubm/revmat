@@ -30,6 +30,7 @@ public import ReverseMath.Principles.SigmaSep
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Choice
+public import ReverseMath.Theories.Analytic
 public import ReverseMath.Deduction.Substitution
 public import ReverseMath.Deduction.Soundness
 public import ReverseMath.Deduction.Axioms
@@ -40,6 +41,8 @@ public import ReverseMath.NonstandardModel.Basic
 public import ReverseMath.NonstandardModel.Incompleteness
 public import ReverseMath.NonstandardModel.Peano
 public import ReverseMath.OmegaModel.Arith
+public import ReverseMath.OmegaModel.ArithChoice
+public import ReverseMath.Theories.Zoo
 
 -- The tables below have one row per line, as Markdown requires.
 set_option linter.style.longLine false
@@ -89,12 +92,15 @@ notion; the `Deduction` modules link it to a proof calculus for non-derivability
 
 ## Headline results
 
-References are to [Simpson2009] unless stated otherwise.
+References are to [Simpson2009] unless stated otherwise. The
+[`Theories.Zoo`](##ReverseMath.Theories.Zoo) page tabulates all implications and separations
+between the systems, with their countermodels.
 
 | result | Lean | reference |
 |---|---|---|
 | Δ⁰₁ comprehension, `Σ⁰₁` induction in `RCA₀` | [`RCA₀.setOf_mem`](##ReverseMath.RCA₀.setOf_mem), [`RCA₀.induction`](##ReverseMath.RCA₀.induction) | §II.3 |
 | Primitive recursion in `RCA₀` | [`RCA₀.primrec`](##ReverseMath.RCA₀.primrec) | Theorem II.3.4 |
+| Bounded `Σ⁰₁` comprehension in `RCA₀` | [`RCA₀.bounded_sigma01_comprehension`](##ReverseMath.RCA₀.bounded_sigma01_comprehension) | §II.3 |
 | `ACA ↔ Σ⁰₁-CA` over `RCA₀` | [`RCA₀.aca_iff_sigma01CA`](##ReverseMath.RCA₀.aca_iff_sigma01CA) | Lemma III.1.3 |
 | `ACA ↔` the range of every injection exists | [`RCA₀.aca_iff_rangeInj`](##ReverseMath.RCA₀.aca_iff_rangeInj) | Lemma III.1.3 |
 | `KL ↔ ACA` over `RCA₀` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
@@ -103,11 +109,15 @@ References are to [Simpson2009] unless stated otherwise.
 | `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §V.2 |
 | `Σ¹ₖ-DC₀ ⊢ Σ¹ₖ-AC₀` | [`Sigma1DC₀.toSigma1AC₀`](##ReverseMath.Sigma1DC₀.toSigma1AC₀) | §VII.6 |
 | `Σ¹ₖ-AC₀ ⊢ Δ¹ₖ-CA` | [`Sigma1AC₀.delta1CA`](##ReverseMath.Sigma1AC₀.delta1CA) | §VII.6 |
+| `Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA`, so `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀` | [`Sigma1AC₀.pi1_comprehension`](##ReverseMath.Sigma1AC₀.pi1_comprehension), [`Sigma1AC₀.toPi11CA₀`](##ReverseMath.Sigma1AC₀.toPi11CA₀) | §VII.6 |
+| `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | [`comprehension_pi_iff_sigma`](##ReverseMath.comprehension_pi_iff_sigma) | §I.5 |
 | `RCA₀ ↔ RCA₀* + IΣ⁰₁` | [`rca₀_iff_rca₀Star`](##ReverseMath.rca₀_iff_rca₀Star) | §X.4, [SimpsonSmith1986] |
+| `REC` is the minimum ω-model of `RCA₀` | [`Model.recSets_subset_of_rca₀`](##ReverseMath.Model.recSets_subset_of_rca₀) | §VIII.1 |
 | `RCA₀ ⊬ ACA₀` (the computable sets) | [`not_rca₀_entails_aca`](##ReverseMath.not_rca₀_entails_aca) | §VIII.1 |
 | `RCA₀ ⊬ WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | §VIII.1, Lemma IV.4.4 |
 | `WKL₀ ⊬ ACA₀` (cone avoidance) | [`not_wkl₀_entails_aca`](##ReverseMath.not_wkl₀_entails_aca) | §VIII.2, [JockuschSoare1972] |
 | `ACA₀ ⊬ ATR₀` (the arithmetical sets) | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | §VIII.1 |
+| `ACA₀ ⊬ Σ¹ₖ-AC₀` (the arithmetical sets fail arithmetical choice) | [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) | §VIII.1, §VIII.4 |
 | `RCA₀ ⊬ Con(𝗜𝚺₁)` | [`not_rca₀_entails_con_isigma1`](##ReverseMath.not_rca₀_entails_con_isigma1) | §IX.1, [HajekPudlak1993] |
 | `ACA₀ ⊬ Con(𝗣𝗔)` | [`not_aca₀_entails_con_peano`](##ReverseMath.not_aca₀_entails_con_peano) | §IX.1 |
 | `𝗥𝗖𝗔₀` does not prove `Σ⁰₁` comprehension for the halting set | [`Deduction.rca₀_not_proves_haltingComprehension`](##ReverseMath.Deduction.rca₀_not_proves_haltingComprehension) | — |
@@ -143,6 +153,8 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 * [`Theories.Collection`](##ReverseMath.Theories.Collection): bounding and the induction hierarchy.
 * [`Theories.ACAFragments`](##ReverseMath.Theories.ACAFragments): `ACA₀` proves all arithmetical induction and bounding.
 * [`Theories.RCA0Star`](##ReverseMath.Theories.RCA0Star): `RCA₀*`.
+* [`Theories.Analytic`](##ReverseMath.Theories.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
+* [`Theories.Zoo`](##ReverseMath.Theories.Zoo): all implications and separations between the systems.
 
 ### Toolkit for `RCA₀`
 
@@ -159,17 +171,18 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 * [`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep): `Σ⁰₁` separation.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
-* [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`, `Δ¹ₖ-CA`.
+* [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`; they prove `Δ¹ₖ-CA` and `Π¹ₖ₋₁-CA`.
 
 ### ω-models and separations
 
 * [`OmegaModel.Basic`](##ReverseMath.OmegaModel.Basic): ω-models.
-* [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC`; `RCA₀ ⊬ ACA₀`.
+* [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC`, the minimum ω-model of `RCA₀`; `RCA₀ ⊬ ACA₀`.
 * [`OmegaModel.Separation`](##ReverseMath.OmegaModel.Separation): `RCA₀ ⊬ WKL₀`.
 * [`OmegaModel.DeltaClosure`](##ReverseMath.OmegaModel.DeltaClosure): relative computability as `Δ⁰₁` definability.
 * [`OmegaModel.ConeAvoidance`](##ReverseMath.OmegaModel.ConeAvoidance): the cone-avoidance basis theorem.
 * [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal): an ω-model of `WKL₀` omitting the halting set; `WKL₀ ⊬ ACA₀`.
 * [`OmegaModel.Arith`](##ReverseMath.OmegaModel.Arith): `ARITH`; `ACA₀ ⊬ ATR₀`.
+* [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails arithmetical choice; `ACA₀ ⊬ Σ¹ₖ-AC₀`.
 
 ### Nonstandard models
 
