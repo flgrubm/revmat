@@ -19,10 +19,14 @@ as typeclasses on models:
 
 ## Semantic consequence
 
-`T ⊨ₛ P` (`Entails`) says that the property `P` of models holds in every model of `T`. For `P`
-the meaning of an `L₂` sentence, this is semantic consequence in Henkin semantics, which is
-provability in `T` by the completeness theorem for (two-sorted) first-order logic. Models are
-taken in `Type`: by the downward Löwenheim–Skolem theorem, countable models suffice.
+`T ⊨ₛ P` (`Entails`) says that the property `P` of models holds in every model of `T`. When `T`
+and `P` are the meanings of an `L₂` theory and an `L₂` sentence or scheme, this is semantic
+consequence in Henkin semantics, which is provability in `T` by the completeness theorem for
+(two-sorted) first-order logic; neither the translation nor completeness is formalized yet.
+Nothing enforces that `P` is of this form: `P` may use notions of the metatheory with no `L₂`
+meaning, such as Lean's `Set.Finite`, which in a nonstandard model differs from Simpson's
+"finite" (bounded). Models are taken in `Type`: by the downward Löwenheim–Skolem theorem,
+countable models suffice. Countermodels need none of this: `¬(T ⊨ₛ P)` exhibits a structure.
 
 ## Design notes
 

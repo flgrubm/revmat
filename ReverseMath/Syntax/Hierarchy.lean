@@ -20,13 +20,23 @@ Foundation's `FFL.SecondOrder.Semiformula ℒₒᵣ`:
 The arithmetical hierarchy follows Foundation's `FirstOrder.Bounding.Hierarchy` (and
 [HP98]): bounded quantifiers may occur anywhere, so, for example, `∀ x < t, ∃ y, φ` with `φ`
 bounded is `Σ⁰₁`. Simpson's strict classes (a block of unbounded quantifiers in front of a
-bounded matrix) are a subclass, and over `RCA₀`, which proves `BΣ⁰₁`, every formula of this
-`Σ⁰₁` is provably equivalent to a strict `Σ⁰₁` formula; the theories `RCA₀`, `WKL₀`, … defined
-with either version therefore have the same models. Unlike Simpson, quantifier blocks of the
-same kind are allowed (`∃ x ∃ y φ` is `Σ⁰₁`); over `RCA₀` pairing collapses them.
+bounded matrix) are a subclass. Unlike Simpson, quantifier blocks of the same kind are allowed
+(`∃ x ∃ y φ` is `Σ⁰₁`). The arithmetical formulas (`IsArith`) are the same in both conventions.
+
+At level `1` the difference is harmless. Simpson's `RCA₀`, with strict classes, proves `BΣ⁰₁`;
+with it and pairing, every generalized `Σ⁰₁` formula is equivalent to a strict one, so `RCA₀`
+(and `WKL₀`, which adds a single axiom) has the same models in both conventions. This standard
+argument is not formalized yet (`DESIGN.md`, roadmap).
+
+At level `s ≥ 2` the classes differ: moving a bounded quantifier in front of an unbounded block
+needs `BΣ⁰ₛ`, which `RCA₀` does not prove, so over `RCA₀` the generalized `Σ⁰₂` is larger than
+Simpson's (`∀ x < a, ∃ y, ∀ z, θ` is generalized `Σ⁰₂`). A principle stated with `𝚺⁰ s` or
+`𝚷⁰ s` for `s ≥ 2` over a theory weaker than `ACA₀` may therefore be stronger than Simpson's
+version of it; no definition in the library is of this kind.
 
 The analytical classes are strict: a block of set quantifiers in front of an arithmetical
-matrix. Lower levels are included in higher ones (`lift`), as by dummy quantifiers.
+matrix. Lower levels are included in higher ones (`lift`), as by dummy quantifiers (which needs
+a set to exist; see `Model`).
 -/
 
 namespace ReverseMath

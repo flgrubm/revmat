@@ -26,11 +26,15 @@ For sequences `s` and `t`, `t ⊆ s` holds iff `t` is an initial segment of `s` 
 * `IsBinarySeq s`: `s` is a sequence of `0`s and `1`s (Simpson's `2^{<ℕ}`).
 * `IsBinaryTree T`: `T` consists of binary sequences and is closed under initial segments.
 * `IsInfinite T`: `T` is unbounded, `∀ n, ∃ s ∈ T, n < s`, which is Simpson's "infinite" for
-  sets. For binary trees this is the same as having elements of every length, since the binary
-  sequences of length at most `n` are all below `2 ^ ⟪n, 1⟫` (`IsBinaryTree.exists_le_lh`).
+  sets. An infinite binary tree has elements of every length, since the binary sequences of
+  length at most `n` are all below `2 ^ ⟪n, 1⟫` (`IsBinaryTree.exists_le_lh`); the converse is
+  easy but not proved here, as nothing needs it.
 * `IsPath T X`: the set `X` is a path through `T`: for every `n`, the length-`n` initial segment
   of the characteristic function of `X` lies in `T`. Paths are sets rather than functions
-  `ℕ → 2` as in Simpson; in `RCA₀` the two are interchangeable.
+  `ℕ → 2` as in Simpson, and the coding is Foundation's rather than Simpson's. Over `RCA₀` the
+  versions are equivalent (the translations are `Δ⁰₁`, and initial segments `X ↾ n` exist by
+  bounded `Σ⁰₁` comprehension), but this is not formalized yet; it is needed before classical
+  equivalences with `WKL` can be compared with the literature statement by statement.
 
 These notions make sense, and are stated, for any model `V` of `𝗜𝚺₁`; for a model `𝔐` of
 second-order arithmetic they are used with `V = 𝔐.N`.

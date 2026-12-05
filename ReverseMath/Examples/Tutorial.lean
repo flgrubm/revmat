@@ -10,9 +10,10 @@ The point of view is semantic. A structure for the language `L₂` of second-ord
 `Model`: a type of numbers `𝔐.N` (with `0, 1, +, ·, <`) and a collection of sets
 `𝔐.sets : Set (Set 𝔐.N)`. The sets are honest Lean sets of numbers, and a model may be
 nonstandard. A subsystem such as `RCA₀` is a typeclass `RCA₀ 𝔐` on models; the statement
-`T ⊨ₛ P` ("`T` proves `P`") means that `P` holds in every model of `T`. By the completeness
-theorem for Henkin semantics this is provability in `T`, and non-implications are proved by
-exhibiting a countermodel.
+`T ⊨ₛ P` means that `P` holds in every model of `T`. When `T` and `P` express an `L₂` theory and
+an `L₂` sentence or scheme, the completeness theorem for Henkin semantics (not formalized here)
+makes this provability in `T`; so state `P` in terms with an `L₂` meaning (e.g. "bounded" rather
+than Lean's `Set.Finite`). Non-implications are proved by exhibiting a countermodel.
 
 Sections:
 
@@ -198,13 +199,16 @@ needs a genuine induction on the number of quantifiers and is not in the library
 
 `Model.full` is the ω-model whose sets are all subsets of `ℕ`; it is a model of `Z₂` (hence of
 `Pi11CA₀`, `ACA₀`, `RCA₀`) by `inferInstance`. To refute `Z₂ ⊨ₛ P` it suffices to show `P`
-fails there. For instance `Z₂` does not prove that every set is finite.
+fails there. For instance `Z₂` does not prove that every set is finite, in Simpson's sense
+of bounded. (Lean's `Set.Finite` would also give a true theorem, but not one about `L₂`: in a
+nonstandard model, a bounded set can be infinite in Lean's sense.)
 -/
 
-/-- `Z₂` does not prove that every set is finite: `ℕ ∈ Model.full.sets`. -/
-theorem not_z₂_entails_finite : ¬(Z₂ ⊨ₛ fun 𝔐 ↦ ∀ X ∈ 𝔐.sets, X.Finite) :=
+/-- `Z₂` does not prove that every set is bounded: `ℕ ∈ Model.full.sets`. -/
+theorem not_z₂_entails_bounded : ¬(Z₂ ⊨ₛ fun 𝔐 ↦ ∀ X ∈ 𝔐.sets, ∃ a, ∀ x ∈ X, x < a) :=
   not_entails_of_model Model.full inferInstance fun h ↦
-    (Set.infinite_univ (α := ℕ)) (h Set.univ (Set.mem_univ _))
+    let ⟨a, ha⟩ := h Set.univ (Set.mem_univ _)
+    _root_.lt_irrefl a (ha a (Set.mem_univ _))
 
 /-! ### A real separation: `RCA₀ ⊬ ACA`
 

@@ -40,7 +40,8 @@ A `Model` is a Henkin structure for second-order arithmetic: a type of numbers `
 (`RCA₀ 𝔐`, `ACA₀ 𝔐`, `WKL₀ 𝔐`, `Pi11CA₀ 𝔐`, `Z₂ 𝔐`), each scheme stated with
 `𝔐.Definable c P`: the predicate `P` is defined by a formula of class `c` (`𝚺⁰ 1`, `𝚷⁰ 2`,
 `.arith`, `𝚷¹ 1`, …) of Foundation's second-order language, with parameters from the model.
-`T ⊨ₛ P` says `P` holds in every model of `T`; by completeness this is provability in `T`.
+`T ⊨ₛ P` says `P` holds in every model of `T`. When `P` expresses an `L₂` sentence, this is
+provability in `T` by the completeness theorem, which is not formalized here.
 
 - **Proving in a subsystem.** Assume `[RCA₀ 𝔐]` and argue in Lean. The toolkit
   (`ReverseMath/RCA0/Basic.lean`) provides induction and the least number principle for
@@ -70,7 +71,31 @@ A `Model` is a Henkin structure for second-order arithmetic: a type of numbers `
 
 ## Status
 
-<!-- STATUS -->
+Everything listed is proved, with no `sorry`. The headline results depend only on Lean's
+standard axioms (`propext`, `Classical.choice`, `Quot.sound`). About 2.6k lines.
+
+- **Formula classes.** The generalized arithmetical hierarchy and the analytical hierarchy on
+  Foundation's `L₂` formulas. Lemmas: negation, monotonicity, preservation under substitution.
+- **Definability.** Closure under connectives, bounded and unbounded quantifiers and
+  substitution of terms. `rm_definability` closes every side condition in the tests and the
+  tutorial.
+- **`RCA₀`.** Induction, strong induction and the least number principle for `Σ⁰₁` and `Π⁰₁`
+  predicates; `Σ⁰₁` bounding; `Δ⁰₁` comprehension; Boolean closure of the sets; joins.
+- **First-order bridge.** The embedding of Foundation's first-order formulas preserves truth and
+  level. Every model of `RCA₀` is a model of `𝗜𝚺₁`.
+- **`WKL₀`.** Binary trees and paths coded with Foundation's finite sequences; every model of `ACA₀` satisfies `WKL`
+  through the leftmost path; the full ω-model satisfies `WKL₀`.
+- **ω-models.** `RCA₀` and `ACA₀` as closure conditions; the full model satisfies `Z₂`;
+  `REC ⊨ RCA₀` and `REC ⊭ ACA₀`, hence `¬(RCA₀ ⊨ₛ ACA)`.
+
+Not yet done (`DESIGN.md` has the roadmap):
+- a formal link between `⊨ₛ` and Foundation's derivability: Foundation has no soundness or
+  completeness theorem for second-order logic yet;
+- `REC ⊭ WKL`;
+- `ATR₀`;
+- closure lemmas for the analytical hierarchy;
+- codings of reals and countable structures;
+- the classical equivalences.
 
 ## Usage
 

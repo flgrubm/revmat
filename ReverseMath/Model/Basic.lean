@@ -31,7 +31,11 @@ namespace ReverseMath
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 /-- A structure for the language of second-order arithmetic: a first-order part with
-`0, 1, +, ·, <` and a second-order part `sets ⊆ 𝒫(N)`. -/
+`0, 1, +, ·, <` and a second-order part `sets ⊆ 𝒫(N)`.
+
+Unlike the usual two-sorted semantics, `sets` may be empty. Every theory in the library
+contains `Δ⁰₁` comprehension, which puts `∅` in `sets` (`RCA₀.empty_mem`), so this matters
+only for entailments from theories weaker than `RCA₀`. -/
 structure Model : Type (u + 1) where
   /-- The first-order part (the "numbers"). -/
   N : Type u

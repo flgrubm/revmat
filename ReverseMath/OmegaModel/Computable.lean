@@ -7,8 +7,9 @@ import Foundation.FirstOrder.Arithmetic.R0.Representation
 # The ω-model `REC` of computable sets
 
 `REC`, the ω-model whose sets are the computable subsets of `ℕ`, is the minimal ω-model of
-`RCA₀` (Simpson, §VIII.1). It is not a model of `ACA₀`: the halting set is `Σ⁰₁`-definable
-without parameters but not computable. Hence `RCA₀` does not prove `ACA₀`.
+`RCA₀` (Simpson, §VIII.1; minimality is not proved here). It is not a model of `ACA₀`: the
+halting set is `Σ⁰₁`-definable without parameters but not computable. Hence `RCA₀` does not
+prove `ACA₀`.
 
 ## Main results
 
