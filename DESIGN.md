@@ -143,6 +143,7 @@ the owner's call).
 | `rm_definability` as a procedure that dispatches on the head symbol of the formula (`Meta/Definability.lean`), not an Aesop rule set | Aesop's index cannot see inside `fun v ↦ …`, so every rule was unified with every goal (747 goals for the `KL → ACA` tree), and its `simp at *` normalisation made the cost grow with the hypotheses in context. The dispatcher visits each subformula once: a connective or quantifier has one lemma per class (a bounded quantifier two: for a term bound and for a function bound); an atom tries the lemmas registered for its head symbol (`@[rm_definability]`, `Meta/Rules.lean`), then the hypotheses about it, then unfolds it. Hypotheses are read, never rewritten. 20–300 times fewer heartbeats on the library's goals (§9, item 7). |
 | Definability facts in context are composed, not matched | a hypothesis `𝔐.DefinableRel c θ` proves `θ (π₁ p) (π₂ p)` and `θ y x` by `Definable.comp` or `Definable.compFn` with the argument vector read off the goal, and converts its class (`Σ⁰₀ ⊆ Δ⁰₁`, `Σ⁰₁ ⊆ Π⁰₂`, …). |
 | Sequence lemmas (`Model/Seq.lean`) in Foundation's namespace `FFL.FirstOrder.Arithmetic.Seq` | dot notation works as for Foundation's own lemmas (`hs.subset_iff ht`); they state facts about Foundation's coding only, and are the first candidates for a contribution upstream. |
+| `WKL₀ ⊬ ACA` by cone avoidance (Jockusch–Soare), with "computable from `𝓐`" read as "`Δ⁰₁` with parameters from `𝓐`" (`Model.deltaClosure`) | the usual route, the low basis theorem, needs oracle machines, their use and the jump; Mathlib has `Nat.RecursiveIn` but no codes for oracle machines. Cone avoidance needs only definability: forcing a `Σ⁰₁` formula with a finite sequence is `Σ⁰₁`, uniformly in the sequence (`Model.definable_evalPN`), and the use principle is the compactness of `Σ⁰₁` evaluation (`EvalPN.exists_of_iUnion`). Mathlib supplies only the non-computability of the halting set. |
 | Trees and paths coded with Foundation's `Seq`/`lh`/`znth` | one coding shared by the deep and the semantic layer (the reverse-mathlib-foundation lesson); available in every model of `RCA₀` via the `𝗜𝚺₁` instance. |
 
 ## 6. Tooling
@@ -235,6 +236,13 @@ that dispatches on the head symbol of the formula (§5), after measuring the hea
 library with `#count_heartbeats`. It kept every use in the library, the tests and the tutorial
 working unchanged, and inlined the three helper lemmas again (roadmap item 7 has the numbers).
 
+### Side session: `WKL₀ ⊬ ACA`
+
+A side session (Opus 5.5) proved `¬(WKL₀ ⊨ₛ ACA)`. It chose cone avoidance over the low basis
+theorem after finding no oracle machines in Mathlib (§5), and built the forcing argument in
+four modules: countability of formulas, the `Δ⁰₁` closure with its use principle, the basis
+theorem, and the model.
+
 ## 8. Status
 
 See the "Status" section of `README.md`, updated with each milestone.
@@ -253,7 +261,8 @@ See the "Status" section of `README.md`, updated with each milestone.
    `ATR₀` (countable well-orderings, arithmetical hierarchies), analytical closure lemmas for
    `Π¹₁-CA₀`.
 5. ω-model toolkit: Turing ideals (Mathlib's `Nat.RecursiveIn`) are exactly the ω-models of
-   `RCA₀`; `ARITH` as the least ω-model of `ACA₀`; the low basis theorem, for `WKL₀ ⊬ ACA`.
+   `RCA₀`; `ARITH` as the least ω-model of `ACA₀`; the low basis theorem (`WKL₀ ⊬ ACA` is done,
+   by cone avoidance instead, §5).
 6. Problems and reductions (computable, Weihrauch) for the Ramsey-type catalogue
    (`RT²₂`, `SRT²₂`, `COH`, `ADS`, `CAC`, …).
 7. ~~A faster definability tactic~~ (done). `rm_definability` now dispatches on the head

@@ -34,6 +34,9 @@ example : KL 𝔐 ↔ ACA 𝔐 := RCA₀.kl_iff_aca
 -- Separations: the ω-model of computable sets satisfies RCA₀ but neither ACA nor WKL.
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
 example : ¬(RCA₀ ⊨ₛ WKL₀) := not_rca₀_entails_wkl₀
+
+-- An ω-model of WKL₀ without the halting set (cone avoidance): WKL₀ does not prove ACA.
+example : ¬(WKL₀ ⊨ₛ ACA) := not_wkl₀_entails_aca
 ```
 
 `DESIGN.md` records the design decisions and the research behind them: the strategies
@@ -72,11 +75,15 @@ provability in `T` by the completeness theorem, which is not formalized here.
 - **Countermodels.** `Model.omega 𝓢` is the ω-model with second-order part `𝓢`; for it the
   subsystems reduce to closure properties of `𝓢` (`rca₀_omega_iff`, `aca₀_omega_iff`).
   `Model.REC` (computable sets) is a model of `RCA₀` and not of `ACA₀`; `Model.full` is a model
-  of `Z₂`. Computably inseparable c.e. sets show that `REC` is not a model of `WKL₀`.
+  of `Z₂`. Computably inseparable c.e. sets show that `REC` is not a model of `WKL₀`. Relative
+  computability is `Δ⁰₁` definability with parameters (`Model.deltaClosure`); with it the
+  cone-avoidance basis theorem builds an ω-model of `WKL₀` without the halting set
+  (`Model.exists_wkl₀_not_mem`).
 
 | module | contents |
 |---|---|
 | `Syntax/Hierarchy` | the arithmetical and analytical hierarchies on Foundation's `L₂` formulas |
+| `Syntax/Countable` | countability of `L₂` formulas |
 | `Model/Basic` | `Model`, evaluation of formulas, simp lemmas for `Realize` |
 | `Model/Definable` | `Definable` and its closure lemmas |
 | `Meta/Rules`, `Meta/Definability` | the `rm_definability` tactic and the attribute registering its lemmas for atoms and functions |
@@ -93,12 +100,15 @@ provability in `T` by the completeness theorem, which is not formalized here.
 | `Principles/SigmaSep` | `WKL ↔ Σ⁰₁` separation (Simpson IV.4.4) |
 | `OmegaModel/Basic`, `OmegaModel/Computable` | ω-models, `REC`, the separation of `RCA₀` from `ACA₀` |
 | `OmegaModel/Separation` | `REC ⊭ WKL₀`, hence `¬(RCA₀ ⊨ₛ WKL₀)` |
+| `OmegaModel/DeltaClosure` | the `Δ⁰₁` closure of a family of sets (relative computability); evaluation with separate readings of `∈` and `∉`, its definability and the use principle |
+| `OmegaModel/ConeAvoidance` | the cone-avoidance basis theorem (Jockusch–Soare), by forcing with `Π⁰₁` trees |
+| `OmegaModel/ScottIdeal` | an ω-model of `WKL₀` without the halting set, hence `¬(WKL₀ ⊨ₛ ACA)` |
 | `Examples/Tutorial` | worked examples |
 
 ## Status
 
 Everything listed is proved, with no `sorry`. The headline results depend only on Lean's
-standard axioms (`propext`, `Classical.choice`, `Quot.sound`). About 4.7k lines.
+standard axioms (`propext`, `Classical.choice`, `Quot.sound`). About 6.9k lines.
 
 - **Formula classes.** The generalized arithmetical hierarchy and the analytical hierarchy on
   Foundation's `L₂` formulas. Lemmas: negation, monotonicity, preservation under substitution.
@@ -123,11 +133,14 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`). About 4.7k lines.
   through the leftmost path; the full ω-model satisfies `WKL₀`.
 - **ω-models.** `RCA₀` and `ACA₀` as closure conditions; the full model satisfies `Z₂`;
   `REC ⊨ RCA₀`, `REC ⊭ ACA` and `REC ⊭ WKL`, hence `¬(RCA₀ ⊨ₛ ACA)` and `¬(RCA₀ ⊨ₛ WKL₀)`.
+  The cone-avoidance basis theorem (Jockusch–Soare): an infinite binary tree `Δ⁰₁` in a
+  countable family of sets has a path that keeps a set not `Δ⁰₁` in the family out of the
+  `Δ⁰₁` closure of the family and the path. From it, an ω-model of `WKL₀` without the halting
+  set, hence `¬(WKL₀ ⊨ₛ ACA)`.
 
 Not yet done (`DESIGN.md` has the roadmap):
 - a formal link between `⊨ₛ` and Foundation's derivability: Foundation has no soundness or
   completeness theorem for second-order logic yet;
-- `WKL₀ ⊬ ACA` (an ω-model of `WKL₀` without the halting set, e.g. by the low basis theorem);
 - `ATR₀` and closure lemmas for the analytical hierarchy;
 - codings of integers, rationals, reals and countable structures, and the equivalences that
   need them (Heine–Borel, Bolzano–Weierstraß, …).

@@ -15,6 +15,8 @@ public import ReverseMath.OmegaModel.Basic
 public import ReverseMath.OmegaModel.DeltaClosure
 public import ReverseMath.OmegaModel.Computable
 public import ReverseMath.OmegaModel.Separation
+public import ReverseMath.OmegaModel.ConeAvoidance
+public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.Principles.WKL
 public import ReverseMath.Principles.ACA
 public import ReverseMath.Principles.KL

@@ -25,7 +25,7 @@ Sections:
    and Foundation's `𝗜𝚺₁` library.
 4. Countermodels and entailments.
 5. Functions, primitive recursion, and reversals: the classical equivalences of Simpson's
-   Chapters III and IV, and `RCA₀ ⊬ WKL`.
+   Chapters III and IV, `RCA₀ ⊬ WKL` and `WKL₀ ⊬ ACA`.
 -/
 
 @[expose] public section
@@ -318,12 +318,19 @@ theorem aca₀_iff_kl (𝔐 : Model) : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, KL �
   ⟨fun h ↦ ⟨h.toRCA₀, RCA₀.kl_iff_aca.2 h.arith_comprehension⟩,
     fun ⟨_, h⟩ ↦ (aca₀_iff 𝔐).2 ⟨inferInstance, RCA₀.kl_iff_aca.1 h⟩⟩
 
-/-! ### `RCA₀ ⊊ WKL₀ ⊆ ACA₀`
+/-! ### `RCA₀ ⊊ WKL₀ ⊊ ACA₀`
 
 `REC` fails `Σ⁰₁` separation (two computably inseparable c.e. sets), so by Simpson's
 Lemma IV.4.4 it is not a model of `WKL₀`. `ACA₀` proves weak König's lemma
-(`ACA₀.wkl`, an instance). That `WKL₀` does not prove `ACA₀` needs an ω-model of `WKL₀` without
-the halting set, e.g. from the low basis theorem; it is not in the library yet.
+(`ACA₀.wkl`, an instance).
+
+`WKL₀` does not prove `ACA₀` either: some ω-model of `WKL₀` omits the halting set. It comes from
+the cone-avoidance basis theorem of Jockusch and Soare
+(`Model.exists_isPath_not_mem_deltaClosure`): an infinite binary tree computable from a
+countable family of sets has a path `P` such that a given set that is not computable from the
+family is not computable from the family and `P` either. Adding such paths for every tree, one
+at a time, gives the model (`Model.exists_wkl₀_not_mem`). "Computable from" is
+`Δ⁰₁`-definability with parameters (`Model.deltaClosure`), so no oracle machines are involved.
 -/
 
 /-- `RCA₀` does not prove weak König's lemma. -/
@@ -331,5 +338,18 @@ example : ¬(RCA₀ ⊨ₛ WKL₀) := not_rca₀_entails_wkl₀
 
 /-- `ACA₀` proves weak König's lemma. -/
 example : ACA₀ ⊨ₛ WKL₀ := fun _ _ ↦ inferInstance
+
+/-- `WKL₀` does not prove arithmetical comprehension. -/
+example : ¬(WKL₀ ⊨ₛ ACA) := not_wkl₀_entails_aca
+
+/-- The same statement, unfolded: an ω-model of `WKL₀` without the halting set, which every
+ω-model of `ACA` contains. -/
+example : ¬(WKL₀ ⊨ₛ ACA) := by
+  obtain ⟨𝓢, h𝓢, hK⟩ := Model.exists_wkl₀_not_mem Model.not_computablePred_haltingSet
+  exact not_entails_of_model (Model.omega 𝓢) h𝓢 fun h ↦ hK (Model.haltingSet_mem_of_aca h)
+
+/-- Hence `WKL₀` is strictly weaker than `ACA₀`. -/
+example : ¬(WKL₀ ⊨ₛ ACA₀) := fun h ↦
+  not_wkl₀_entails_aca (h.trans fun _ _ h ↦ h.arith_comprehension)
 
 end ReverseMath.Tutorial
