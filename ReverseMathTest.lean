@@ -1,12 +1,20 @@
 import ReverseMath
 import ReverseMath.Examples.Tutorial
+import Batteries.Tactic.Lint
 
 /-!
 # Tests
 
-The test driver (`testDriver` in lakefile.toml): `lake test` builds this file, so a failing
-`example` fails the run. These check that the user-facing API stays ergonomic: definability
-side conditions are discharged by `rm_definability` without help.
+The test driver of the project (`testDriver` in `lakefile.toml`): `lake test` builds this file,
+so a failing `example` fails the run. The examples check that the user-facing API stays
+ergonomic:
+
+* the tactic `rm_definability` discharges definability side conditions (`Σ⁰₁`, `Π⁰₁`, `Δ⁰₁`,
+  arithmetical, analytical; relations, function terms, finite sequences, operators on sets)
+  without help, and reports failures with the offending subformula;
+* the toolkits for `RCA₀`, `ACA₀`, well-orderings and `ATR₀` apply with their side conditions
+  found automatically;
+* `Examples/Tutorial.lean` compiles.
 -/
 
 open ReverseMath FFL FFL.FirstOrder.Arithmetic
@@ -307,3 +315,6 @@ example : ¬(ACA₀ ⊨ₛ ATR₀) := not_aca₀_entails_atr₀
 
 /-- The headline separation. -/
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
+
+/-! Every theorem and lemma of the library has a docstring. (`lake lint` checks definitions.) -/
+#lint only docBlameThm in ReverseMath
