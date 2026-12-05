@@ -27,6 +27,8 @@ rev = "175a8c13eef6b4f768821cda0b9c1d6c344ae8ff"
 
 [[lean_lib]]
 name = "ReverseMath"
+# The tutorial is a second root, so it is built and documented with the library.
+roots = ["ReverseMath", "ReverseMath.Examples.Tutorial"]
 
 [[lean_lib]]
 name = "ReverseMathTest"

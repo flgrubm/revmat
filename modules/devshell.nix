@@ -97,11 +97,12 @@
           # everything it imports (Foundation, Mathlib, Lean core), about
           # 3900 pages and 370 MB; the first run takes minutes. Its parallel
           # doc-gen4 processes can run out of memory next to other builds;
-          # rerunning resumes where it stopped. Open the
-          # result through a web server, not file://:
+          # rerunning resumes where it stopped. DISABLE_EQUATIONS=1 skips the
+          # pages' "Equations" sections, which cost much time and memory.
+          # Open the result through a web server, not file://:
           # `python3 -m http.server -d .lake/build/doc'.
           command = ''
-            lake build ReverseMath:docs
+            DISABLE_EQUATIONS=1 lake build ReverseMath:docs
           '';
         }
         {

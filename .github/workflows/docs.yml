@@ -51,6 +51,8 @@ jobs:
       - name: Build the API docs
         env:
           DOCGEN_SRC: github
+          # Skips the "Equations" sections: much less time and memory.
+          DISABLE_EQUATIONS: "1"
         run: |
           for attempt in 1 2 3; do
             lake build ReverseMath:docs && exit 0
