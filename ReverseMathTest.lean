@@ -201,5 +201,49 @@ example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ x ∈ 
 
 end Dispatch
 
+section Uniform
+
+/-! Families `Θ : Set 𝔐.N → 𝔐.N → Prop`, defined uniformly by one formula with a set variable
+(`ReverseMath/Model/Uniform.lean`), are the formulas `θ(n, X)` of transfinite recursion. -/
+
+variable {𝔐 : Model} [RCA₀ 𝔐] {A : Set 𝔐.N} {f : 𝔐.N → 𝔐.N}
+
+/-- Membership `t ∈ X` in the set variable is the new atom; subformulas without `X` are proved as
+before. -/
+example (hA : A ∈ 𝔐.sets) (hf : f ∈ 𝔐.funs) :
+    𝔐.UDefinablePred (𝚺⁰ 2) fun X n ↦ n ∈ A ∨ ∃ m, ∀ k < f m, ⟪n, k⟫ ∈ X ∧ f k ∉ X := by
+  rm_definability
+
+/-- A family from context, at the set variable and at other sets. -/
+example {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinablePred .arith Θ) :
+    𝔐.UDefinablePred .arith fun X n ↦ Θ X (n + 1) ∧ Θ {m | ⟪n, m⟫ ∈ X ∧ m < n} n := by
+  rm_definability
+
+/-- A family at an arithmetical family of sets is arithmetical (`Definable.comp_family`). -/
+example {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinablePred .arith Θ) (hA : A ∈ 𝔐.sets) :
+    𝔐.DefinablePred .arith fun n ↦ Θ {m | ⟪n, m⟫ ∈ A} n := by
+  rm_definability
+
+/-- A set quantifier at the head of a `Π¹₁` formula. -/
+example {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinablePred .arith Θ) :
+    𝔐.DefinablePred (𝚷¹ 1) fun n ↦ ∀ Z ∈ 𝔐.sets, Θ Z n ∨ n ∈ Z := by
+  rm_definability
+
+/-- error: rm_definability failed to prove
+  𝔐.DefinablePred (𝚺⁰ 1) fun n ↦ Θ {m | ⟪n, m⟫ ∈ A} n
+cannot show that the atomic formula
+  Θ {m | ⟪v 0, m⟫ ∈ A} (v 0)
+is 𝚺⁰ 1-definable
+Tried:
+  • hypothesis hΘ: substituting a family of sets gives FormulaClass.arith, not
+    𝚺⁰ 1 -/
+#guard_msgs in
+/-- Substituting a family of sets gives an arithmetical formula, not a level. -/
+example {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinablePred (𝚺⁰ 1) Θ) (hA : A ∈ 𝔐.sets) :
+    𝔐.DefinablePred (𝚺⁰ 1) fun n ↦ Θ {m | ⟪n, m⟫ ∈ A} n := by
+  rm_definability
+
+end Uniform
+
 /-- The headline separation. -/
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca

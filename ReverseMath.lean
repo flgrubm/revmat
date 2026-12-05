@@ -7,6 +7,7 @@ public import ReverseMath.Model.Definable
 public import ReverseMath.Model.FirstOrder
 public import ReverseMath.Model.DefinableFn
 public import ReverseMath.Model.Seq
+public import ReverseMath.Model.Uniform
 public import ReverseMath.Theories.Basic
 public import ReverseMath.RCA0.Basic
 public import ReverseMath.RCA0.Functions

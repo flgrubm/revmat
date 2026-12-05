@@ -225,7 +225,7 @@ section Classes
 variable {Ξ ξ : Type*} {N n : ℕ}
 
 /-- Bounded formulas belong to every class. -/
-private lemma FormulaClass.mem_of_isBounded {c : FormulaClass}
+lemma FormulaClass.mem_of_isBounded {c : FormulaClass}
     {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsBounded φ) : c.Mem φ := by
   cases c with
   | arithHier Γ s => exact .bounded Γ s h
@@ -234,7 +234,7 @@ private lemma FormulaClass.mem_of_isBounded {c : FormulaClass}
   | all => trivial
 
 /-- `Σ⁰₀`/`Π⁰₀` formulas are bounded. -/
-private lemma isBounded_of_isArithHier_zero {Γ : Polarity}
+lemma isBounded_of_isArithHier_zero {Γ : Polarity}
     {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArithHier Γ 0 φ) : IsBounded φ := by
   generalize hs : (0 : ℕ) = s at h
   induction h with
@@ -246,7 +246,7 @@ private lemma isBounded_of_isArithHier_zero {Γ : Polarity}
   | exs | all | sigma | pi | dummy_sigma | dummy_pi => simp at hs
 
 /-- Arithmetical formulas are closed under negation. -/
-private lemma isArith_neg {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArith φ) :
+lemma IsArith.neg {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArith φ) :
     IsArith (∼φ) := by
   induction h with
   | rel R v => exact .nrel R v
@@ -487,7 +487,7 @@ lemma arith_or (hP : 𝔐.Definable .arith P) (hQ : 𝔐.Definable .arith Q) :
 
 lemma arith_not (hP : 𝔐.Definable .arith P) : 𝔐.Definable .arith fun v ↦ ¬P v := by
   obtain ⟨φ, hφ, hP⟩ := hP
-  exact ⟨∼φ, isArith_neg hφ, fun v ↦ by simp only [realize_neg, hP]⟩
+  exact ⟨∼φ, hφ.neg, fun v ↦ by simp only [realize_neg, hP]⟩
 
 lemma arith_imp (hP : 𝔐.Definable .arith P) (hQ : 𝔐.Definable .arith Q) :
     𝔐.Definable .arith fun v ↦ P v → Q v := by
