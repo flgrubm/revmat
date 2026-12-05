@@ -40,48 +40,152 @@ public import ReverseMath.NonstandardModel.Incompleteness
 public import ReverseMath.NonstandardModel.Peano
 public import ReverseMath.OmegaModel.Arith
 
-/-!
-# Reverse mathematics in Lean 4
+-- The tables below have one row per line, as Markdown requires.
+set_option linter.style.longLine false
 
-A formalization of reverse mathematics following Simpson, *Subsystems of Second Order
-Arithmetic*: subsystems of second-order arithmetic, equivalences between mathematical
-principles over `RCA₀`, and separations by countermodels.
+/-!
+# Reverse mathematics in Lean 4: start here
+
+A Lean 4 library for reverse mathematics in second-order arithmetic, following
+[Simpson2009]. It proves that theorems hold over subsystems such as `RCA₀`, `WKL₀`, `ACA₀`,
+`ATR₀` and `Π¹₁-CA₀`, proves reversals (equivalences over `RCA₀`), and proves non-implications
+by countermodels. Proofs are written as on paper ("argue in `RCA₀`; by `Δ⁰₁` comprehension let
+`X = {n | …}`") and hold in arbitrary, possibly nonstandard, models. Every result is checked by
+Lean; the library has no `sorry`.
+
+## How to use these docs
+
+* **Sidebar.** The `ReverseMath` tree lists the modules (see the map below). Each module page
+  starts with a description of the file, then lists its definitions and theorems in source order.
+* **Search.** The search box finds declarations by name, for example `rca₀_iff_rca₀Star` or
+  `kl_iff_aca`.
+* **Source.** The link next to each declaration opens its source code, where the proof is.
+* **References.** Citations such as [Simpson2009] link to the
+  [References](https://flgrubm.github.io/revmat/references.html) page.
+* **Lean notation.** `∀ x, P x` and `∃ x, P x` are the quantifiers, `x ∈ X` is membership,
+  `fun x ↦ t` is the function `x ↦ t`, and `h : P` names a hypothesis. The
+  [`Examples.Tutorial`](##ReverseMath.Examples.Tutorial) page explains the rest, for readers who
+  know Simpson's book but not Lean.
 
 ## Approach
 
-A structure for the language `L₂` of second-order arithmetic is a `Model`: a type of numbers
-`𝔐.N` and a collection of sets `𝔐.sets ⊆ 𝒫(𝔐.N)`. A subsystem such as `RCA₀` or `ACA₀` is a
-property of models, and `T ⊨ₛ P` says that `P` holds in every model of `T`. A proof in `RCA₀` is
-a Lean proof about an arbitrary model `𝔐` with `[RCA₀ 𝔐]`; a non-implication is a model of `T`
-in which `P` fails. The side conditions of comprehension and induction (a predicate is `Σ⁰₁`,
-`Δ⁰₁`, arithmetical, …) are discharged by the tactic `rm_definability`. The place to start is
-`ReverseMath/Examples/Tutorial.lean`.
+A structure for the language `L₂` of second-order arithmetic is a
+[`Model`](##ReverseMath.Model): a type of numbers `𝔐.N` with `0, 1, +, ·, <` and a collection of
+sets `𝔐.sets ⊆ 𝒫(𝔐.N)`. A subsystem is a property of models: [`RCA₀`](##ReverseMath.RCA₀),
+[`ACA₀`](##ReverseMath.ACA₀), [`WKL₀`](##ReverseMath.WKL₀), [`ATR₀`](##ReverseMath.ATR₀), …
 
-## Modules
+* **Proofs.** A proof in `RCA₀` is a Lean proof about an arbitrary model `𝔐` with `[RCA₀ 𝔐]`.
+* **Consequence.** `T ⊨ₛ P` ([`Entails`](##ReverseMath.Entails)) says that the property `P` of
+  models holds in every model of `T`.
+* **Countermodels.** A non-implication `¬(T ⊨ₛ P)` is a model of `T` in which `P` fails.
+* **Side conditions.** Comprehension and induction apply to predicates of a formula class
+  (`Σ⁰₁`, `Δ⁰₁`, arithmetical, …). The tactic
+  [`rm_definability`](##ReverseMath.Meta.Definability) proves these conditions
+  automatically.
 
-* `Syntax`: the classes `Σ⁰ₙ`, `Π⁰ₙ`, `Σ¹ₙ`, `Π¹ₙ` of formulas of `L₂`, and countability of
-  formulas.
-* `Model`: models of `L₂`, definability with parameters, definable functions, uniform
-  definability (operators on sets), and the first-order part with finite sequences.
-* `Meta`: the `rm_definability` tactic and its rules.
-* `Theories`: the schemes of induction, least number, bounding and comprehension, and the
-  systems `RCA₀*`, `RCA₀`, `ACA₀`, `Π¹₁-CA₀`, `Z₂` as classes of models; semantic consequence.
-* `RCA0`: the toolkit for working inside `RCA₀`: induction, bounding, primitive recursion,
-  functions, the `Σ⁰₁` normal form.
-* `Principles`: principles over `RCA₀` and their reversals: `WKL₀`, arithmetical comprehension
-  (Simpson, Lemma III.1.3), König's lemma (Theorem III.7.2), `Σ⁰₁` separation (Lemma IV.4.4),
-  countable well-orderings (§V.1), `ATR₀` (§V.2), and the choice schemes `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`
-  (§VII.6).
-* `OmegaModel`: ω-models and the separations they give: the computable sets `REC`
-  (`RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀`), and an ω-model of `WKL₀` omitting the halting set
-  (`WKL₀ ⊬ ACA₀`), via the cone-avoidance basis theorem; the arithmetical sets `ARITH`, the
-  minimal ω-model of `ACA₀` (`ACA₀ ⊬ ATR₀`).
-* `NonstandardModel`: models of `RCA₀` and `ACA₀` built from nonstandard first-order models,
-  showing `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`.
-* `Deduction`: the axiom systems as sets of sentences for Foundation's proof calculus, their
-  faithfulness to the semantic definitions, soundness, and non-derivability results.
-* `Examples.Tutorial`: a guided tour for reverse mathematicians.
+Completeness of second-order logic for Henkin semantics is not formalized, so `⊨ₛ` is a semantic
+notion; the `Deduction` modules link it to a proof calculus for non-derivability results.
+
+## Headline results
+
+References are to [Simpson2009] unless stated otherwise.
+
+| result | Lean | reference |
+|---|---|---|
+| Δ⁰₁ comprehension, `Σ⁰₁` induction in `RCA₀` | [`RCA₀.setOf_mem`](##ReverseMath.RCA₀.setOf_mem), [`RCA₀.induction`](##ReverseMath.RCA₀.induction) | §II.3 |
+| Primitive recursion in `RCA₀` | [`RCA₀.primrec`](##ReverseMath.RCA₀.primrec) | Theorem II.3.4 |
+| `ACA ↔ Σ⁰₁-CA` over `RCA₀` | [`RCA₀.aca_iff_sigma01CA`](##ReverseMath.RCA₀.aca_iff_sigma01CA) | Lemma III.1.3 |
+| `ACA ↔` the range of every injection exists | [`RCA₀.aca_iff_rangeInj`](##ReverseMath.RCA₀.aca_iff_rangeInj) | Lemma III.1.3 |
+| `KL ↔ ACA` over `RCA₀` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
+| `WKL ↔ Σ⁰₁` separation over `RCA₀` | [`RCA₀.wkl_iff_sigma01Sep`](##ReverseMath.RCA₀.wkl_iff_sigma01Sep) | Lemma IV.4.4 |
+| `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | §III.7 |
+| `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §V.2 |
+| `Σ¹ₖ-DC₀ ⊢ Σ¹ₖ-AC₀` | [`Sigma1DC₀.toSigma1AC₀`](##ReverseMath.Sigma1DC₀.toSigma1AC₀) | §VII.6 |
+| `Σ¹ₖ-AC₀ ⊢ Δ¹ₖ-CA` | [`Sigma1AC₀.delta1CA`](##ReverseMath.Sigma1AC₀.delta1CA) | §VII.6 |
+| `RCA₀ ↔ RCA₀* + IΣ⁰₁` | [`rca₀_iff_rca₀Star`](##ReverseMath.rca₀_iff_rca₀Star) | §X.4, [SimpsonSmith1986] |
+| `RCA₀ ⊬ ACA₀` (the computable sets) | [`not_rca₀_entails_aca`](##ReverseMath.not_rca₀_entails_aca) | §VIII.1 |
+| `RCA₀ ⊬ WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | §VIII.1, Lemma IV.4.4 |
+| `WKL₀ ⊬ ACA₀` (cone avoidance) | [`not_wkl₀_entails_aca`](##ReverseMath.not_wkl₀_entails_aca) | §VIII.2, [JockuschSoare1972] |
+| `ACA₀ ⊬ ATR₀` (the arithmetical sets) | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | §VIII.1 |
+| `RCA₀ ⊬ Con(𝗜𝚺₁)` | [`not_rca₀_entails_con_isigma1`](##ReverseMath.not_rca₀_entails_con_isigma1) | §IX.1, [HajekPudlak1993] |
+| `ACA₀ ⊬ Con(𝗣𝗔)` | [`not_aca₀_entails_con_peano`](##ReverseMath.not_aca₀_entails_con_peano) | §IX.1 |
+| `𝗥𝗖𝗔₀` does not prove `Σ⁰₁` comprehension for the halting set | [`Deduction.rca₀_not_proves_haltingComprehension`](##ReverseMath.Deduction.rca₀_not_proves_haltingComprehension) | — |
+
+## Map of the modules
 
 The library builds on Foundation (Formalized Formal Logic), which provides first-order
 arithmetic, the coding of finite sequences, and the syntax of second-order logic.
+
+### Syntax
+
+* [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy): the classes `Σ⁰ₙ`, `Π⁰ₙ`, `Σ¹ₙ`, `Π¹ₙ` of formulas of `L₂`.
+* [`Syntax.Countable`](##ReverseMath.Syntax.Countable): countability of formulas.
+
+### Models and definability
+
+* [`Model.Basic`](##ReverseMath.Model.Basic): `Model` and the evaluation of formulas.
+* [`Model.Definable`](##ReverseMath.Model.Definable): definability with parameters and its closure lemmas.
+* [`Model.FirstOrder`](##ReverseMath.Model.FirstOrder): the first-order part; models of `RCA₀` are models of `𝗜𝚺₁`.
+* [`Model.Seq`](##ReverseMath.Model.Seq): facts about finite sequences.
+* [`Model.DefinableFn`](##ReverseMath.Model.DefinableFn): definable functions and tuple coding.
+* [`Model.Uniform`](##ReverseMath.Model.Uniform): uniform definability (operators on sets).
+
+### Tactic
+
+* [`Meta.Definability`](##ReverseMath.Meta.Definability): the `rm_definability` tactic.
+* [`Meta.Rules`](##ReverseMath.Meta.Rules): the rules it uses.
+
+### Theories
+
+* [`Theories.Basic`](##ReverseMath.Theories.Basic): the schemes, the systems `RCA₀`, `ACA₀`, `Π¹₁-CA₀`, `Z₂`, and `⊨ₛ`.
+* [`Theories.Induction`](##ReverseMath.Theories.Induction): schemes `IΣ⁰ₙ`, `LΣ⁰ₙ`, `BΣ⁰ₙ` and their duals.
+* [`Theories.Collection`](##ReverseMath.Theories.Collection): bounding and the induction hierarchy.
+* [`Theories.ACAFragments`](##ReverseMath.Theories.ACAFragments): `ACA₀` proves all arithmetical induction and bounding.
+* [`Theories.RCA0Star`](##ReverseMath.Theories.RCA0Star): `RCA₀*`.
+
+### Toolkit for `RCA₀`
+
+* [`RCA0.Basic`](##ReverseMath.RCA0.Basic): comprehension, induction, least number, bounding.
+* [`RCA0.Functions`](##ReverseMath.RCA0.Functions): functions of a model and primitive recursion.
+* [`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm): the `Σ⁰₁` normal form.
+
+### Principles and reversals
+
+* [`Principles.WKL`](##ReverseMath.Principles.WKL): weak König's lemma and `WKL₀`.
+* [`Principles.ACA`](##ReverseMath.Principles.ACA): arithmetical comprehension.
+* [`Principles.KL`](##ReverseMath.Principles.KL): König's lemma.
+* [`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep): `Σ⁰₁` separation.
+* [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
+* [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
+* [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`, `Δ¹ₖ-CA`.
+
+### ω-models and separations
+
+* [`OmegaModel.Basic`](##ReverseMath.OmegaModel.Basic): ω-models.
+* [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC`; `RCA₀ ⊬ ACA₀`.
+* [`OmegaModel.Separation`](##ReverseMath.OmegaModel.Separation): `RCA₀ ⊬ WKL₀`.
+* [`OmegaModel.DeltaClosure`](##ReverseMath.OmegaModel.DeltaClosure): relative computability as `Δ⁰₁` definability.
+* [`OmegaModel.ConeAvoidance`](##ReverseMath.OmegaModel.ConeAvoidance): the cone-avoidance basis theorem.
+* [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal): an ω-model of `WKL₀` omitting the halting set; `WKL₀ ⊬ ACA₀`.
+* [`OmegaModel.Arith`](##ReverseMath.OmegaModel.Arith): `ARITH`; `ACA₀ ⊬ ATR₀`.
+
+### Nonstandard models
+
+* [`NonstandardModel.Basic`](##ReverseMath.NonstandardModel.Basic): models of `RCA₀` from models of `𝗜𝚺₁`.
+* [`NonstandardModel.Incompleteness`](##ReverseMath.NonstandardModel.Incompleteness): `RCA₀ ⊬ Con(𝗜𝚺₁)`.
+* [`NonstandardModel.Peano`](##ReverseMath.NonstandardModel.Peano): models of `ACA₀` from models of `𝗣𝗔`; `ACA₀ ⊬ Con(𝗣𝗔)`.
+
+### Deduction
+
+* [`Deduction.Substitution`](##ReverseMath.Deduction.Substitution): semantics of second-order substitution.
+* [`Deduction.Soundness`](##ReverseMath.Deduction.Soundness): soundness of second-order LK with restricted comprehension.
+* [`Deduction.Axioms`](##ReverseMath.Deduction.Axioms): the axiom systems as sets of sentences.
+* [`Deduction.Faithful`](##ReverseMath.Deduction.Faithful): the sentence versions have the same models.
+* [`Deduction.Calculus`](##ReverseMath.Deduction.Calculus): soundness for the axiom systems.
+* [`Deduction.NonDerivability`](##ReverseMath.Deduction.NonDerivability): a concrete non-derivability result.
+
+### Examples
+
+* [`Examples.Tutorial`](##ReverseMath.Examples.Tutorial): a guided tour for reverse mathematicians.
+  Start there if you know Simpson's book but not Lean.
 -/

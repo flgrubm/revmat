@@ -12,9 +12,11 @@ semantics of second-order arithmetic and the first-order arithmetic (`𝗜𝚺�
 sequences) used inside every model of `RCA₀`. Every result listed below is checked by Lean; there
 is no `sorry` in the library.
 
-API documentation: <https://flgrubm.github.io/revmat/>. Introduction for readers who know
-Simpson's book but not Lean: `ReverseMath/Examples/Tutorial.lean`. Design decisions and prior
-art: `DESIGN.md`.
+API documentation: start at the [landing page](https://flgrubm.github.io/revmat/ReverseMath.html)
+(overview, headline results, map of the modules); the [References](https://flgrubm.github.io/revmat/references.html)
+page lists the literature. Introduction for readers who know Simpson's book but not Lean: the
+[tutorial](https://flgrubm.github.io/revmat/ReverseMath/Examples/Tutorial.html)
+(`ReverseMath/Examples/Tutorial.lean`). Design decisions and prior art: `DESIGN.md`.
 
 ## How it works
 
@@ -187,7 +189,10 @@ jj. Editors start the language server through `lake serve` on `PATH`; run `cache
 `lake build` before opening a file.
 
 The API docs are rebuilt by `.github/workflows/docs.yml` on every push to `main` and published at
-<https://flgrubm.github.io/revmat/>. The local build is about 370 MB, because doc-gen4 also
+<https://flgrubm.github.io/revmat/> (landing page:
+<https://flgrubm.github.io/revmat/ReverseMath.html>; tutorial:
+<https://flgrubm.github.io/revmat/ReverseMath/Examples/Tutorial.html>; References:
+<https://flgrubm.github.io/revmat/references.html>). The local build is about 370 MB, because doc-gen4 also
 documents Foundation, Mathlib and Lean core. Serve it over HTTP, since `file://` breaks search:
 
 ```sh

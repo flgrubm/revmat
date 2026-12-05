@@ -5,15 +5,16 @@ public import ReverseMath
 /-!
 # A tour of the library for reverse mathematicians
 
-An introduction for readers who know Simpson, *Subsystems of Second Order Arithmetic*, but have
-not used Lean. Every statement below is checked by Lean when the file is compiled; each section
-shows how a textbook statement is written, and what a reader can reuse in their own proofs.
+An introduction for readers who know [Simpson2009] but have not used Lean. Every statement
+below is checked by Lean when the file is compiled; each section shows how a textbook statement
+is written, and what a reader can reuse in their own proofs. The overview of the library is the
+[landing page](##ReverseMath); the declarations below carry source links that show the proofs.
 
 ## Reading this file
 
-In Lean, `theorem name : statement := proof` states and proves a result; `example : statement :=
-proof` does the same without a name. Only the statement matters for reading: if the file
-compiles, the proof is correct. A proof term such as `RCA₀.setOf_mem` cites a library result.
+In Lean, `theorem name : statement := proof` states and proves a result. Only the statement
+matters for reading: if the file compiles, the proof is correct, and the source link of each
+theorem shows the proof. A proof term such as `RCA₀.setOf_mem` cites a library result.
 Notation: `∀ x, P x` and `∃ x, P x` are the quantifiers, `fun x ↦ t` is the function
 `x ↦ t`, `x ∈ X` is membership, `⟪i, j⟫` is the pairing function, and `h : P` is a hypothesis
 named `h` for the statement `P`.
@@ -35,7 +36,7 @@ exhibiting a model of `T` in which `P` fails.
 1. Models and sets: the working context `{𝔐 : Model} [RCA₀ 𝔐]` ("argue in `RCA₀`").
 2. Definability: the formula classes of comprehension and induction (`DefinablePred`,
    `rm_definability`).
-3. Proving in `RCA₀` (Simpson, §II.3): `Δ⁰₁` comprehension, `Σ⁰₁` induction, the least number
+3. Proving in `RCA₀` ([Simpson2009], §II.3): `Δ⁰₁` comprehension, `Σ⁰₁` induction, the least number
    principle, bounding, exponentiation.
 4. Countermodels and entailments (§VIII.1): `T ⊨ₛ P`, `Z₂ ⊬ P`, `RCA₀ ⊬ ACA`.
 5. Functions, recursion and reversals (§II.3, §III.1, §III.7, §IV.4, §VIII.2): primitive
@@ -59,7 +60,7 @@ over `𝔐.N`; a quantifier over sets is written as a quantifier over `X` with t
 
 The basic axioms (`𝗣𝗔⁻`) give the usual algebra of `+`, `·`, `<` on `𝔐.N` through Mathlib's
 ordered-semiring classes, so lemmas such as `lt_add_one`, `lt_iff_succ_le` and `zero_le` are
-available. This section shows only the setting; the example is the discreteness of `<`.
+available. This section shows only the setting; its theorem is the discreteness of `<`.
 -/
 
 section Models
@@ -67,7 +68,7 @@ section Models
 variable {𝔐 : Model} [RCA₀ 𝔐] {X Y : Set 𝔐.N}
 
 /-- The order of `𝔐.N` is discrete: `x < y` implies `x + 1 ≤ y`. -/
-example (x y : 𝔐.N) (h : x < y) : x + 1 ≤ y := lt_iff_succ_le.mp h
+theorem order_discrete (x y : 𝔐.N) (h : x < y) : x + 1 ≤ y := lt_iff_succ_le.mp h
 
 end Models
 
@@ -83,7 +84,7 @@ The classes are `𝚺⁰ s` and `𝚷⁰ s` (arithmetical hierarchy), `𝚺¹ s`
 hierarchy), `.arith` (all arithmetical formulas) and `.all`. `𝔐.DeltaDefinablePred s P` means
 that `P` is both `𝚺⁰ s` and `𝚷⁰ s`. In the library, bounded quantifiers may occur anywhere in a
 `Σ⁰ₙ` formula; over `RCA₀` this agrees with Simpson's classes (`Σ⁰₁` normal form,
-`RCA0/NormalForm.lean`).
+[`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm)).
 
 The tactic `rm_definability` proves such statements, provided every set parameter is known to be
 in `𝔐.sets` (a hypothesis `X ∈ 𝔐.sets` in context). `rm_definability?` also prints the proof
@@ -96,30 +97,35 @@ variable (𝔐 : Model) (X Y : Set 𝔐.N) (hX : X ∈ 𝔐.sets) (hY : Y ∈ �
 
 include hX in
 /-- Bounded quantifiers cost nothing; the one unbounded `∃` makes the predicate `Σ⁰₁`. -/
-example : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ ∃ y, ∀ z < a, x + y ∈ X ∧ z ≠ y := by
+theorem definable_sigma01_with_bounded_quantifiers :
+    𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ ∃ y, ∀ z < a, x + y ∈ X ∧ z ≠ y := by
   rm_definability
 
 include hX hY in
 /-- A binary relation that is `Π⁰₂`, with set parameters `X`, `Y` and a number parameter `a`. -/
-example : 𝔐.DefinableRel (𝚷⁰ 2) fun x z ↦ ∀ y, ∃ w ≤ z + a, x * y = w ∨ (w ∈ Y ∧ x ∉ X) := by
+theorem definable_pi02_relation :
+    𝔐.DefinableRel (𝚷⁰ 2) fun x z ↦ ∀ y, ∃ w ≤ z + a, x * y = w ∨ (w ∈ Y ∧ x ∉ X) := by
   rm_definability
 
 include hX in
 /-- A predicate that is `Δ⁰₁`: it is both `Σ⁰₁` and `Π⁰₁`, since the quantifier is bounded. -/
-example : 𝔐.DeltaDefinablePred 1 fun x ↦ ∀ y < x, y ∈ X → y + y ∈ X := by
+theorem deltaDefinable_bounded_quantifier :
+    𝔐.DeltaDefinablePred 1 fun x ↦ ∀ y < x, y ∈ X → y + y ∈ X := by
   rm_definability
 
 include hX in
 /-- A predicate with three alternating unbounded quantifiers is arithmetical. -/
-example : 𝔐.DefinablePred .arith fun x ↦ ∀ y, ∃ z, ∀ w, x * y + w = z ∨ z ∈ X := by
+theorem definable_arith_three_quantifiers :
+    𝔐.DefinablePred .arith fun x ↦ ∀ y, ∃ z, ∀ w, x * y + w = z ∨ z ∈ X := by
   rm_definability
 
 end Definability
 
 /-! ## 3. Proving in `RCA₀`
 
-This section proves the first results of Simpson, §II.3, inside an arbitrary model of `RCA₀`.
-The results of `ReverseMath/RCA0/Basic.lean` take their definability hypotheses as trailing
+This section proves the first results of [Simpson2009], §II.3, inside an arbitrary model of `RCA₀`.
+The results of [`RCA0.Basic`](##ReverseMath.RCA0.Basic) take their definability hypotheses as
+trailing
 default arguments (`autoParam`s) that `rm_definability` fills in, so a short argument reads like
 its paper version: the reader sees the statement and the predicate, not the side condition.
 -/
@@ -165,12 +171,13 @@ theorem exists_above (hX : X ∈ 𝔐.sets) (h : ∀ x ∈ X, ∃ y ∈ X, x < y
     exact ⟨z, hz, lt_of_le_of_lt (lt_iff_succ_le.mp hxy) hyz⟩
 
 /-- **The least number principle for sets.** Every nonempty set `X` has a least element. This is
-the `Σ⁰₁` least number principle `LΣ⁰₁` (Simpson, §II.3) applied to `x ∈ X`. -/
+the `Σ⁰₁` least number principle `LΣ⁰₁` ([Simpson2009], §II.3) applied to `x ∈ X`. -/
 theorem exists_least (hX : X ∈ 𝔐.sets) (hne : ∃ a, a ∈ X) : ∃ x ∈ X, ∀ y < x, y ∉ X := by
   obtain ⟨a, ha⟩ := hne
   exact RCA₀.least_number (P := (· ∈ X)) ha
 
-/-- **`Σ⁰₁` bounding** (`BΣ⁰₁`, Simpson, §II.3). If every `x < a` has some `y ∈ X` with `x ≤ y`,
+/-- **`Σ⁰₁` bounding** (`BΣ⁰₁`, [Simpson2009], §II.3). If every `x < a` has some `y ∈ X` with
+`x ≤ y`,
 then a single bound `b` serves all `x < a`. The relation `R x y := y ∈ X ∧ x ≤ y` is `Δ⁰₀` with
 parameter `X`; once `R` is written out, `RCA₀.bounding` checks its complexity automatically. -/
 theorem bounded_witnesses (hX : X ∈ 𝔐.sets) (a : 𝔐.N) (h : ∀ x < a, ∃ y ∈ X, x ≤ y) :
@@ -180,11 +187,12 @@ theorem bounded_witnesses (hX : X ∈ 𝔐.sets) (a : 𝔐.N) (h : ∀ x < a, �
 /-! ### Using Foundation's `𝗜𝚺₁` library
 
 Foundation is the Lean library of first-order arithmetic on which this library builds.
-`ReverseMath/Model/FirstOrder.lean` proves that the first-order part of every model of `RCA₀`
+[`Model.FirstOrder`](##ReverseMath.Model.FirstOrder) proves that the first-order part of every model
+of `RCA₀`
 satisfies `𝗜𝚺₁` (the instance `RCA₀.models_ISigma1`). Hence Foundation's results on
 exponentiation, coding of sequences and the like apply to `𝔐.N` unchanged, and
 `Model.Definable.of_firstOrder` turns Foundation's definability facts into definability in `𝔐`.
-This is how `RCA₀` obtains the coding machinery of Simpson, §II.2.
+This is how `RCA₀` obtains the coding machinery of [Simpson2009], §II.2.
 -/
 
 /-- **The powers of two form a set** in every model of `RCA₀`. Foundation shows that `Pow2`
@@ -200,7 +208,7 @@ theorem pow2_unbounded (a : 𝔐.N) : ∃ b, Pow2 b ∧ a < b :=
   ⟨Exp.exp a, (exponential_exp a).range_pow2, lt_exp a⟩
 
 /-- The two results combined: some set of the model is unbounded in `𝔐.N`. -/
-example : ∃ P ∈ 𝔐.sets, ∀ a : 𝔐.N, ∃ b ∈ P, a < b :=
+theorem exists_unbounded_set : ∃ P ∈ 𝔐.sets, ∀ a : 𝔐.N, ∃ b ∈ P, a < b :=
   ⟨_, pow2_mem, fun a ↦ let ⟨b, hb, hab⟩ := pow2_unbounded a; ⟨b, hb, hab⟩⟩
 
 end RCA₀
@@ -225,8 +233,10 @@ chains `aca₀_entails_aca` with `Entails.trans`. -/
 theorem aca₀_entails_sigma01CA : ACA₀ ⊨ₛ Sigma01CA :=
   aca₀_entails_aca.trans fun _ _ hACA P hP ↦ hACA P (Model.Definable.arith_of_arithHier hP)
 
-/-! Over `RCA₀` the converse holds: `RCA₀.aca_iff_sigma01CA` (Simpson, Lemma III.1.3), proved in
-`Principles/ACA.lean` by induction on arithmetical formulas (section 5). -/
+/-! Over `RCA₀` the converse holds: `RCA₀.aca_iff_sigma01CA` ([Simpson2009], Lemma III.1.3), proved
+in
+[`Principles.ACA`](##ReverseMath.Principles.ACA) by induction on arithmetical formulas (section 5).
+-/
 
 /-! ### A toy separation with `Model.full`
 
@@ -247,30 +257,32 @@ theorem not_z₂_entails_bounded : ¬(Z₂ ⊨ₛ fun 𝔐 ↦ ∀ X ∈ 𝔐.se
 /-! ### A real separation: `RCA₀ ⊬ ACA`
 
 The model `Model.REC` is the ω-model of the computable sets, the minimal ω-model of `RCA₀`
-(Simpson, §VIII.1). It satisfies `RCA₀` (`Model.rec_rca₀`, an instance) but not `ACA₀`
+([Simpson2009], §VIII.1). It satisfies `RCA₀` (`Model.rec_rca₀`, an instance) but not `ACA₀`
 (`Model.not_aca₀_rec`): the halting set is `Σ⁰₁` but not computable. The theorem
 `not_rca₀_entails_aca` applies `not_entails_of_model` to it.
 -/
 
 /-- `RCA₀` does not prove arithmetical comprehension. -/
-example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
+theorem rca₀_not_proves_aca : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
 
 /-- The same statement with the proof written out: `REC` is a model of `RCA₀` but not of
 `ACA₀`. -/
-example : ¬(RCA₀ ⊨ₛ ACA) :=
+theorem rca₀_not_proves_aca_explicit : ¬(RCA₀ ⊨ₛ ACA) :=
   not_entails_of_model Model.REC inferInstance fun h ↦
     Model.not_aca₀_rec ((aca₀_iff _).2 ⟨inferInstance, h⟩)
 
 /-- The separation transfers along implications: if `P` implies `ACA` over `RCA₀`, then `RCA₀`
 does not prove `P`. -/
-example (P : Model → Prop) (h : ∀ 𝔐, RCA₀ 𝔐 → P 𝔐 → ACA 𝔐) : ¬(RCA₀ ⊨ₛ P) :=
+theorem not_rca₀_entails_of_implies_aca (P : Model → Prop) (h : ∀ 𝔐, RCA₀ 𝔐 → P 𝔐 → ACA 𝔐) :
+    ¬(RCA₀ ⊨ₛ P) :=
   fun hP ↦ not_rca₀_entails_aca (hP.trans h)
 
 /-! ## 5. Functions, recursion and reversals
 
-In `L₂` a function is a set of pairs (Simpson, §II.3). Here a function of `𝔐` is a Lean
+In `L₂` a function is a set of pairs ([Simpson2009], §II.3). Here a function of `𝔐` is a Lean
 function `f : 𝔐.N → 𝔐.N` whose graph `{⟪n, f n⟫ | n}` is a set of `𝔐`; this is written
-`f ∈ 𝔐.funs` (`RCA0/Functions.lean`). Such functions are applied and composed as in Lean.
+`f ∈ 𝔐.funs` ([`RCA0.Functions`](##ReverseMath.RCA0.Functions)). Such functions are applied and
+composed as in Lean.
 `rm_definability` treats `f x` as a term, at the cost of one quantifier: an atomic formula
 mentioning `f` is `Δ⁰₁` rather than bounded. Pairs `⟪x, y⟫` and finite sequences (`Seq s`
 says that `s` codes a sequence, `lh s` is its length, `znth s i` its `i`-th entry,
@@ -289,9 +301,9 @@ theorem preimage_mem (hf : f ∈ 𝔐.funs) (hX : X ∈ 𝔐.sets) : f ⁻¹' X 
   RCA₀.setOf_mem
 
 /-- Functions of the model are closed under composition: `g ∘ f ∈ 𝔐.funs`. -/
-example (hf : f ∈ 𝔐.funs) (hg : g ∈ 𝔐.funs) : g ∘ f ∈ 𝔐.funs := RCA₀.fun_mem
+theorem comp_mem_funs (hf : f ∈ 𝔐.funs) (hg : g ∈ 𝔐.funs) : g ∘ f ∈ 𝔐.funs := RCA₀.fun_mem
 
-/-- **Primitive recursion** (Simpson, Theorem II.3.4): every model of `RCA₀` has a factorial
+/-- **Primitive recursion** ([Simpson2009], Theorem II.3.4): every model of `RCA₀` has a factorial
 function. The recursion step `(n, y) ↦ (n + 1) * y` is a term, so its definability is checked
 automatically. -/
 theorem exists_factorial : ∃ f ∈ 𝔐.funs, f 0 = 1 ∧ ∀ n, f (n + 1) = (n + 1) * f n :=
@@ -299,7 +311,8 @@ theorem exists_factorial : ∃ f ∈ 𝔐.funs, f 0 = 1 ∧ ∀ n, f (n + 1) = (
 
 /-- The values `f 0, …, f (l - 1)` of a function of the model form a finite sequence `s` of
 length `l`. -/
-example (hf : f ∈ 𝔐.funs) (l : 𝔐.N) : ∃ s, Seq s ∧ lh s = l ∧ ∀ i < l, znth s i = f i :=
+theorem exists_seq_of_fun (hf : f ∈ 𝔐.funs) (l : 𝔐.N) :
+    ∃ s, Seq s ∧ lh s = l ∧ ∀ i < l, znth s i = f i :=
   RCA₀.exists_seq l
 
 end Functions
@@ -322,7 +335,8 @@ theorem projection_mem (hX : X ∈ 𝔐.sets) : {e | ∃ s, ⟪e, s⟫ ∈ X} �
 
 /-- In `ACA₀` the set of `x` such that `X` has elements above `x + y` for every `y` exists. The
 defining formula is `Π⁰₂`. -/
-example (hX : X ∈ 𝔐.sets) : {x | ∀ y, ∃ z, x + y < z ∧ z ∈ X} ∈ 𝔐.sets := ACA₀.setOf_mem
+theorem exists_pi02_set (hX : X ∈ 𝔐.sets) : {x | ∀ y, ∃ z, x + y < z ∧ z ∈ X} ∈ 𝔐.sets :=
+  ACA₀.setOf_mem
 
 end ACA
 
@@ -331,11 +345,12 @@ end ACA
 The files in `Principles/` prove equivalences over `RCA₀`, written `P 𝔐 ↔ Q 𝔐` in the context
 `[RCA₀ 𝔐]`:
 
-* `RCA₀.aca_iff_sigma01CA`, `RCA₀.aca_iff_rangeInj` (Simpson, Lemma III.1.3,
-  `Principles/ACA.lean`);
-* `RCA₀.kl_iff_aca`, König's lemma (Simpson, Theorem III.7.2, `Principles/KL.lean`);
-* `RCA₀.wkl_iff_sigma01Sep`, weak König's lemma and `Σ⁰₁` separation (Simpson, Lemma IV.4.4,
-  `Principles/SigmaSep.lean`).
+* `RCA₀.aca_iff_sigma01CA`, `RCA₀.aca_iff_rangeInj` ([Simpson2009], Lemma III.1.3,
+  [`Principles.ACA`](##ReverseMath.Principles.ACA));
+* `RCA₀.kl_iff_aca`, König's lemma ([Simpson2009], Theorem III.7.2,
+[`Principles.KL`](##ReverseMath.Principles.KL));
+* `RCA₀.wkl_iff_sigma01Sep`, weak König's lemma and `Σ⁰₁` separation ([Simpson2009], Lemma IV.4.4,
+  [`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep)).
 
 Equivalences compose like any other Lean statements. The files also show how a complete
 reversal reads in the library: trees are sets of finite sequences, paths are built with
@@ -344,7 +359,7 @@ reversal reads in the library: trees are sets of finite sequences, paths are bui
 -/
 
 /-- Over `RCA₀`, König's lemma implies `Σ⁰₁` comprehension: the two equivalences above, chained. -/
-example {𝔐 : Model} [RCA₀ 𝔐] (h : KL 𝔐) : Sigma01CA 𝔐 :=
+theorem kl_implies_sigma01CA {𝔐 : Model} [RCA₀ 𝔐] (h : KL 𝔐) : Sigma01CA 𝔐 :=
   RCA₀.aca_iff_sigma01CA.1 (RCA₀.kl_iff_aca.1 h)
 
 /-- `ACA₀` is `RCA₀` together with König's lemma `KL`. -/
@@ -359,9 +374,11 @@ theorem aca₀_iff_kl (𝔐 : Model) : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, KL �
 `REC` is not a model of `WKL₀`, and `RCA₀` does not prove weak König's lemma. `ACA₀` does prove
 it (`ACA₀.wkl`, an instance).
 
-`WKL₀` does not prove `ACA₀` either (Simpson, §VIII.2): some ω-model of `WKL₀` omits the halting
+`WKL₀` does not prove `ACA₀` either ([Simpson2009], §VIII.2): some ω-model of `WKL₀` omits the
+halting
 set, which every ω-model of `ACA₀` contains. The model comes from the cone-avoidance basis theorem
-of Jockusch and Soare (`Model.exists_isPath_not_mem_deltaClosure`): an infinite binary tree
+of Jockusch and Soare ([JockuschSoare1972], `Model.exists_isPath_not_mem_deltaClosure`): an
+infinite binary tree
 computable from a countable family `𝓐` of sets has a path `P` such that a set `C` that is not
 computable from `𝓐` is not computable from `𝓐` and `P` together. Adding such a path for each
 tree, one at a time, yields the model (`Model.exists_wkl₀_not_mem`). "Computable from" means
@@ -369,28 +386,29 @@ tree, one at a time, yields the model (`Model.exists_wkl₀_not_mem`). "Computab
 -/
 
 /-- `RCA₀` does not prove weak König's lemma: `REC` is a countermodel. -/
-example : ¬(RCA₀ ⊨ₛ WKL₀) := not_rca₀_entails_wkl₀
+theorem rca₀_not_proves_wkl₀ : ¬(RCA₀ ⊨ₛ WKL₀) := not_rca₀_entails_wkl₀
 
 /-- `ACA₀` proves weak König's lemma (an instance, found by `inferInstance`). -/
-example : ACA₀ ⊨ₛ WKL₀ := fun _ _ ↦ inferInstance
+theorem aca₀_proves_wkl₀ : ACA₀ ⊨ₛ WKL₀ := fun _ _ ↦ inferInstance
 
-/-- `WKL₀` does not prove arithmetical comprehension (Simpson, §VIII.2). -/
-example : ¬(WKL₀ ⊨ₛ ACA) := not_wkl₀_entails_aca
+/-- `WKL₀` does not prove arithmetical comprehension ([Simpson2009], §VIII.2). -/
+theorem wkl₀_not_proves_aca : ¬(WKL₀ ⊨ₛ ACA) := not_wkl₀_entails_aca
 
 /-- The same statement with the proof written out: the ω-model of `WKL₀` without the halting set
 is a countermodel, since every ω-model of `ACA` contains the halting set. -/
-example : ¬(WKL₀ ⊨ₛ ACA) := by
+theorem wkl₀_not_proves_aca_explicit : ¬(WKL₀ ⊨ₛ ACA) := by
   obtain ⟨𝓢, h𝓢, hK⟩ := Model.exists_wkl₀_not_mem Model.not_computablePred_haltingSet
   exact not_entails_of_model (Model.omega 𝓢) h𝓢 fun h ↦ hK (Model.haltingSet_mem_of_aca h)
 
 /-- `WKL₀` does not prove `ACA₀`. Since `ACA₀` proves `WKL₀`, the system `WKL₀` is strictly
 weaker. -/
-example : ¬(WKL₀ ⊨ₛ ACA₀) := fun h ↦
+theorem wkl₀_not_proves_aca₀ : ¬(WKL₀ ⊨ₛ ACA₀) := fun h ↦
   not_wkl₀_entails_aca (h.trans fun _ _ h ↦ h.arith_comprehension)
 
 /-! ## 6. Well-orderings and arithmetical transfinite recursion
 
-Countable orderings are sets of pairs (Simpson, §V.1, `Principles/Ordering.lean`): `⟪i, j⟫ ∈ X`
+Countable orderings are sets of pairs ([Simpson2009], §V.1,
+[`Principles.Ordering`](##ReverseMath.Principles.Ordering)): `⟪i, j⟫ ∈ X`
 means `i ≤_X j`, and `Model.OrdLT X i j` means `i <_X j`, that is, `i ≤_X j` and `i ≠ j`.
 `Model.LO`, `Model.WF` and `Model.WO` are Simpson's `LO(X)` (linear ordering), `WF(X)`
 (no infinite descending sequence among the functions of the model) and `WO(X)` (both).
@@ -407,7 +425,7 @@ variable {𝔐 : Model} {X Y : Set 𝔐.N}
 
 /-- Transfinite induction along a well-founded `X` for the `Σ⁰₁` predicate `∃ m, ⟪j, m⟫ ∈ Y`,
 in `ACA₀`. -/
-example [ACA₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
+theorem transfinite_induction_sigma01 [ACA₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
     (h : ∀ j, (∀ i, OrdLT X i j → ∃ m, ⟪i, m⟫ ∈ Y) → ∃ m, ⟪j, m⟫ ∈ Y) (j : 𝔐.N) :
     ∃ m, ⟪j, m⟫ ∈ Y :=
   ACA₀.transfinite_induction hX hwf h j
@@ -416,7 +434,8 @@ end Orderings
 
 /-! ### Arithmetical transfinite recursion
 
-`ATR₀` (Simpson, §V.2, `Principles/ATR.lean`) is `ACA₀` plus the existence of the iteration of
+`ATR₀` ([Simpson2009], §V.2, [`Principles.ATR`](##ReverseMath.Principles.ATR)) is `ACA₀` plus the
+existence of the iteration of
 an arithmetical operator `θ(n, Z)` along any well-ordering `X`. The hierarchy `Y` has as its
 column `j`, for `j` in the field of `X`, the set `{n | θ(n, Yʲ)}`, where
 `Yʲ = Model.colsBelow X Y j` is the part of `Y` made of the columns `i <_X j`. This is
@@ -424,7 +443,8 @@ column `j`, for `j` in the field of `X`, the set `{n | θ(n, Yʲ)}`, where
 
 The operator is a Lean function `Θ : Set 𝔐.N → 𝔐.N → Prop`. "`Θ` is arithmetical with
 parameters" means that one arithmetical formula with a free set variable defines `Θ Z` for every
-set `Z` (`Model.UDefinablePred .arith Θ`, `Model/Uniform.lean`). `rm_definability` proves this
+set `Z` (`Model.UDefinablePred .arith Θ`, [`Model.Uniform`](##ReverseMath.Model.Uniform)).
+`rm_definability` proves this
 for a `fun Z n ↦ …`, treating `t ∈ Z` as a new atomic formula. It also uses a hypothesis
 `hΘ : 𝔐.UDefinablePred .arith Θ` like any other definability hypothesis, including at sets built
 from other sets, such as `Yʲ`.
@@ -439,20 +459,23 @@ variable {𝔐 : Model} {X A E : Set 𝔐.N}
 /-- **`ATR₀` for a concrete operator.** For a set `A`, a relation `E` and a well-ordering `X`, a
 hierarchy exists whose column `j` contains `A` and the `E`-successors of the earlier columns.
 Along `ω` this is the set of numbers reachable from `A` in at most `j` steps of `E`. -/
-example [ATR₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA : A ∈ 𝔐.sets) (hE : E ∈ 𝔐.sets) :
+theorem exists_hierarchy_concrete [ATR₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA : A ∈ 𝔐.sets)
+    (hE : E ∈ 𝔐.sets) :
     ∃ Y ∈ 𝔐.sets, IsHierarchy (fun Z n ↦ n ∈ A ∨ ∃ i m, ⟪i, m⟫ ∈ Z ∧ ⟪m, n⟫ ∈ E) X Y :=
   ATR₀.exists_isHierarchy hX hwo
 
 /-- For an arithmetical operator `Θ` given by a hypothesis, the set of columns `j` at which `Y`
 satisfies the hierarchy condition is arithmetical. -/
-example [ACA₀ 𝔐] {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinablePred .arith Θ) {Y : Set 𝔐.N}
+theorem definable_hierarchy_condition [ACA₀ 𝔐] {Θ : Set 𝔐.N → 𝔐.N → Prop}
+    (hΘ : 𝔐.UDefinablePred .arith Θ) {Y : Set 𝔐.N}
     (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) :
     𝔐.DefinablePred .arith fun j ↦ ∀ n, ⟪j, n⟫ ∈ Y ↔ j ∈ field X ∧ Θ (colsBelow X Y j) n := by
   rm_definability
 
 /-- The hierarchy is unique. Uniqueness already holds in `ACA₀` (`ACA₀.isHierarchy_unique`), by
 arithmetical transfinite induction on the columns. -/
-example [ATR₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA : A ∈ 𝔐.sets) (hE : E ∈ 𝔐.sets) :
+theorem hierarchy_unique [ATR₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA : A ∈ 𝔐.sets)
+    (hE : E ∈ 𝔐.sets) :
     ∃! Y, Y ∈ 𝔐.sets ∧ IsHierarchy (fun Z n ↦ n ∈ A ∨ ∃ i m, ⟪i, m⟫ ∈ Z ∧ ⟪m, n⟫ ∈ E) X Y :=
   ATR₀.existsUnique_isHierarchy hX hwo
 
@@ -460,10 +483,10 @@ end ATR
 
 /-- `Π¹₁-CA₀` proves `ATR₀` (`Pi11CA₀.atr`): the hierarchy is defined by a `Σ¹₁` formula, and
 its existence follows from `Π¹₁` comprehension. -/
-example : Pi11CA₀ ⊨ₛ ATR₀ := fun _ _ ↦ inferInstance
+theorem pi11CA₀_proves_atr₀ : Pi11CA₀ ⊨ₛ ATR₀ := fun _ _ ↦ inferInstance
 
 /-- The full ω-model satisfies `ATR₀`: for a really well-founded `X`, the hierarchy is built by
 well-founded recursion. -/
-example : ATR₀ Model.full := inferInstance
+theorem atr₀_full : ATR₀ Model.full := inferInstance
 
 end ReverseMath.Tutorial
