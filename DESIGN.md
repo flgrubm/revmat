@@ -126,7 +126,7 @@ the owner's call).
 |---|---|
 | Bundled `Model` with `sets : Set (Set N)` | Typeclass instances (`𝔐.N ⊧* 𝗣𝗔⁻`, `⊧* 𝗜𝚺₁`) can be derived from `[RCA₀ 𝔐]` because `𝔐` occurs in the goal; ω-models on the same `ℕ` are different values, not clashing instances. Matches Foundation's `Tarski.Struc` (`𝔐.toStruc`). |
 | Parameters as free variables | Connectives and quantifiers need no de Bruijn shifting; only scheme instances and substitution touch `Rew`. |
-| Generalized arithmetical hierarchy (bounded quantifiers anywhere, as Foundation and Hájek–Pudlák) | `rm_definability` handles `∀ x < t` at every level syntactically; at level 1, `RCA₀` has the same models as with Simpson's strict classes, because strict `RCA₀ ⊢ BΣ⁰₁` (argument in `Syntax/Hierarchy.lean`, proof on the roadmap). At level ≥ 2 the generalized classes are larger over `RCA₀` (they need `BΣ⁰ₛ`); no definition uses them below `ACA₀`. |
+| Generalized arithmetical hierarchy (bounded quantifiers anywhere, as Foundation and Hájek–Pudlák) | `rm_definability` handles `∀ x < t` at every level syntactically; at level 1, `RCA₀` has the same models as with Simpson's strict classes, because strict `RCA₀ ⊢ BΣ⁰₁` (`rca₀_iff_strictRCA₀`, through the `Σ⁰₁` normal form). At level ≥ 2 the generalized classes are larger over `RCA₀` (they need `BΣ⁰ₛ`); no definition uses them below `ACA₀`. |
 | Strict analytical hierarchy, cumulative | standard; closure lemmas for `Σ¹ₙ` are roadmap. |
 | Basic axioms = Foundation's `𝗣𝗔⁻` | equivalent to Simpson's basic axioms over `Σ⁰₁` induction; brings Foundation's algebra. |
 | `ACA₀ extends RCA₀`, etc. | same models as Simpson's (set induction + stronger comprehension), simpler hierarchy of instances. |
@@ -137,6 +137,10 @@ the owner's call).
 | Quantifier closure lemmas in curried form `P' x v` with premise `fun w ↦ P' (w 0) fun i ↦ w i.succ` | the obvious form `P' (x :> v)` defeats higher-order unification, so Aesop could not apply it. |
 | Offsets as side conditions (`0 < s`, `s - 1`) in Aesop-facing lemmas | Aesop's index does not match the literal `1` against `s + 1`. |
 | Class notations `𝚺⁰ s` built from Foundation's `𝚺`/`𝚷` symbols | Foundation's simp set rewrites `Polarity.pi` to `𝚷`; Aesop normalises goals with simp, after which lemmas stated with `Polarity.pi` no longer match. |
+| Lean's module system (`module`, `public import`, `@[expose] public section`) | as Mathlib and Foundation use it: an explicit public interface, and rebuilds that skip importers when only proofs change. Everything is exposed, because definitions such as `Model.Definable` and `RCA₀` are unfolded by users and by Aesop. The test file stays a plain (non-module) file, so it checks what a downstream user sees. |
+| Functions of a model as Lean functions with a set graph (`f ∈ 𝔐.funs`), not sets of pairs | proofs apply, compose and rewrite them as in Lean; `rm_definability` treats `f x` as a `Σ⁰₁`-definable function term (`Model.DefinableFn`), so atoms mentioning `f` are `Δ⁰₁`. Every set coding a total function in Simpson's sense is `graph f` for a unique `f` (`exists_mem_funs_of_isFunction`). |
+| Aesop priorities for definability: term atoms `unsafe 90%`, function atoms and composition `unsafe 50%`, Foundation's coded predicates `safe 0`, raised budget (`maxRuleApplications := 3000`) | safe rules are never backtracked, so a safe term-atom rule blocked the function variant; Foundation's `Seq` unfolded through the safe `∧` rule at default transparency unless its own rule fires first. |
+| Sequence lemmas (`Model/Seq.lean`) in Foundation's namespace `FFL.FirstOrder.Arithmetic.Seq` | dot notation works as for Foundation's own lemmas (`hs.subset_iff ht`); they state facts about Foundation's coding only, and are the first candidates for a contribution upstream. |
 | Trees and paths coded with Foundation's `Seq`/`lh`/`znth` | one coding shared by the deep and the semantic layer (the reverse-mathlib-foundation lesson); available in every model of `RCA₀` via the `𝗜𝚺₁` instance. |
 
 ## 6. Tooling
@@ -197,6 +201,31 @@ lead's conclusions) found no definition that means something unintended. It did 
 
 All of these are now documented or fixed.
 
+### Second run: functions, coding and the classical equivalences
+
+The lead wrote the function and sequence layer (`DefinableFn`, `𝔐.funs`, tuple coding) and
+the statements of the classical results, and tested `rm_definability` on the definitions
+those proofs need (trees with function bounds, `Π⁰₂` extendibility, definition by cases)
+before any proof was written. The rule set needed new priorities for this (table in §5).
+
+One workflow then ran seven Opus agents on disjoint files, each followed by a Fable 5.2
+escalation if `sorry`s remained: the definable-function layer, functions and primitive
+recursion, the normal form, III.1.3, III.7.2, IV.4.4 and `REC ⊭ WKL`. All seven finished
+without a `sorry` and without changing a statement, so the escalation never ran
+(~1.41M subagent tokens, ~24 minutes).
+
+Each agent reported friction in a structured field. Four of them independently hit the same
+two automation bugs. They are fixed, and every reported goal is now a regression test:
+- a `safe` rule for functions of the model matched `π₁ (v 0)` and was never backtracked;
+- Aesop's `simp_all` rewrote goals with hypotheses in context.
+
+The profile while fixing them showed that normalisation with the default simp set was half
+of the search time; a dedicated simp set halved the cost. A cleanup agent then replaced most
+workarounds with plain `autoParam`s, among them the seven hand-written definability helpers
+of `ACA₀.wkl`, and moved the duplicated sequence lemmas into `Model/Seq.lean` (net −158
+lines). Three helper lemmas stay, because proving their side conditions in a smaller context
+halves the cost (roadmap item 7).
+
 ## 8. Status
 
 See the "Status" section of `README.md`, updated with each milestone.
@@ -208,21 +237,26 @@ See the "Status" section of `README.md`, updated with each milestone.
 2. **Soundness** of Foundation's second-order LK (with restricted comprehension) for Henkin
    structures, turning countermodels into non-derivability; then **completeness** (via
    Foundation's first-order completeness for a one-sorted translation), turning `⊨ₛ` into `⊢`.
-3. Strict versus generalized hierarchy: `Σ⁰₁` bounding is proved (`RCA₀.bounding`). Still to
-   do: the equivalence of the two definitions of the theories, i.e. every generalized `Σ⁰₁`
-   formula is equivalent in `RCA₀` to a strict one.
-4. Codings: finite sets (bounded `Σ⁰₁` comprehension via Foundation's HFS), integers,
-   rationals, reals, countable structures; primitive recursion in `RCA₀`; equivalence of the
-   tree and path coding with Simpson's (`IsPath T X ↔ ∀ n, X ↾ n ∈ T`).
-5. The Big Five completed: `ATR₀` (countable well-orderings, arithmetical hierarchies),
-   analytical closure lemmas for `Π¹₁-CA₀`; classic equivalences (`ACA ↔` ranges of injections,
-   `WKL ↔ Σ⁰₁` separation, `WKL ↔` Heine–Borel).
-6. ω-model toolkit: Turing ideals (Mathlib's `Nat.RecursiveIn`) are exactly the ω-models of
-   `RCA₀`; `ARITH` as the least ω-model of `ACA₀`; the Kleene tree (`REC ⊭ WKL`).
-7. Problems and reductions (computable, Weihrauch) for the Ramsey-type catalogue
+3. Codings: finite sets (bounded `Σ⁰₁` comprehension via Foundation's HFS), integers,
+   rationals, reals, countable structures; equivalence of the tree and path coding with
+   Simpson's (`IsPath T X ↔ ∀ n, X ↾ n ∈ T`).
+4. More equivalences: `WKL ↔` Heine–Borel and the other Chapter IV results once reals exist;
+   `ATR₀` (countable well-orderings, arithmetical hierarchies), analytical closure lemmas for
+   `Π¹₁-CA₀`.
+5. ω-model toolkit: Turing ideals (Mathlib's `Nat.RecursiveIn`) are exactly the ω-models of
+   `RCA₀`; `ARITH` as the least ω-model of `ACA₀`; the low basis theorem, for `WKL₀ ⊬ ACA`.
+6. Problems and reductions (computable, Weihrauch) for the Ramsey-type catalogue
    (`RT²₂`, `SRT²₂`, `COH`, `ADS`, `CAC`, …).
-8. Lean's module system (`module`, `public import`), as Foundation and Mathlib use it, for
-   faster rebuilds and an explicit public API (Lake currently warns that Mathlib is designed
-   for it).
-9. Analytical definability automation and a `#rm_level`-style command reporting the classes
+7. A faster definability tactic. Aesop's index cannot see inside the `fun v ↦ …` bodies, so
+   every rule is unified with every goal: the `Δ⁰₁` tree of the `KL → ACA` reversal takes
+   747 goals and about 4 s. A `fun_prop`-style procedure that dispatches on the head symbol of
+   the body would be linear in the size of the formula. Also:
+   - Normalisation runs `simp at *`, so the cost grows with the hypotheses in context: six
+     unrelated hypotheses take a goal from 18.5k to 31k heartbeats.
+   - In a `Π` class, nested bounded quantifiers with function bounds cost about three times
+     as much as in `Σ`. Raising the priority of `ball_fn` over `Definable.all` does not help.
+   - A hypothesis `𝔐.DefinableRel c θ` cannot yet be composed with function terms or with
+     reordered variables (`fun x y ↦ θ y x`); this goes through `Definable.compFn` and
+     `Definable.comp_var` by hand.
+8. Analytical definability automation and a `#rm_level`-style command reporting the classes
    a proof used.

@@ -25,10 +25,11 @@ bounded is `Σ⁰₁`. Simpson's strict classes (a block of unbounded quantifier
 bounded matrix) are a subclass. Unlike Simpson, quantifier blocks of the same kind are allowed
 (`∃ x ∃ y φ` is `Σ⁰₁`). The arithmetical formulas (`IsArith`) are the same in both conventions.
 
-At level `1` the difference is harmless. Simpson's `RCA₀`, with strict classes, proves `BΣ⁰₁`;
-with it and pairing, every generalized `Σ⁰₁` formula is equivalent to a strict one, so `RCA₀`
-(and `WKL₀`, which adds a single axiom) has the same models in both conventions. This standard
-argument is not formalized yet (`DESIGN.md`, roadmap).
+At level `1` the difference is harmless. In a model of `RCA₀`, every predicate defined by a
+generalized `Σ⁰₁` formula with parameters is defined by a strict one (`RCA₀.sigma01_normalForm`),
+and Simpson's `RCA₀`, with strict classes throughout, has the same models as the library's
+(`rca₀_iff_strictRCA₀`); both are in `RCA0/NormalForm.lean`. Since `WKL₀` adds a single axiom to
+`RCA₀`, it too has the same models in both conventions.
 
 At level `s ≥ 2` the classes differ: moving a bounded quantifier in front of an unbounded block
 needs `BΣ⁰ₛ`, which `RCA₀` does not prove, so over `RCA₀` the generalized `Σ⁰₂` is larger than

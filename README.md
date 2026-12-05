@@ -24,8 +24,16 @@ example (hX : X ∈ 𝔐.sets) (h0 : ∃ y, 0 + y ∈ X)
     (hs : ∀ x, (∃ y, x + y ∈ X) → ∃ y, x + 1 + y ∈ X) (x : 𝔐.N) : ∃ y, x + y ∈ X :=
   RCA₀.induction (P := fun x ↦ ∃ y, x + y ∈ X) h0 hs x
 
--- A separation: the ω-model of computable sets satisfies RCA₀ but not ACA.
+-- Functions of the model and primitive recursion: a factorial in every model of RCA₀.
+example : ∃ f ∈ 𝔐.funs, f 0 = 1 ∧ ∀ n, f (n + 1) = (n + 1) * f n :=
+  RCA₀.primrec 1 (g := fun n y ↦ (n + 1) * y)
+
+-- A reversal (Simpson, Theorem III.7.2): over RCA₀, König's lemma is equivalent to ACA.
+example : KL 𝔐 ↔ ACA 𝔐 := RCA₀.kl_iff_aca
+
+-- Separations: the ω-model of computable sets satisfies RCA₀ but neither ACA nor WKL.
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
+example : ¬(RCA₀ ⊨ₛ WKL₀) := not_rca₀_entails_wkl₀
 ```
 
 `DESIGN.md` records the design decisions and the research behind them: the strategies
@@ -52,10 +60,18 @@ provability in `T` by the completeness theorem, which is not formalized here.
   `𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁`, so Foundation's `𝗜𝚺₁` library (pairing, exponentiation, finite
   sequences) applies to `𝔐.N` directly, and its `definability` tactic's results transfer
   through `Definable.of_firstOrder`.
+- **Functions and coding.** A function of a model is a Lean function `f : 𝔐.N → 𝔐.N` whose
+  graph is a set of the model, `f ∈ 𝔐.funs`; it is applied and rewritten as in Lean, and
+  `rm_definability` treats `f x`, pairing `⟪x, y⟫` and Foundation's sequence operations
+  (`lh`, `znth`, `s ⁀' x`) as definable function terms. `RCA₀.fun_mem` and `RCA₀.primrec`
+  produce functions; trees are sets of Foundation's finite sequences.
+- **Reversals.** A principle is a `Prop` about a model (`KL 𝔐`, `Sigma01Sep 𝔐`, `RangeInj 𝔐`),
+  and an equivalence over `RCA₀` is a Lean `↔` under `[RCA₀ 𝔐]`. In `ACA₀` the toolkit extends
+  to arithmetical predicates (`ACA₀.setOf_mem`, `ACA₀.induction`, …).
 - **Countermodels.** `Model.omega 𝓢` is the ω-model with second-order part `𝓢`; for it the
   subsystems reduce to closure properties of `𝓢` (`rca₀_omega_iff`, `aca₀_omega_iff`).
   `Model.REC` (computable sets) is a model of `RCA₀` and not of `ACA₀`; `Model.full` is a model
-  of `Z₂`.
+  of `Z₂`. Computably inseparable c.e. sets show that `REC` is not a model of `WKL₀`.
 
 | module | contents |
 |---|---|
@@ -63,39 +79,56 @@ provability in `T` by the completeness theorem, which is not formalized here.
 | `Model/Basic` | `Model`, evaluation of formulas, simp lemmas for `Realize` |
 | `Model/Definable` | `Definable`, closure lemmas, the `rm_definability` tactic |
 | `Model/FirstOrder` | first-order formulas inside `L₂`; models of `RCA₀` are models of `𝗜𝚺₁` |
+| `Model/Seq` | facts about Foundation's finite sequences: entries, inclusion as initial segment, appending |
+| `Model/DefinableFn` | definable functions (`Σ⁰₁` graphs) and their use inside formulas; tuple coding |
 | `Theories/Basic` | the schemes, the subsystems as classes, `⊨ₛ` |
 | `RCA0/Basic` | the `RCA₀` toolkit |
+| `RCA0/Functions` | functions of a model (`𝔐.funs`), finite sequences of values, primitive recursion |
+| `RCA0/NormalForm` | the `Σ⁰₁` normal form; Simpson's strict `RCA₀` has the same models |
 | `Principles/WKL` | trees, paths, weak König's lemma, `WKL₀` |
+| `Principles/ACA` | `ACA ↔ Σ⁰₁-CA ↔` ranges of injections (Simpson III.1.3); the `ACA₀` toolkit |
+| `Principles/KL` | König's lemma `↔ ACA` (Simpson III.7.2) |
+| `Principles/SigmaSep` | `WKL ↔ Σ⁰₁` separation (Simpson IV.4.4) |
 | `OmegaModel/Basic`, `OmegaModel/Computable` | ω-models, `REC`, the separation of `RCA₀` from `ACA₀` |
+| `OmegaModel/Separation` | `REC ⊭ WKL₀`, hence `¬(RCA₀ ⊨ₛ WKL₀)` |
 | `Examples/Tutorial` | worked examples |
 
 ## Status
 
 Everything listed is proved, with no `sorry`. The headline results depend only on Lean's
-standard axioms (`propext`, `Classical.choice`, `Quot.sound`). About 2.6k lines.
+standard axioms (`propext`, `Classical.choice`, `Quot.sound`). About 4.7k lines.
 
 - **Formula classes.** The generalized arithmetical hierarchy and the analytical hierarchy on
   Foundation's `L₂` formulas. Lemmas: negation, monotonicity, preservation under substitution.
-- **Definability.** Closure under connectives, bounded and unbounded quantifiers and
-  substitution of terms. `rm_definability` closes every side condition in the tests and the
-  tutorial.
+- **Definability.** Closure under connectives, bounded and unbounded quantifiers, substitution
+  of terms and of definable functions (`Σ⁰₁` graphs). `rm_definability` closes every side
+  condition in the tests, the tutorial and the proofs of the classical equivalences, including
+  trees defined with function bounds and sequence operations.
 - **`RCA₀`.** Induction, strong induction and the least number principle for `Σ⁰₁` and `Π⁰₁`
-  predicates; `Σ⁰₁` bounding; `Δ⁰₁` comprehension; Boolean closure of the sets; joins.
+  predicates; `Σ⁰₁` bounding; `Δ⁰₁` comprehension; Boolean closure of the sets; joins;
+  functions of the model, finite sequences of their values, primitive recursion (Simpson,
+  Theorem II.3.4).
+- **Strict and generalized hierarchy.** The `Σ⁰₁` normal form (every `Σ⁰₁` predicate with
+  bounded quantifiers anywhere is `∃ m, θ` with `θ` bounded) and `rca₀_iff_strictRCA₀`: Simpson's
+  `RCA₀`, with strict formula classes, has the same models as the library's.
 - **First-order bridge.** The embedding of Foundation's first-order formulas preserves truth and
   level. Every model of `RCA₀` is a model of `𝗜𝚺₁`.
-- **`WKL₀`.** Binary trees and paths coded with Foundation's finite sequences; every model of `ACA₀` satisfies `WKL`
+- **Classical equivalences over `RCA₀`.**
+  - `ACA ↔ Σ⁰₁-CA ↔` "the range of every injection exists" (Simpson, Lemma III.1.3);
+  - König's lemma `↔ ACA` (Simpson, Theorem III.7.2);
+  - `WKL ↔ Σ⁰₁` separation (Simpson, Lemma IV.4.4).
+- **`WKL₀`.** Binary trees and paths coded with Foundation's finite sequences; `ACA₀ ⊢ WKL`
   through the leftmost path; the full ω-model satisfies `WKL₀`.
 - **ω-models.** `RCA₀` and `ACA₀` as closure conditions; the full model satisfies `Z₂`;
-  `REC ⊨ RCA₀` and `REC ⊭ ACA₀`, hence `¬(RCA₀ ⊨ₛ ACA)`.
+  `REC ⊨ RCA₀`, `REC ⊭ ACA` and `REC ⊭ WKL`, hence `¬(RCA₀ ⊨ₛ ACA)` and `¬(RCA₀ ⊨ₛ WKL₀)`.
 
 Not yet done (`DESIGN.md` has the roadmap):
 - a formal link between `⊨ₛ` and Foundation's derivability: Foundation has no soundness or
   completeness theorem for second-order logic yet;
-- `REC ⊭ WKL`;
-- `ATR₀`;
-- closure lemmas for the analytical hierarchy;
-- codings of reals and countable structures;
-- the classical equivalences.
+- `WKL₀ ⊬ ACA` (an ω-model of `WKL₀` without the halting set, e.g. by the low basis theorem);
+- `ATR₀` and closure lemmas for the analytical hierarchy;
+- codings of integers, rationals, reals and countable structures, and the equivalences that
+  need them (Heine–Borel, Bolzano–Weierstraß, …).
 
 ## Usage
 
