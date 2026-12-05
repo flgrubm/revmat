@@ -58,6 +58,18 @@ example (hX : X ∈ 𝔐.sets) (h0 : ∃ y, 0 + y ∈ X)
     (hs : ∀ x, (∃ y, x + y ∈ X) → ∃ y, x + 1 + y ∈ X) (x : 𝔐.N) : ∃ y, x + y ∈ X :=
   RCA₀.induction (P := fun x ↦ ∃ y, x + y ∈ X) h0 hs x
 
+/-- Bounded `Σ⁰₁` comprehension: the `i < n` satisfying a `Σ⁰₁` formula form a set. -/
+example (hX : X ∈ 𝔐.sets) (n : 𝔐.N) : {i | i < n ∧ ∃ j, i + j ∈ X} ∈ 𝔐.sets :=
+  RCA₀.bounded_sigma01_comprehension n
+
+/-- Bounded `Π⁰₁` comprehension. -/
+example (hX : X ∈ 𝔐.sets) (n : 𝔐.N) : {i | i < n ∧ ∀ j, i + j ∈ X} ∈ 𝔐.sets :=
+  RCA₀.bounded_pi01_comprehension n
+
+/-- A bounded `Σ⁰₁` set has a code as a finite set (a number). -/
+example (hX : X ∈ 𝔐.sets) (n : 𝔐.N) : ∃ s : 𝔐.N, ∀ i, i ∈ s ↔ i < n ∧ ∃ j, i + j ∈ X :=
+  RCA₀.exists_code_of_sigma01 n
+
 end RCA₀
 
 section Functions

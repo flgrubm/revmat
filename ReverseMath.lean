@@ -16,6 +16,7 @@ public import ReverseMath.Theories.RCA0Star
 public import ReverseMath.RCA0.Basic
 public import ReverseMath.RCA0.Functions
 public import ReverseMath.RCA0.NormalForm
+public import ReverseMath.RCA0.Finite
 public import ReverseMath.OmegaModel.Basic
 public import ReverseMath.OmegaModel.DeltaClosure
 public import ReverseMath.OmegaModel.Computable
@@ -148,6 +149,7 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 * [`RCA0.Basic`](##ReverseMath.RCA0.Basic): comprehension, induction, least number, bounding.
 * [`RCA0.Functions`](##ReverseMath.RCA0.Functions): functions of a model and primitive recursion.
 * [`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm): the `Σ⁰₁` normal form.
+* [`RCA0.Finite`](##ReverseMath.RCA0.Finite): bounded `Σ⁰₁` and `Π⁰₁` comprehension.
 
 ### Principles and reversals
 
