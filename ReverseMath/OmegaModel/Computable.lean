@@ -16,6 +16,8 @@ prove `ACA₀`.
 ## Main results
 
 * `Model.REC`, `Model.rec_rca₀`: `REC` is a model of `RCA₀`.
+* `Model.haltingSet`: the halting set, r.e. (`Model.definable_haltingSet`) but not computable
+  (`Model.not_computablePred_haltingSet`).
 * `Model.not_aca₀_rec`: `REC` is not a model of `ACA₀`.
 * `not_rca₀_entails_aca`: `¬(RCA₀ ⊨ₛ ACA)`.
 
@@ -199,24 +201,40 @@ instance rec_rca₀ : RCA₀ REC := by
       realize_neg.trans (not_congr (hPψ _).symm)
   exact ComputablePred.computable_iff_re_compl_re'.2 ⟨h₁, h₂⟩
 
-/-- `REC` is not a model of `ACA₀`. -/
-theorem not_aca₀_rec : ¬ACA₀ REC := by
-  intro h
-  let K : ℕ → Prop := fun c ↦
-    (Nat.Partrec.Code.eval (Denumerable.ofNat Nat.Partrec.Code c) 0).Dom
-  have hK : REPred K :=
-    (ComputablePred.halting_problem_re 0).comp (Computable.ofNat Nat.Partrec.Code)
-  have hKc : ¬ComputablePred K := by
-    intro hc
-    apply ComputablePred.halting_problem_not_re 0
-    have := (ComputablePred.computable_iff_re_compl_re'.mp hc).2.comp
-      (Computable.encode (α := Nat.Partrec.Code))
-    simpa [K] using this
-  apply hKc
-  have hdef : REC.DefinablePred .arith K :=
-    Definable.arith_of_arithHier (Γ := 𝚺) (s := 1)
-      (Definable.of_firstOrder (rePred_iff_sigma1.mp hK))
-  exact h.arith_comprehension K hdef
+/-! ### The halting set -/
+
+/-- The halting set: the codes of the partial recursive functions that halt on input `0`. -/
+def haltingSet : Set ℕ :=
+  {c | (Nat.Partrec.Code.eval (Denumerable.ofNat Nat.Partrec.Code c) 0).Dom}
+
+/-- The halting set is recursively enumerable. -/
+lemma rePred_haltingSet : REPred (· ∈ haltingSet) :=
+  (ComputablePred.halting_problem_re 0).comp (Computable.ofNat Nat.Partrec.Code)
+
+/-- The halting set is not computable. -/
+lemma not_computablePred_haltingSet : ¬ComputablePred (· ∈ haltingSet) := by
+  intro hc
+  apply ComputablePred.halting_problem_not_re 0
+  have := (ComputablePred.computable_iff_re_compl_re'.mp hc).2.comp
+    (Computable.encode (α := Nat.Partrec.Code))
+  simpa [haltingSet] using this
+
+/-- The halting set is not in `REC`. -/
+lemma haltingSet_not_mem_recSets : haltingSet ∉ recSets :=
+  not_computablePred_haltingSet
+
+/-- The halting set is `Σ⁰₁`-definable without parameters, in every ω-model. -/
+lemma definable_haltingSet (𝓢 : Set (Set ℕ)) :
+    (omega 𝓢).DefinablePred (𝚺⁰ 1) (· ∈ haltingSet) :=
+  Definable.of_firstOrder (rePred_iff_sigma1.mp rePred_haltingSet)
+
+/-- An ω-model of `ACA₀`, indeed any ω-model satisfying `ACA`, contains the halting set. -/
+lemma haltingSet_mem_of_aca {𝓢 : Set (Set ℕ)} (h : ACA (omega 𝓢)) : haltingSet ∈ 𝓢 :=
+  h _ (Definable.arith_of_arithHier (definable_haltingSet 𝓢))
+
+/-- `REC` is not a model of `ACA₀`: it omits the halting set. -/
+theorem not_aca₀_rec : ¬ACA₀ REC := fun h ↦
+  haltingSet_not_mem_recSets (haltingSet_mem_of_aca h.arith_comprehension)
 
 end Model
 
