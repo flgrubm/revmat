@@ -1,0 +1,18 @@
+# lake
+/.lake
+
+# nix
+result*
+.direnv/
+# The project ships its .envrc: track it even under a global *.envrc ignore
+!.envrc
+
+# Claude Code's own git worktrees, in a project that deleted .claude/; in a
+# jj repository the claude-jj-worktree hook makes jj workspaces beside the
+# project instead
+.claude/worktrees/
+
+# Emacs auto-save files (#file#), lock files (.#file) and backups (file~)
+\#*\#
+.\#*
+*~

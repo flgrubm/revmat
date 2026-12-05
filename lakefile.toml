@@ -1,0 +1,31 @@
+name = "reverse_math"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["ReverseMath"]
+testDriver = "ReverseMathTest"
+lintDriver = "batteries/runLinter"
+lintDriverArgs = ["ReverseMath"]
+
+[leanOptions]
+# pretty-prints `fun a ↦ b`
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+# Mathlib's copyright-header check; this project carries no such headers.
+weak.linter.style.header = false
+maxSynthPendingDepth = 3
+
+# Foundation (FormalizedFormalLogic) brings Mathlib along; it has no release
+# tags, so it is pinned to a commit and moves by `lake update foundation`
+# after editing `rev`. Mathlib's version is whatever Foundation pins.
+[[require]]
+name = "Foundation"
+git = "https://github.com/FormalizedFormalLogic/Foundation"
+rev = "175a8c13eef6b4f768821cda0b9c1d6c344ae8ff"
+
+[[lean_lib]]
+name = "ReverseMath"
+
+[[lean_lib]]
+name = "ReverseMathTest"

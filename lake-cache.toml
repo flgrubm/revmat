@@ -1,0 +1,9 @@
+# Foundation's prebuilt build artifacts (its own Lake cache service, read
+# endpoint only), so Foundation is downloaded rather than compiled. Used by
+# the `cache` shell command: `LAKE_CONFIG=lake-cache.toml lake cache get
+# --service ffl --repo FormalizedFormalLogic/Foundation --package Foundation`.
+[[cache.service]]
+name = "ffl"
+kind = "s3"
+artifactEndpoint = "https://cache.formalizedformallogic.org/artifacts"
+revisionEndpoint = "https://cache.formalizedformallogic.org/revisions"

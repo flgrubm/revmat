@@ -1,0 +1,108 @@
+import ReverseMath.Model.Definable
+
+/-!
+# Subsystems of second-order arithmetic
+
+The axiom schemes of second-order arithmetic, stated semantically for a model `𝔐` with
+parameters (Simpson, *Subsystems of Second Order Arithmetic*, §I.2, §I.7), and the subsystems
+as typeclasses on models:
+
+| class | axioms |
+|---|---|
+| `RCA₀ 𝔐` | basic axioms, `Σ⁰₁` induction, `Δ⁰₁` comprehension |
+| `ACA₀ 𝔐` | `RCA₀` + arithmetical comprehension |
+| `Pi11CA₀ 𝔐` | `ACA₀` + `Π¹₁` comprehension |
+| `Z₂ 𝔐` | `ACA₀` + comprehension for all formulas |
+
+`WKL₀` and `ATR₀` need codings of trees and well-orderings and are defined with them, in
+`ReverseMath/Principles/`.
+
+## Semantic consequence
+
+`T ⊨ₛ P` (`Entails`) says that the property `P` of models holds in every model of `T`. For `P`
+the meaning of an `L₂` sentence, this is semantic consequence in Henkin semantics, which is
+provability in `T` by the completeness theorem for (two-sorted) first-order logic. Models are
+taken in `Type`: by the downward Löwenheim–Skolem theorem, countable models suffice.
+
+## Design notes
+
+* The basic axioms are Foundation's `𝗣𝗔⁻` (discretely ordered commutative semirings with least
+  element) rather than Simpson's list; over `Σ⁰₁` induction the two are equivalent, and `𝗣𝗔⁻`
+  comes with Foundation's algebraic library.
+* `ACA₀` and `Pi11CA₀` extend `RCA₀` rather than adding only the set-induction axiom, as
+  Simpson does; with the stronger comprehension the resulting classes of models coincide.
+-/
+
+universe u
+
+namespace ReverseMath
+
+open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
+
+namespace Model
+
+variable (𝔐 : Model.{u})
+
+/-- Induction for all formulas of class `c`, with parameters. -/
+def InductionScheme (c : FormulaClass) : Prop :=
+  ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred c P → P 0 → (∀ x, P x → P (x + 1)) → ∀ x, P x
+
+/-- Comprehension for all formulas of class `c`, with parameters: every set they define is in
+the model. -/
+def ComprehensionScheme (c : FormulaClass) : Prop :=
+  ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred c P → {x | P x} ∈ 𝔐.sets
+
+/-- `Δ⁰ₛ` comprehension: a set defined both by a `Σ⁰ₛ` and by a `Π⁰ₛ` formula with parameters is
+in the model. -/
+def DeltaComprehensionScheme (s : ℕ) : Prop :=
+  ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred (𝚺⁰ s) P → 𝔐.DefinablePred (𝚷⁰ s) P → {x | P x} ∈ 𝔐.sets
+
+end Model
+
+/-- `𝔐` is a model of `RCA₀`: basic axioms, `Σ⁰₁` induction and `Δ⁰₁` comprehension. -/
+class RCA₀ (𝔐 : Model.{u}) : Prop where
+  basic : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻
+  sigma01_induction : 𝔐.InductionScheme (𝚺⁰ 1)
+  delta01_comprehension : 𝔐.DeltaComprehensionScheme 1
+
+/-- `𝔐` is a model of `ACA₀`: `RCA₀` and arithmetical comprehension. -/
+class ACA₀ (𝔐 : Model.{u}) : Prop extends RCA₀ 𝔐 where
+  arith_comprehension : 𝔐.ComprehensionScheme .arith
+
+/-- `𝔐` is a model of `Π¹₁-CA₀`: `ACA₀` and `Π¹₁` comprehension. -/
+class Pi11CA₀ (𝔐 : Model.{u}) : Prop extends ACA₀ 𝔐 where
+  pi11_comprehension : 𝔐.ComprehensionScheme (𝚷¹ 1)
+
+/-- `𝔐` is a model of `Z₂`: comprehension for all formulas. -/
+class Z₂ (𝔐 : Model.{u}) : Prop extends ACA₀ 𝔐 where
+  full_comprehension : 𝔐.ComprehensionScheme .all
+
+instance (𝔐 : Model.{u}) [RCA₀ 𝔐] : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := RCA₀.basic
+
+instance (𝔐 : Model.{u}) [Z₂ 𝔐] : Pi11CA₀ 𝔐 where
+  pi11_comprehension P hP := Z₂.full_comprehension P (Model.Definable.all_of hP)
+
+/-! ### Principles and semantic consequence -/
+
+/-- Arithmetical comprehension, as a principle (a property of models). -/
+def ACA (𝔐 : Model.{u}) : Prop := 𝔐.ComprehensionScheme .arith
+
+/-- `Σ⁰₁` comprehension. -/
+def Sigma01CA (𝔐 : Model.{u}) : Prop := 𝔐.ComprehensionScheme (𝚺⁰ 1)
+
+lemma aca₀_iff (𝔐 : Model.{u}) : ACA₀ 𝔐 ↔ RCA₀ 𝔐 ∧ ACA 𝔐 :=
+  ⟨fun h ↦ ⟨h.toRCA₀, h.arith_comprehension⟩, fun ⟨h₁, h₂⟩ ↦ { h₁ with arith_comprehension := h₂ }⟩
+
+/-- `T ⊨ₛ P`: the property `P` holds in every model of `T`. -/
+def Entails (T P : Model.{0} → Prop) : Prop := ∀ 𝔐, T 𝔐 → P 𝔐
+
+@[inherit_doc] infix:40 " ⊨ₛ " => Entails
+
+lemma Entails.trans {T P Q : Model.{0} → Prop} (h₁ : T ⊨ₛ P) (h₂ : ∀ 𝔐, T 𝔐 → P 𝔐 → Q 𝔐) :
+    T ⊨ₛ Q := fun 𝔐 h ↦ h₂ 𝔐 h (h₁ 𝔐 h)
+
+/-- A countermodel refutes semantic consequence. -/
+lemma not_entails_of_model {T P : Model.{0} → Prop} (𝔐 : Model.{0}) (hT : T 𝔐) (hP : ¬P 𝔐) :
+    ¬(T ⊨ₛ P) := fun h ↦ hP (h 𝔐 hT)
+
+end ReverseMath
