@@ -8,10 +8,10 @@ public import Foundation.FirstOrder.Arithmetic.R0.Representation
 /-!
 # The ω-model `REC` of computable sets
 
-`REC`, the ω-model whose sets are the computable subsets of `ℕ`, is the minimal ω-model of
-[`RCA₀`](##ReverseMath.RCA₀) ([Simpson2009], §VIII.1; minimality is not proved here). It is not a
-model of [`ACA₀`](##ReverseMath.ACA₀): the halting set is `Σ⁰₁`-definable without parameters but
-not computable. Hence `RCA₀` does not prove `ACA₀`.
+`REC`, the ω-model whose sets are the computable subsets of `ℕ`, is the minimum ω-model of
+[`RCA₀`](##ReverseMath.RCA₀) ([Simpson2009], §VIII.1): it is contained in every ω-model of
+`RCA₀`. It is not a model of [`ACA₀`](##ReverseMath.ACA₀): the halting set is
+`Σ⁰₁`-definable without parameters but not computable. Hence `RCA₀` does not prove `ACA₀`.
 
 ## Main definitions
 
@@ -21,6 +21,7 @@ not computable. Hence `RCA₀` does not prove `ACA₀`.
 ## Main results
 
 * `Model.rec_rca₀`: `REC` is a model of `RCA₀`.
+* `Model.recSets_subset_of_rca₀`: every ω-model of `RCA₀` contains every computable set.
 * `Model.definable_haltingSet`, `Model.not_computablePred_haltingSet`: the halting set is r.e.
   but not computable.
 * `Model.not_aca₀_rec`: `REC` is not a model of `ACA₀`.
@@ -251,6 +252,25 @@ lemma haltingSet_mem_of_aca {𝓢 : Set (Set ℕ)} (h : ACA (omega 𝓢)) : halt
 /-- `REC` is not a model of `ACA₀`: it omits the halting set. -/
 theorem not_aca₀_rec : ¬ACA₀ REC := fun h ↦
   haltingSet_not_mem_recSets (haltingSet_mem_of_aca h.arith_comprehension)
+
+/-! ## `REC` is the minimum ω-model of `RCA₀` -/
+
+/-- A computable set is `Δ⁰₁`-definable without parameters in every ω-model: it is r.e., hence
+`Σ⁰₁`, and so is its complement, so the set is also `Π⁰₁`. -/
+lemma definable_delta01_of_computablePred (𝓢 : Set (Set ℕ)) {X : Set ℕ}
+    (hX : ComputablePred (· ∈ X)) :
+    (omega 𝓢).DefinablePred (𝚺⁰ 1) (· ∈ X) ∧ (omega 𝓢).DefinablePred (𝚷⁰ 1) (· ∈ X) := by
+  obtain ⟨h₁, h₂⟩ := ComputablePred.computable_iff_re_compl_re'.mp hX
+  refine ⟨Definable.of_firstOrder (rePred_iff_sigma1.mp h₁), ?_⟩
+  have h : (omega 𝓢).DefinablePred (𝚺⁰ 1) (· ∉ X) :=
+    Definable.of_firstOrder (rePred_iff_sigma1.mp h₂)
+  exact (Definable.not_pi h).of_iff fun v ↦ not_not
+
+/-- **`REC` is the minimum ω-model of `RCA₀`** ([Simpson2009], §VIII.1): every ω-model of `RCA₀`
+contains every computable set, by `Δ⁰₁` comprehension. -/
+theorem recSets_subset_of_rca₀ {𝓢 : Set (Set ℕ)} [RCA₀ (omega 𝓢)] : recSets ⊆ 𝓢 := fun X hX ↦ by
+  obtain ⟨hσ, hπ⟩ := definable_delta01_of_computablePred 𝓢 hX
+  exact RCA₀.setOf_mem (𝔐 := omega 𝓢) (P := (· ∈ X)) hσ hπ
 
 end Model
 

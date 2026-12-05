@@ -58,7 +58,7 @@ theorem induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x
     (hP : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability) : P x :=
   RCA₀.sigma01_induction P hP zero succ x
 
-/-- `Π⁰₁` induction (in the style of [Simpson2009], Lemma II.3.4: from `Σ⁰₁` induction by
+/-- `Π⁰₁` induction ([Simpson2009], §II.3: from `Σ⁰₁` induction by
 induction downwards). -/
 theorem pi01_induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x + 1)) (x : 𝔐.N)
     (hP : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) : P x := by
