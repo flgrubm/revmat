@@ -31,9 +31,36 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 namespace Model
 
+open Encodable Denumerable
+open Nat.Partrec (Code)
+open Nat.Partrec.Code (eval eval_part exists_code)
+
+/-- The relation `k ∈ f a` of a partial recursive function `f` is r.e. -/
+private lemma rePred_mem {α : Type*} [Primcodable α] {f : α →. ℕ} (hf : Partrec f) (k : ℕ) :
+    REPred fun a ↦ k ∈ f a := by
+  have hk : REPred (· = k) := (Primrec.eq.comp .id (.const k)).computablePred.to_re
+  refine (hf.bind (hk.comp Computable.snd).to₂).dom_re.of_eq fun _ ↦ ?_
+  simp [Part.dom_iff_mem]
+
+/-- The set of indices `e` with `φₑ(e) = k` is `Σ⁰₁`-definable in `REC`. -/
+private lemma definablePred_diag (k : ℕ) :
+    REC.DefinablePred (𝚺⁰ 1) fun e ↦ k ∈ eval (ofNat Code e) e :=
+  Definable.of_firstOrder <| rePred_iff_sigma1.mp <|
+    rePred_mem (eval_part.comp (Computable.ofNat Code) .id) k
+
 /-- `Σ⁰₁` separation fails in `REC`: computably inseparable c.e. sets exist. -/
 theorem not_sigma01Sep_rec : ¬Sigma01Sep REC := by
-  sorry
+  intro h
+  -- `X` separates `{e | φₑ(e) = 0}` from `{e | φₑ(e) = 1}`.
+  obtain ⟨X, ⟨_, hX⟩, h₀, h₁⟩ := h _ _ (definablePred_diag 0) (definablePred_diag 1)
+    fun _ h₀ h₁ ↦ zero_ne_one (Part.mem_unique h₀ h₁)
+  -- The code `c` computes `n ↦ if n ∈ X then 1 else 0`. Its index `e = encode c` satisfies
+  -- `e ∈ X ↔ φₑ(e) = 1 ↔ e ∉ X`.
+  obtain ⟨c, hc⟩ := exists_code.1 <| Partrec.nat_iff.1 <|
+    (Computable.cond hX (.const 1) (.const 0)).partrec
+  by_cases he : encode c ∈ X
+  · exact h₁ _ (by simp [hc, he]) he
+  · exact he (h₀ _ (by simp [hc, he]))
 
 /-- `REC` is not a model of `WKL₀`. -/
 theorem not_wkl₀_rec : ¬WKL₀ REC := fun _ ↦ not_sigma01Sep_rec WKL₀.sigma01Sep
