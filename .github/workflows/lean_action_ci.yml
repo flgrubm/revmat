@@ -30,4 +30,22 @@ jobs:
           --repo FormalizedFormalLogic/Foundation --package Foundation
       - run: lake build
       - run: lake test
+
+  # API documentation for GitHub Pages, on demand only: documenting the dependencies (Mathlib,
+  # Foundation) ran out of memory on the standard runner and failed every push.
+  docs:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+      - name: Fetch Foundation's build artifacts
+        run: >-
+          LAKE_CONFIG=lake-cache.toml lake cache get --service ffl --max-revs=100
+          --repo FormalizedFormalLogic/Foundation --package Foundation
       - uses: leanprover-community/docgen-action@v1
