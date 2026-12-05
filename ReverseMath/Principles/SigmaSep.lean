@@ -130,18 +130,7 @@ variable [RCA₀ 𝔐]
 /-- A bounded relation, coded as a set of pairs. -/
 private lemma exists_pairSet {θ : 𝔐.N → 𝔐.N → Prop} (hθ : 𝔐.DefinableRel (𝚺⁰ 0) θ) :
     ∃ A ∈ 𝔐.sets, ∀ n m, ⟪n, m⟫ ∈ A ↔ θ n m := by
-  have h (Γ) : 𝔐.DefinablePred (.arithHier Γ 1) fun p ↦ θ (π₁ p) (π₂ p) :=
-    Model.Definable.compFn (R := fun w : Fin 2 → 𝔐.N ↦ θ (w 0) (w 1)) Nat.one_pos
-      (Model.Definable.arithHier_zero hθ) (t := ![fun v ↦ π₁ (v 0), fun v ↦ π₂ (v 0)])
-      fun | 0 => .pi₁ (.var 0) | 1 => .pi₂ (.var 0)
-  exact ⟨_, RCA₀.setOf_mem (h 𝚺) (h 𝚷), fun n m ↦ by simp⟩
-
-/-- `sepTree A B` is `Δ⁰₁` in `A` and `B`. A separate lemma because the cost of `rm_definability`
-grows with the number of hypotheses in context (its normalisation simplifies all of them): inside
-`WKL₀.sigma01Sep` the same `RCA₀.setOf_mem` takes twice as long, about 150k heartbeats. -/
-private lemma sepTree_mem {A B : Set 𝔐.N} (hA : A ∈ 𝔐.sets) (hB : B ∈ 𝔐.sets) :
-    sepTree A B ∈ 𝔐.sets :=
-  RCA₀.setOf_mem
+  exact ⟨{p | θ (π₁ p) (π₂ p)}, RCA₀.setOf_mem, fun n m ↦ by simp⟩
 
 /-- `sepTree A B` has elements of every length, if no `n` has `⟪n, m⟫ ∈ A` and `⟪n, m'⟫ ∈ B`. -/
 private lemma exists_mem_sepTree {A B : Set 𝔐.N} (hA : A ∈ 𝔐.sets)
@@ -173,7 +162,7 @@ theorem WKL₀.sigma01Sep [WKL₀ 𝔐] : Sigma01Sep 𝔐 := by
     obtain ⟨s, hs, hl⟩ := exists_mem_sepTree hA hAB (2 * n + 1)
     have h2 : 2 * n < 2 * s := (lt_add_one _).trans_le (hl ▸ lh_bound s)
     exact ⟨s, hs, lt_of_mul_lt_mul_of_nonneg_left h2 (by simp)⟩
-  obtain ⟨X, hX, hpath⟩ := WKL₀.wkl _ (sepTree_mem hA hB) (isBinaryTree_sepTree A B) hinf
+  obtain ⟨X, hX, hpath⟩ := WKL₀.wkl (sepTree A B) RCA₀.setOf_mem (isBinaryTree_sepTree A B) hinf
   -- Along the path, the first `n + m + 1` entries decide `n` correctly when `m` witnesses it.
   have key (n m : 𝔐.N) : ∃ s ∈ sepTree A B, n < lh s ∧ m < lh s ∧ (znth s n = 1 ↔ n ∈ X) := by
     obtain ⟨s, hs, hl, hsX⟩ := hpath (n + m + 1)
@@ -200,30 +189,6 @@ private lemma definable_diesBefore (hT : T ∈ 𝔐.sets) (hBT : IsBinaryTree T)
   simp only [DiesBefore, hasExt_iff hBT]
   rm_definability
 
-open scoped Classical in
-/-- The path that follows `0` at the nodes in `X` and `1` elsewhere, as the function sending
-`n` to its initial segment of length `n`. A separate lemma for the reason given at
-`sepTree_mem`: inlined into `RCA₀.wkl_of_sigma01Sep`, whose context is larger, its definability
-side conditions take 40% longer, and the theorem about 146k heartbeats. -/
-private lemma exists_pathFn {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) :
-    ∃ f ∈ 𝔐.funs, f 0 = ∅ ∧ (∀ n, f (n + 1) = f n ⁀' if f n ∈ X then 0 else 1) ∧
-      ∀ n, Seq (f n) ∧ lh (f n) = n ∧ ∀ i < n, znth (f n) i = if f i ∈ X then 0 else 1 := by
-  obtain ⟨f, hf, hf0, hfs⟩ :=
-    RCA₀.primrec (∅ : 𝔐.N) (g := fun _ s ↦ s ⁀' if s ∈ X then 0 else 1)
-  have hseq (n : 𝔐.N) : Seq (f n) ∧ lh (f n) = n := by
-    refine RCA₀.induction (P := fun n ↦ Seq (f n) ∧ lh (f n) = n) ?_ (fun n ⟨hs, hl⟩ ↦ ?_) n
-    · simp [hf0]
-    · rw [hfs]
-      exact ⟨hs.seqCons _, by rw [hs.lh_seqCons, hl]⟩
-  refine ⟨f, hf, hf0, hfs, fun n ↦ ⟨(hseq n).1, (hseq n).2, ?_⟩⟩
-  refine RCA₀.induction (P := fun n ↦ ∀ i < n, znth (f n) i = if f i ∈ X then 0 else 1)
-    (by simp) (fun n ih i hi ↦ ?_) n
-  obtain ⟨hs, hl⟩ := hseq n
-  rw [hfs]
-  rcases lt_or_eq_of_le (lt_succ_iff_le.1 hi) with hi | rfl
-  · rw [hs.znth_seqCons_of_lt (hi.trans_eq hl.symm), ih i hi]
-  · exact (congrArg (znth _) hl.symm).trans hs.znth_seqCons_lh
-
 end Reversal
 
 /-- Over `RCA₀`, `Σ⁰₁` separation implies weak König's lemma. -/
@@ -233,7 +198,26 @@ theorem RCA₀.wkl_of_sigma01Sep [RCA₀ 𝔐] (h : Sigma01Sep 𝔐) : WKL 𝔐 
   obtain ⟨X, hX, hA, hB⟩ :=
     h _ _ (definable_diesBefore hT hBT 1 0) (definable_diesBefore hT hBT 0 1)
       fun s ⟨hs, h₁⟩ ⟨_, h₂⟩ ↦ h₁.not_diesBefore hBT hs h₂
-  obtain ⟨f, hf, hf0, hfs, hseq⟩ := exists_pathFn hX
+  -- The path that follows `0` at the nodes in `X` and `1` elsewhere, as the function sending
+  -- `n` to its initial segment of length `n`.
+  classical
+  obtain ⟨f, hf, hf0, hfs⟩ :=
+    RCA₀.primrec (∅ : 𝔐.N) (g := fun _ s ↦ s ⁀' if s ∈ X then 0 else 1)
+  have hsl (n : 𝔐.N) : Seq (f n) ∧ lh (f n) = n := by
+    refine RCA₀.induction (P := fun n ↦ Seq (f n) ∧ lh (f n) = n) ?_ (fun n ⟨hs, hl⟩ ↦ ?_) n
+    · simp [hf0]
+    · rw [hfs]
+      exact ⟨hs.seqCons _, by rw [hs.lh_seqCons, hl]⟩
+  have hseq (n : 𝔐.N) :
+      Seq (f n) ∧ lh (f n) = n ∧ ∀ i < n, znth (f n) i = if f i ∈ X then 0 else 1 := by
+    refine ⟨(hsl n).1, (hsl n).2, ?_⟩
+    refine RCA₀.induction (P := fun n ↦ ∀ i < n, znth (f n) i = if f i ∈ X then 0 else 1)
+      (by simp) (fun n ih i hi ↦ ?_) n
+    obtain ⟨hs, hl⟩ := hsl n
+    rw [hfs]
+    rcases lt_or_eq_of_le (lt_succ_iff_le.1 hi) with hi | rfl
+    · rw [hs.znth_seqCons_of_lt (hi.trans_eq hl.symm), ih i hi]
+    · exact (congrArg (znth _) hl.symm).trans hs.znth_seqCons_lh
   -- Every node on the path has extensions in `T` of every length, by `Π⁰₁` induction: a step
   -- onto a child without extensions of length `m` would put the node on the wrong side of `X`.
   have hext (n : 𝔐.N) : ∀ m, n ≤ m → HasExt T (f n) m := by

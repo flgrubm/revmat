@@ -243,23 +243,10 @@ private lemma isFinitelyBranching_rangeTree (hf : Function.Injective f) :
 
 end RangeTree
 
-/-- The sequences all of whose entries satisfy a `Σ⁰₁` (`Π⁰₁`) condition form a `Σ⁰₁` (`Π⁰₁`)
-set. `rm_definability` proves `rangeTree_mem` without this lemma too, but takes about 100k
-heartbeats instead of 23k, two thirds of them for the `Π⁰₁` definition: there it first reads the
-bounded `∀ i < lh σ` and `∀ j < lh σ` as unbounded quantifiers (`Definable.all` is tried before
-`Definable.ball_fn`). -/
-private lemma definable_seq_forall [RCA₀ 𝔐] {Γ : Polarity} {B : 𝔐.N → 𝔐.N → Prop}
-    (hB : 𝔐.DefinableRel (.arithHier Γ 1) B) :
-    𝔐.DefinablePred (.arithHier Γ 1) fun σ ↦ Seq σ ∧ ∀ i < lh σ, B i σ :=
-  .and (.seq (by simp) (.var 0)) (.ball_fn one_pos (.lh (.var 0)) hB)
-
 /-- `rangeTree f` is `Δ⁰₁` in `f`. -/
 private lemma rangeTree_mem [RCA₀ 𝔐] {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) :
-    rangeTree f ∈ 𝔐.sets := by
-  have hB (Γ : Polarity) : 𝔐.DefinableRel (.arithHier Γ 1) fun i σ ↦
-      (znth σ i = 0 ∧ ∀ j < lh σ, f j ≠ i) ∨ ∃ j < znth σ i, znth σ i = j + 1 ∧ f j = i := by
-    rm_definability
-  exact RCA₀.setOf_mem (definable_seq_forall (hB 𝚺)) (definable_seq_forall (hB 𝚷))
+    rangeTree f ∈ 𝔐.sets :=
+  RCA₀.setOf_mem
 
 /-- Over `RCA₀`, `rangeTree f` has nodes of every length `l`: entry `i` is `j + 1` if `f j = i`
 for some `j < l`, and `0` otherwise. -/

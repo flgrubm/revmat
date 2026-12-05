@@ -111,5 +111,95 @@ example {R : Set 𝔐.N} (hR : R ∈ 𝔐.sets) (_hRf : ∀ x, x ∈ R ↔ ∃ p
 
 end Functions
 
+section Dispatch
+
+/-! `rm_definability` reads the formula once, from the outside in. The heartbeat limits below
+are about ten times what the goals take; under the earlier Aesop search they took a hundred times
+as much. -/
+
+variable {𝔐 : Model} [RCA₀ 𝔐] {X Y T : Set 𝔐.N} {f : 𝔐.N → 𝔐.N}
+
+set_option maxHeartbeats 5000 in
+-- a guard on the cost of `rm_definability` (see above)
+/-- The tree of the reversal `KL → ACA`, as a guard on the cost (650 heartbeats; about 108k
+before). -/
+example (hf : f ∈ 𝔐.funs) : 𝔐.DeltaDefinablePred 1 fun σ ↦ Seq σ ∧ ∀ i < lh σ,
+    (znth σ i = 0 ∧ ∀ j < lh σ, f j ≠ i) ∨ (∃ j < znth σ i, znth σ i = j + 1 ∧ f j = i) := by
+  rm_definability
+
+set_option maxHeartbeats 2000 in
+-- a guard on the cost of `rm_definability` (see above)
+/-- Nested bounded quantifiers with function bounds cost the same in `Π` as in `Σ`. -/
+example (hf : f ∈ 𝔐.funs) : 𝔐.DeltaDefinablePred 1 fun σ ↦
+    ∀ i < lh σ, ∀ j < lh σ, ∀ k < f i, znth σ i ≠ znth σ j + k := by
+  rm_definability
+
+set_option maxHeartbeats 5000 in
+-- a guard on the cost of `rm_definability` (see above)
+/-- Hypotheses in context are only scanned for definability facts, never rewritten. -/
+example (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) (hT : T ∈ 𝔐.sets) (hf : f ∈ 𝔐.funs)
+    (_h₁ : ∀ x, x ∈ X ↔ ∃ y, f y = x) (_h₂ : X ⊆ Y) (_h₃ : ∀ x ∈ T, f x ∈ Y)
+    (_h₄ : Function.Injective f) (_h₅ : ∀ n, ∃ m > n, m ∈ T) :
+    𝔐.DeltaDefinablePred 1 fun s ↦ Seq s ∧ ∀ i < lh s, znth s i ∈ X → f i ∈ Y ∨ i ∈ T := by
+  rm_definability
+
+/-- A relation from context composed with function terms, as in `exists_pairSet`
+(`Principles/SigmaSep.lean`). -/
+example {θ : 𝔐.N → 𝔐.N → Prop} (hθ : 𝔐.DefinableRel (𝚺⁰ 0) θ) :
+    𝔐.DeltaDefinablePred 1 fun p ↦ θ (π₁ p) (π₂ p) := by
+  rm_definability
+
+/-- A relation from context with its variables swapped and repeated. -/
+example {θ : 𝔐.N → 𝔐.N → Prop} (hθ : 𝔐.DefinableRel (𝚺⁰ 1) θ) :
+    𝔐.DefinableRel (𝚺⁰ 1) fun x y ↦ θ y x ∧ θ x x := by
+  rm_definability
+
+/-- A family of hypotheses, quantified over a parameter. -/
+example {P : 𝔐.N → 𝔐.N → Prop} (hP : ∀ n, 𝔐.DefinablePred (𝚷⁰ 1) (P n)) (a : 𝔐.N) :
+    𝔐.DefinablePred (𝚷⁰ 1) fun x ↦ P a x ∧ P (a + 1) x := by
+  rm_definability
+
+/-- `let`, `↔`, `>` and `∘` in the body. -/
+example (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : 𝔐.DeltaDefinablePred 1 fun x ↦
+    let y := x + 1; (y ∈ X ↔ ((· * 2) ∘ (· + 1)) x ∈ Y) ∧ y > 0 := by
+  rm_definability
+
+/-- A symbolic polarity: negation and implication flip it. -/
+example {Γ : Polarity} {s : ℕ} {P Q : 𝔐.N → Prop} (hP : 𝔐.DefinablePred (.arithHier Γ.alt s) P)
+    (hQ : 𝔐.DefinablePred (.arithHier Γ s) Q) :
+    𝔐.DefinablePred (.arithHier Γ s) fun x ↦ ¬P x ∧ (P x → Q x) := by
+  rm_definability
+
+/-- An analytical class: the body is arithmetical. -/
+example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚷¹ 1) fun x ↦ ∀ y, ∃ z, x + y < z ∧ z ∉ X := by
+  rm_definability
+
+/-- error: rm_definability failed to prove
+  𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ ∀ (y : 𝔐.N), x + y ∈ X
+an unbounded ∀ is not in 𝚺⁰ 1: it is in 𝚷⁰ 1 -/
+#guard_msgs in
+/-- A failure names the subformula and the reason. -/
+example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ ∀ y, x + y ∈ X := by
+  rm_definability
+
+/-- error: rm_definability failed to prove
+  𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ x ∈ X ∧ x ∈ Y
+cannot show that the atomic formula
+  v 0 ∈ Y
+is 𝚺⁰ 1-definable
+Tried:
+  • Model.Definable.mem: no hypothesis
+    Y ∈ 𝔐.sets
+  • Model.Definable.mem_fn: no hypothesis
+    Y ∈ 𝔐.sets
+  • Model.Definable.hfsMem: Model.Definable.hfsMem does not apply to
+    𝔐.Definable (𝚺⁰ 1) fun v ↦ v 0 ∈ Y -/
+#guard_msgs in
+/-- A failing atomic formula lists what was tried: here `Y ∈ 𝔐.sets` is missing. -/
+example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ x ∈ X ∧ x ∈ Y := by
+  rm_definability
+
+end Dispatch
+
 /-- The headline separation. -/
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
