@@ -53,14 +53,19 @@ def field (X : Set 𝔐.N) : Set 𝔐.N := {i | ⟪i, i⟫ ∈ X}
 /-- The strict ordering `i <_X j` of the countable ordering `X`: `⟪i, j⟫ ∈ X` and `i ≠ j`. -/
 def OrdLT (X : Set 𝔐.N) (i j : 𝔐.N) : Prop := ⟪i, j⟫ ∈ X ∧ i ≠ j
 
+/-- `i` is in the field of `X` iff `⟪i, i⟫ ∈ X`. -/
 @[simp] lemma mem_field : i ∈ field X ↔ ⟪i, i⟫ ∈ X := Iff.rfl
 
+/-- Unfolds `i <_X j` to `⟪i, j⟫ ∈ X ∧ i ≠ j`. -/
 lemma ordLT_iff : OrdLT X i j ↔ ⟪i, j⟫ ∈ X ∧ i ≠ j := Iff.rfl
 
+/-- If `i <_X j` then `i ≤_X j`. -/
 lemma OrdLT.mem (h : OrdLT X i j) : ⟪i, j⟫ ∈ X := h.1
 
+/-- If `i <_X j` then `i ≠ j`. -/
 lemma OrdLT.ne (h : OrdLT X i j) : i ≠ j := h.2
 
+/-- The relation `<_X` is irreflexive. -/
 lemma not_ordLT_self : ¬OrdLT X i i := fun h ↦ h.2 rfl
 
 /-- A suborder of `X` has fewer descending pairs. -/
@@ -68,10 +73,15 @@ lemma OrdLT.mono (h : OrdLT X i j) (hXY : X ⊆ Y) : OrdLT Y i j := ⟨hXY h.1, 
 
 /-- Simpson's `LO(X)`: `X` is a reflexive linear ordering of its field. -/
 structure LO (X : Set 𝔐.N) : Prop where
+  /-- If `i ≤_X j` then `i` is in the field of `X`. -/
   left_mem_field {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → i ∈ field X
+  /-- If `i ≤_X j` then `j` is in the field of `X`. -/
   right_mem_field {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → j ∈ field X
+  /-- Antisymmetry: `i ≤_X j` and `j ≤_X i` imply `i = j`. -/
   antisymm {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → ⟪j, i⟫ ∈ X → i = j
+  /-- Transitivity of `≤_X`. -/
   trans {i j k : 𝔐.N} : ⟪i, j⟫ ∈ X → ⟪j, k⟫ ∈ X → ⟪i, k⟫ ∈ X
+  /-- Totality: any two elements of the field are comparable. -/
   total {i j : 𝔐.N} : i ∈ field X → j ∈ field X → ⟪i, j⟫ ∈ X ∨ ⟪j, i⟫ ∈ X
 
 /-- Simpson's `WF(X)`: there is no descending sequence `f 0 >_X f 1 >_X ⋯` among the functions of
@@ -80,7 +90,9 @@ def WF (X : Set 𝔐.N) : Prop := ¬∃ f ∈ 𝔐.funs, ∀ n, OrdLT X (f (n + 
 
 /-- Simpson's `WO(X)`: `X` is a countable well-ordering. -/
 structure WO (X : Set 𝔐.N) : Prop where
+  /-- `X` is a linear ordering. -/
   lo : LO X
+  /-- `X` is well-founded. -/
   wf : WF X
 
 namespace LO
@@ -88,25 +100,31 @@ namespace LO
 variable (hX : LO X)
 include hX
 
+/-- If `i <_X j` then `i` is in the field of `X`. -/
 lemma ordLT_left_mem_field (h : OrdLT X i j) : i ∈ field X := hX.left_mem_field h.1
 
+/-- If `i <_X j` then `j` is in the field of `X`. -/
 lemma ordLT_right_mem_field (h : OrdLT X i j) : j ∈ field X := hX.right_mem_field h.1
 
+/-- The relation `<_X` is transitive for a linear ordering `X`. -/
 lemma ordLT_trans (hij : OrdLT X i j) (hjk : OrdLT X j k) : OrdLT X i k := by
   refine ⟨hX.trans hij.1 hjk.1, fun hik ↦ hij.2 (hX.antisymm hij.1 ?_)⟩
   rw [hik]
   exact hjk.1
 
+/-- If `i ≤_X j` and `j <_X k` then `i <_X k`. -/
 lemma ordLT_of_mem_of_ordLT (hij : ⟪i, j⟫ ∈ X) (hjk : OrdLT X j k) : OrdLT X i k := by
   refine ⟨hX.trans hij hjk.1, fun hik ↦ hjk.2 (hX.antisymm hjk.1 ?_)⟩
   rw [← hik]
   exact hij
 
+/-- If `i <_X j` and `j ≤_X k` then `i <_X k`. -/
 lemma ordLT_of_ordLT_of_mem (hij : OrdLT X i j) (hjk : ⟪j, k⟫ ∈ X) : OrdLT X i k := by
   refine ⟨hX.trans hij.1 hjk, fun hik ↦ hij.2 (hX.antisymm hij.1 ?_)⟩
   rw [hik]
   exact hjk
 
+/-- The relation `<_X` is asymmetric: `i <_X j` excludes `j <_X i`. -/
 lemma ordLT_asymm (hij : OrdLT X i j) : ¬OrdLT X j i := fun hji ↦
   not_ordLT_self (hX.ordLT_trans hij hji)
 

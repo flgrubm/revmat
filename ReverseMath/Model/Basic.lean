@@ -52,10 +52,12 @@ namespace Model
 
 attribute [instance] Model.instORing
 
+/-- Numbers of a model are the elements of its first-order part `𝔐.N`. -/
 instance : CoeSort Model.{u} (Type u) := ⟨Model.N⟩
 
 variable (𝔐 : Model.{u})
 
+/-- The first-order part of a model is nonempty, since it contains `0`. -/
 instance : Nonempty 𝔐.N := ⟨0⟩
 
 /-- The model as a structure in Foundation's second-order Tarski semantics. -/
@@ -84,50 +86,63 @@ section Realize
 
 variable {k : ℕ} {φ ψ : 𝔐.Formula k} {v : Fin k → 𝔐.N}
 
+/-- `⊤` holds. -/
 @[simp] lemma realize_verum : 𝔐.Realize ⊤ v := by
   simp [Realize]
 
+/-- `⊥` fails. -/
 @[simp] lemma realize_falsum : ¬𝔐.Realize ⊥ v := by
   simp [Realize]
 
+/-- A conjunction holds iff both conjuncts hold. -/
 @[simp] lemma realize_and : 𝔐.Realize (φ ⋏ ψ) v ↔ 𝔐.Realize φ v ∧ 𝔐.Realize ψ v := by
   simp [Realize]
 
+/-- A disjunction holds iff one of the disjuncts holds. -/
 @[simp] lemma realize_or : 𝔐.Realize (φ ⋎ ψ) v ↔ 𝔐.Realize φ v ∨ 𝔐.Realize ψ v := by
   simp [Realize]
 
+/-- A negation holds iff the negated formula fails. -/
 @[simp] lemma realize_neg : 𝔐.Realize (∼φ) v ↔ ¬𝔐.Realize φ v := by
   simp [Realize]
 
+/-- An implication holds iff the conclusion holds whenever the hypothesis does. -/
 @[simp] lemma realize_imp : 𝔐.Realize (φ 🡒 ψ) v ↔ (𝔐.Realize φ v → 𝔐.Realize ψ v) := by
   simp [Realize]
 
+/-- A universal number quantifier ranges over all numbers of `𝔐`. -/
 @[simp] lemma realize_all {φ : 𝔐.Formula (k + 1)} :
     𝔐.Realize (∀¹ φ) v ↔ ∀ x, 𝔐.Realize φ (x :> v) := by
   simp [Realize]
 
+/-- An existential number quantifier ranges over all numbers of `𝔐`. -/
 @[simp] lemma realize_exs {φ : 𝔐.Formula (k + 1)} :
     𝔐.Realize (∃¹ φ) v ↔ ∃ x, 𝔐.Realize φ (x :> v) := by
   simp [Realize]
 
+/-- `t < u` is evaluated with the order of `𝔐`. -/
 @[simp] lemma realize_lt {t u : 𝔐.Term k} :
     𝔐.Realize (ltFormula t u) v ↔ termVal t v < termVal u v := by
   simp only [Realize, ltFormula, SecondOrder.Semiformula.eval_rel]
   exact Iff.rfl
 
+/-- `t = u` is evaluated as equality in `𝔐`. -/
 @[simp] lemma realize_eq {t u : 𝔐.Term k} :
     𝔐.Realize (.rel Language.ORing.Rel.eq ![t, u]) v ↔ termVal t v = termVal u v := by
   simp only [Realize, SecondOrder.Semiformula.eval_rel]
   exact Iff.rfl
 
+/-- `t ∈ X` holds iff the value of `t` belongs to the set `X`. -/
 @[simp] lemma realize_mem {X : 𝔐.sets} {t : 𝔐.Term k} :
     𝔐.Realize (.fvar X t) v ↔ termVal t v ∈ (X : Set 𝔐.N) := by
   simp [Realize]
 
+/-- `t ∉ X` holds iff the value of `t` does not belong to the set `X`. -/
 @[simp] lemma realize_nmem {X : 𝔐.sets} {t : 𝔐.Term k} :
     𝔐.Realize (.nfvar X t) v ↔ termVal t v ∉ (X : Set 𝔐.N) := by
   simp [Realize]
 
+/-- A bounded universal quantifier `∀x < t` ranges over the numbers below the value of `t`. -/
 @[simp] lemma realize_ball {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.Realize (∀¹[ltFormula #0 t] φ) v ↔
       ∀ x, x < termVal t (x :> v) → 𝔐.Realize φ (x :> v) := by
@@ -136,6 +151,7 @@ variable {k : ℕ} {φ ψ : 𝔐.Formula k} {v : Fin k → 𝔐.N}
     Nat.reduceAdd, Semiterm.val_bvar, Matrix.cons_val_zero, LogicalConnective.Prop.arrow_eq]
   exact Iff.rfl
 
+/-- A bounded existential quantifier `∃x < t` ranges over the numbers below the value of `t`. -/
 @[simp] lemma realize_bexs {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.Realize (∃¹[ltFormula #0 t] φ) v ↔
       ∃ x, x < termVal t (x :> v) ∧ 𝔐.Realize φ (x :> v) := by
@@ -154,21 +170,27 @@ namespace TermFn
 
 variable {k : ℕ} {f g : (Fin k → 𝔐.N) → 𝔐.N}
 
+/-- Constants are term functions. -/
 lemma const (c : 𝔐.N) : TermFn (fun _ : Fin k → 𝔐.N ↦ c) := by
   exact ⟨&c, fun v ↦ by simp⟩
 
+/-- Coordinate projections are term functions. -/
 lemma var (i : Fin k) : TermFn (fun v : Fin k → 𝔐.N ↦ v i) := by
   exact ⟨#i, fun v ↦ by simp⟩
 
+/-- The constant `0` is a term function. -/
 lemma zero : TermFn (fun _ : Fin k → 𝔐.N ↦ (0 : 𝔐.N)) := const 0
 
+/-- The constant `1` is a term function. -/
 lemma one : TermFn (fun _ : Fin k → 𝔐.N ↦ (1 : 𝔐.N)) := const 1
 
+/-- Term functions are closed under addition. -/
 lemma add (hf : TermFn f) (hg : TermFn g) : TermFn (fun v ↦ f v + g v) := by
   obtain ⟨t, ht⟩ := hf
   obtain ⟨u, hu⟩ := hg
   exact ⟨Semiterm.Operator.Add.add.operator ![t, u], fun v ↦ by simp [ht, hu]⟩
 
+/-- Term functions are closed under multiplication. -/
 lemma mul (hf : TermFn f) (hg : TermFn g) : TermFn (fun v ↦ f v * g v) := by
   obtain ⟨t, ht⟩ := hf
   obtain ⟨u, hu⟩ := hg

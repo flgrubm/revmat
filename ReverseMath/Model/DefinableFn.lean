@@ -22,7 +22,7 @@ coding functions enter definitions.
 
 and the atomic formulas `f v = g v`, `f v < g v`, `f v ∈ X`, `Seq (f v)`, `f v ∈ g v` (Foundation's
 finite-set membership), … over them, at every class containing the `Δ⁰₁` predicates
-(`FormulaClass.ContainsDelta01`). Atomic formulas over term functions stay bounded, as before.
+(`FormulaClass.ContainsDelta01`). Atomic formulas over term functions remain bounded.
 
 ## Main definitions
 
@@ -47,14 +47,18 @@ def FormulaClass.ContainsDelta01 : FormulaClass → Prop
   | analHier _ _ => True
   | all => True
 
+/-- A class `Γ⁰ₛ` contains the `Δ⁰₁` predicates iff `s > 0`. -/
 @[simp] lemma FormulaClass.containsDelta01_arithHier {Γ : Polarity} {s : ℕ} :
     (FormulaClass.arithHier Γ s).ContainsDelta01 ↔ 0 < s := Iff.rfl
 
+/-- The class of arithmetical formulas contains the `Δ⁰₁` predicates. -/
 @[simp] lemma FormulaClass.containsDelta01_arith : FormulaClass.arith.ContainsDelta01 := trivial
 
+/-- The classes `Σ¹ₛ` and `Π¹ₛ` contain the `Δ⁰₁` predicates. -/
 @[simp] lemma FormulaClass.containsDelta01_analHier {Γ : Polarity} {s : ℕ} :
     (FormulaClass.analHier Γ s).ContainsDelta01 := trivial
 
+/-- The class of all formulas contains the `Δ⁰₁` predicates. -/
 @[simp] lemma FormulaClass.containsDelta01_all : FormulaClass.all.ContainsDelta01 := trivial
 
 namespace Model
@@ -431,8 +435,10 @@ noncomputable def tup : {k : ℕ} → (Fin k → V) → V
   | 0, _ => 0
   | _ + 1, v => ⟪v 0, tup fun i ↦ v i.succ⟫
 
+/-- The code of the empty tuple is `0`. -/
 @[simp] lemma tup_zero (v : Fin 0 → V) : tup v = 0 := rfl
 
+/-- The code of `(x, v)` is the pair `⟪x, tup v⟫`. -/
 @[simp] lemma tup_succ (v : Fin (k + 1) → V) : tup v = ⟪v 0, tup fun i ↦ v i.succ⟫ := rfl
 
 /-- Different tuples of the same length have different codes. -/
@@ -444,6 +450,7 @@ lemma tup_injective : Function.Injective (tup : (Fin k → V) → V) := by
     obtain ⟨h₀, hs⟩ := pair_ext_iff.mp h
     exact funext fun i ↦ i.cases h₀ (congrFun (ih hs))
 
+/-- Tuples of the same length are equal iff their codes are. -/
 @[simp] lemma tup_inj {v w : Fin k → V} : tup v = tup w ↔ v = w := tup_injective.eq_iff
 
 end Tuple

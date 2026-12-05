@@ -8,10 +8,10 @@ public import ReverseMath.Meta.Definability
 
 Simpson's arithmetical transfinite recursion (§V.2) iterates a formula `θ(n, X)` with a free
 *set* variable `X`, which is instantiated with different sets. A formula with parameters is
-modelled in this library by the predicate it defines (`Model.Definable`); a formula with a free set
-variable is modelled by a *family* of predicates `Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop`, defined
-uniformly: `𝔐.UDefinable c Θ` says that one formula `φ` of class `c`, with parameters from `𝔐`,
-one bound set variable and `k` number variables, defines `Θ X` for every set `X`.
+modelled in this library by the predicate it defines (`Model.Definable`); a formula with a free
+set variable is modelled by a *family* of predicates `Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop`,
+defined uniformly: `𝔐.UDefinable c Θ` says that one formula `φ` of class `c`, with parameters
+from `𝔐`, one bound set variable and `k` number variables, defines `Θ X` for every set `X`.
 
 ```
 example (A : Set 𝔐.N) (hA : A ∈ 𝔐.sets) :
@@ -19,13 +19,14 @@ example (A : Set 𝔐.N) (hA : A ∈ 𝔐.sets) :
   rm_definability
 ```
 
-`rm_definability` proves such goals with the closure lemmas of this file: a subformula that does
-not mention the set variable is proved definable as before and lifted (`UDefinable.of_definable`);
-the new atom is membership `t ∈ X` in the set variable (`UDefinable.memVar`, `memVar_fn`).
+`rm_definability` proves such goals with the closure lemmas of this file. A subformula that does
+not mention the set variable is shown definable with the lemmas of `Model.Definable` and lifted
+(`UDefinable.of_definable`); the new atom is membership `t ∈ X` in the set variable
+(`UDefinable.memVar`, `memVar_fn`).
 
 The agreement `Θ X v ↔ φ(X, v)` is required for *every* set `X`, not only for the sets of the
-model. For a formula `φ` this is no restriction (its family `fun X v ↦ φ(X, v)` qualifies), and it
-lets a uniformly definable family be evaluated at sets defined from other sets, such as the
+model. For a formula `φ` this is no restriction (its family `fun X v ↦ φ(X, v)` qualifies), and
+it lets a uniformly definable family be evaluated at sets defined from other sets, such as the
 columns `Yʲ` of a hierarchy, without proving that they are sets of the model:
 `Definable.comp_family` and `UDefinable.comp_family` substitute an arithmetical family of sets
 for the set variable.
@@ -158,43 +159,54 @@ section URealize
 
 variable {k : ℕ} {φ ψ : 𝔐.UFormula k} {X : Set 𝔐.N} {v : Fin k → 𝔐.N}
 
+/-- `⊤` holds at every set. -/
 @[simp] lemma urealize_verum : 𝔐.URealize ⊤ X v := by
   simp [URealize]
 
+/-- `⊥` fails at every set. -/
 @[simp] lemma urealize_falsum : ¬𝔐.URealize ⊥ X v := by
   simp [URealize]
 
+/-- A conjunction holds iff both conjuncts hold. -/
 @[simp] lemma urealize_and : 𝔐.URealize (φ ⋏ ψ) X v ↔ 𝔐.URealize φ X v ∧ 𝔐.URealize ψ X v := by
   simp [URealize]
 
+/-- A disjunction holds iff one of the disjuncts holds. -/
 @[simp] lemma urealize_or : 𝔐.URealize (φ ⋎ ψ) X v ↔ 𝔐.URealize φ X v ∨ 𝔐.URealize ψ X v := by
   simp [URealize]
 
+/-- A negation holds iff the negated formula fails. -/
 @[simp] lemma urealize_neg : 𝔐.URealize (∼φ) X v ↔ ¬𝔐.URealize φ X v := by
   simp [URealize]
 
+/-- A universal number quantifier ranges over all numbers of `𝔐`. -/
 @[simp] lemma urealize_all {φ : 𝔐.UFormula (k + 1)} :
     𝔐.URealize (∀¹ φ) X v ↔ ∀ x, 𝔐.URealize φ X (x :> v) := by
   simp [URealize]
 
+/-- An existential number quantifier ranges over all numbers of `𝔐`. -/
 @[simp] lemma urealize_exs {φ : 𝔐.UFormula (k + 1)} :
     𝔐.URealize (∃¹ φ) X v ↔ ∃ x, 𝔐.URealize φ X (x :> v) := by
   simp [URealize]
 
+/-- `t < u` is evaluated with the order of `𝔐`. -/
 @[simp] lemma urealize_lt {t u : 𝔐.Term k} :
     𝔐.URealize (ltFormula t u) X v ↔ termVal t v < termVal u v := by
   simp only [URealize, ltFormula, SecondOrder.Semiformula.eval_rel]
   exact Iff.rfl
 
+/-- `t = u` is evaluated as equality in `𝔐`. -/
 @[simp] lemma urealize_eq {t u : 𝔐.Term k} :
     𝔐.URealize (.rel Language.ORing.Rel.eq ![t, u]) X v ↔ termVal t v = termVal u v := by
   simp only [URealize, SecondOrder.Semiformula.eval_rel]
   exact Iff.rfl
 
+/-- `t ∈ Z` holds iff the value of `t` belongs to the set `Z` of the model. -/
 @[simp] lemma urealize_mem {Z : 𝔐.sets} {t : 𝔐.Term k} :
     𝔐.URealize (.fvar Z t) X v ↔ termVal t v ∈ (Z : Set 𝔐.N) := by
   simp [URealize]
 
+/-- `t ∉ Z` holds iff the value of `t` does not belong to the set `Z` of the model. -/
 @[simp] lemma urealize_nmem {Z : 𝔐.sets} {t : 𝔐.Term k} :
     𝔐.URealize (.nfvar Z t) X v ↔ termVal t v ∉ (Z : Set 𝔐.N) := by
   simp [URealize]
@@ -209,6 +221,7 @@ variable {k : ℕ} {φ ψ : 𝔐.UFormula k} {X : Set 𝔐.N} {v : Fin k → �
     𝔐.URealize (.nbvar i t) X v ↔ termVal t v ∉ X := by
   simp [URealize]
 
+/-- A bounded universal quantifier `∀x < t` ranges over the numbers below the value of `t`. -/
 @[simp] lemma urealize_ball {φ : 𝔐.UFormula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.URealize (∀¹[ltFormula #0 t] φ) X v ↔
       ∀ x, x < termVal t (x :> v) → 𝔐.URealize φ X (x :> v) := by
@@ -217,6 +230,7 @@ variable {k : ℕ} {φ ψ : 𝔐.UFormula k} {X : Set 𝔐.N} {v : Fin k → �
     Nat.reduceAdd, Semiterm.val_bvar, Matrix.cons_val_zero, LogicalConnective.Prop.arrow_eq]
   exact Iff.rfl
 
+/-- A bounded existential quantifier `∃x < t` ranges over the numbers below the value of `t`. -/
 @[simp] lemma urealize_bexs {φ : 𝔐.UFormula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.URealize (∃¹[ltFormula #0 t] φ) X v ↔
       ∃ x, x < termVal t (x :> v) ∧ 𝔐.URealize φ X (x :> v) := by
@@ -288,6 +302,7 @@ namespace UDefinable
 variable {c : FormulaClass} {Γ Γ' : Polarity} {s s' k : ℕ} {P Q : Set 𝔐.N → (Fin k → 𝔐.N) → Prop}
   {P' : Set 𝔐.N → 𝔐.N → (Fin k → 𝔐.N) → Prop} {f g : (Fin k → 𝔐.N) → 𝔐.N}
 
+/-- Uniform definability depends only on the extension of the family. -/
 lemma of_iff (h : 𝔐.UDefinable c P) (e : ∀ X v, P X v ↔ Q X v) : 𝔐.UDefinable c Q := by
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, hφ, fun X v ↦ (e X v).symm.trans (hP X v)⟩
@@ -301,17 +316,20 @@ lemma of_definable {R : (Fin k → 𝔐.N) → Prop} (h : 𝔐.Definable c R) :
 
 /-! #### Inclusions between classes -/
 
+/-- A `Γ⁰ₛ` uniformly definable family is `Γ'⁰ₛ₊₁` uniformly definable, for either polarity `Γ'`. -/
 lemma arithHier_succ (h : 𝔐.UDefinable (.arithHier Γ s) P) :
     𝔐.UDefinable (.arithHier Γ' (s + 1)) P := by
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, IsArithHier.succ hφ, hP⟩
 
-/-- `arithHier_succ` in the form `rm_definability` uses. -/
+/-- `arithHier_succ` with the level `s` and the hypothesis at `s - 1`, the form
+`rm_definability` uses. -/
 lemma arithHier_of_pred (hs : 0 < s) (h : 𝔐.UDefinable (.arithHier Γ (s - 1)) P) :
     𝔐.UDefinable (.arithHier Γ' s) P := by
   obtain ⟨s, rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
   exact arithHier_succ (by simpa using h)
 
+/-- Uniform `Γ⁰ₛ` definability implies uniform `Γ⁰ₛ'` definability for `s ≤ s'`. -/
 lemma arithHier_mono (h : 𝔐.UDefinable (.arithHier Γ s) P) (hs : s ≤ s') :
     𝔐.UDefinable (.arithHier Γ s') P := by
   rcases hs.lt_or_eq with hs | rfl
@@ -319,20 +337,24 @@ lemma arithHier_mono (h : 𝔐.UDefinable (.arithHier Γ s) P) (hs : s ≤ s') :
     exact ⟨φ, IsArithHier.mono hφ hs, hP⟩
   · exact h
 
-/-- `Σ⁰₀ = Π⁰₀`. -/
+/-- Uniform `Γ⁰₀` definability (`Σ⁰₀ = Π⁰₀`, the bounded formulas) implies uniform `Γ'⁰ₛ`
+definability. -/
 lemma arithHier_zero (h : 𝔐.UDefinable (.arithHier Γ 0) P) :
     𝔐.UDefinable (.arithHier Γ' s) P := by
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, .bounded Γ' s (isBounded_of_isArithHier_zero hφ), hP⟩
 
+/-- Every uniformly `Σ⁰ₛ` or `Π⁰ₛ` definable family is uniformly arithmetical. -/
 lemma arith_of_arithHier (h : 𝔐.UDefinable (.arithHier Γ s) P) : 𝔐.UDefinable .arith P := by
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, IsArithHier.isArith hφ, hP⟩
 
+/-- Every uniformly arithmetical family is uniformly `Σ¹ₛ` and `Π¹ₛ` definable. -/
 lemma analHier_of_arith (h : 𝔐.UDefinable .arith P) : 𝔐.UDefinable (.analHier Γ s) P := by
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, .arith Γ s hφ, hP⟩
 
+/-- Every uniformly definable family is uniformly definable in the class of all formulas. -/
 lemma all_of (h : 𝔐.UDefinable c P) : 𝔐.UDefinable .all P := by
   obtain ⟨φ, -, hP⟩ := h
   exact ⟨φ, trivial, hP⟩
@@ -369,58 +391,72 @@ lemma not_memVar (hf : TermFn f) : 𝔐.UDefinable c fun X v ↦ f v ∉ X := by
 
 /-! #### Connectives -/
 
+/-- Uniform `Σ⁰ₛ` (resp. `Π⁰ₛ`) definability is closed under conjunction. -/
 lemma and (hP : 𝔐.UDefinable (.arithHier Γ s) P) (hQ : 𝔐.UDefinable (.arithHier Γ s) Q) :
     𝔐.UDefinable (.arithHier Γ s) fun X v ↦ P X v ∧ Q X v := by
   obtain ⟨φ, hφ, hP⟩ := hP
   obtain ⟨ψ, hψ, hQ⟩ := hQ
   exact ⟨φ ⋏ ψ, IsArithHier.and hφ hψ, fun X v ↦ by simp only [urealize_and, hP, hQ]⟩
 
+/-- Uniform `Σ⁰ₛ` (resp. `Π⁰ₛ`) definability is closed under disjunction. -/
 lemma or (hP : 𝔐.UDefinable (.arithHier Γ s) P) (hQ : 𝔐.UDefinable (.arithHier Γ s) Q) :
     𝔐.UDefinable (.arithHier Γ s) fun X v ↦ P X v ∨ Q X v := by
   obtain ⟨φ, hφ, hP⟩ := hP
   obtain ⟨ψ, hψ, hQ⟩ := hQ
   exact ⟨φ ⋎ ψ, IsArithHier.or hφ hψ, fun X v ↦ by simp only [urealize_or, hP, hQ]⟩
 
+/-- Negation turns uniform `Γ⁰ₛ` definability into uniform `Γ.alt⁰ₛ` definability. -/
 lemma not (hP : 𝔐.UDefinable (.arithHier Γ s) P) :
     𝔐.UDefinable (.arithHier Γ.alt s) fun X v ↦ ¬P X v := by
   obtain ⟨φ, hφ, hP⟩ := hP
   exact ⟨∼φ, IsArithHier.neg hφ, fun X v ↦ by simp only [urealize_neg, hP]⟩
 
+/-- The negation of a uniformly `Π⁰ₛ` definable family is uniformly `Σ⁰ₛ` definable. -/
 lemma not_sigma (hP : 𝔐.UDefinable (𝚷⁰ s) P) : 𝔐.UDefinable (𝚺⁰ s) fun X v ↦ ¬P X v :=
   not hP
 
+/-- The negation of a uniformly `Σ⁰ₛ` definable family is uniformly `Π⁰ₛ` definable. -/
 lemma not_pi (hP : 𝔐.UDefinable (𝚺⁰ s) P) : 𝔐.UDefinable (𝚷⁰ s) fun X v ↦ ¬P X v :=
   not hP
 
-/-- `not` for a polarity given as `Γ` rather than as an alternative. -/
+/-- Negation, with the polarity of the hypothesis written `Γ.alt` and that of the result `Γ`. -/
 lemma not_of_alt (hP : 𝔐.UDefinable (.arithHier Γ.alt s) P) :
     𝔐.UDefinable (.arithHier Γ s) fun X v ↦ ¬P X v := by
   simpa only [Polarity.alt_alt] using not hP
 
+/-- Uniform `Γ⁰ₛ` definability is closed under implication with a uniformly `Γ.alt⁰ₛ` definable
+hypothesis. -/
 lemma imp (hP : 𝔐.UDefinable (.arithHier Γ.alt s) P) (hQ : 𝔐.UDefinable (.arithHier Γ s) Q) :
     𝔐.UDefinable (.arithHier Γ s) fun X v ↦ P X v → Q X v :=
   (or (not_of_alt hP) hQ).of_iff fun _ _ ↦ imp_iff_not_or.symm
 
+/-- If `P` is uniformly `Π⁰ₛ` and `Q` uniformly `Σ⁰ₛ` definable, then `P → Q` is uniformly `Σ⁰ₛ`
+definable. -/
 lemma imp_sigma (hP : 𝔐.UDefinable (𝚷⁰ s) P) (hQ : 𝔐.UDefinable (𝚺⁰ s) Q) :
     𝔐.UDefinable (𝚺⁰ s) fun X v ↦ P X v → Q X v :=
   imp (Γ := 𝚺) hP hQ
 
+/-- If `P` is uniformly `Σ⁰ₛ` and `Q` uniformly `Π⁰ₛ` definable, then `P → Q` is uniformly `Π⁰ₛ`
+definable. -/
 lemma imp_pi (hP : 𝔐.UDefinable (𝚺⁰ s) P) (hQ : 𝔐.UDefinable (𝚷⁰ s) Q) :
     𝔐.UDefinable (𝚷⁰ s) fun X v ↦ P X v → Q X v :=
   imp (Γ := 𝚷) hP hQ
 
-/-- `imp` for a polarity given as an alternative `Γ.alt`. -/
+/-- An implication from a `Γ⁰ₛ` to a `Γ.alt⁰ₛ` uniformly definable family is `Γ.alt⁰ₛ`
+uniformly definable. -/
 lemma imp_alt (hP : 𝔐.UDefinable (.arithHier Γ s) P)
     (hQ : 𝔐.UDefinable (.arithHier Γ.alt s) Q) :
     𝔐.UDefinable (.arithHier Γ.alt s) fun X v ↦ P X v → Q X v :=
   imp (by rwa [Polarity.alt_alt]) hQ
 
-/-- `↔` of two families that are in both `Σ⁰ₛ` and `Π⁰ₛ`. -/
+/-- `↔` of two families that are uniformly both `Σ⁰ₛ` and `Π⁰ₛ` definable is uniformly `Γ⁰ₛ`
+definable. -/
 lemma iff (hP : 𝔐.UDefinable (.arithHier Γ s) P) (hP' : 𝔐.UDefinable (.arithHier Γ.alt s) P)
     (hQ : 𝔐.UDefinable (.arithHier Γ s) Q) (hQ' : 𝔐.UDefinable (.arithHier Γ.alt s) Q) :
     𝔐.UDefinable (.arithHier Γ s) fun X v ↦ P X v ↔ Q X v :=
   (or (and hP hQ) (and (not_of_alt hP') (not_of_alt hQ'))).of_iff fun _ _ ↦ by tauto
 
+/-- Uniform arithmetical definability is closed under conjunction. -/
 lemma arith_and (hP : 𝔐.UDefinable .arith P) (hQ : 𝔐.UDefinable .arith Q) :
     𝔐.UDefinable .arith fun X v ↦ P X v ∧ Q X v := by
   obtain ⟨φ, hφ, hP⟩ := hP
@@ -428,6 +464,7 @@ lemma arith_and (hP : 𝔐.UDefinable .arith P) (hQ : 𝔐.UDefinable .arith Q) 
   exact ⟨φ ⋏ ψ, SecondOrder.Semiformula.IsSecondOrderQuantifierFree.and _ _ hφ hψ,
     fun X v ↦ by simp only [urealize_and, hP, hQ]⟩
 
+/-- Uniform arithmetical definability is closed under disjunction. -/
 lemma arith_or (hP : 𝔐.UDefinable .arith P) (hQ : 𝔐.UDefinable .arith Q) :
     𝔐.UDefinable .arith fun X v ↦ P X v ∨ Q X v := by
   obtain ⟨φ, hφ, hP⟩ := hP
@@ -435,14 +472,17 @@ lemma arith_or (hP : 𝔐.UDefinable .arith P) (hQ : 𝔐.UDefinable .arith Q) :
   exact ⟨φ ⋎ ψ, SecondOrder.Semiformula.IsSecondOrderQuantifierFree.or _ _ hφ hψ,
     fun X v ↦ by simp only [urealize_or, hP, hQ]⟩
 
+/-- Uniform arithmetical definability is closed under negation. -/
 lemma arith_not (hP : 𝔐.UDefinable .arith P) : 𝔐.UDefinable .arith fun X v ↦ ¬P X v := by
   obtain ⟨φ, hφ, hP⟩ := hP
   exact ⟨∼φ, hφ.neg, fun X v ↦ by simp only [urealize_neg, hP]⟩
 
+/-- Uniform arithmetical definability is closed under implication. -/
 lemma arith_imp (hP : 𝔐.UDefinable .arith P) (hQ : 𝔐.UDefinable .arith Q) :
     𝔐.UDefinable .arith fun X v ↦ P X v → Q X v :=
   (arith_or (arith_not hP) hQ).of_iff fun _ _ ↦ imp_iff_not_or.symm
 
+/-- Uniform arithmetical definability is closed under `↔`. -/
 lemma arith_iff (hP : 𝔐.UDefinable .arith P) (hQ : 𝔐.UDefinable .arith Q) :
     𝔐.UDefinable .arith fun X v ↦ P X v ↔ Q X v :=
   (arith_or (arith_and hP hQ) (arith_and (arith_not hP) (arith_not hQ))).of_iff
@@ -450,6 +490,7 @@ lemma arith_iff (hP : 𝔐.UDefinable .arith P) (hQ : 𝔐.UDefinable .arith Q) 
 
 /-! #### Number quantifiers -/
 
+/-- Uniform `Γ⁰ₛ` definability is closed under bounded universal quantification `∀x < f`. -/
 lemma ball (hf : TermFn f)
     (hP : 𝔐.UDefinable (.arithHier Γ s) fun X w ↦ P' X (w 0) fun i ↦ w i.succ) :
     𝔐.UDefinable (.arithHier Γ s) fun X v ↦ ∀ x < f v, P' X x v := by
@@ -461,6 +502,7 @@ lemma ball (hf : TermFn f)
   rw [← hft x v, ← hP]
   simp
 
+/-- Uniform `Γ⁰ₛ` definability is closed under bounded existential quantification `∃x < f`. -/
 lemma bexs (hf : TermFn f)
     (hP : 𝔐.UDefinable (.arithHier Γ s) fun X w ↦ P' X (w 0) fun i ↦ w i.succ) :
     𝔐.UDefinable (.arithHier Γ s) fun X v ↦ ∃ x < f v, P' X x v := by
@@ -472,18 +514,21 @@ lemma bexs (hf : TermFn f)
   rw [← hft x v, ← hP]
   simp
 
+/-- Uniform `Γ⁰ₛ` definability is closed under `∀x ≤ f`, in models of `PA⁻`. -/
 lemma ball_le [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hf : TermFn f)
     (hP : 𝔐.UDefinable (.arithHier Γ s) fun X w ↦ P' X (w 0) fun i ↦ w i.succ) :
     𝔐.UDefinable (.arithHier Γ s) fun X v ↦ ∀ x ≤ f v, P' X x v :=
   (ball (hf.add .one) hP).of_iff fun _ _ ↦ by
     simp only [FFL.FirstOrder.Arithmetic.le_iff_lt_succ]
 
+/-- Uniform `Γ⁰ₛ` definability is closed under `∃x ≤ f`, in models of `PA⁻`. -/
 lemma bexs_le [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hf : TermFn f)
     (hP : 𝔐.UDefinable (.arithHier Γ s) fun X w ↦ P' X (w 0) fun i ↦ w i.succ) :
     𝔐.UDefinable (.arithHier Γ s) fun X v ↦ ∃ x ≤ f v, P' X x v :=
   (bexs (hf.add .one) hP).of_iff fun _ _ ↦ by
     simp only [FFL.FirstOrder.Arithmetic.le_iff_lt_succ]
 
+/-- For `s > 0`, uniform `Σ⁰ₛ` definability is closed under unbounded existential quantification. -/
 lemma exs (hs : 0 < s) (hP : 𝔐.UDefinable (𝚺⁰ s) fun X w ↦ P' X (w 0) fun i ↦ w i.succ) :
     𝔐.UDefinable (𝚺⁰ s) fun X v ↦ ∃ x, P' X x v := by
   obtain ⟨s, rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
@@ -494,6 +539,7 @@ lemma exs (hs : 0 < s) (hP : 𝔐.UDefinable (𝚺⁰ s) fun X w ↦ P' X (w 0) 
   rw [← hP]
   simp
 
+/-- For `s > 0`, uniform `Π⁰ₛ` definability is closed under unbounded universal quantification. -/
 lemma all (hs : 0 < s) (hP : 𝔐.UDefinable (𝚷⁰ s) fun X w ↦ P' X (w 0) fun i ↦ w i.succ) :
     𝔐.UDefinable (𝚷⁰ s) fun X v ↦ ∀ x, P' X x v := by
   obtain ⟨s, rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
@@ -504,6 +550,7 @@ lemma all (hs : 0 < s) (hP : 𝔐.UDefinable (𝚷⁰ s) fun X w ↦ P' X (w 0) 
   rw [← hP]
   simp
 
+/-- Uniform arithmetical definability is closed under existential number quantification. -/
 lemma arith_exs (hP : 𝔐.UDefinable .arith fun X w ↦ P' X (w 0) fun i ↦ w i.succ) :
     𝔐.UDefinable .arith fun X v ↦ ∃ x, P' X x v := by
   obtain ⟨φ, hφ, hP⟩ := hP
@@ -513,6 +560,7 @@ lemma arith_exs (hP : 𝔐.UDefinable .arith fun X w ↦ P' X (w 0) fun i ↦ w 
   rw [← hP]
   simp
 
+/-- Uniform arithmetical definability is closed under universal number quantification. -/
 lemma arith_all (hP : 𝔐.UDefinable .arith fun X w ↦ P' X (w 0) fun i ↦ w i.succ) :
     𝔐.UDefinable .arith fun X v ↦ ∀ x, P' X x v := by
   obtain ⟨φ, hφ, hP⟩ := hP

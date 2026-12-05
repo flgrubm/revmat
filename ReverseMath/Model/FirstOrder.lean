@@ -9,8 +9,7 @@ public import Foundation.FirstOrder.Arithmetic.HFS
 # The first-order part
 
 Foundation's first-order arithmetic embeds into `L₂` (`FirstOrder.Semiformula.toSecondOrder`).
-This file shows that the embedding preserves truth and the arithmetical hierarchy, and
-draws two consequences:
+The embedding preserves truth and the arithmetical hierarchy. Two consequences:
 
 * `Model.Definable.of_firstOrder`: a predicate that Foundation shows definable in the
   first-order part (for instance with its `definability` tactic, for all the functions of its

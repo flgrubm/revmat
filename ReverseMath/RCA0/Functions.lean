@@ -8,8 +8,8 @@ public import ReverseMath.RCA0.Basic
 # Functions in models of `RCA₀`
 
 In `L₂` a function `f : ℕ → ℕ` is a set of pairs: one pair `⟪n, m⟫` for each `n` (Simpson,
-§II.3). Here a function of a model is a Lean function `f : 𝔐.N → 𝔐.N` whose graph is a set of
-the model, `f ∈ 𝔐.funs`; it can then be applied, composed and rewritten with as in Lean, and
+§II.3). In this library a function of a model is a Lean function `f : 𝔐.N → 𝔐.N` whose graph is
+a set of the model, `f ∈ 𝔐.funs`; it can be applied, composed and rewritten with as in Lean, and
 `rm_definability` treats `f x` as a definable function. Every set-coded function in Simpson's
 sense is `graph f` for exactly one such `f`.
 

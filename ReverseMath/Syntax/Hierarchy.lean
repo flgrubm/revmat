@@ -20,10 +20,11 @@ Foundation's `FFL.SecondOrder.Semiformula ℒₒᵣ`:
 ## Conventions
 
 The arithmetical hierarchy follows Foundation's `FirstOrder.Bounding.Hierarchy` (and
-[HP98]): bounded quantifiers may occur anywhere, so, for example, `∀ x < t, ∃ y, φ` with `φ`
-bounded is `Σ⁰₁`. Simpson's strict classes (a block of unbounded quantifiers in front of a
-bounded matrix) are a subclass. Unlike Simpson, quantifier blocks of the same kind are allowed
-(`∃ x ∃ y φ` is `Σ⁰₁`). The arithmetical formulas (`IsArith`) are the same in both conventions.
+Hájek–Pudlák, *Metamathematics of First-Order Arithmetic*): bounded quantifiers may occur
+anywhere, so, for example, `∀ x < t, ∃ y, φ` with `φ` bounded is `Σ⁰₁`. Simpson's strict classes
+(a block of unbounded quantifiers in front of a bounded matrix) are a subclass. Unlike Simpson,
+quantifier blocks of the same kind are allowed (`∃ x ∃ y φ` is `Σ⁰₁`). The arithmetical formulas
+(`IsArith`) are the same in both conventions.
 
 At level `1` the difference is harmless. In a model of `RCA₀`, every predicate defined by a
 generalized `Σ⁰₁` formula with parameters is defined by a strict one (`RCA₀.sigma01_normalForm`),
@@ -58,54 +59,77 @@ abbrev ltFormula {n : ℕ} (t u : Semiterm ℒₒᵣ ξ n) : SecondOrder.Semifor
 `∀¹[#0 < t] φ` or `∃¹[#0 < t] φ`, with `t` not mentioning the bound variable. Free and bound
 set variables may occur in atomic formulas. -/
 inductive IsBounded : {n : ℕ} → SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n → Prop
+  /-- `⊤` is bounded. -/
   | verum {n : ℕ} : IsBounded (⊤ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n)
+  /-- `⊥` is bounded. -/
   | falsum {n : ℕ} : IsBounded (⊥ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n)
+  /-- An atomic formula is bounded. -/
   | rel {n k : ℕ} (R : (ℒₒᵣ).Rel k) (v : Fin k → Semiterm ℒₒᵣ ξ n) :
     IsBounded (SecondOrder.Semiformula.rel (Ξ := Ξ) (N := N) R v)
+  /-- A negated atomic formula is bounded. -/
   | nrel {n k : ℕ} (R : (ℒₒᵣ).Rel k) (v : Fin k → Semiterm ℒₒᵣ ξ n) :
     IsBounded (SecondOrder.Semiformula.nrel (Ξ := Ξ) (N := N) R v)
+  /-- Membership `t ∈ X` in a bound set variable is bounded. -/
   | bvar {n : ℕ} (X : Fin N) (t : Semiterm ℒₒᵣ ξ n) :
     IsBounded (SecondOrder.Semiformula.bvar (Ξ := Ξ) X t)
+  /-- Non-membership `t ∉ X` in a bound set variable is bounded. -/
   | nbvar {n : ℕ} (X : Fin N) (t : Semiterm ℒₒᵣ ξ n) :
     IsBounded (SecondOrder.Semiformula.nbvar (Ξ := Ξ) X t)
+  /-- Membership `t ∈ X` in a free set variable is bounded. -/
   | fvar {n : ℕ} (X : Ξ) (t : Semiterm ℒₒᵣ ξ n) :
     IsBounded (SecondOrder.Semiformula.fvar (N := N) X t)
+  /-- Non-membership `t ∉ X` in a free set variable is bounded. -/
   | nfvar {n : ℕ} (X : Ξ) (t : Semiterm ℒₒᵣ ξ n) :
     IsBounded (SecondOrder.Semiformula.nfvar (N := N) X t)
+  /-- Bounded formulas are closed under conjunction. -/
   | and {n : ℕ} {φ ψ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} :
     IsBounded φ → IsBounded ψ → IsBounded (φ ⋏ ψ)
+  /-- Bounded formulas are closed under disjunction. -/
   | or {n : ℕ} {φ ψ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} :
     IsBounded φ → IsBounded ψ → IsBounded (φ ⋎ ψ)
+  /-- Bounded formulas are closed under `∀ x < t`, for a term `t` not mentioning `x`. -/
   | ball {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)} {t : Semiterm ℒₒᵣ ξ (n + 1)} :
     t.Positive → IsBounded φ → IsBounded (∀¹[ltFormula #0 t] φ)
+  /-- Bounded formulas are closed under `∃ x < t`, for a term `t` not mentioning `x`. -/
   | bexs {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)} {t : Semiterm ℒₒᵣ ξ (n + 1)} :
     t.Positive → IsBounded φ → IsBounded (∃¹[ltFormula #0 t] φ)
 
 /-- The arithmetical hierarchy: `IsArithHier 𝚺 s φ` says `φ` is `Σ⁰ₛ`, `IsArithHier 𝚷 s φ` that
 it is `Π⁰ₛ`. Bounded quantifiers may be inserted anywhere (see the module docstring). -/
 inductive IsArithHier : Polarity → ℕ → {n : ℕ} → SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n → Prop
+  /-- Every bounded formula is `Σ⁰ₛ` and `Π⁰ₛ`, for every `s`. -/
   | bounded (Γ : Polarity) (s : ℕ) {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} :
     IsBounded φ → IsArithHier Γ s φ
+  /-- `Γ⁰ₛ` formulas are closed under conjunction. -/
   | and {Γ : Polarity} {s n : ℕ} {φ ψ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} :
     IsArithHier Γ s φ → IsArithHier Γ s ψ → IsArithHier Γ s (φ ⋏ ψ)
+  /-- `Γ⁰ₛ` formulas are closed under disjunction. -/
   | or {Γ : Polarity} {s n : ℕ} {φ ψ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} :
     IsArithHier Γ s φ → IsArithHier Γ s ψ → IsArithHier Γ s (φ ⋎ ψ)
+  /-- `Γ⁰ₛ` formulas are closed under `∀ x < t`, for a term `t` not mentioning `x`. -/
   | ball {Γ : Polarity} {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)}
     {t : Semiterm ℒₒᵣ ξ (n + 1)} :
     t.Positive → IsArithHier Γ s φ → IsArithHier Γ s (∀¹[ltFormula #0 t] φ)
+  /-- `Γ⁰ₛ` formulas are closed under `∃ x < t`, for a term `t` not mentioning `x`. -/
   | bexs {Γ : Polarity} {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)}
     {t : Semiterm ℒₒᵣ ξ (n + 1)} :
     t.Positive → IsArithHier Γ s φ → IsArithHier Γ s (∃¹[ltFormula #0 t] φ)
+  /-- `Σ⁰ₛ₊₁` formulas are closed under `∃`. -/
   | exs {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)} :
     IsArithHier 𝚺 (s + 1) φ → IsArithHier 𝚺 (s + 1) (∃¹ φ)
+  /-- `Π⁰ₛ₊₁` formulas are closed under `∀`. -/
   | all {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)} :
     IsArithHier 𝚷 (s + 1) φ → IsArithHier 𝚷 (s + 1) (∀¹ φ)
+  /-- `∃` in front of a `Π⁰ₛ` formula is `Σ⁰ₛ₊₁`. -/
   | sigma {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)} :
     IsArithHier 𝚷 s φ → IsArithHier 𝚺 (s + 1) (∃¹ φ)
+  /-- `∀` in front of a `Σ⁰ₛ` formula is `Π⁰ₛ₊₁`. -/
   | pi {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)} :
     IsArithHier 𝚺 s φ → IsArithHier 𝚷 (s + 1) (∀¹ φ)
+  /-- `∀` in front of a `Π⁰ₛ₊₁` formula is `Σ⁰ₛ₊₂` (a dummy block of `∃` is added). -/
   | dummy_sigma {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)} :
     IsArithHier 𝚷 (s + 1) φ → IsArithHier 𝚺 (s + 1 + 1) (∀¹ φ)
+  /-- `∃` in front of a `Σ⁰ₛ₊₁` formula is `Π⁰ₛ₊₂` (a dummy block of `∀` is added). -/
   | dummy_pi {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)} :
     IsArithHier 𝚺 (s + 1) φ → IsArithHier 𝚷 (s + 1 + 1) (∃¹ φ)
 
@@ -116,16 +140,22 @@ abbrev IsArith {n : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n) : Pr
 /-- The analytical hierarchy: `IsAnalHier 𝚺 s φ` says `φ` is `Σ¹ₛ`, i.e. a block of set
 quantifiers, `s` alternations starting with `∃²`, in front of an arithmetical matrix. -/
 inductive IsAnalHier : Polarity → ℕ → {N n : ℕ} → SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n → Prop
+  /-- Every arithmetical formula is `Σ¹ₛ` and `Π¹ₛ`, for every `s`. -/
   | arith (Γ : Polarity) (s : ℕ) {N n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} :
     IsArith φ → IsAnalHier Γ s φ
+  /-- `Σ¹ₛ₊₁` formulas are closed under the set quantifier `∃²`. -/
   | exs {s N n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ (N + 1) n} :
     IsAnalHier 𝚺 (s + 1) φ → IsAnalHier 𝚺 (s + 1) (∃² φ)
+  /-- `Π¹ₛ₊₁` formulas are closed under the set quantifier `∀²`. -/
   | all {s N n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ (N + 1) n} :
     IsAnalHier 𝚷 (s + 1) φ → IsAnalHier 𝚷 (s + 1) (∀² φ)
+  /-- `∃²` in front of a `Π¹ₛ` formula is `Σ¹ₛ₊₁`. -/
   | sigma {s N n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ (N + 1) n} :
     IsAnalHier 𝚷 s φ → IsAnalHier 𝚺 (s + 1) (∃² φ)
+  /-- `∀²` in front of a `Σ¹ₛ` formula is `Π¹ₛ₊₁`. -/
   | pi {s N n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ (N + 1) n} :
     IsAnalHier 𝚺 s φ → IsAnalHier 𝚷 (s + 1) (∀² φ)
+  /-- A `Γ¹ₛ` formula is `Γ'¹ₛ₊₁`, for either polarity `Γ'`. -/
   | lift (Γ Γ' : Polarity) {s N n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} :
     IsAnalHier Γ s φ → IsAnalHier Γ' (s + 1) φ
 
@@ -245,6 +275,7 @@ private lemma succ_aux {Γ : Polarity} {s : ℕ} :
 /-- The hierarchy is cumulative. -/
 lemma succ (h : IsArithHier Γ s φ) : IsArithHier Γ' (s + 1) φ := succ_aux h _
 
+/-- The hierarchy is cumulative: a formula at level `s` is at every level `s' > s`. -/
 lemma mono {s' : ℕ} (h : IsArithHier Γ s φ) (hs : s < s') : IsArithHier Γ' s' φ := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hs
   clear hs

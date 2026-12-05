@@ -76,10 +76,14 @@ def IsHierarchy (Θ : Set 𝔐.N → 𝔐.N → Prop) (X Y : Set 𝔐.N) : Prop 
 def IsHierarchyBelow (Θ : Set 𝔐.N → 𝔐.N → Prop) (X : Set 𝔐.N) (j : 𝔐.N) (Y : Set 𝔐.N) : Prop :=
   ∀ i n, ⟪i, n⟫ ∈ Y ↔ OrdLT X i j ∧ Θ (colsBelow X Y i) n
 
+/-- Membership in the column: `n ∈ Yⱼ` iff `⟪j, n⟫ ∈ Y`. -/
 @[simp] lemma mem_column : n ∈ column Y j ↔ ⟪j, n⟫ ∈ Y := Iff.rfl
 
+/-- Membership in the part below `j`: `p ∈ Yʲ` iff the first coordinate of `p` is `<_X j` and `p ∈
+Y`. -/
 lemma mem_colsBelow : p ∈ colsBelow X Y j ↔ OrdLT X (π₁ p) j ∧ p ∈ Y := Iff.rfl
 
+/-- A pair `⟪i, n⟫` lies in `Yʲ` iff `i <_X j` and `⟪i, n⟫ ∈ Y`. -/
 @[simp] lemma pair_mem_colsBelow : ⟪i, n⟫ ∈ colsBelow X Y j ↔ OrdLT X i j ∧ ⟪i, n⟫ ∈ Y := by
   simp [mem_colsBelow]
 
@@ -156,6 +160,7 @@ def ATR : Prop :=
 
 /-- `𝔐` is a model of `ATR₀`: `ACA₀` and arithmetical transfinite recursion. -/
 class ATR₀ (𝔐 : Model.{u}) : Prop extends ACA₀ 𝔐 where
+  /-- The scheme of arithmetical transfinite recursion holds in `𝔐`. -/
   atr : ATR 𝔐
 
 /-- A model of `ACA₀` is a model of `ATR₀` iff arithmetical transfinite recursion holds in it. -/

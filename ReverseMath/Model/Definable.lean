@@ -307,23 +307,27 @@ namespace Definable
 variable {c : FormulaClass} {Γ Γ' : Polarity} {s s' k : ℕ} {P Q : (Fin k → 𝔐.N) → Prop}
   {P' : 𝔐.N → (Fin k → 𝔐.N) → Prop} {f g : (Fin k → 𝔐.N) → 𝔐.N}
 
+/-- Definability depends only on the extension of the predicate. -/
 lemma of_iff (h : 𝔐.Definable c P) (e : ∀ v, P v ↔ Q v) : 𝔐.Definable c Q := by
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, hφ, fun v ↦ (e v).symm.trans (hP v)⟩
 
 /-! ### Inclusions between classes -/
 
+/-- A `Γ⁰ₛ` definable predicate is `Γ'⁰ₛ₊₁` definable, for either polarity `Γ'`. -/
 lemma arithHier_succ (h : 𝔐.Definable (.arithHier Γ s) P) :
     𝔐.Definable (.arithHier Γ' (s + 1)) P := by
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, IsArithHier.succ hφ, hP⟩
 
-/-- `arithHier_succ` in the form `rm_definability` uses (literals do not match `s + 1`). -/
+/-- `arithHier_succ` with the level `s` and the hypothesis at `s - 1`, the form `rm_definability`
+uses (numeric literals do not match `s + 1`). -/
 lemma arithHier_of_pred (hs : 0 < s) (h : 𝔐.Definable (.arithHier Γ (s - 1)) P) :
     𝔐.Definable (.arithHier Γ' s) P := by
   obtain ⟨s, rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
   exact arithHier_succ (by simpa using h)
 
+/-- Definability in `Γ⁰ₛ` implies definability in `Γ⁰ₛ'` for `s ≤ s'`. -/
 lemma arithHier_mono (h : 𝔐.Definable (.arithHier Γ s) P) (hs : s ≤ s') :
     𝔐.Definable (.arithHier Γ s') P := by
   rcases hs.lt_or_eq with hs | rfl
@@ -337,23 +341,28 @@ lemma arithHier_zero (h : 𝔐.Definable (.arithHier Γ 0) P) :
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, .bounded Γ' s (isBounded_of_isArithHier_zero hφ), hP⟩
 
+/-- Every `Σ⁰ₛ` or `Π⁰ₛ` definable predicate is arithmetically definable. -/
 lemma arith_of_arithHier (h : 𝔐.Definable (.arithHier Γ s) P) : 𝔐.Definable .arith P := by
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, IsArithHier.isArith hφ, hP⟩
 
+/-- Every arithmetically definable predicate is `Σ¹ₛ` and `Π¹ₛ` definable. -/
 lemma analHier_of_arith (h : 𝔐.Definable .arith P) : 𝔐.Definable (.analHier Γ s) P := by
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, .arith Γ s hφ, hP⟩
 
+/-- Every definable predicate is definable in the class of all formulas. -/
 lemma all_of (h : 𝔐.Definable c P) : 𝔐.Definable .all P := by
   obtain ⟨φ, -, hP⟩ := h
   exact ⟨φ, trivial, hP⟩
 
 /-! ### Atomic formulas (in every class) -/
 
+/-- The constant predicate `True` is definable in every class. -/
 lemma const_true : 𝔐.Definable c fun _ : Fin k → 𝔐.N ↦ True := by
   exact ⟨⊤, FormulaClass.mem_of_isBounded .verum, fun v ↦ by simp⟩
 
+/-- The constant predicate `False` is definable in every class. -/
 lemma const_false : 𝔐.Definable c fun _ : Fin k → 𝔐.N ↦ False := by
   exact ⟨⊥, FormulaClass.mem_of_isBounded .falsum, fun v ↦ by simp⟩
 
@@ -363,24 +372,28 @@ lemma const (p : Prop) : 𝔐.Definable c fun _ : Fin k → 𝔐.N ↦ p := by
   · exact const_true.of_iff fun _ ↦ (iff_true_intro hp).symm
   · exact const_false.of_iff fun _ ↦ (iff_false_intro hp).symm
 
+/-- Equality of term functions is definable in every class. -/
 lemma eq (hf : TermFn f) (hg : TermFn g) : 𝔐.Definable c fun v ↦ f v = g v := by
   obtain ⟨t, ht⟩ := hf
   obtain ⟨u, hu⟩ := hg
   exact ⟨.rel Language.ORing.Rel.eq ![t, u], FormulaClass.mem_of_isBounded (.rel _ _),
     fun v ↦ by simp only [realize_eq, ht, hu]⟩
 
+/-- Inequality of term functions is definable in every class. -/
 lemma ne (hf : TermFn f) (hg : TermFn g) : 𝔐.Definable c fun v ↦ f v ≠ g v := by
   obtain ⟨t, ht⟩ := hf
   obtain ⟨u, hu⟩ := hg
   exact ⟨∼(.rel Language.ORing.Rel.eq ![t, u]), FormulaClass.mem_of_isBounded (.nrel _ _),
     fun v ↦ by simp only [realize_neg, realize_eq, ht, hu, ne_eq]⟩
 
+/-- `<` between term functions is definable in every class. -/
 lemma lt (hf : TermFn f) (hg : TermFn g) : 𝔐.Definable c fun v ↦ f v < g v := by
   obtain ⟨t, ht⟩ := hf
   obtain ⟨u, hu⟩ := hg
   exact ⟨ltFormula t u, FormulaClass.mem_of_isBounded (.rel _ _),
     fun v ↦ by simp only [realize_lt, ht, hu]⟩
 
+/-- `¬ f < g` for term functions is definable in every class. -/
 lemma not_lt (hf : TermFn f) (hg : TermFn g) : 𝔐.Definable c fun v ↦ ¬f v < g v := by
   obtain ⟨t, ht⟩ := hf
   obtain ⟨u, hu⟩ := hg
@@ -392,12 +405,14 @@ lemma le [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hf : TermFn f) (hg : TermFn g)
     𝔐.Definable c fun v ↦ f v ≤ g v := by
   exact (lt hf (hg.add .one)).of_iff fun v ↦ FFL.FirstOrder.Arithmetic.le_iff_lt_succ.symm
 
+/-- Membership of a term function in a set of the model is definable in every class. -/
 lemma mem {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hf : TermFn f) :
     𝔐.Definable c fun v ↦ f v ∈ X := by
   obtain ⟨t, ht⟩ := hf
   exact ⟨.fvar ⟨X, hX⟩ t, FormulaClass.mem_of_isBounded (.fvar _ _),
     fun v ↦ by simp only [realize_mem, ht]⟩
 
+/-- Non-membership of a term function in a set of the model is definable in every class. -/
 lemma not_mem {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hf : TermFn f) :
     𝔐.Definable c fun v ↦ f v ∉ X := by
   obtain ⟨t, ht⟩ := hf
@@ -406,60 +421,69 @@ lemma not_mem {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hf : TermFn f) :
 
 /-! ### Connectives -/
 
+/-- `Σ⁰ₛ` (resp. `Π⁰ₛ`) definability is closed under conjunction. -/
 lemma and (hP : 𝔐.Definable (.arithHier Γ s) P) (hQ : 𝔐.Definable (.arithHier Γ s) Q) :
     𝔐.Definable (.arithHier Γ s) fun v ↦ P v ∧ Q v := by
   obtain ⟨φ, hφ, hP⟩ := hP
   obtain ⟨ψ, hψ, hQ⟩ := hQ
   exact ⟨φ ⋏ ψ, IsArithHier.and hφ hψ, fun v ↦ by simp only [realize_and, hP, hQ]⟩
 
+/-- `Σ⁰ₛ` (resp. `Π⁰ₛ`) definability is closed under disjunction. -/
 lemma or (hP : 𝔐.Definable (.arithHier Γ s) P) (hQ : 𝔐.Definable (.arithHier Γ s) Q) :
     𝔐.Definable (.arithHier Γ s) fun v ↦ P v ∨ Q v := by
   obtain ⟨φ, hφ, hP⟩ := hP
   obtain ⟨ψ, hψ, hQ⟩ := hQ
   exact ⟨φ ⋎ ψ, IsArithHier.or hφ hψ, fun v ↦ by simp only [realize_or, hP, hQ]⟩
 
+/-- Negation turns `Γ⁰ₛ` definability into `Γ.alt⁰ₛ` definability (`Γ.alt` is the dual
+polarity). -/
 lemma not (hP : 𝔐.Definable (.arithHier Γ s) P) :
     𝔐.Definable (.arithHier Γ.alt s) fun v ↦ ¬P v := by
   obtain ⟨φ, hφ, hP⟩ := hP
   exact ⟨∼φ, IsArithHier.neg hφ, fun v ↦ by simp only [realize_neg, hP]⟩
 
+/-- The negation of a `Π⁰ₛ` definable predicate is `Σ⁰ₛ` definable. -/
 lemma not_sigma (hP : 𝔐.Definable (𝚷⁰ s) P) : 𝔐.Definable (𝚺⁰ s) fun v ↦ ¬P v := by
   exact not hP
 
+/-- The negation of a `Σ⁰ₛ` definable predicate is `Π⁰ₛ` definable. -/
 lemma not_pi (hP : 𝔐.Definable (𝚺⁰ s) P) : 𝔐.Definable (𝚷⁰ s) fun v ↦ ¬P v := by
   exact not hP
 
+/-- `Γ⁰ₛ` definability is closed under implication whose hypothesis is `Γ.alt⁰ₛ` definable. -/
 lemma imp (hP : 𝔐.Definable (.arithHier Γ.alt s) P) (hQ : 𝔐.Definable (.arithHier Γ s) Q) :
     𝔐.Definable (.arithHier Γ s) fun v ↦ P v → Q v := by
   have hP' := not hP
   rw [Polarity.alt_alt] at hP'
   exact (or hP' hQ).of_iff fun v ↦ imp_iff_not_or.symm
 
+/-- If `P` is `Π⁰ₛ` and `Q` is `Σ⁰ₛ` definable, then `P → Q` is `Σ⁰ₛ` definable. -/
 lemma imp_sigma (hP : 𝔐.Definable (𝚷⁰ s) P) (hQ : 𝔐.Definable (𝚺⁰ s) Q) :
     𝔐.Definable (𝚺⁰ s) fun v ↦ P v → Q v := by
   exact imp (Γ := 𝚺) hP hQ
 
+/-- If `P` is `Σ⁰ₛ` and `Q` is `Π⁰ₛ` definable, then `P → Q` is `Π⁰ₛ` definable. -/
 lemma imp_pi (hP : 𝔐.Definable (𝚺⁰ s) P) (hQ : 𝔐.Definable (𝚷⁰ s) Q) :
     𝔐.Definable (𝚷⁰ s) fun v ↦ P v → Q v := by
   exact imp (Γ := 𝚷) hP hQ
 
-/-- `not` for a polarity given as `Γ` rather than as an alternative. -/
+/-- Negation, with the polarity of the hypothesis written `Γ.alt` and that of the result `Γ`. -/
 lemma not_of_alt (hP : 𝔐.Definable (.arithHier Γ.alt s) P) :
     𝔐.Definable (.arithHier Γ s) fun v ↦ ¬P v := by
   simpa only [Polarity.alt_alt] using not hP
 
-/-- `imp` for a polarity given as an alternative `Γ.alt`. -/
+/-- An implication from a `Γ⁰ₛ` to a `Γ.alt⁰ₛ` definable predicate is `Γ.alt⁰ₛ` definable. -/
 lemma imp_alt (hP : 𝔐.Definable (.arithHier Γ s) P) (hQ : 𝔐.Definable (.arithHier Γ.alt s) Q) :
     𝔐.Definable (.arithHier Γ.alt s) fun v ↦ P v → Q v := by
   exact imp (by rwa [Polarity.alt_alt]) hQ
 
-/-- `↔` of two formulas that are in both `Σ⁰ₛ` and `Π⁰ₛ`. -/
+/-- `↔` of two predicates that are both `Σ⁰ₛ` and `Π⁰ₛ` definable is `Γ⁰ₛ` definable. -/
 lemma iff (hP : 𝔐.Definable (.arithHier Γ s) P) (hP' : 𝔐.Definable (.arithHier Γ.alt s) P)
     (hQ : 𝔐.Definable (.arithHier Γ s) Q) (hQ' : 𝔐.Definable (.arithHier Γ.alt s) Q) :
     𝔐.Definable (.arithHier Γ s) fun v ↦ P v ↔ Q v := by
   exact (or (and hP hQ) (and (not_of_alt hP') (not_of_alt hQ'))).of_iff fun v ↦ by tauto
 
-/-- Bounded formulas are closed under `↔`. -/
+/-- `Σ⁰₀` (bounded) definability is closed under `↔`. -/
 lemma iff_zero (hP : 𝔐.Definable (.arithHier Γ 0) P) (hQ : 𝔐.Definable (.arithHier Γ 0) Q) :
     𝔐.Definable (.arithHier Γ' 0) fun v ↦ P v ↔ Q v := by
   obtain ⟨φ, hφ, hP⟩ := hP
@@ -471,6 +495,7 @@ lemma iff_zero (hP : 𝔐.Definable (.arithHier Γ 0) P) (hQ : 𝔐.Definable (.
   simp only [realize_or, realize_and, realize_neg, hP, hQ]
   tauto
 
+/-- Arithmetical definability is closed under conjunction. -/
 lemma arith_and (hP : 𝔐.Definable .arith P) (hQ : 𝔐.Definable .arith Q) :
     𝔐.Definable .arith fun v ↦ P v ∧ Q v := by
   obtain ⟨φ, hφ, hP⟩ := hP
@@ -478,6 +503,7 @@ lemma arith_and (hP : 𝔐.Definable .arith P) (hQ : 𝔐.Definable .arith Q) :
   exact ⟨φ ⋏ ψ, SecondOrder.Semiformula.IsSecondOrderQuantifierFree.and _ _ hφ hψ,
     fun v ↦ by simp only [realize_and, hP, hQ]⟩
 
+/-- Arithmetical definability is closed under disjunction. -/
 lemma arith_or (hP : 𝔐.Definable .arith P) (hQ : 𝔐.Definable .arith Q) :
     𝔐.Definable .arith fun v ↦ P v ∨ Q v := by
   obtain ⟨φ, hφ, hP⟩ := hP
@@ -485,14 +511,17 @@ lemma arith_or (hP : 𝔐.Definable .arith P) (hQ : 𝔐.Definable .arith Q) :
   exact ⟨φ ⋎ ψ, SecondOrder.Semiformula.IsSecondOrderQuantifierFree.or _ _ hφ hψ,
     fun v ↦ by simp only [realize_or, hP, hQ]⟩
 
+/-- Arithmetical definability is closed under negation. -/
 lemma arith_not (hP : 𝔐.Definable .arith P) : 𝔐.Definable .arith fun v ↦ ¬P v := by
   obtain ⟨φ, hφ, hP⟩ := hP
   exact ⟨∼φ, hφ.neg, fun v ↦ by simp only [realize_neg, hP]⟩
 
+/-- Arithmetical definability is closed under implication. -/
 lemma arith_imp (hP : 𝔐.Definable .arith P) (hQ : 𝔐.Definable .arith Q) :
     𝔐.Definable .arith fun v ↦ P v → Q v := by
   exact (arith_or (arith_not hP) hQ).of_iff fun v ↦ imp_iff_not_or.symm
 
+/-- Arithmetical definability is closed under `↔`. -/
 lemma arith_iff (hP : 𝔐.Definable .arith P) (hQ : 𝔐.Definable .arith Q) :
     𝔐.Definable .arith fun v ↦ P v ↔ Q v := by
   exact (arith_or (arith_and hP hQ) (arith_and (arith_not hP) (arith_not hQ))).of_iff
@@ -500,6 +529,7 @@ lemma arith_iff (hP : 𝔐.Definable .arith P) (hQ : 𝔐.Definable .arith Q) :
 
 /-! ### Number quantifiers -/
 
+/-- `Γ⁰ₛ` definability is closed under bounded universal quantification `∀x < f`. -/
 lemma ball (hf : TermFn f)
     (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable (.arithHier Γ s) fun v ↦ ∀ x < f v, P' x v := by
@@ -511,6 +541,7 @@ lemma ball (hf : TermFn f)
   rw [← hft x v, ← hP]
   simp
 
+/-- `Γ⁰ₛ` definability is closed under bounded existential quantification `∃x < f`. -/
 lemma bexs (hf : TermFn f)
     (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable (.arithHier Γ s) fun v ↦ ∃ x < f v, P' x v := by
@@ -522,18 +553,21 @@ lemma bexs (hf : TermFn f)
   rw [← hft x v, ← hP]
   simp
 
+/-- `Γ⁰ₛ` definability is closed under `∀x ≤ f`, in models of `PA⁻`. -/
 lemma ball_le [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hf : TermFn f)
     (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable (.arithHier Γ s) fun v ↦ ∀ x ≤ f v, P' x v := by
   exact (ball (hf.add .one) hP).of_iff fun v ↦ by
     simp only [FFL.FirstOrder.Arithmetic.le_iff_lt_succ]
 
+/-- `Γ⁰ₛ` definability is closed under `∃x ≤ f`, in models of `PA⁻`. -/
 lemma bexs_le [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hf : TermFn f)
     (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable (.arithHier Γ s) fun v ↦ ∃ x ≤ f v, P' x v := by
   exact (bexs (hf.add .one) hP).of_iff fun v ↦ by
     simp only [FFL.FirstOrder.Arithmetic.le_iff_lt_succ]
 
+/-- For `s > 0`, `Σ⁰ₛ` definability is closed under unbounded existential quantification. -/
 lemma exs (hs : 0 < s) (hP : 𝔐.Definable (𝚺⁰ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable (𝚺⁰ s) fun v ↦ ∃ x, P' x v := by
   obtain ⟨s, rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
@@ -544,6 +578,7 @@ lemma exs (hs : 0 < s) (hP : 𝔐.Definable (𝚺⁰ s) fun w ↦ P' (w 0) fun i
   rw [← hP]
   simp
 
+/-- For `s > 0`, `Π⁰ₛ` definability is closed under unbounded universal quantification. -/
 lemma all (hs : 0 < s) (hP : 𝔐.Definable (𝚷⁰ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable (𝚷⁰ s) fun v ↦ ∀ x, P' x v := by
   obtain ⟨s, rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
@@ -554,6 +589,8 @@ lemma all (hs : 0 < s) (hP : 𝔐.Definable (𝚷⁰ s) fun w ↦ P' (w 0) fun i
   rw [← hP]
   simp
 
+/-- For `s > 0`, existential quantification of a `Π⁰ₛ₋₁` definable predicate is `Σ⁰ₛ`
+definable. -/
 lemma exs_of_pi (hs : 0 < s)
     (hP : 𝔐.Definable (𝚷⁰ (s - 1)) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable (𝚺⁰ s) fun v ↦ ∃ x, P' x v := by
@@ -566,6 +603,8 @@ lemma exs_of_pi (hs : 0 < s)
   rw [← hP]
   simp
 
+/-- For `s > 0`, universal quantification of a `Σ⁰ₛ₋₁` definable predicate is `Π⁰ₛ`
+definable. -/
 lemma all_of_sigma (hs : 0 < s)
     (hP : 𝔐.Definable (𝚺⁰ (s - 1)) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable (𝚷⁰ s) fun v ↦ ∀ x, P' x v := by
@@ -578,6 +617,7 @@ lemma all_of_sigma (hs : 0 < s)
   rw [← hP]
   simp
 
+/-- Arithmetical definability is closed under existential number quantification. -/
 lemma arith_exs (hP : 𝔐.Definable .arith fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable .arith fun v ↦ ∃ x, P' x v := by
   obtain ⟨φ, hφ, hP⟩ := hP
@@ -587,6 +627,7 @@ lemma arith_exs (hP : 𝔐.Definable .arith fun w ↦ P' (w 0) fun i ↦ w i.suc
   rw [← hP]
   simp
 
+/-- Arithmetical definability is closed under universal number quantification. -/
 lemma arith_all (hP : 𝔐.Definable .arith fun w ↦ P' (w 0) fun i ↦ w i.succ) :
     𝔐.Definable .arith fun v ↦ ∀ x, P' x v := by
   obtain ⟨φ, hφ, hP⟩ := hP

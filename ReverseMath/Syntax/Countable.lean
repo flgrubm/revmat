@@ -77,6 +77,7 @@ private lemma toNat_injective {N n : ℕ} :
       | omega
       | (obtain ⟨-, h⟩ := h; rw [ih h])
 
+/-- Second-order formulas over a countable language with countable variable types are countable. -/
 instance countable {N n : ℕ} : Countable (Semiformula L Ξ ξ N n) :=
   ⟨⟨toNat, toNat_injective⟩⟩
 

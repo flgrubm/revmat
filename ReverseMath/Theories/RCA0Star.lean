@@ -52,9 +52,12 @@ induction. Foundation's `Exponential` is defined over `𝗜𝚺₀`, which this 
 (`RCA₀Star.Base.models_ISigma0`), so the exponentiation axiom of `RCA₀Star` can be stated
 only after it. -/
 class RCA₀Star.Base (𝔐 : Model.{u}) : Prop where
+  /-- The first-order part satisfies the basic axioms `𝗣𝗔⁻`. -/
   basic : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻
+  /-- `Σ⁰₀` (bounded) induction. -/
   sigma00_induction : 𝔐.InductionScheme (𝚺⁰ 0)
 
+/-- The first-order part of a model of `RCA₀Star.Base` satisfies the basic axioms `𝗣𝗔⁻`. -/
 instance (𝔐 : Model.{u}) [RCA₀Star.Base 𝔐] : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := RCA₀Star.Base.basic
 
 /-- The first-order part of a model of `RCA₀Star.Base` satisfies `𝗜𝚺₀`. -/
@@ -78,7 +81,9 @@ instance RCA₀Star.Base.models_ISigma0 (𝔐 : Model.{u}) [RCA₀Star.Base 𝔐
 exponentiation (`Exponential x y` is Foundation's bounded formula for `y = 2ˣ`), and `Δ⁰₁`
 comprehension. -/
 class RCA₀Star (𝔐 : Model.{u}) : Prop extends RCA₀Star.Base 𝔐 where
+  /-- Totality of exponentiation: `∀ x, ∃ y, y = 2ˣ`. -/
   exp_total : ∀ x : 𝔐.N, ∃ y, Exponential x y
+  /-- `Δ⁰₁` comprehension. -/
   delta01_comprehension : 𝔐.DeltaComprehensionScheme 1
 
 /-- `RCA₀` proves totality of exponentiation (Foundation's `Exponential.range_exists` in the
@@ -149,36 +154,44 @@ theorem exists_set {P : 𝔐.N → Prop} (hσ : 𝔐.DefinablePred (𝚺⁰ 1) P
     ∃ X ∈ 𝔐.sets, ∀ x, x ∈ X ↔ P x :=
   ⟨{x | P x}, setOf_mem hσ hπ, fun _ ↦ Iff.rfl⟩
 
+/-- The empty set exists (`Δ⁰₁` comprehension). -/
 lemma empty_mem : (∅ : Set 𝔐.N) ∈ 𝔐.sets := by
   have : (∅ : Set 𝔐.N) = {_x | False} := by ext; simp
   rw [this]; exact setOf_mem
 
+/-- The set of all numbers exists (`Δ⁰₁` comprehension). -/
 lemma univ_mem : (Set.univ : Set 𝔐.N) ∈ 𝔐.sets := by
   have : (Set.univ : Set 𝔐.N) = {_x | True} := by ext; simp
   rw [this]; exact setOf_mem
 
 variable {X Y : Set 𝔐.N}
 
+/-- Sets are closed under complement (`Δ⁰₁` comprehension). -/
 lemma compl_mem (hX : X ∈ 𝔐.sets) : Xᶜ ∈ 𝔐.sets := by
   have : Xᶜ = {x | x ∉ X} := rfl
   rw [this]; exact setOf_mem
 
+/-- Sets are closed under intersection (`Δ⁰₁` comprehension). -/
 lemma inter_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X ∩ Y ∈ 𝔐.sets := by
   have : X ∩ Y = {x | x ∈ X ∧ x ∈ Y} := rfl
   rw [this]; exact setOf_mem
 
+/-- Sets are closed under union (`Δ⁰₁` comprehension). -/
 lemma union_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X ∪ Y ∈ 𝔐.sets := by
   have : X ∪ Y = {x | x ∈ X ∨ x ∈ Y} := rfl
   rw [this]; exact setOf_mem
 
+/-- Sets are closed under difference (`Δ⁰₁` comprehension). -/
 lemma diff_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X \ Y ∈ 𝔐.sets := by
   have : X \ Y = {x | x ∈ X ∧ x ∉ Y} := rfl
   rw [this]; exact setOf_mem
 
+/-- The initial segment `{x | x < a}` is a set (`Δ⁰₁` comprehension). -/
 lemma Iio_mem (a : 𝔐.N) : Set.Iio a ∈ 𝔐.sets := by
   have : Set.Iio a = {x | x < a} := rfl
   rw [this]; exact setOf_mem
 
+/-- The singleton `{a}` is a set (`Δ⁰₁` comprehension). -/
 lemma singleton_mem (a : 𝔐.N) : ({a} : Set 𝔐.N) ∈ 𝔐.sets := by
   have : ({a} : Set 𝔐.N) = {x | x = a} := rfl
   rw [this]; exact setOf_mem

@@ -51,6 +51,8 @@ abbrev ofFirstOrder (M : Type u) [ORingStructure M] : Model.{u} := ⟨M, deltaSe
 
 variable {M : Type u} [ORingStructure M]
 
+/-- A subset of `M` is in `deltaSets M` iff it is `Δ₁`-definable in `M` with parameters
+(Foundation's first-order hierarchy). -/
 lemma mem_deltaSets {X : Set M} :
     X ∈ deltaSets M ↔ Bounding.HierarchySymbol.DefinablePred
       (V := M) (⟨𝚫, 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) (· ∈ X) := Iff.rfl

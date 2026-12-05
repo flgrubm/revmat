@@ -24,7 +24,7 @@ as typeclasses on models:
 `T ⊨ₛ P` (`Entails`) says that the property `P` of models holds in every model of `T`. When `T`
 and `P` are the meanings of an `L₂` theory and an `L₂` sentence or scheme, this is semantic
 consequence in Henkin semantics, which is provability in `T` by the completeness theorem for
-(two-sorted) first-order logic; neither the translation nor completeness is formalized yet.
+(two-sorted) first-order logic; neither the translation nor completeness is formalized.
 Nothing enforces that `P` is of this form: `P` may use notions of the metatheory with no `L₂`
 meaning, such as Lean's `Set.Finite`, which in a nonstandard model differs from Simpson's
 "finite" (bounded). Models are taken in `Type`: by the downward Löwenheim–Skolem theorem,
@@ -69,24 +69,32 @@ end Model
 
 /-- `𝔐` is a model of `RCA₀`: basic axioms, `Σ⁰₁` induction and `Δ⁰₁` comprehension. -/
 class RCA₀ (𝔐 : Model.{u}) : Prop where
+  /-- The first-order part satisfies the basic axioms `𝗣𝗔⁻`. -/
   basic : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻
+  /-- `Σ⁰₁` induction. -/
   sigma01_induction : 𝔐.InductionScheme (𝚺⁰ 1)
+  /-- `Δ⁰₁` comprehension. -/
   delta01_comprehension : 𝔐.DeltaComprehensionScheme 1
 
 /-- `𝔐` is a model of `ACA₀`: `RCA₀` and arithmetical comprehension. -/
 class ACA₀ (𝔐 : Model.{u}) : Prop extends RCA₀ 𝔐 where
+  /-- Comprehension for arithmetical formulas. -/
   arith_comprehension : 𝔐.ComprehensionScheme .arith
 
 /-- `𝔐` is a model of `Π¹₁-CA₀`: `ACA₀` and `Π¹₁` comprehension. -/
 class Pi11CA₀ (𝔐 : Model.{u}) : Prop extends ACA₀ 𝔐 where
+  /-- Comprehension for `Π¹₁` formulas. -/
   pi11_comprehension : 𝔐.ComprehensionScheme (𝚷¹ 1)
 
 /-- `𝔐` is a model of `Z₂`: comprehension for all formulas. -/
 class Z₂ (𝔐 : Model.{u}) : Prop extends ACA₀ 𝔐 where
+  /-- Comprehension for all formulas of `L₂`. -/
   full_comprehension : 𝔐.ComprehensionScheme .all
 
+/-- The first-order part of a model of `RCA₀` satisfies the basic axioms `𝗣𝗔⁻`. -/
 instance (𝔐 : Model.{u}) [RCA₀ 𝔐] : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := RCA₀.basic
 
+/-- `Z₂` implies `Π¹₁-CA₀`: `Π¹₁` formulas are among all formulas. -/
 instance (𝔐 : Model.{u}) [Z₂ 𝔐] : Pi11CA₀ 𝔐 where
   pi11_comprehension P hP := Z₂.full_comprehension P (Model.Definable.all_of hP)
 
@@ -98,6 +106,7 @@ def ACA (𝔐 : Model.{u}) : Prop := 𝔐.ComprehensionScheme .arith
 /-- `Σ⁰₁` comprehension. -/
 def Sigma01CA (𝔐 : Model.{u}) : Prop := 𝔐.ComprehensionScheme (𝚺⁰ 1)
 
+/-- `ACA₀` is `RCA₀` plus the arithmetical comprehension principle `ACA`. -/
 lemma aca₀_iff (𝔐 : Model.{u}) : ACA₀ 𝔐 ↔ RCA₀ 𝔐 ∧ ACA 𝔐 :=
   ⟨fun h ↦ ⟨h.toRCA₀, h.arith_comprehension⟩, fun ⟨h₁, h₂⟩ ↦ { h₁ with arith_comprehension := h₂ }⟩
 
@@ -106,6 +115,7 @@ def Entails (T P : Model.{0} → Prop) : Prop := ∀ 𝔐, T 𝔐 → P 𝔐
 
 @[inherit_doc] infix:40 " ⊨ₛ " => Entails
 
+/-- If `T` proves `P` and `P` implies `Q` in every model of `T`, then `T` proves `Q`. -/
 lemma Entails.trans {T P Q : Model.{0} → Prop} (h₁ : T ⊨ₛ P) (h₂ : ∀ 𝔐, T 𝔐 → P 𝔐 → Q 𝔐) :
     T ⊨ₛ Q := fun 𝔐 h ↦ h₂ 𝔐 h (h₁ 𝔐 h)
 

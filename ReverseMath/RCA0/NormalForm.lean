@@ -241,9 +241,12 @@ end RCA₀
 `Σ⁰₁` predicates and comprehension for predicates both strict `Σ⁰₁` and strict `Π⁰₁`. The
 basic axioms are Foundation's `𝗣𝗔⁻`, as for `RCA₀`. -/
 class StrictRCA₀ (𝔐 : Model.{u}) : Prop where
+  /-- The first-order part satisfies the basic axioms `𝗣𝗔⁻`. -/
   basic : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻
+  /-- Induction for strict `Σ⁰₁` predicates. -/
   sigma01_induction : ∀ P : 𝔐.N → Prop, 𝔐.StrictSigma01 (k := 1) (fun v ↦ P (v 0)) →
     P 0 → (∀ x, P x → P (x + 1)) → ∀ x, P x
+  /-- Comprehension for predicates that are both strict `Σ⁰₁` and strict `Π⁰₁`. -/
   delta01_comprehension : ∀ P : 𝔐.N → Prop, 𝔐.StrictSigma01 (k := 1) (fun v ↦ P (v 0)) →
     𝔐.StrictPi01 (k := 1) (fun v ↦ P (v 0)) → {x | P x} ∈ 𝔐.sets
 

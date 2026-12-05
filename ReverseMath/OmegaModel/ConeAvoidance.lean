@@ -61,11 +61,14 @@ section Paths
 characteristic function of `P`. -/
 def AgreesWith (s : ℕ) (P : Set ℕ) : Prop := ∀ i < lh s, znth s i = 1 ↔ i ∈ P
 
+/-- A path `P` through `T` has, for every length `n`, an initial segment in `T` of length `n` that
+agrees with `P`. -/
 lemma IsPath.exists_agreesWith {T P : Set ℕ} (h : IsPath T P) (n : ℕ) :
     ∃ s ∈ T, lh s = n ∧ AgreesWith s P := by
   obtain ⟨s, hs, hl, hP⟩ := h n
   exact ⟨s, hs, hl, fun i hi ↦ hP i (hl ▸ hi)⟩
 
+/-- A path through `T` is a path through every tree `T'` containing `T`. -/
 lemma IsPath.mono {T T' P : Set ℕ} (h : IsPath T P) (hT : T ⊆ T') : IsPath T' P := fun n ↦
   let ⟨s, hs, h⟩ := h n
   ⟨s, hT hs, h⟩
@@ -131,8 +134,11 @@ variable {𝓐 : Set (Set ℕ)}
 structure PiTree (𝓐 : Set (Set ℕ)) where
   /-- The nodes of the tree. -/
   carrier : Set ℕ
+  /-- The set of nodes is `Π⁰₁` with parameters from `𝓐`. -/
   definable : (omega 𝓐).DefinablePred (𝚷⁰ 1) (· ∈ carrier)
+  /-- The nodes form a binary tree. -/
   isBinaryTree : IsBinaryTree carrier
+  /-- The tree has nodes of every length. -/
   lengths : ∀ L : ℕ, ∃ s ∈ carrier, lh s = L
 
 namespace PiTree
@@ -180,6 +186,7 @@ def cone (T : PiTree 𝓐) (σ : ℕ) (hσ : σ ∈ T.carrier)
       · exact .inr (subset_of_subset_of_lh_le hσs ht hss h hts hl)
   lengths := hlen
 
+/-- The nodes of the cone of `T` at `σ` are the nodes of `T` comparable with `σ`. -/
 @[simp] lemma mem_cone {T : PiTree 𝓐} {σ : ℕ} {hσ hlen} {s : ℕ} :
     s ∈ (T.cone σ hσ hlen).carrier ↔ s ∈ T.carrier ∧ (s ⊆ σ ∨ σ ⊆ s) := Iff.rfl
 
@@ -298,6 +305,7 @@ def avoid (T : PiTree 𝓐) {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) (
         fun h ↦ hs.2 (h.mono ht (T.isBinaryTree.seq hs.1) hts)⟩⟩
   lengths := hlen
 
+/-- The nodes of `avoid` are the nodes of `T` that do not force `φ` at `n`. -/
 @[simp] lemma mem_avoid {T : PiTree 𝓐} {φ : GFormula 𝓐} {hφ : IsArithHier 𝚺 1 φ} {n : ℕ}
     {hlen} {s : ℕ} : s ∈ (T.avoid hφ n hlen).carrier ↔ s ∈ T.carrier ∧ ¬Forces φ s n := Iff.rfl
 

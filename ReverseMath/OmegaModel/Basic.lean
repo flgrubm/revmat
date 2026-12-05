@@ -28,12 +28,15 @@ namespace Model
 /-- The ω-model with second-order part `𝓢`. -/
 abbrev omega (𝓢 : Set (Set ℕ)) : Model.{0} := ⟨ℕ, 𝓢⟩
 
+/-- The numbers of `omega 𝓢` are the standard natural numbers. -/
 @[simp] lemma omega_N (𝓢 : Set (Set ℕ)) : (omega 𝓢).N = ℕ := rfl
 
+/-- The sets of `omega 𝓢` are the members of `𝓢`. -/
 @[simp] lemma omega_sets (𝓢 : Set (Set ℕ)) : (omega 𝓢).sets = 𝓢 := rfl
 
 variable (𝓢 : Set (Set ℕ))
 
+/-- The first-order part of an ω-model satisfies the basic axioms `𝗣𝗔⁻`, being `ℕ`. -/
 lemma omega_basic : (omega 𝓢).N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := by
   exact inferInstanceAs (ℕ↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻)
 
@@ -60,6 +63,8 @@ lemma aca₀_omega_iff : ACA₀ (omega 𝓢) ↔ (omega 𝓢).ComprehensionSchem
 /-- The full ω-model: all subsets of `ℕ`. -/
 abbrev full : Model.{0} := omega Set.univ
 
+/-- The full ω-model satisfies `Z₂`: it has every subset of `ℕ`, so every comprehension instance
+holds. -/
 instance : Z₂ full where
   toACA₀ := (aca₀_omega_iff _).2 fun _ _ ↦ Set.mem_univ _
   full_comprehension _ _ := Set.mem_univ _

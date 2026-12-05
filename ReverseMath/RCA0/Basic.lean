@@ -163,36 +163,44 @@ theorem exists_set {P : 𝔐.N → Prop} (hσ : 𝔐.DefinablePred (𝚺⁰ 1) P
     ∃ X ∈ 𝔐.sets, ∀ x, x ∈ X ↔ P x :=
   ⟨{x | P x}, setOf_mem hσ hπ, fun _ ↦ Iff.rfl⟩
 
+/-- `∅` is a set of the model. -/
 lemma empty_mem : (∅ : Set 𝔐.N) ∈ 𝔐.sets := by
   have : (∅ : Set 𝔐.N) = {_x | False} := by ext; simp
   rw [this]; exact setOf_mem
 
+/-- The universe `ℕ` of the model is a set of the model. -/
 lemma univ_mem : (Set.univ : Set 𝔐.N) ∈ 𝔐.sets := by
   have : (Set.univ : Set 𝔐.N) = {_x | True} := by ext; simp
   rw [this]; exact setOf_mem
 
 variable {X Y : Set 𝔐.N}
 
+/-- Sets of the model are closed under complement. -/
 lemma compl_mem (hX : X ∈ 𝔐.sets) : Xᶜ ∈ 𝔐.sets := by
   have : Xᶜ = {x | x ∉ X} := rfl
   rw [this]; exact setOf_mem
 
+/-- Sets of the model are closed under intersection. -/
 lemma inter_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X ∩ Y ∈ 𝔐.sets := by
   have : X ∩ Y = {x | x ∈ X ∧ x ∈ Y} := rfl
   rw [this]; exact setOf_mem
 
+/-- Sets of the model are closed under union. -/
 lemma union_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X ∪ Y ∈ 𝔐.sets := by
   have : X ∪ Y = {x | x ∈ X ∨ x ∈ Y} := rfl
   rw [this]; exact setOf_mem
 
+/-- Sets of the model are closed under difference. -/
 lemma diff_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X \ Y ∈ 𝔐.sets := by
   have : X \ Y = {x | x ∈ X ∧ x ∉ Y} := rfl
   rw [this]; exact setOf_mem
 
+/-- Every initial segment `{x | x < a}` is a set of the model. -/
 lemma Iio_mem (a : 𝔐.N) : Set.Iio a ∈ 𝔐.sets := by
   have : Set.Iio a = {x | x < a} := rfl
   rw [this]; exact setOf_mem
 
+/-- Every singleton `{a}` is a set of the model. -/
 lemma singleton_mem (a : 𝔐.N) : ({a} : Set 𝔐.N) ∈ 𝔐.sets := by
   have : ({a} : Set 𝔐.N) = {x | x = a} := rfl
   rw [this]; exact setOf_mem
@@ -201,6 +209,7 @@ lemma singleton_mem (a : 𝔐.N) : ({a} : Set 𝔐.N) ∈ 𝔐.sets := by
 def join (X Y : Set 𝔐.N) : Set 𝔐.N :=
   {z | (∃ x ∈ X, z = x + x) ∨ (∃ y ∈ Y, z = y + y + 1)}
 
+/-- Sets of the model are closed under the join `X ⊕ Y`. -/
 lemma join_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : join X Y ∈ 𝔐.sets := by
   have : join X Y = {z | (∃ x < z + 1, x ∈ X ∧ z = x + x) ∨
       (∃ y < z + 1, y ∈ Y ∧ z = y + y + 1)} := by

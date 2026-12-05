@@ -70,15 +70,19 @@ def EvalPN (P N : Ξ → M → Prop) (f : ξ → M) :
 
 variable {P N : Ξ → M → Prop} {f : ξ → M} {K n : ℕ}
 
+/-- `EvalPN` of a conjunction is the conjunction of the readings. -/
 @[simp] lemma evalPN_and {φ ψ : SecondOrder.Semiformula L Ξ ξ K n} {e : Fin n → M} :
     EvalPN P N f (φ ⋏ ψ) e ↔ EvalPN P N f φ e ∧ EvalPN P N f ψ e := Iff.rfl
 
+/-- `EvalPN` of a disjunction is the disjunction of the readings. -/
 @[simp] lemma evalPN_or {φ ψ : SecondOrder.Semiformula L Ξ ξ K n} {e : Fin n → M} :
     EvalPN P N f (φ ⋎ ψ) e ↔ EvalPN P N f φ e ∨ EvalPN P N f ψ e := Iff.rfl
 
+/-- `EvalPN` of a universal number quantifier quantifies over all numbers. -/
 @[simp] lemma evalPN_all {φ : SecondOrder.Semiformula L Ξ ξ K (n + 1)} {e : Fin n → M} :
     EvalPN P N f (∀¹ φ) e ↔ ∀ x, EvalPN P N f φ (x :> e) := Iff.rfl
 
+/-- `EvalPN` of an existential number quantifier quantifies over all numbers. -/
 @[simp] lemma evalPN_exs {φ : SecondOrder.Semiformula L Ξ ξ K (n + 1)} {e : Fin n → M} :
     EvalPN P N f (∃¹ φ) e ↔ ∃ x, EvalPN P N f φ (x :> e) := Iff.rfl
 
@@ -132,6 +136,7 @@ def mapSets (g : Ξ → Ξ') : {K n : ℕ} → SecondOrder.Semiformula L Ξ ξ K
   | _, _, .all₂ φ => .all₂ (mapSets g φ)
   | _, _, .exs₂ φ => .exs₂ (mapSets g φ)
 
+/-- Renaming set variables by `g` precomposes the readings `P`, `N` with `g`. -/
 @[simp] lemma evalPN_mapSets (g : Ξ → Ξ') {P N : Ξ' → M → Prop}
     (φ : SecondOrder.Semiformula L Ξ ξ K n) (e : Fin n → M) :
     EvalPN P N f (mapSets g φ) e ↔ EvalPN (fun X ↦ P (g X)) (fun X ↦ N (g X)) f φ e := by
@@ -189,11 +194,13 @@ section Compactness
 
 variable {Ξ ξ : Type*} {P N : Ξ → ℕ → Prop} {f : ξ → ℕ} {K n : ℕ}
 
+/-- `EvalPN` of a bounded universal quantifier `∀ x < t, φ` bounds the quantifier. -/
 lemma evalPN_ball {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ K (n + 1)} {t : Semiterm ℒₒᵣ ξ (n + 1)}
     {e : Fin n → ℕ} :
     EvalPN P N f (∀¹[ltFormula #0 t] φ) e ↔ ∀ x, x < t.val (x :> e) f → EvalPN P N f φ (x :> e) :=
   forall_congr' fun _ ↦ imp_iff_not_or.symm
 
+/-- `EvalPN` of a bounded existential quantifier `∃ x < t, φ` bounds the quantifier. -/
 lemma evalPN_bexs {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ K (n + 1)} {t : Semiterm ℒₒᵣ ξ (n + 1)}
     {e : Fin n → ℕ} :
     EvalPN P N f (∃¹[ltFormula #0 t] φ) e ↔ ∃ x, x < t.val (x :> e) f ∧ EvalPN P N f φ (x :> e) :=
@@ -537,16 +544,21 @@ theorem Definable.pi01_of_subset (h : 𝓐 ⊆ deltaClosure 𝓑) {k : ℕ}
   (Definable.not_pi (Definable.sigma01_of_subset h (Definable.not_sigma hR))).of_iff
     fun _ ↦ not_not
 
+/-- `Definable.sigma01_of_subset` for `Δ⁰₁` definitions: a `Δ⁰₁` relation over `𝓐 ⊆ deltaClosure 𝓑`
+is `Δ⁰₁` over `𝓑`. -/
 lemma DeltaDefinable.of_subset (h : 𝓐 ⊆ deltaClosure 𝓑) {k : ℕ} {R : (Fin k → ℕ) → Prop}
     (hR : (omega 𝓐).DeltaDefinable 1 R) : (omega 𝓑).DeltaDefinable 1 R :=
   ⟨Definable.sigma01_of_subset h hR.1, Definable.pi01_of_subset h hR.2⟩
 
+/-- A set is in `deltaClosure 𝓐` iff it is `Δ⁰₁`-definable with parameters from `𝓐`. -/
 lemma mem_deltaClosure {X : Set ℕ} :
     X ∈ deltaClosure 𝓐 ↔ (omega 𝓐).DeltaDefinablePred 1 (· ∈ X) := Iff.rfl
 
+/-- Every family is contained in its `Δ⁰₁` closure. -/
 lemma subset_deltaClosure : 𝓐 ⊆ deltaClosure 𝓐 := fun _ hX ↦
   ⟨Definable.mem (𝔐 := omega 𝓐) hX (.var 0), Definable.mem (𝔐 := omega 𝓐) hX (.var 0)⟩
 
+/-- The empty set is in every `Δ⁰₁` closure. -/
 lemma empty_mem_deltaClosure : ∅ ∈ deltaClosure 𝓐 :=
   ⟨Definable.const_false.of_iff fun _ ↦ Iff.rfl, Definable.const_false.of_iff fun _ ↦ Iff.rfl⟩
 
@@ -554,9 +566,11 @@ lemma empty_mem_deltaClosure : ∅ ∈ deltaClosure 𝓐 :=
 lemma deltaClosure_subset (h : 𝓐 ⊆ deltaClosure 𝓑) : deltaClosure 𝓐 ⊆ deltaClosure 𝓑 :=
   fun _ hX ↦ DeltaDefinable.of_subset h hX
 
+/-- The `Δ⁰₁` closure is monotone in the family. -/
 lemma deltaClosure_mono (h : 𝓐 ⊆ 𝓑) : deltaClosure 𝓐 ⊆ deltaClosure 𝓑 :=
   deltaClosure_subset (h.trans subset_deltaClosure)
 
+/-- The `Δ⁰₁` closure is idempotent. -/
 @[simp] lemma deltaClosure_deltaClosure : deltaClosure (deltaClosure 𝓐) = deltaClosure 𝓐 :=
   (deltaClosure_subset subset_rfl).antisymm subset_deltaClosure
 

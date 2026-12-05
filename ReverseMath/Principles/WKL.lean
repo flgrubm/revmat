@@ -36,8 +36,8 @@ trees.
   of the characteristic function of `X` lies in `T`. Paths are sets rather than functions
   `ℕ → 2` as in Simpson, and the coding is Foundation's rather than Simpson's. Over `RCA₀` the
   versions are equivalent (the translations are `Δ⁰₁`, and initial segments `X ↾ n` exist by
-  bounded `Σ⁰₁` comprehension), but this is not formalized yet; it is needed before classical
-  equivalences with `WKL` can be compared with the literature statement by statement.
+  bounded `Σ⁰₁` comprehension), but this is not formalized, so the statements here match the
+  literature up to this translation.
 
 These notions make sense, and are stated, for any model `V` of `𝗜𝚺₁`; for a model `𝔐` of
 second-order arithmetic they are used with `V = 𝔐.N`.
@@ -275,6 +275,7 @@ def WKL (𝔐 : Model.{u}) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : Prop :=
 
 /-- `𝔐` is a model of `WKL₀`: `RCA₀` and Weak König's Lemma. -/
 class WKL₀ (𝔐 : Model.{u}) : Prop extends RCA₀ 𝔐 where
+  /-- Weak König's Lemma holds in `𝔐`. -/
   wkl : WKL 𝔐
 
 /-- `WKL₀ = RCA₀ + WKL`. The statement of `WKL` uses the `𝗜𝚺₁` structure of the first-order part
