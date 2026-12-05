@@ -144,6 +144,45 @@ def mapSets (g : Ξ → Ξ') : {K n : ℕ} → SecondOrder.Semiformula L Ξ ξ K
 
 end EvalPN
 
+section MapSets
+
+variable {Ξ Ξ' ξ : Type*} {g : Ξ → Ξ'} {K n : ℕ}
+
+/-- Renaming set variables preserves bounded formulas. -/
+lemma IsBounded.mapSets {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ K n} (h : IsBounded φ) :
+    IsBounded (mapSets g φ) := by
+  induction h with
+  | verum => exact .verum
+  | falsum => exact .falsum
+  | rel R v => exact .rel R v
+  | nrel R v => exact .nrel R v
+  | bvar X t => exact .bvar X t
+  | nbvar X t => exact .nbvar X t
+  | fvar X t => exact .fvar (g X) t
+  | nfvar X t => exact .nfvar (g X) t
+  | and _ _ ih₁ ih₂ => exact .and ih₁ ih₂
+  | or _ _ ih₁ ih₂ => exact .or ih₁ ih₂
+  | ball ht _ ih => exact .ball ht ih
+  | bexs ht _ ih => exact .bexs ht ih
+
+/-- Renaming set variables preserves the levels of the arithmetical hierarchy. -/
+lemma IsArithHier.mapSets {Γ : Polarity} {s : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ K n}
+    (h : IsArithHier Γ s φ) : IsArithHier Γ s (mapSets g φ) := by
+  induction h with
+  | bounded Γ s h => exact .bounded Γ s h.mapSets
+  | and _ _ ih₁ ih₂ => exact .and ih₁ ih₂
+  | or _ _ ih₁ ih₂ => exact .or ih₁ ih₂
+  | ball ht _ ih => exact .ball ht ih
+  | bexs ht _ ih => exact .bexs ht ih
+  | exs _ ih => exact .exs ih
+  | all _ ih => exact .all ih
+  | sigma _ ih => exact .sigma ih
+  | pi _ ih => exact .pi ih
+  | dummy_sigma _ ih => exact .dummy_sigma ih
+  | dummy_pi _ ih => exact .dummy_pi ih
+
+end MapSets
+
 /-! ### Bounded quantifiers and compactness -/
 
 section Compactness
