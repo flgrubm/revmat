@@ -12,6 +12,7 @@ public import ReverseMath.Theories.Basic
 public import ReverseMath.Theories.Induction
 public import ReverseMath.Theories.Collection
 public import ReverseMath.Theories.ACAFragments
+public import ReverseMath.Theories.RCA0Star
 public import ReverseMath.RCA0.Basic
 public import ReverseMath.RCA0.Functions
 public import ReverseMath.RCA0.NormalForm
