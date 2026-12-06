@@ -279,12 +279,6 @@ lemma memVar (hf : TermFn f) : 𝔐.UDefinable c fun X v ↦ f v ∈ X := by
   exact ⟨.bvar 0 t, FormulaClass.mem_of_isBounded (.bvar _ _),
     fun X v ↦ by simp only [urealize_var, ht]⟩
 
-/-- Non-membership in the set variable, `t ∉ X`, for a term `t`. -/
-lemma not_memVar (hf : TermFn f) : 𝔐.UDefinable c fun X v ↦ f v ∉ X := by
-  obtain ⟨t, ht⟩ := hf
-  exact ⟨.nbvar 0 t, FormulaClass.mem_of_isBounded (.nbvar _ _),
-    fun X v ↦ by simp only [urealize_nvar, ht]⟩
-
 /-! #### Connectives -/
 
 /-- Uniform `Σ⁰ₛ` (resp. `Π⁰ₛ`) definability is closed under conjunction. -/

@@ -46,7 +46,7 @@ variable {Ξ ξ ξ₁ ξ₂ : Type*}
 /-! ## Rewriting the number variables -/
 
 /-- Rewriting the number variables of an atomic formula `t < u`. -/
-lemma rew_ltFormula {N n₁ n₂ : ℕ} (ω : FirstOrder.Rew ℒₒᵣ ξ₁ n₁ ξ₂ n₂)
+private lemma rew_ltFormula {N n₁ n₂ : ℕ} (ω : FirstOrder.Rew ℒₒᵣ ξ₁ n₁ ξ₂ n₂)
     (t u : Semiterm ℒₒᵣ ξ₁ n₁) :
     ω ▹ (ltFormula t u : SecondOrder.Semiformula ℒₒᵣ Ξ ξ₁ N n₁) = ltFormula (ω t) (ω u) := by
   rw [SecondOrder.Semiformula.rew_rel_eq_comp]
@@ -233,14 +233,14 @@ lemma ArithRew.q {N₁ N₂ : ℕ} {Ω : SecondOrder.Rew ℒₒᵣ Ξ₁ N₁ Ξ
   · simpa using (h.2 X).bmap
 
 /-- `Rew.app` commutes with bounded universal quantification. -/
-lemma app_ball_lt {N₁ N₂ n : ℕ} (Ω : SecondOrder.Rew ℒₒᵣ Ξ₁ N₁ Ξ₂ N₂ ξ) (t : Semiterm ℒₒᵣ ξ (n + 1))
-    (φ : SecondOrder.Semiformula ℒₒᵣ Ξ₁ ξ N₁ (n + 1)) :
+private lemma app_ball_lt {N₁ N₂ n : ℕ} (Ω : SecondOrder.Rew ℒₒᵣ Ξ₁ N₁ Ξ₂ N₂ ξ)
+    (t : Semiterm ℒₒᵣ ξ (n + 1)) (φ : SecondOrder.Semiformula ℒₒᵣ Ξ₁ ξ N₁ (n + 1)) :
     Ω.app (∀¹[ltFormula #0 t] φ) = ∀¹[ltFormula #0 t] (Ω.app φ) := by
   simp [FirstOrder.ball, ltFormula]
 
 /-- `Rew.app` commutes with bounded existential quantification. -/
-lemma app_bexs_lt {N₁ N₂ n : ℕ} (Ω : SecondOrder.Rew ℒₒᵣ Ξ₁ N₁ Ξ₂ N₂ ξ) (t : Semiterm ℒₒᵣ ξ (n + 1))
-    (φ : SecondOrder.Semiformula ℒₒᵣ Ξ₁ ξ N₁ (n + 1)) :
+private lemma app_bexs_lt {N₁ N₂ n : ℕ} (Ω : SecondOrder.Rew ℒₒᵣ Ξ₁ N₁ Ξ₂ N₂ ξ)
+    (t : Semiterm ℒₒᵣ ξ (n + 1)) (φ : SecondOrder.Semiformula ℒₒᵣ Ξ₁ ξ N₁ (n + 1)) :
     Ω.app (∃¹[ltFormula #0 t] φ) = ∃¹[ltFormula #0 t] (Ω.app φ) := by
   simp [FirstOrder.bexs, ltFormula]
 

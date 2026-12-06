@@ -191,13 +191,6 @@ lemma lt (hf : TermFn f) (hg : TermFn g) : 𝔐.Definable c fun v ↦ f v < g v 
   exact ⟨ltFormula t u, FormulaClass.mem_of_isBounded (.rel _ _),
     fun v ↦ by simp only [realize_lt, ht, hu]⟩
 
-/-- `¬ f < g` for term functions is definable in every class. -/
-lemma not_lt (hf : TermFn f) (hg : TermFn g) : 𝔐.Definable c fun v ↦ ¬f v < g v := by
-  obtain ⟨t, ht⟩ := hf
-  obtain ⟨u, hu⟩ := hg
-  exact ⟨∼ltFormula t u, FormulaClass.mem_of_isBounded (.nrel _ _),
-    fun v ↦ by simp only [realize_neg, realize_lt, ht, hu]⟩
-
 /-- `≤` is read as `< · + 1`, which is correct in models of `PA⁻`. -/
 lemma le [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hf : TermFn f) (hg : TermFn g) :
     𝔐.Definable c fun v ↦ f v ≤ g v := by
@@ -280,18 +273,6 @@ lemma iff (hP : 𝔐.Definable (.arithHier Γ s) P) (hP' : 𝔐.Definable (.arit
     (hQ : 𝔐.Definable (.arithHier Γ s) Q) (hQ' : 𝔐.Definable (.arithHier Γ.alt s) Q) :
     𝔐.Definable (.arithHier Γ s) fun v ↦ P v ↔ Q v := by
   exact (or (and hP hQ) (and (not_of_alt hP') (not_of_alt hQ'))).of_iff fun v ↦ by tauto
-
-/-- `Σ⁰₀` (bounded) definability is closed under `↔`. -/
-lemma iff_zero (hP : 𝔐.Definable (.arithHier Γ 0) P) (hQ : 𝔐.Definable (.arithHier Γ 0) Q) :
-    𝔐.Definable (.arithHier Γ' 0) fun v ↦ P v ↔ Q v := by
-  obtain ⟨φ, hφ, hP⟩ := hP
-  obtain ⟨ψ, hψ, hQ⟩ := hQ
-  have hφ := hφ.isBounded_of_zero
-  have hψ := hψ.isBounded_of_zero
-  refine ⟨(φ ⋏ ψ) ⋎ (∼φ ⋏ ∼ψ), .bounded Γ' 0 (.or (.and hφ hψ) (.and hφ.neg hψ.neg)),
-    fun v ↦ ?_⟩
-  simp only [realize_or, realize_and, realize_neg, hP, hQ]
-  tauto
 
 /-- Arithmetical definability is closed under conjunction. -/
 lemma arith_and (hP : 𝔐.Definable .arith P) (hQ : 𝔐.Definable .arith Q) :
@@ -384,20 +365,6 @@ lemma all (hs : 0 < s) (hP : 𝔐.Definable (𝚷⁰ s) fun w ↦ P' (w 0) fun i
   refine ⟨∀¹ φ, IsArithHier.all hφ, fun v ↦ ?_⟩
   rw [realize_all]
   refine forall_congr' fun x ↦ ?_
-  rw [← hP]
-  simp
-
-/-- For `s > 0`, existential quantification of a `Π⁰ₛ₋₁` definable predicate is `Σ⁰ₛ`
-definable. -/
-lemma exs_of_pi (hs : 0 < s)
-    (hP : 𝔐.Definable (𝚷⁰ (s - 1)) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
-    𝔐.Definable (𝚺⁰ s) fun v ↦ ∃ x, P' x v := by
-  obtain ⟨s, rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
-  rw [Nat.add_sub_cancel] at hP
-  obtain ⟨φ, hφ, hP⟩ := hP
-  refine ⟨∃¹ φ, IsArithHier.sigma hφ, fun v ↦ ?_⟩
-  rw [realize_exs]
-  refine exists_congr fun x ↦ ?_
   rw [← hP]
   simp
 

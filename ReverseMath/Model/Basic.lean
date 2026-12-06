@@ -199,9 +199,6 @@ lemma const (c : 𝔐.N) : TermFn (fun _ : Fin k → 𝔐.N ↦ c) := by
 lemma var (i : Fin k) : TermFn (fun v : Fin k → 𝔐.N ↦ v i) := by
   exact ⟨#i, fun v ↦ by simp⟩
 
-/-- The constant `0` is a term function. -/
-lemma zero : TermFn (fun _ : Fin k → 𝔐.N ↦ (0 : 𝔐.N)) := const 0
-
 /-- The constant `1` is a term function. -/
 lemma one : TermFn (fun _ : Fin k → 𝔐.N ↦ (1 : 𝔐.N)) := const 1
 

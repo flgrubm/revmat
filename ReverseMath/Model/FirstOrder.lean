@@ -104,7 +104,7 @@ variable {𝔐 : Model.{u}}
   eval_toSecondOrder _ _ _ _ _ _
 
 /-- The embedding maps formulas of `ℬ[<, ℒₒᵣ].Closure` to bounded formulas. -/
-lemma isBounded_toSecondOrder {n : ℕ} {φ : FirstOrder.Semiformula ℒₒᵣ ξ n}
+private lemma isBounded_toSecondOrder {n : ℕ} {φ : FirstOrder.Semiformula ℒₒᵣ ξ n}
     (h : ℬ[<, ℒₒᵣ].Closure φ) : IsBounded (φ.toSecondOrder Ξ N) := by
   induction h with
   | verum => exact .verum

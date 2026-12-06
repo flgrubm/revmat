@@ -160,12 +160,6 @@ namespace DefinableFn
 
 variable {f g : (Fin k → 𝔐.N) → 𝔐.N}
 
-/-- The graph of a definable function is `Π⁰₁` as well. -/
-lemma graph_pi (hf : DefinableFn f) :
-    𝔐.Definable (𝚷⁰ 1) fun v ↦ v 0 = f fun i ↦ v i.succ :=
-  (Definable.compFn_cons one_pos (Definable.eq (.var 0) (.var 1)) (hf.comp_var Fin.succ)).of_iff
-    fun v ↦ by simp [eq_comm]
-
 /-- Term functions are definable. -/
 lemma of_termFn (hf : TermFn f) : DefinableFn f := by
   obtain ⟨t, -, ht⟩ := hf.exists_positive
@@ -307,31 +301,15 @@ lemma lt_fn (hc : c.ContainsDelta01) (hf : DefinableFn f) (hg : DefinableFn g) :
     𝔐.Definable c fun v ↦ f v < g v :=
   rel_fn hc (lt (.var 0) (.var 1)) (lt (.var 0) (.var 1)) hf hg
 
-/-- The negation of `<` between definable functions. -/
-lemma not_lt_fn (hc : c.ContainsDelta01) (hf : DefinableFn f) (hg : DefinableFn g) :
-    𝔐.Definable c fun v ↦ ¬f v < g v :=
-  rel_fn (R := fun x y ↦ ¬x < y) hc (not_lt (.var 0) (.var 1)) (not_lt (.var 0) (.var 1)) hf hg
-
 /-- `≤` between definable functions. -/
 lemma le_fn [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hc : c.ContainsDelta01) (hf : DefinableFn f)
     (hg : DefinableFn g) : 𝔐.Definable c fun v ↦ f v ≤ g v :=
   rel_fn hc (le (.var 0) (.var 1)) (le (.var 0) (.var 1)) hf hg
 
-/-- The negation of `≤` between definable functions. -/
-lemma not_le_fn [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hc : c.ContainsDelta01) (hf : DefinableFn f)
-    (hg : DefinableFn g) : 𝔐.Definable c fun v ↦ ¬f v ≤ g v :=
-  rel_fn (R := fun x y ↦ ¬x ≤ y) hc (not_sigma (le (.var 0) (.var 1)))
-    (not_pi (le (.var 0) (.var 1))) hf hg
-
 /-- Membership of a definable function in a set of the model. -/
 lemma mem_fn {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hc : c.ContainsDelta01) (hf : DefinableFn f) :
     𝔐.Definable c fun v ↦ f v ∈ X :=
   pred_fn hc (mem hX (.var 0)) (mem hX (.var 0)) hf
-
-/-- Non-membership of a definable function in a set of the model. -/
-lemma not_mem_fn {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hc : c.ContainsDelta01)
-    (hf : DefinableFn f) : 𝔐.Definable c fun v ↦ f v ∉ X :=
-  pred_fn (R := (· ∉ X)) hc (not_mem hX (.var 0)) (not_mem hX (.var 0)) hf
 
 /-! Bounded quantifiers with a definable bound. -/
 
@@ -386,23 +364,11 @@ lemma seq (hc : c.ContainsDelta01) (hf : DefinableFn f) : 𝔐.Definable c fun v
   pred_fn hc (of_firstOrder (Γ := 𝚺) (s := 1) (seq_definable' _))
     (of_firstOrder (Γ := 𝚷) (s := 1) (seq_definable' _)) hf
 
-/-- The negation of `Seq (f v)`. -/
-lemma not_seq (hc : c.ContainsDelta01) (hf : DefinableFn f) :
-    𝔐.Definable c fun v ↦ ¬Seq (f v) :=
-  pred_fn (R := fun x ↦ ¬Seq x) hc (not_sigma (of_firstOrder (Γ := 𝚷) (s := 1) (seq_definable' _)))
-    (not_pi (of_firstOrder (Γ := 𝚺) (s := 1) (seq_definable' _))) hf
-
 /-- Foundation's membership of hereditarily finite sets coded by numbers. -/
 lemma hfsMem (hc : c.ContainsDelta01) (hf : DefinableFn f) (hg : DefinableFn g) :
     𝔐.Definable c fun v ↦ f v ∈ g v :=
   rel_fn (R := (· ∈ ·)) hc (of_firstOrder (Γ := 𝚺) (s := 1) (mem_definable' _))
     (of_firstOrder (Γ := 𝚷) (s := 1) (mem_definable' _)) hf hg
-
-/-- The negation of Foundation's membership of hereditarily finite sets. -/
-lemma not_hfsMem (hc : c.ContainsDelta01) (hf : DefinableFn f) (hg : DefinableFn g) :
-    𝔐.Definable c fun v ↦ f v ∉ g v :=
-  rel_fn (R := (· ∉ ·)) hc (not_sigma (of_firstOrder (Γ := 𝚷) (s := 1) (mem_definable' _)))
-    (not_pi (of_firstOrder (Γ := 𝚺) (s := 1) (mem_definable' _))) hf hg
 
 /-- Foundation's inclusion of hereditarily finite sets; for sequences, the initial-segment
 relation. -/

@@ -597,7 +597,7 @@ lemma analHier_comp_set {Γ : Polarity} {Θ : Set 𝔐.N → (Fin k → 𝔐.N) 
   exact (eval_comp_set φ ρ ![] F (fun x ↦ (hF ![x]).symm) v).symm
 
 /-- A uniformly `Γ¹ₛ` family that does not depend on its set is a `Γ¹ₛ` predicate. -/
-lemma of_udefinable_analHier {Γ : Polarity}
+private lemma of_udefinable_analHier {Γ : Polarity}
     (h : 𝔐.UDefinable (.analHier Γ s) fun _ v ↦ P v) : 𝔐.Definable (.analHier Γ s) P :=
   analHier_comp_set (F := ∅) h (const_false.of_iff fun v ↦ by simp)
 
