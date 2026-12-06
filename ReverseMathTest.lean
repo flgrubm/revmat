@@ -1140,5 +1140,35 @@ info: 'ReverseMath.RCA₀.exists_strictMono_mem' depends on axioms:
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.exists_strictMono_mem
 
+/-! ## Intersections of ω-models -/
+
+/--
+info: 'ReverseMath.Model.recSets_eq_sInter_rca₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.recSets_eq_sInter_rca₀
+
+/--
+info: 'ReverseMath.Model.recSets_eq_sInter_wkl₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.recSets_eq_sInter_wkl₀
+
+/--
+info: 'ReverseMath.Model.arithSets_eq_sInter_aca₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.arithSets_eq_sInter_aca₀
+
+/--
+info: 'ReverseMath.Model.not_exists_minimum_wkl₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.not_exists_minimum_wkl₀
+
 /-! Every theorem and lemma of the library has a docstring. (`lake lint` checks definitions.) -/
 #lint only docBlameThm in ReverseMath

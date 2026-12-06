@@ -58,6 +58,7 @@ public import ReverseMath.OmegaModel.DeltaClosure
 public import ReverseMath.OmegaModel.Forcing
 public import ReverseMath.OmegaModel.ConeAvoidance
 public import ReverseMath.OmegaModel.ScottIdeal
+public import ReverseMath.OmegaModel.Minimum
 public import ReverseMath.OmegaModel.UniversalSigma
 public import ReverseMath.OmegaModel.LowBasis
 public import ReverseMath.OmegaModel.LowCompose
@@ -378,6 +379,7 @@ Countermodels whose numbers are `ℕ`: the sets form a family of subsets of `ℕ
 * [`OmegaModel.Forcing`](##ReverseMath.OmegaModel.Forcing): formulas about a generic set: transfer and compactness.
 * [`OmegaModel.ConeAvoidance`](##ReverseMath.OmegaModel.ConeAvoidance): the cone-avoidance basis theorem.
 * [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal): an ω-model of `WKL₀` omitting the halting set; `WKL₀ ⊬ ACA₀`.
+* [`OmegaModel.Minimum`](##ReverseMath.OmegaModel.Minimum): `REC` and `ARITH` as intersections of ω-models; `WKL₀` has no minimum ω-model.
 * [`OmegaModel.UniversalSigma`](##ReverseMath.OmegaModel.UniversalSigma): a universal `Σ⁰₁` relation with a set variable, and uniform forcing.
 * [`OmegaModel.LowBasis`](##ReverseMath.OmegaModel.LowBasis): the low basis theorem.
 * [`OmegaModel.LowCompose`](##ReverseMath.OmegaModel.LowCompose): composing lowness; the low basis theorem without parameters; the Kreisel basis theorem.
