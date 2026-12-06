@@ -66,7 +66,11 @@ private def Good (c : 𝔐.N → 𝔐.N) (σ : 𝔐.N) : Prop :=
   Seq σ ∧ IsPreHom c σ ∧ ∀ m, ∃ y, IsPreHom c (σ ⁀' y) ∧ m < y
 
 /-- Characterization of the pre-homogeneous one-point extensions of `σ`: `y` is above all entries
-and `c ⟪σ i, y⟫` has the color forced by `σ (i + 1)`. -/
+and `c ⟪σ i, y⟫` has the color forced by `σ (i + 1)`.
+
+Proof: the entries of `σ ⁀' y` are those of `σ` followed by `y`. The two defining conditions of
+pre-homogeneity for the longer sequence split into those for `σ` and those for the pairs with `y`
+as second entry. -/
 private lemma isPreHom_seqCons_iff {c : 𝔐.N → 𝔐.N} {σ y : 𝔐.N} (hσ : Seq σ) :
     IsPreHom c (σ ⁀' y) ↔ IsPreHom c σ ∧ (∀ i < lh σ, znth σ i < y) ∧
       ∀ i, i + 1 < lh σ → c ⟪znth σ i, y⟫ = c ⟪znth σ i, znth σ (i + 1)⟫ := by
@@ -102,6 +106,36 @@ private lemma isPreHom_seqCons_iff {c : 𝔐.N → 𝔐.N} {σ y : 𝔐.N} (hσ 
         exact h₄ i h
       · rw [h, hσ.znth_seqCons_lh]
 
+/-- Two pre-homogeneous extensions `σ ⁀' x` and `σ ⁀' z` of `σ`, with `x < z`, whose colors
+`c ⟪u, ·⟫` against the last entry `u` of `σ` agree (as `if u < y then c ⟪u, y⟫ else 0`), combine
+to the pre-homogeneous sequence `(σ ⁀' x) ⁀' z`: the new entry `z` is above all entries, and
+`c ⟪w, z⟫` has the color forced by `x` for `w` among the entries of `σ`. -/
+private lemma isPreHom_seqCons_seqCons {c : 𝔐.N → 𝔐.N} {σ x z u : 𝔐.N} (hseq : Seq σ)
+    (hu : ∀ i, i + 1 = lh σ → znth σ i = u) (hxY : IsPreHom c (σ ⁀' x))
+    (hzY : IsPreHom c (σ ⁀' z)) (hxz : x < z)
+    (hgz : (if u < z then c ⟪u, z⟫ else 0) = (if u < x then c ⟪u, x⟫ else 0)) :
+    IsPreHom c ((σ ⁀' x) ⁀' z) := by
+  refine (isPreHom_seqCons_iff (hseq.seqCons x)).2 ⟨hxY, fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+  · rw [hseq.lh_seqCons x, lt_succ_iff_le] at hi
+    rcases hi.lt_or_eq with hi | rfl
+    · rw [hseq.znth_seqCons_of_lt hi]
+      exact ((isPreHom_seqCons_iff hseq).1 hzY).2.1 i hi
+    · rw [hseq.znth_seqCons_lh]
+      exact hxz
+  · rw [hseq.lh_seqCons x] at hi
+    have hi' : i < lh σ := lt_of_add_lt_add_right hi
+    obtain ⟨-, hz₂, hz₃⟩ := (isPreHom_seqCons_iff hseq).1 hzY
+    obtain ⟨-, hx₂, -⟩ := (isPreHom_seqCons_iff hseq).1 hxY
+    rw [hseq.znth_seqCons_of_lt hi']
+    rcases (lt_succ_iff_le.1 hi).lt_or_eq with h | h
+    · rw [hseq.znth_seqCons_of_lt h]
+      exact hz₃ i h
+    · have hui := hu i h
+      rw [h, hseq.znth_seqCons_lh, hui]
+      have h1 : u < z := hui ▸ hz₂ i hi'
+      have h2 : u < x := hui ▸ hx₂ i hi'
+      simpa [h1, h2] using hgz
+
 /-- In `ACA₀`, every good sequence has a good one-point extension. By the pigeonhole principle
 for the finitely many colors `c ⟪u, ·⟫`, `u` the last entry of `σ`, some pre-homogeneous extension
 `σ ⁀' x` has infinitely many larger pre-homogeneous extensions `σ ⁀' z` of the same color. -/
@@ -128,26 +162,7 @@ private lemma exists_good_child [ACA₀ 𝔐] {c : 𝔐.N → 𝔐.N} (hc : c �
     · exact lt_of_le_of_lt zero_le (lt_add_one k)
   refine ⟨x, hseq.seqCons x, hxY, fun m ↦ ?_⟩
   obtain ⟨z, ⟨hzY, hxz, hgz⟩, hmz⟩ := hxinf m
-  refine ⟨z, (isPreHom_seqCons_iff (hseq.seqCons x)).2 ⟨hxY, fun i hi ↦ ?_, fun i hi ↦ ?_⟩, hmz⟩
-  · rw [hseq.lh_seqCons x, lt_succ_iff_le] at hi
-    rcases hi.lt_or_eq with hi | rfl
-    · rw [hseq.znth_seqCons_of_lt hi]
-      exact ((isPreHom_seqCons_iff hseq).1 hzY).2.1 i hi
-    · rw [hseq.znth_seqCons_lh]
-      exact hxz
-  · rw [hseq.lh_seqCons x] at hi
-    have hi' : i < lh σ := lt_of_add_lt_add_right hi
-    obtain ⟨-, hz₂, hz₃⟩ := (isPreHom_seqCons_iff hseq).1 hzY
-    obtain ⟨-, hx₂, -⟩ := (isPreHom_seqCons_iff hseq).1 hxY
-    rw [hseq.znth_seqCons_of_lt hi']
-    rcases (lt_succ_iff_le.1 hi).lt_or_eq with h | h
-    · rw [hseq.znth_seqCons_of_lt h]
-      exact hz₃ i h
-    · have hui := hu i h
-      rw [h, hseq.znth_seqCons_lh, hui]
-      have h1 : u < z := hui ▸ hz₂ i hi'
-      have h2 : u < x := hui ▸ hx₂ i hi'
-      simpa [h1, h2] using hgz
+  exact ⟨z, isPreHom_seqCons_seqCons hseq hu hxY hzY hxz hgz, hmz⟩
 
 namespace ACA₀
 

@@ -537,7 +537,10 @@ private lemma SumData.T_zero {f : 𝔐.N → 𝔐.N} (D : SumData f) (B : 𝔐.N
     QCode.mk_eq_mk.2 (by rw [D.zero]; exact qEq_refl _)]
   rfl
 
-/-- Adding one term. -/
+/-- Adding one term.
+
+Proof: the recursion equation `D.succ` for the code `S ⟪B, n + 1⟫` adds the code of the weight to
+`S ⟪B, n⟫`; read it in the rationals (`QCode.mk_qAdd`). -/
 private lemma SumData.T_succ {f : 𝔐.N → 𝔐.N} (D : SumData f) (B n : 𝔐.N) :
     D.T B (n + 1) = D.T B n + weight f B n := by
   classical
@@ -556,7 +559,9 @@ private lemma SumData.T_succ {f : 𝔐.N → 𝔐.N} (D : SumData f) (B n : 𝔐
   · rfl
   · rfl
 
-/-- The partial sums are nonnegative. -/
+/-- The partial sums are nonnegative.
+
+Proof: induction on `n`: the empty sum is `0`, and each step adds a nonnegative weight. -/
 private lemma SumData.T_nonneg {f : 𝔐.N → 𝔐.N} (D : SumData f) (B n : 𝔐.N) : 0 ≤ D.T B n := by
   have hS := D.mem
   have h := RCA₀.induction (P := fun n ↦ qLe (qOfZ (zNat 0)) (D.S ⟪B, n⟫))
@@ -575,8 +580,36 @@ private lemma SumData.T_nonneg {f : 𝔐.N → 𝔐.N} (D : SumData f) (B n : �
         linarith)) n
   exact (QCode.mk_le_mk (hx := qValid_qOfZ (zNat (0 : 𝔐.N))) (hy := D.valid B n)).2 h
 
+/-- Induction step of `SumData.T_inv`: adding the term `n` preserves the two claims. If `f n < B`
+both weights vanish; if `f n = B`, then `B` is new by injectivity and only the level `B` gains
+`2⁻ᴮ`; if `B < f n`, both gain `2⁻ᶠ⁽ⁿ⁾`. -/
+private lemma SumData.T_inv_step {f : 𝔐.N → 𝔐.N} (D : SumData f) (hinj : Function.Injective f)
+    (B n : 𝔐.N) (h1 : D.T B n ≤ D.T (B + 1) n + QCode.twoInvPow B)
+    (h2 : (∀ i < n, f i ≠ B) → D.T B n = D.T (B + 1) n) :
+    D.T B (n + 1) ≤ D.T (B + 1) (n + 1) + QCode.twoInvPow B ∧
+      ((∀ i < n + 1, f i ≠ B) → D.T B (n + 1) = D.T (B + 1) (n + 1)) := by
+  rw [D.T_succ, D.T_succ]
+  have ht := QCode.twoInvPow_pos B
+  rcases lt_trichotomy (f n) B with hlt | heq | hgt
+  · -- both weights vanish
+    rw [weight_of_lt hlt, weight_of_lt (hlt.trans (lt_add_one B))]
+    refine ⟨by linarith, fun h ↦ ?_⟩
+    rw [h2 fun i hi ↦ h i (hi.trans (lt_add_one n))]
+  · -- `f n = B`: `B` is new, by injectivity
+    have hnew : ∀ i < n, f i ≠ B := fun i hi hfi ↦
+      (hi.ne (hinj (hfi.trans heq.symm)))
+    rw [weight_of_le heq.ge, heq, weight_of_lt (heq ▸ lt_add_one B), h2 hnew]
+    refine ⟨by linarith, fun h ↦ absurd heq (h n (lt_add_one n))⟩
+  · -- `B < f n`: both weights are `2⁻ᶠ⁽ⁿ⁾`
+    rw [weight_of_le hgt.le, weight_of_le (succ_le_iff_lt.2 hgt)]
+    refine ⟨by linarith, fun h ↦ ?_⟩
+    rw [h2 fun i hi ↦ h i (hi.trans (lt_add_one n))]
+
 /-- **Distinct exponents**: for injective `f`, the sum at level `B` is at most the sum at level
-`B + 1` plus `2⁻ᴮ`, and equal to it if `B` is not among `f 0, …, f (n - 1)`. -/
+`B + 1` plus `2⁻ᴮ`, and equal to it if `B` is not among `f 0, …, f (n - 1)`.
+
+Proof: induction on `n` inside the model, on the codes of the sums; the step is
+`SumData.T_inv_step`. -/
 private lemma SumData.T_inv {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (hinj : Function.Injective f)
     (D : SumData f) (B n : 𝔐.N) :
     D.T B n ≤ D.T (B + 1) n + QCode.twoInvPow B ∧
@@ -601,25 +634,11 @@ private lemma SumData.T_inv {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (hinj
       exact (QCode.twoInvPow_pos B).le
     · rw [D.T_zero, D.T_zero]
   · obtain ⟨h1, h2⟩ := (hP n).1 hn
-    refine (hP (n + 1)).2 ?_
-    rw [D.T_succ, D.T_succ]
-    have ht := QCode.twoInvPow_pos B
-    rcases lt_trichotomy (f n) B with hlt | heq | hgt
-    · -- both weights vanish
-      rw [weight_of_lt hlt, weight_of_lt (hlt.trans (lt_add_one B))]
-      refine ⟨by linarith, fun h ↦ ?_⟩
-      rw [h2 fun i hi ↦ h i (hi.trans (lt_add_one n))]
-    · -- `f n = B`: `B` is new, by injectivity
-      have hnew : ∀ i < n, f i ≠ B := fun i hi hfi ↦
-        (hi.ne (hinj (hfi.trans heq.symm)))
-      rw [weight_of_le heq.ge, heq, weight_of_lt (heq ▸ lt_add_one B), h2 hnew]
-      refine ⟨by linarith, fun h ↦ absurd heq (h n (lt_add_one n))⟩
-    · -- `B < f n`: both weights are `2⁻ᶠ⁽ⁿ⁾`
-      rw [weight_of_le hgt.le, weight_of_le (succ_le_iff_lt.2 hgt)]
-      refine ⟨by linarith, fun h ↦ ?_⟩
-      rw [h2 fun i hi ↦ h i (hi.trans (lt_add_one n))]
+    exact (hP (n + 1)).2 (D.T_inv_step hinj B n h1 h2)
 
-/-- Terms of the sum at level `B` vanish if all values `f i` are below `B`. -/
+/-- Terms of the sum at level `B` vanish if all values `f i` are below `B`.
+
+Proof: induction on `n`: every weight `weight f B i` with `f i < B` is `0`. -/
 private lemma SumData.T_eq_zero {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (D : SumData f) (B n : 𝔐.N)
     (h : ∀ i < n, f i < B) : D.T B n = 0 := by
   have hS := D.mem
@@ -675,7 +694,9 @@ private lemma SumData.T_le_two {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (h
     exact ⟨b, fun i hi ↦ let ⟨_, hy, h⟩ := hb i hi; h.trans hy⟩
   exact D.T_le hf hinj n K hK K B (by simp)
 
-/-- The partial sums are increasing in `n`. -/
+/-- The partial sums are increasing in `n`.
+
+Proof: induction on `i`: passing from `n + i` to `n + i + 1` adds a nonnegative weight. -/
 private lemma SumData.T_mono {f : 𝔐.N → 𝔐.N} (D : SumData f) (B n i : 𝔐.N) :
     D.T B n ≤ D.T B (n + i) := by
   have hS := D.mem
@@ -703,6 +724,24 @@ private lemma SumData.T_zero_le {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (
 private lemma SumData.T_zero_succ {f : 𝔐.N → 𝔐.N} (D : SumData f) (n : 𝔐.N) :
     D.T 0 (n + 1) = D.T 0 n + QCode.twoInvPow (f n) := by
   rw [D.T_succ, weight_of_le zero_le]
+
+/-- The sums at level `0` cannot exceed every multiple of `2⁻ᴮ`: they are at most `2`, but
+`(2 · 2ᴮ + 1) · 2⁻ᴮ = 2 + 2⁻ᴮ`. -/
+private lemma SumData.false_of_unbounded_sum {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
+    (hinj : Function.Injective f) (D : SumData f) (B : 𝔐.N)
+    (key : ∀ m : 𝔐.N, ∃ n, QCode.ofV m * QCode.twoInvPow B ≤ D.T 0 n) : False := by
+  obtain ⟨n, hn⟩ := key (2 * Exp.exp B + 1)
+  have h1 := D.T_zero_le hf hinj n
+  have hE : QCode.ofV (Exp.exp B) * QCode.twoInvPow B = 1 := by
+    have := QCode.twoInvPow_pos B
+    rw [QCode.twoInvPow_eq_inv] at this ⊢
+    exact mul_inv_cancel₀ (inv_pos.1 this).ne'
+  have := QCode.twoInvPow_pos B
+  rw [map_add, map_mul, map_one, map_ofNat] at hn
+  have h5 : (2 * QCode.ofV (Exp.exp B) + 1) * QCode.twoInvPow B = 2 + QCode.twoInvPow B := by
+    rw [add_mul, mul_assoc, hE]
+    ring
+  linarith
 
 /-- For injective `f`, every level `B` is eventually exceeded by the values `f i`: otherwise
 `2⁻ᴮ` would be added infinitely often to the partial sums, which are at most `2`. -/
@@ -735,21 +774,13 @@ private lemma SumData.exists_large {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs
       have h4 := D.T_mono 0 n j
       rw [map_add, map_one]
       linarith
-  obtain ⟨n, hn⟩ := key (2 * Exp.exp B + 1)
-  have h1 := D.T_zero_le hf hinj n
-  have hE : QCode.ofV (Exp.exp B) * QCode.twoInvPow B = 1 := by
-    have := QCode.twoInvPow_pos B
-    rw [QCode.twoInvPow_eq_inv] at this ⊢
-    exact mul_inv_cancel₀ (inv_pos.1 this).ne'
-  have := QCode.twoInvPow_pos B
-  rw [map_add, map_mul, map_one, map_ofNat] at hn
-  have h5 : (2 * QCode.ofV (Exp.exp B) + 1) * QCode.twoInvPow B = 2 + QCode.twoInvPow B := by
-    rw [add_mul, mul_assoc, hE]
-    ring
-  linarith
+  exact D.false_of_unbounded_sum hf hinj B key
 
 /-- The tail of the sum at level `0` beyond `N` is the tail of the sum at level `k` when all
-`f i`, `i ≥ N`, are at least `k`. -/
+`f i`, `i ≥ N`, are at least `k`.
+
+Proof: induction on `i`: the next term of both sums is the same weight `2⁻ᶠ⁽ᴺ⁺ⁱ⁾`, since
+`k ≤ f (N + i)`, so the inequality persists. -/
 private lemma SumData.tail_eq {f : 𝔐.N → 𝔐.N} (D : SumData f) (k N : 𝔐.N)
     (hN : ∀ i, N ≤ i → k ≤ f i) (i : 𝔐.N) :
     D.T 0 (N + i) + D.T k N ≤ D.T k (N + i) + D.T 0 N := by
@@ -825,7 +856,10 @@ private lemma partialSums_increasing {f : 𝔐.N → 𝔐.N} {cf : 𝔐.N → �
   have := QCode.twoInvPow_pos (f n)
   linarith
 
-/-- The sequence of partial sums of an injection is Cauchy. -/
+/-- The sequence of partial sums of an injection is Cauchy.
+
+Proof: for `k`, take `N` with every later partial sum at most `c N + 2 · 2⁻⁽ᵏ⁺¹⁾`. The partial sums
+from `N` on increase, so they lie in `[c N, c N + 2⁻ᵏ]` and differ pairwise by at most `2⁻ᵏ`. -/
 private lemma partialSums_cauchy {cf : 𝔐.N → 𝔐.N} (hcf : cf ∈ 𝔐.funs)
     (hv : ∀ n, qValid (cf n))
     (hmono : ∀ n i, QCode.mk (cf n) (hv n) ≤ QCode.mk (cf (n + i)) (hv (n + i)))

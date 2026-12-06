@@ -87,6 +87,31 @@ namespace RT1
 
 variable [RCA₀ 𝔐]
 
+/-- Properties of the least candidate `μ s i` of `P s i`, where `P s i v` says `v ≤ s` and `v = s`
+or `Θ i v t` holds for all `t < s`. In stage `s` the candidate `s` always works; a later stage sees
+fewer candidates, so `μ s i` is nondecreasing in `s`; and a witness `m` of `∀ t, Θ i m t` is a
+candidate at every stage, so `μ s i ≤ m`. -/
+private lemma approx_mono_wit {Θ : 𝔐.N → 𝔐.N → 𝔐.N → Prop} {P : 𝔐.N → 𝔐.N → 𝔐.N → Prop}
+    (hP : ∀ s i v, P s i v ↔ v ≤ s ∧ (v = s ∨ ∀ t < s, Θ i v t)) {μ : 𝔐.N → 𝔐.N → 𝔐.N}
+    (hμ : ∀ s i, P s i (μ s i)) (hμmin : ∀ s i y, y < μ s i → ¬P s i y) :
+    (∀ i s s', s ≤ s' → μ s i ≤ μ s' i) ∧ ∀ s i m, (∀ t, Θ i m t) → μ s i ≤ m := by
+  refine ⟨fun i s s' hss ↦ ?_, fun s i m hm ↦ ?_⟩
+  · -- `μ s i` is nondecreasing in the stage `s`
+    by_cases hv : s ≤ μ s' i
+    · exact (((hP _ _ _).1 (hμ s i)).1).trans hv
+    · push Not at hv
+      rcases ((hP _ _ _).1 (hμ s' i)).2 with h1 | h1
+      · exact absurd (hss.trans h1.ge) (not_le.2 hv)
+      · refine not_lt.1 fun hlt ↦ hμmin s i _ hlt ?_
+        exact (hP _ _ _).2 ⟨hv.le, .inr fun t ht ↦ h1 t (ht.trans_le hss)⟩
+  · -- a witness `m` is a candidate at every stage
+    by_cases hs : m ≤ s
+    · refine not_lt.1 fun hlt ↦ hμmin s i _ hlt ((hP _ _ _).2 ⟨hs, ?_⟩)
+      rcases hs.lt_or_eq with hs | hs
+      · exact .inr fun t _ ↦ hm t
+      · exact .inl hs
+    · exact (((hP _ _ _).1 (hμ s i)).1).trans (not_le.1 hs).le
+
 /-- **Approximations to least witnesses.** For a bounded relation `Θ`, let `μ s i` be the least
 `m ≤ s` such that `m = s` or `Θ i m t` holds for all `t < s`: the least witness of `∀ t, Θ i · t`
 as far as stage `s` can see. Then `μ s i ≤ s`, `μ` is nondecreasing in `s`, and `μ s i ≤ m` for
@@ -111,26 +136,44 @@ private lemma exists_approx {Θ : 𝔐.N → 𝔐.N → 𝔐.N → Prop}
     · exact absurd hw (hμmin s i w h)
     · exact h
     · exact absurd (hμ s i) (hmin _ h)
-  refine ⟨μ, ⟨fun s i v ↦ P s i v ∧ ∀ y < v, ¬P s i y, by rm_definability, fun s i v ↦
+  obtain ⟨hmono, hwit⟩ := approx_mono_wit hPdef hμ hμmin
+  exact ⟨μ, ⟨fun s i v ↦ P s i v ∧ ∀ y < v, ¬P s i y, by rm_definability, fun s i v ↦
     ⟨fun ⟨h₁, h₂⟩ ↦ huniq h₁ h₂, fun h ↦ h ▸ ⟨hμ s i, hμmin s i⟩⟩⟩,
     fun s i ↦ ((hPdef _ _ _).1 (hμ s i)).1, fun s i ↦ ((hPdef _ _ _).1 (hμ s i)).2.imp_right
-      fun h ↦ h, fun i s s' hss ↦ ?_, fun s i m hm ↦ ?_⟩
-  · -- `μ s i` is nondecreasing in the stage `s`
-    by_cases hv : s ≤ μ s' i
-    · exact (((hPdef _ _ _).1 (hμ s i)).1).trans hv
-    · push Not at hv
-      have hv' := (hPdef _ _ _).1 (hμ s' i)
-      rcases hv'.2 with h1 | h1
-      · exact absurd (hss.trans h1.ge) (not_le.2 hv)
-      · refine not_lt.1 fun hlt ↦ hμmin s i _ hlt ?_
-        exact (hPdef _ _ _).2 ⟨hv.le, .inr fun t ht ↦ h1 t (ht.trans_le hss)⟩
-  · -- a witness `m` is a candidate at every stage
-    by_cases hs : m ≤ s
-    · refine not_lt.1 fun hlt ↦ hμmin s i _ hlt ((hPdef _ _ _).2 ⟨hs, ?_⟩)
-      rcases hs.lt_or_eq with hs | hs
-      · exact .inr fun t _ ↦ hm t
-      · exact .inl hs
-    · exact (((hPdef _ _ _).1 (hμ s i)).1).trans (not_le.1 hs).le
+      fun h ↦ h, hmono, hwit⟩
+
+/-- **A maximal index.** At each stage `s` some `i < a` has `μ s i` maximal among the `μ s j`,
+`j < a`, where `μ` has a `Σ⁰₀` graph `G` and `μ s j ≤ s`. Take the least `w ≤ s` bounding all
+`μ s j`, `j < a`, which exists by least number for a `Σ⁰₀` formula; if `w = 0` every `μ s j` is `0`,
+otherwise `w - 1` does not bound them, so some `μ s j` equals `w`. -/
+private lemma exists_max_index {μ : 𝔐.N → 𝔐.N → 𝔐.N} {G : 𝔐.N → 𝔐.N → 𝔐.N → Prop}
+    (hG : 𝔐.Definable (𝚺⁰ 0) (fun w : Fin 3 → 𝔐.N ↦ G (w 0) (w 1) (w 2)))
+    (hGμ : ∀ s i v, G s i v ↔ v = μ s i) (hμle : ∀ s i, μ s i ≤ s) {a : 𝔐.N} (hapos : 0 < a)
+    (s : 𝔐.N) : ∃ i, i < a ∧ ∀ j < a, μ s j ≤ μ s i := by
+  obtain ⟨W, hW, hWdef⟩ : ∃ W : 𝔐.N → 𝔐.N → Prop,
+      𝔐.Definable (𝚺⁰ 0) (fun w : Fin 2 → 𝔐.N ↦ W (w 0) (w 1)) ∧
+        ∀ s w, W s w ↔ ∀ j < a, ∃ v ≤ w, G s j v :=
+    ⟨fun s w ↦ ∀ j < a, ∃ v ≤ w, G s j v, by rm_definability, fun _ _ ↦ Iff.rfl⟩
+  have hWiff (w : 𝔐.N) : W s w ↔ ∀ j < a, μ s j ≤ w := by
+    rw [hWdef]
+    refine forall₂_congr fun j hj ↦ ⟨fun ⟨v, hv, hv'⟩ ↦ ?_, fun h ↦ ?_⟩
+    · rw [← (hGμ _ _ _).1 hv']
+      exact hv
+    · exact ⟨μ s j, h, (hGμ _ _ _).2 rfl⟩
+  obtain ⟨w0, hw0, hw0min⟩ := RCA₀.least_number (P := W s) (a := s)
+    ((hWiff s).2 fun j _ ↦ hμle s j)
+  rcases eq_or_ne w0 0 with h0 | h0
+  · refine ⟨0, hapos, fun j hj ↦ ?_⟩
+    have := (hWiff w0).1 hw0 j hj
+    rw [h0] at this
+    exact this.trans zero_le
+  · obtain ⟨w, rfl⟩ := eq_succ_of_pos (pos_iff_ne_zero.mpr h0)
+    have hnW := hw0min w (lt_add_one w)
+    rw [hWiff] at hnW
+    push Not at hnW
+    obtain ⟨j, hj, hwj⟩ := hnW
+    have hj1 : μ s j = w + 1 := le_antisymm ((hWiff _).1 hw0 j hj) (lt_iff_succ_le.mp hwj)
+    exact ⟨j, hj, fun j' hj' ↦ hj1 ▸ (hWiff _).1 hw0 j' hj'⟩
 
 /-- **The leader coloring.** Given approximations `μ` with a `Σ⁰₀` graph, the color of stage `s`
 is the least `i < a` for which `μ s i` is maximal among the `μ s j`, `j < a`. It is a function of
@@ -155,38 +198,50 @@ private lemma exists_leader {μ : 𝔐.N → 𝔐.N → 𝔐.N} {G : 𝔐.N → 
     · exact ⟨μ s i, hμle s i, (hGμ _ _ _).2 rfl,
         fun j hj ↦ ⟨μ s j, hmax j hj, (hGμ _ _ _).2 rfl⟩⟩
   have hlead (s : 𝔐.N) : ∃ i, Q s i ∧ ∀ y < i, ¬Q s y := by
-    -- the least bound `w` for all `μ s j`, `j < a`
-    obtain ⟨W, hW, hWdef⟩ : ∃ W : 𝔐.N → 𝔐.N → Prop,
-        𝔐.Definable (𝚺⁰ 0) (fun w : Fin 2 → 𝔐.N ↦ W (w 0) (w 1)) ∧
-          ∀ s w, W s w ↔ ∀ j < a, ∃ v ≤ w, G s j v :=
-      ⟨fun s w ↦ ∀ j < a, ∃ v ≤ w, G s j v, by rm_definability, fun _ _ ↦ Iff.rfl⟩
-    have hWiff (w : 𝔐.N) : W s w ↔ ∀ j < a, μ s j ≤ w := by
-      rw [hWdef]
-      refine forall₂_congr fun j hj ↦ ⟨fun ⟨v, hv, hv'⟩ ↦ ?_, fun h ↦ ?_⟩
-      · rw [← (hGμ _ _ _).1 hv']
-        exact hv
-      · exact ⟨μ s j, h, (hGμ _ _ _).2 rfl⟩
-    obtain ⟨w0, hw0, hw0min⟩ := RCA₀.least_number (P := W s) (a := s)
-      ((hWiff s).2 fun j _ ↦ hμle s j)
-    have hex : ∃ i, i < a ∧ ∀ j < a, μ s j ≤ μ s i := by
-      rcases eq_or_ne w0 0 with h0 | h0
-      · refine ⟨0, hapos, fun j hj ↦ ?_⟩
-        have := (hWiff w0).1 hw0 j hj
-        rw [h0] at this
-        exact this.trans zero_le
-      · obtain ⟨w, rfl⟩ := eq_succ_of_pos (pos_iff_ne_zero.mpr h0)
-        have hnW := hw0min w (lt_add_one w)
-        rw [hWiff] at hnW
-        push Not at hnW
-        obtain ⟨j, hj, hwj⟩ := hnW
-        have hj1 : μ s j = w + 1 :=
-          le_antisymm ((hWiff _).1 hw0 j hj) (lt_iff_succ_le.mp hwj)
-        exact ⟨j, hj, fun j' hj' ↦ hj1 ▸ (hWiff _).1 hw0 j' hj'⟩
-    obtain ⟨i, hi⟩ := hex
+    obtain ⟨i, hi⟩ := exists_max_index hG hGμ hμle hapos s
     exact RCA₀.least_number (P := Q s) (a := i) ((hQiff s i).2 hi)
   choose c hc hcmin using hlead
   have hcfun : Model.DefinableFn (k := 1) fun v ↦ c (v 0) := RCA₀.definableFn_of_least hc hcmin
   exact ⟨c, RCA₀.fun_mem, fun s ↦ ((hQiff _ _).1 (hc s)).1, fun s ↦ ((hQiff _ _).1 (hc s)).2⟩
+
+/-- **Normal form.** A `Π⁰₁` relation `R` is `R i m ↔ ∀ t, Θ i m t` for a `Σ⁰₀` relation `Θ`. -/
+private lemma exists_pi01_normalForm {R : 𝔐.N → 𝔐.N → Prop}
+    (hR : 𝔐.Definable (𝚷⁰ 1) (fun v : Fin 2 → 𝔐.N ↦ R (v 0) (v 1))) :
+    ∃ Θ : 𝔐.N → 𝔐.N → 𝔐.N → Prop,
+      𝔐.Definable (𝚺⁰ 0) (fun w : Fin 3 → 𝔐.N ↦ Θ (w 0) (w 1) (w 2)) ∧
+        ∀ i m, R i m ↔ ∀ t, Θ i m t := by
+  obtain ⟨θ, hθ, hRθ⟩ := RCA₀.pi01_normalForm (P := fun v : Fin 2 → 𝔐.N ↦ R (v 0) (v 1)) hR
+  refine ⟨fun i m t ↦ θ ![t, i, m], ?_, fun i m ↦ hRθ ![i, m]⟩
+  refine ((hθ.arithHier_zero (Γ' := 𝚺) (s := 0)).comp_var (![2, 0, 1] : Fin 3 → Fin 3)).of_iff
+    fun w ↦ iff_of_eq (congrArg θ ?_)
+  ext i
+  match i with
+  | ⟨0, _⟩ => rfl
+  | ⟨1, _⟩ => rfl
+  | ⟨2, _⟩ => rfl
+
+/-- **Late approximations are large.** If `R j` has no witness below `m₀ + 1`, where
+`R j m ↔ ∀ t, Θ j m t`, then `μ s j > m₀` at a late stage `s`. By `Σ⁰₁` bounding, each `m ≤ m₀`
+is refuted (`¬Θ j m t`) at some stage `t` below a common bound `T`; at stage `T + m₀ + 1` the
+candidate `μ s j` is then either the stage itself or survives all `t < s`, so it exceeds `m₀`. -/
+private lemma exists_late_large {Θ : 𝔐.N → 𝔐.N → 𝔐.N → Prop} {R : 𝔐.N → 𝔐.N → Prop}
+    {μ : 𝔐.N → 𝔐.N → 𝔐.N} {a m₀ : 𝔐.N}
+    (hΘ : 𝔐.Definable (𝚺⁰ 0) (fun w : Fin 3 → 𝔐.N ↦ Θ (w 0) (w 1) (w 2)))
+    (hRΘ : ∀ i m, R i m ↔ ∀ t, Θ i m t)
+    (hμspec : ∀ s i, μ s i = s ∨ ∀ t < s, Θ i (μ s i) t)
+    (hne : ∃ j < a, ∀ m < m₀ + 1, ¬R j m) :
+    ∃ j < a, ∃ s, m₀ < μ s j := by
+  obtain ⟨j, hj, hjR⟩ := hne
+  have hnR (m : 𝔐.N) (hm : m < m₀ + 1) : ∃ t, ¬Θ j m t := by
+    by_contra hcon
+    push Not at hcon
+    exact hjR m hm ((hRΘ _ _).2 hcon)
+  obtain ⟨T, hT⟩ := RCA₀.bounding (R := fun m t ↦ ¬Θ j m t) hnR
+  refine ⟨j, hj, T + (m₀ + 1), not_le.1 fun hle ↦ ?_⟩
+  rcases hμspec (T + (m₀ + 1)) j with h2 | h2
+  · exact absurd (h2 ▸ hle) (not_le.2 (lt_of_lt_of_le (lt_add_one m₀) le_add_self))
+  · obtain ⟨t, ht, hΘt⟩ := hT _ (lt_succ_iff_le.2 hle)
+    exact hΘt (h2 t (ht.trans_le le_self_add))
 
 /-- **`RT¹_{<∞}` implies `BΠ⁰₁` over `RCA₀`.** Let `R i m ↔ ∀ t, Θ i m t` be a `Π⁰₁` relation that
 is total on `[0, a)`, and suppose its witnesses are unbounded. Color the stage `s` by the leader
@@ -199,19 +254,7 @@ theorem bPi0_one (h : ∀ k, RT1 𝔐 k) : BPi0 1 𝔐 := by
   intro R hR a htot
   by_contra hne
   push Not at hne
-  -- normal form
-  obtain ⟨Θ, hΘ, hRΘ⟩ : ∃ Θ : 𝔐.N → 𝔐.N → 𝔐.N → Prop,
-      𝔐.Definable (𝚺⁰ 0) (fun w : Fin 3 → 𝔐.N ↦ Θ (w 0) (w 1) (w 2)) ∧
-        ∀ i m, R i m ↔ ∀ t, Θ i m t := by
-    obtain ⟨θ, hθ, hRθ⟩ := RCA₀.pi01_normalForm (P := fun v : Fin 2 → 𝔐.N ↦ R (v 0) (v 1)) hR
-    refine ⟨fun i m t ↦ θ ![t, i, m], ?_, fun i m ↦ hRθ ![i, m]⟩
-    refine ((hθ.arithHier_zero (Γ' := 𝚺) (s := 0)).comp_var (![2, 0, 1] : Fin 3 → Fin 3)).of_iff
-      fun w ↦ iff_of_eq (congrArg θ ?_)
-    ext i
-    match i with
-    | ⟨0, _⟩ => rfl
-    | ⟨1, _⟩ => rfl
-    | ⟨2, _⟩ => rfl
+  obtain ⟨Θ, hΘ, hRΘ⟩ := exists_pi01_normalForm hR
   obtain ⟨μ, ⟨G, hG, hGμ⟩, hμle, hμspec, hmono, hwit⟩ := exists_approx hΘ
   have hapos : 0 < a := by
     obtain ⟨i, hi, -⟩ := hne 0
@@ -228,19 +271,8 @@ theorem bPi0_one (h : ∀ k, RT1 𝔐 k) : BPi0 1 𝔐 := by
     have := hlead s' j hj
     rw [hi0 s' hs'] at this
     exact (hmono j s s' hss'.le).trans (this.trans (hwit s' i0 m0 ((hRΘ _ _).1 hm0)))
-  obtain ⟨j, hj, hjR⟩ := hne (m0 + 1)
-  have hnR (m : 𝔐.N) (hm : m < m0 + 1) : ∃ t, ¬Θ j m t := by
-    by_contra hcon
-    push Not at hcon
-    exact hjR m hm ((hRΘ _ _).2 hcon)
-  obtain ⟨T, hT⟩ := RCA₀.bounding (R := fun m t ↦ ¬Θ j m t) hnR
-  have hlow : m0 < μ (T + (m0 + 1)) j := by
-    refine not_le.1 fun hle ↦ ?_
-    rcases hμspec (T + (m0 + 1)) j with h2 | h2
-    · exact absurd (h2 ▸ hle) (not_le.2 (lt_of_lt_of_le (lt_add_one m0) le_add_self))
-    · obtain ⟨t, ht, hΘt⟩ := hT _ (lt_succ_iff_le.2 hle)
-      exact hΘt (h2 t (ht.trans_le le_self_add))
-  exact absurd (hbd _ j hj) (not_le.2 hlow)
+  obtain ⟨j, hj, s, hlow⟩ := exists_late_large hΘ hRΘ hμspec (hne (m0 + 1))
+  exact absurd (hbd s j hj) (not_le.2 hlow)
 
 end RT1
 

@@ -223,7 +223,10 @@ private lemma isInfinite_rangeTree [RCA₀ 𝔐] {f : 𝔐.N → 𝔐.N} (hf : f
   have hlh : 2 * n + 1 ≤ 2 * σ := hl ▸ lh_bound σ
   exact (lt_add_one (2 * n)).not_ge (hlh.trans (by gcongr))
 
-/-- Over `RCA₀`, König's lemma gives the ranges of injective functions. -/
+/-- Over `RCA₀`, König's lemma gives the ranges of injective functions.
+
+Proof: `rangeTree f` is an infinite finitely branching tree; along a path `g` through it,
+`i` is in the range of `f` iff `g i ≠ 0`. So the range is the set `{i | g i ≠ 0}` of the model. -/
 theorem RCA₀.rangeInj_of_kl [RCA₀ 𝔐] (h : KL 𝔐) : RangeInj 𝔐 := by
   intro f hf hinj
   obtain ⟨g, hg, hpath⟩ := h _ (rangeTree_mem hf) isTree_rangeTree

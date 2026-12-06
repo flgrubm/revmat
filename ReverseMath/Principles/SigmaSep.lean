@@ -161,7 +161,13 @@ private lemma exists_mem_sepTree {A B : Set 𝔐.N} (hA : A ∈ 𝔐.sets)
 
 end Forward
 
-/-- `WKL₀` proves `Σ⁰₁` separation. -/
+/-- `WKL₀` proves `Σ⁰₁` separation ([Simpson2009], Lemma IV.4.4).
+
+Proof: write the disjoint `Σ⁰₁` sets as `P n ↔ ∃ m, ⟪n, m⟫ ∈ A` and `Q n ↔ ∃ m, ⟪n, m⟫ ∈ B`.
+The binary sequences `s` with `s n = 1` if `⟪n, m⟫ ∈ A` and `s n = 0` if `⟪n, m⟫ ∈ B`
+(`n, m < lh s`) form an infinite binary tree, as `P` and `Q` are disjoint. A path `X` through
+it separates them: a witness `m` of `n ∈ P` is seen by a node of the path longer than `n` and `m`,
+which forces `n ∈ X`; likewise for `Q` and `n ∉ X`. -/
 theorem WKL₀.sigma01Sep [WKL₀ 𝔐] : Sigma01Sep 𝔐 := by
   intro P Q hP hQ hPQ
   obtain ⟨θ, hθ, hPθ⟩ := RCA₀.sigma01_normalForm₁ hP
@@ -203,7 +209,13 @@ private lemma definable_diesBefore (hT : T ∈ 𝔐.sets) (hBT : IsBinaryTree T)
 
 end Reversal
 
-/-- Over `RCA₀`, `Σ⁰₁` separation implies weak König's lemma. -/
+/-- Over `RCA₀`, `Σ⁰₁` separation implies weak König's lemma ([Simpson2009], Lemma IV.4.4).
+
+Proof: for an infinite binary tree `T`, the nodes whose right child dies first and those whose
+left child dies first are disjoint `Σ⁰₁` sets. A separating set `X` gives the path that follows `0`
+at nodes in `X` and `1` elsewhere. By `Π⁰₁` induction every node on it has extensions in `T` of
+every length: a step to a child without such extensions would put the node on the wrong side
+of `X`. -/
 theorem RCA₀.wkl_of_sigma01Sep [RCA₀ 𝔐] (h : Sigma01Sep 𝔐) : WKL 𝔐 := by
   intro T hT hBT hinf
   -- Separate the nodes where the right child dies first from those where the left one does.

@@ -415,7 +415,9 @@ theorem exists_isPath_of_antitone {T : ℕ → Set ℕ} (hT : Antitone T)
   exact ⟨P, fun e ↦ hP.mono (Set.iInter_subset _ e)⟩
 
 /-- Every set of `ℕ` has an initial segment of each length: a binary sequence agreeing with
-it. -/
+it.
+
+Proof: induction on the length `m`, appending `1` if `m ∈ X` and `0` otherwise. -/
 lemma exists_binarySeq_agreesWith (X : Set ℕ) (m : ℕ) :
     ∃ a, IsBinarySeq a ∧ lh a = m ∧ AgreesWith a X := by
   induction m with

@@ -214,7 +214,10 @@ on `ℕ`. -/
 lemma ordLT_leSet {i j : ℕ} : OrdLT (𝔐 := ⟨ℕ, 𝓢⟩) leSet i j ↔ i < j := by
   simp [OrdLT, lt_iff_le_and_ne]
 
-/-- In an ω-model, `(ℕ, ≤)` is a well-ordering: there is no descending sequence at all. -/
+/-- In an ω-model, `(ℕ, ≤)` is a well-ordering: there is no descending sequence at all.
+
+Proof: `≤` is a linear order. A descending sequence `g` has `g n + n ≤ g 0` for all `n`, by
+induction, which fails at `n = g 0 + 1`. -/
 lemma wo_leSet : WO (𝔐 := ⟨ℕ, 𝓢⟩) leSet where
   lo :=
     { left_mem_field := fun {i j} h ↦ by
