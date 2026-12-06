@@ -34,3 +34,53 @@ that formalizing reverse mathematics on a computer is feasible.
   write file paths (`Model/Uniform.lean`) in docstrings; link the module.
 - The API docs are built with doc-gen4: `docs` in the dev shell builds them locally; CI
   publishes them to GitHub Pages.
+
+# Code
+
+The definitions and the statements of the main results are what a reader must trust; the proofs
+are checked by Lean. Design the definitions and statements by hand, keep them readable on their
+own, and change them only deliberately.
+
+## Architecture
+
+- **Layers.** A module imports only modules of its own or a lower layer:
+  `Syntax` → `Model` (with the tactic in `Meta`) → `Theories` → `RCA0` → `Numbers`, `Principles`
+  → `OmegaModel`, `NonstandardModel` → `Deduction`. `Theories.Zoo`, which collects all
+  implications and separations, and `Examples` sit on top.
+- **One theme per file.** A file states its main results and holds the lemmas they need. A
+  general lemma goes to the lowest file where it makes sense, not into the results file that
+  first needed it. Split files beyond about 800 lines along mathematical themes.
+- **No duplicates.** Before adding a lemma, search this repository, Foundation and Mathlib.
+  Generalize an existing lemma rather than proving a variant beside it.
+- **Visibility.** Files open `@[expose] public section` when they contain definitions that
+  other files unfold, `public section` otherwise. Helpers used in one file only are `private`.
+  Every other declaration is API: it has a docstring, and the module docstring lists it if it
+  is a main result. Delete a declaration nobody uses unless it is listed as API.
+
+## Proofs
+
+- A proof longer than about 15 lines has its idea in the docstring or a leading comment, in the
+  words of the paper proof.
+- A proof longer than about 40 lines is split into named lemmas, one per step of the paper
+  proof.
+- Intermediate facts are `have name : statement := …` with the statement written out. Chains of
+  equalities and inequalities use `calc`.
+- Automation (`simp`, `omega`, `grind`, `positivity`, `rm_definability`) discharges routine side
+  conditions; the key step of an argument stays visible in the proof text.
+- A `simp` that does not close the goal is `simp only [...]`; a closing `simp` stays unsqueezed.
+- No `sorry`, `native_decide`, leftover `exact?`/`simp?`/`aesop?`, or `set_option maxHeartbeats`.
+
+## Names
+
+- Mathlib conventions: `snake_case` theorems named after their conclusion, `_of_` before
+  hypotheses, `UpperCamelCase` types, structures and `Prop`-valued definitions; no primes to
+  dodge a clash (use `protected` or a namespace).
+- A theorem that holds over a system lives in the system's namespace: `RCA₀.kl_iff_aca` (an
+  equivalence over `RCA₀`), `ACA₀.wkl` (`ACA₀` proves `WKL`). The form with `⊨ₛ` is
+  `<system>_entails_<principle>`; a separation is `not_<system>_entails_<principle>`.
+
+## Checks
+
+`lake build` (no warnings), `lake test` and `lake lint` pass. Each main result has an example in
+`ReverseMathTest.lean`, and its axioms are checked there (`propext`, `Classical.choice` and
+`Quot.sound` only).
