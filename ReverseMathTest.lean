@@ -10,8 +10,8 @@ import Mathlib.Tactic.Ring
 # Tests
 
 The test driver of the project (`testDriver` in `lakefile.toml`): `lake test` builds this file,
-so a failing `example` fails the run. The examples check that the user-facing API stays
-ergonomic:
+so a failing `example` fails the run. It checks that the modules respect the layers of the
+architecture, and that the user-facing API stays ergonomic:
 
 * the tactic `rm_definability` discharges definability side conditions (`Σ⁰₁`, `Π⁰₁`, `Δ⁰₁`,
   arithmetical, analytical; relations, function terms, finite sequences, operators on sets)
@@ -27,6 +27,53 @@ that Lean generates for definitions.
 -/
 
 open ReverseMath FFL FFL.FirstOrder.Arithmetic
+
+section Layering
+
+/-! Each module imports only modules of its own or a lower layer, by top-level folder:
+`Syntax` < `Model`, `Meta` < `Theories` < `RCA0` < `Numbers`, `Principles` < `OmegaModel`,
+`NonstandardModel` < `Deduction` < `Theories.Zoo` < `Examples`. -/
+
+open Lean Elab Command
+
+/-- The layer of a module of the library, from its top-level folder. `none` for the root module
+`ReverseMath` and for modules outside the library; `some 100` for an unknown folder. -/
+def layerOf (m : Name) : Option Nat :=
+  if m == `ReverseMath.Theories.Zoo then some 7
+  else if m.getRoot != `ReverseMath || m.components.length < 3 then none
+  else match (m.components[1]!).toString with
+    | "Syntax" => some 0
+    | "Model" | "Meta" => some 1
+    | "Theories" => some 2
+    | "RCA0" => some 3
+    | "Numbers" | "Principles" => some 4
+    | "OmegaModel" | "NonstandardModel" => some 5
+    | "Deduction" => some 6
+    | "Examples" => some 8
+    | _ => some 100
+
+#guard layerOf `ReverseMath.Model.Basic == some 1
+#guard layerOf `ReverseMath.Theories.Zoo == some 7
+#guard layerOf `ReverseMath == none
+#guard layerOf `Mathlib.Order.Basic == none
+
+run_cmd do
+  let header := (← getEnv).header
+  let mut bad : Array String := #[]
+  let mut checked : Nat := 0
+  for (m, data) in header.moduleNames.zip header.moduleData do
+    let some r := layerOf m | continue
+    if r == 100 then bad := bad.push s!"{m}: folder without a layer"
+    for i in data.imports do
+      let some r' := layerOf i.module | continue
+      checked := checked + 1
+      if r' > r then bad := bad.push s!"{m} imports {i.module}"
+  unless bad.isEmpty do
+    throwError "layering violated:\n{"\n".intercalate bad.toList}"
+  unless checked > 100 do
+    throwError "layering check saw only {checked} imports"
+
+end Layering
 
 section Definability
 

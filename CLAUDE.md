@@ -46,7 +46,8 @@ own, and change them only deliberately.
 - **Layers.** A module imports only modules of its own or a lower layer:
   `Syntax` → `Model` (with the tactic in `Meta`) → `Theories` → `RCA0` → `Numbers`, `Principles`
   → `OmegaModel`, `NonstandardModel` → `Deduction`. `Theories.Zoo`, which collects all
-  implications and separations, and `Examples` sit on top.
+  implications and separations, and `Examples` sit on top. `lake test` checks this; a new
+  top-level folder needs a layer in `layerOf` (`ReverseMathTest.lean`).
 - **One theme per file.** A file states its main results and holds the lemmas they need. A
   general lemma goes to the lowest file where it makes sense, not into the results file that
   first needed it. Split files beyond about 800 lines along mathematical themes.
