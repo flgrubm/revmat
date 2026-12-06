@@ -102,7 +102,7 @@ increasing strength, `RCA₀ < WKL₀ < ACA₀ < ATR₀ < Π¹₁-CA₀ < Z₂`:
 | [`RCA₀`](##ReverseMath.RCA₀) | the computable ones (`Δ⁰₁` comprehension), with `Σ⁰₁` induction | computable mathematics; the minimum ω-model is `REC`, the computable sets |
 | [`WKL₀`](##ReverseMath.WKL₀) | `RCA₀` plus a path through every infinite binary tree | compactness arguments (Heine–Borel, Gödel's completeness theorem) |
 | [`ACA₀`](##ReverseMath.ACA₀) | every arithmetically definable set | König's lemma, completeness of the reals; the minimum ω-model is `ARITH`, the arithmetical sets |
-| [`ATR₀`](##ReverseMath.ATR₀) | `ACA₀` plus iterates of arithmetical operators along well-orderings | hyperarithmetic analysis, comparability of well-orderings |
+| [`ATR₀`](##ReverseMath.ATR₀) | `ACA₀` plus iterates of arithmetical operators along well-orderings | comparability of countable well-orderings, the perfect set theorem |
 | [`Π¹₁-CA₀`](##ReverseMath.Pi11CA₀) | every `Π¹₁`-definable set | Cantor–Bendixson theorem |
 | [`Z₂`](##ReverseMath.Z₂) | every definable set | full second-order arithmetic |
 

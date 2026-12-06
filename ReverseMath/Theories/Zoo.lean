@@ -98,8 +98,7 @@ rows. For `k ≥ 2` they also follow from `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀ ⇒ A
 Not covered:
 
 * `¬(RCA₀* ⊨ₛ RCA₀)`: it needs nonstandard models of `RCA₀*`.
-* `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)` and `¬(Π¹₁-CA₀ ⊨ₛ Z₂)`: they need models built from hyperarithmetic
-  sets ([Simpson2009], Chapter VIII).
+* `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)` and `¬(Π¹₁-CA₀ ⊨ₛ Z₂)`.
 * Strictness of the `Σ¹ₖ-AC₀` hierarchy: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)`.
 
 ## Main results
