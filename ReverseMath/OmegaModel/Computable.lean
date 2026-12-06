@@ -104,7 +104,10 @@ private lemma elimSetParams_bexs {n : ℕ} (φ : SecondOrder.Semiformula ℒₒ�
   rfl
 
 /-- `elimSetParams` preserves truth in `ℕ`, when `σ X` defines `F X` and `τ X` its
-complement. -/
+complement.
+
+Proof: induction on the formula without set quantifiers. Only the atoms `t ∈ X` and `t ∉ X`
+change, and are read through `σ X` and `τ X`; the other steps commute with `elimSetParams`. -/
 private lemma eval_elimSetParams {𝓢 : Set (Set ℕ)} {F : Ξ → Set ℕ} {f : ξ → ℕ}
     (hσ : ∀ X x, (σ X).Eval ![x] f ↔ x ∈ F X) (hτ : ∀ X x, (τ X).Eval ![x] f ↔ x ∉ F X)
     {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ 0 n} (hφ : φ.IsSecondOrderQuantifierFree)
@@ -127,7 +130,10 @@ private lemma eval_elimSetParams {𝓢 : Set (Set ℕ)} {F : Ξ → Set ℕ} {f 
 variable (hσ : ∀ X, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (σ X)) (hτ : ∀ X, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (τ X))
 include hσ hτ
 
-/-- With `Σ₁` formulas for the atoms, `elimSetParams` takes bounded formulas to `Σ₁` ones. -/
+/-- With `Σ₁` formulas for the atoms, `elimSetParams` takes bounded formulas to `Σ₁` ones.
+
+Proof: induction on boundedness. The atoms become `Σ₁` by assumption, and `Σ₁` is closed under
+conjunction, disjunction and bounded quantification. -/
 private lemma hierarchy_elimSetParams_of_isBounded {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
     (h : IsBounded φ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (elimSetParams σ τ φ) := by
   induction h with
@@ -149,7 +155,11 @@ private lemma hierarchy_elimSetParams_of_isBounded {n : ℕ} {φ : SecondOrder.S
     exact Bounding.Hierarchy.bexs (R := Semiformula.Operator.LT.lt) rfl ht ih
 
 /-- With `Σ₁` formulas for the atoms, `elimSetParams` takes `Σ⁰₁` formulas (and `Σ⁰₀`, `Π⁰₀`
-ones) to `Σ₁` ones. -/
+ones) to `Σ₁` ones.
+
+Proof: induction on the hierarchy class. The bounded matrix is handled by
+`hierarchy_elimSetParams_of_isBounded`; the connectives, bounded quantifiers and the single
+leading `∃` of a `Σ⁰₁` formula keep the formula `Σ₁`. -/
 private lemma hierarchy_elimSetParams {Γ : Polarity} {s n : ℕ}
     {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArithHier Γ s φ)
     (hs : s = 0 ∨ (Γ = 𝚺 ∧ s = 1)) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (elimSetParams σ τ φ) := by

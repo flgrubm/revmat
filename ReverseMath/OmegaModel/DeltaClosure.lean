@@ -117,7 +117,10 @@ lemma EvalPN.mono {P' N' : Ξ → M → Prop} (hP : ∀ X x, P X x → P' X x)
   | all₁ φ ih => exact fun x ↦ ih (h x)
   | exs₁ φ ih => exact h.imp fun x ↦ ih
 
-/-- When `N X` is the complement of `P X`, split evaluation is ordinary evaluation. -/
+/-- When `N X` is the complement of `P X`, split evaluation is ordinary evaluation.
+
+Proof: induction on the formula without set quantifiers. The atoms `t ∈ X` and `t ∉ X` are read
+by `P` and `N`, which agree with membership and non-membership. -/
 lemma evalPN_iff_eval {𝓢 : Set (Set M)} {F : Ξ → Set M} (hP : ∀ X x, P X x ↔ x ∈ F X)
     (hN : ∀ X x, N X x ↔ x ∉ F X) {φ : SecondOrder.Semiformula L Ξ ξ 0 n}
     (hφ : φ.IsSecondOrderQuantifierFree) (e : Fin n → M) :
@@ -252,6 +255,12 @@ private lemma EvalPN.exists_of_iUnion_ball {φ : SecondOrder.Semiformula ℒₒ�
     (fun x m m' hmm h ↦ EvalPN.mono (hPm m m' hmm) (hNm m m' hmm) h) _ fun x hx ↦ ih x (h x hx)
   exact ⟨m, evalPN_ball.2 fun x hx ↦ hm x (by simpa using hx)⟩
 
+/-- Compactness for bounded formulas: the case of `EvalPN.exists_of_iUnion` without unbounded
+quantifiers.
+
+Proof: induction on boundedness. A conjunction takes the larger of the two stages; a disjunction
+the stage of a true disjunct; a bounded `∀` has finitely many instances, hence one stage for all;
+a bounded `∃` takes the stage of a witness; an atom `t ∈ X` is true at some stage by assumption. -/
 private lemma EvalPN.exists_of_iUnion_bounded {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ 0 n}
     (hφ : IsBounded φ) {e : Fin n → ℕ} (h : EvalPN P N f φ e) :
     ∃ m, EvalPN (Pm m) (Nm m) f φ e := by
@@ -276,7 +285,10 @@ private lemma EvalPN.exists_of_iUnion_bounded {φ : SecondOrder.Semiformula ℒ�
 
 /-- **Compactness of `Σ⁰₁` formulas.** If the readings `P`, `N` of the set atoms are the
 increasing unions of `Pₘ`, `Nₘ`, a `Σ⁰₁` formula true under `P`, `N` is already true under some
-`Pₘ`, `Nₘ`. Read for the initial segments of a set, this is the use principle. -/
+`Pₘ`, `Nₘ`. Read for the initial segments of a set, this is the use principle.
+
+Proof: induction on the formula, as for the bounded case, with the witness of a leading `∃` fixed
+and the stage found for its body. -/
 theorem EvalPN.exists_of_iUnion {Γ : Polarity} {s : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ 0 n}
     (hφ : IsArithHier Γ s φ) (hs : s = 0 ∨ Γ = 𝚺 ∧ s = 1) {e : Fin n → ℕ}
     (h : EvalPN P N f φ e) : ∃ m, EvalPN (Pm m) (Nm m) f φ e := by
@@ -583,7 +595,12 @@ instance deltaClosure_rca₀ (𝓐 : Set (Set ℕ)) : RCA₀ (omega (deltaClosur
     deltaClosure_subset subset_rfl ⟨hS.of_iff fun _ ↦ Iff.rfl, hP.of_iff fun _ ↦ Iff.rfl⟩
 
 /-- A `Σ⁰₁` definition with parameters from an increasing union has its parameters in one member
-of the union. -/
+of the union.
+
+Proof: the defining formula mentions finitely many set parameters (`EvalPN.exists_finite_support`),
+each in some `𝓐 j`. Since the family increases, all lie in `𝓐 J` for the largest such `j = J`, and
+the formula defines the same relation when read in `omega (𝓐 J)`, where the other sets are
+irrelevant. -/
 theorem Definable.exists_sigma01_of_iUnion {𝓐 : ℕ → Set (Set ℕ)} (h𝓐 : Monotone 𝓐) {k : ℕ}
     {R : (Fin k → ℕ) → Prop} (hR : (omega (⋃ j, 𝓐 j)).Definable (𝚺⁰ 1) R) :
     ∃ j, (omega (𝓐 j)).Definable (𝚺⁰ 1) R := by

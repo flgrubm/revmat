@@ -280,7 +280,11 @@ private lemma definable_forall_lh (T : PiTree 𝓐) {F : ℕ → ℕ → Prop}
     · exact .inl hs
 
 /-- If all nodes of `T` of some length force `φ` at `n` and all nodes of some length force `ψ`
-at `n`, some node with nodes of every length above it forces both. -/
+at `n`, some node with nodes of every length above it forces both.
+
+Proof: take a path `P` of `T` and its node `σ` of length `max L₁ L₂`. It extends a node of length
+`L₁` forcing `φ` and a node of length `L₂` forcing `ψ`, so by monotonicity of forcing it forces
+both. The nodes comparable with `σ` have every length, as `σ` lies on a path. -/
 private lemma exists_forces_both (T : PiTree 𝓐) {φ ψ : GFormula 𝓐} {n L₁ L₂ : ℕ}
     (h₁ : ∀ s ∈ T.carrier, lh s = L₁ → Forces φ s n)
     (h₂ : ∀ s ∈ T.carrier, lh s = L₂ → Forces ψ s n) :

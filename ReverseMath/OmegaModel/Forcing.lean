@@ -66,7 +66,10 @@ lemma exists_gFormula_of_realize {𝓐 : Set (Set ℕ)} {P : Set ℕ}
   exact (realize_iff_evalPN hχ.isArith _).symm
 
 /-- **Compactness.** If a `Σ⁰₁` formula holds with the new set variable read as `P`, it holds
-when `P` and the parameters are cut off at some finite bound `m`. -/
+when `P` and the parameters are cut off at some finite bound `m`.
+
+Proof: `P` and each parameter is the increasing union of its cuts below `m`; apply compactness for
+increasing unions (`EvalPN.exists_of_iUnion`). -/
 lemma GEval.exists_truncated {𝓐 : Set (Set ℕ)} {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ)
     {P : Set ℕ} {n : ℕ} (h : GEval φ P n) :
     ∃ m, EvalPN (fun X x ↦ X.elim (x < m ∧ x ∈ P) fun Y ↦ x < m ∧ x ∈ Y.1)

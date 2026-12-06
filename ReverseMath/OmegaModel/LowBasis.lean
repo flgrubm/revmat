@@ -346,7 +346,12 @@ private lemma stage_lengths (hTl : ∀ L, ∃ σ, T σ ∧ lh σ = L) (k L : ℕ
 `Π⁰₁` set of binary sequences, closed under initial segments, with nodes of every length. Let
 `F i σ` ("`σ` forces requirement `i`") be `Σ⁰₁`, monotone, sound and complete for the
 requirements `Holds i P`. Then `T` has a path `P` for which the set of requirements that hold is
-`Δ⁰₂`. -/
+`Δ⁰₂`.
+
+Proof: decide the requirements one by one as in the implementation notes. The trees `Stage k`
+decrease and have nodes of every length, so some `P` is a path through all of them. By soundness
+and completeness of `F`, `Holds i P` holds iff requirement `i` was decided `1`, and the set of
+such `i` is `Δ⁰₂` (`deltaDefinable_dec`). -/
 theorem exists_isPath_deltaDefinable
     (hTd : (omega 𝓑).DefinablePred (𝚷⁰ 1) T) (hTb : ∀ σ, T σ → IsBinarySeq σ)
     (hTc : ∀ σ τ : ℕ, T σ → Seq τ → τ ⊆ σ → T τ) (hTl : ∀ L, ∃ σ, T σ ∧ lh σ = L)

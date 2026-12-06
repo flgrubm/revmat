@@ -161,7 +161,11 @@ private lemma definable_diagonal (m : ℕ)
 
 open Bounding.HierarchySymbol in
 /-- A `Πₘ₊₁`-definable diagonal set is defined by a prenex formula `χ` with `m + 2`
-quantifiers and no parameters: the parameters of a defining formula are replaced by numerals. -/
+quantifiers and no parameters: the parameters of a defining formula are replaced by numerals.
+
+Proof: a `Σ⁰_{m+2}` definition `φ` of the set (a `Πₘ₊₁` set is `Σₘ₊₂`) is equivalent to a prenex
+`Σ_{m+2}` formula `ψ` by `BΣ_{m+2}` in `ℕ`. Substituting the numeral of each parameter value for
+the parameter gives a formula without parameters that is satisfied by the same `x`. -/
 private lemma exists_prenex_diagonal (m : ℕ)
     (hB : Bounding.HierarchySymbol.Definable (V := ℕ)
       (⟨𝚷, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ])
