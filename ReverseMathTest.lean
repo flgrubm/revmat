@@ -1072,5 +1072,73 @@ info: 'ReverseMath.Zoo.atr₀_entails_cwo' depends on axioms: [propext, Classica
 
 end Comparability
 
+/-! ### Least upper bounds and the Bolzano–Weierstrass theorem -/
+
+section Analysis
+
+variable {𝔐 : Model} [RCA₀ 𝔐]
+
+example : SeqSup 𝔐 ↔ ACA 𝔐 := RCA₀.seqSup_iff_aca
+example : BolzanoWeierstrass 𝔐 ↔ ACA 𝔐 := RCA₀.bolzanoWeierstrass_iff_aca
+example (h : BolzanoWeierstrass 𝔐) : MCT 𝔐 := RCA₀.mct_of_bolzanoWeierstrass h
+example (h : SeqSup 𝔐) : MCT 𝔐 := RCA₀.mct_of_seqSup h
+example : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, SeqSup 𝔐 := aca₀_iff_seqSup 𝔐
+example : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, BolzanoWeierstrass 𝔐 := aca₀_iff_bolzanoWeierstrass 𝔐
+
+end Analysis
+
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, SeqSup 𝔐) := Zoo.not_rca₀_entails_seqSup
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, BolzanoWeierstrass 𝔐) :=
+  Zoo.not_rca₀_entails_bolzanoWeierstrass
+
+/--
+info: 'ReverseMath.RCA₀.seqSup_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.seqSup_iff_aca
+
+/--
+info: 'ReverseMath.RCA₀.bolzanoWeierstrass_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.bolzanoWeierstrass_iff_aca
+
+/--
+info: 'ReverseMath.aca₀_iff_seqSup' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.aca₀_iff_seqSup
+
+/--
+info: 'ReverseMath.aca₀_iff_bolzanoWeierstrass' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.aca₀_iff_bolzanoWeierstrass
+
+/--
+info: 'ReverseMath.Zoo.not_rca₀_entails_seqSup' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_rca₀_entails_seqSup
+
+/--
+info: 'ReverseMath.Zoo.not_rca₀_entails_bolzanoWeierstrass' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_rca₀_entails_bolzanoWeierstrass
+
+/--
+info: 'ReverseMath.RCA₀.exists_strictMono_mem' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.exists_strictMono_mem
+
 /-! Every theorem and lemma of the library has a docstring. (`lake lint` checks definitions.) -/
 #lint only docBlameThm in ReverseMath

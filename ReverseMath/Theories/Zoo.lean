@@ -63,9 +63,10 @@ Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel b
 cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀` and `ACA₀ ⊭ ATR₀`, and the `Σ¹ₖ` rows, which use `ARITH`
 directly. The other rows follow with
 [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
-implication of the tables above. The rows for monotone convergence and Cauchy completeness
-follow from the equivalences of [`Principles.Analysis`](##ReverseMath.Principles.Analysis) with
-`ACA` over `RCA₀` and from `RCA₀ ⊬ ACA`.
+implication of the tables above. The rows for monotone convergence, Cauchy completeness, least
+upper bounds and Bolzano–Weierstrass follow from the equivalences of
+[`Principles.Analysis`](##ReverseMath.Principles.Analysis) with `ACA` over `RCA₀` and from
+`RCA₀ ⊬ ACA`.
 
 | `T` | `P` | theorem | countermodel |
 |---|---|---|---|
@@ -89,6 +90,8 @@ follow from the equivalences of [`Principles.Analysis`](##ReverseMath.Principles
 | `RCA₀` | `Σ¹ₖ-DC₀` | `not_rca₀_entails_sigma1DC₀` | `ARITH` |
 | `RCA₀` | monotone convergence (`MCT`) | `not_rca₀_entails_mct` | `REC` |
 | `RCA₀` | Cauchy completeness | `not_rca₀_entails_cauchyComplete` | `REC` |
+| `RCA₀` | least upper bounds (`SeqSup`) | `not_rca₀_entails_seqSup` | `REC` |
+| `RCA₀` | Bolzano–Weierstrass | `not_rca₀_entails_bolzanoWeierstrass` | `REC` |
 
 (*) [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) is in
 [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice):
@@ -201,6 +204,19 @@ theorem not_rca₀_entails_cauchyComplete :
   not_rca₀_entails_aca fun 𝔐 hR ↦ by
     obtain ⟨hR', hm⟩ := h 𝔐 hR
     exact RCA₀.cauchyComplete_iff_aca.1 hm
+
+/-- `RCA₀` does not prove that bounded sequences of reals have least upper bounds. -/
+theorem not_rca₀_entails_seqSup : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, SeqSup 𝔐) := fun h ↦
+  not_rca₀_entails_aca fun 𝔐 hR ↦ by
+    obtain ⟨hR', hm⟩ := h 𝔐 hR
+    exact RCA₀.seqSup_iff_aca.1 hm
+
+/-- `RCA₀` does not prove the Bolzano–Weierstrass theorem. -/
+theorem not_rca₀_entails_bolzanoWeierstrass :
+    ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, BolzanoWeierstrass 𝔐) := fun h ↦
+  not_rca₀_entails_aca fun 𝔐 hR ↦ by
+    obtain ⟨hR', hm⟩ := h 𝔐 hR
+    exact RCA₀.bolzanoWeierstrass_iff_aca.1 hm
 
 /-- `WKL₀` does not prove `ACA₀`: a model of `ACA₀` satisfies the arithmetical comprehension
 principle, which fails in some model of `WKL₀`. -/
