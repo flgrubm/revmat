@@ -10,6 +10,7 @@ public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.Choice
+public import ReverseMath.Principles.RamseyTriples
 public import ReverseMath.Theories.RCA0Star
 
 /-!
@@ -39,6 +40,8 @@ class of `T`. The exception of substance is `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀` ([
 | `Σ¹ₖ'-DC₀` | `Σ¹ₖ-DC₀` (`k ≤ k'`) | `sigma1DC₀_entails_of_le` |
 | `Σ¹₂-AC₀` | `Π¹₁-CA₀` | `sigma1AC₀_two_entails_pi11CA₀` |
 | `ATR₀` | comparability of countable well-orderings (`CWO`) | `atr₀_entails_cwo` |
+| `ACA₀` | Ramsey's theorem for triples `RT³ₖ` | `aca₀_entails_rt3` |
+| `RCA₀` + `RT³₂` | `ACA₀` | `rt3_entails_aca₀` |
 
 Chaining with `Entails.trans` gives the others:
 
@@ -94,6 +97,8 @@ upper bounds and Bolzano–Weierstrass follow from the equivalences of
 | `RCA₀` | least upper bounds (`SeqSup`) | `not_rca₀_entails_seqSup` | `REC` |
 | `RCA₀` | Bolzano–Weierstrass | `not_rca₀_entails_bolzanoWeierstrass` | `REC` |
 | `RCA₀` | Heine–Borel covering lemma | `not_rca₀_entails_heineBorel` | `REC` |
+| `WKL₀` | `RT³ₖ` (`k ≥ 2`) | `not_wkl₀_entails_rt3` | `WKL₀` model |
+| `RCA₀` | `RT³ₖ` (`k ≥ 2`) | `not_rca₀_entails_rt3` | `REC` |
 
 (*) [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) is in
 [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice):
@@ -234,6 +239,21 @@ theorem not_wkl₀_entails_aca₀ : ¬(WKL₀ ⊨ₛ ACA₀) :=
 /-- `RCA₀` does not prove `ACA₀`, as `ACA₀` proves `WKL₀`. -/
 theorem not_rca₀_entails_aca₀ : ¬(RCA₀ ⊨ₛ ACA₀) :=
   not_entails_of_entails not_rca₀_entails_wkl₀ (fun _ h ↦ h) aca₀_entails_wkl₀
+
+open FFL.FirstOrder.Arithmetic in
+/-- `WKL₀` does not prove `RT³ₖ` for any standard `k ≥ 2`: `RT³₂` implies `ACA₀`
+([`rt3_entails_aca₀`](##ReverseMath.rt3_entails_aca₀)). -/
+theorem not_wkl₀_entails_rt3 {k : ℕ} (hk : 2 ≤ k) :
+    ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT3 𝔐 k) :=
+  not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h)
+    fun _ ⟨h, hk'⟩ ↦ rt3_entails_aca₀ _ ⟨h, hk'.mono (by exact_mod_cast hk)⟩
+
+open FFL.FirstOrder.Arithmetic in
+/-- `RCA₀` does not prove `RT³ₖ` for any standard `k ≥ 2`. -/
+theorem not_rca₀_entails_rt3 {k : ℕ} (hk : 2 ≤ k) :
+    ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT3 𝔐 k) :=
+  not_entails_of_entails not_rca₀_entails_aca₀ (fun _ h ↦ h)
+    fun _ ⟨h, hk'⟩ ↦ rt3_entails_aca₀ _ ⟨h, hk'.mono (by exact_mod_cast hk)⟩
 
 /-- `WKL₀` does not prove `ATR₀`, as `ATR₀` proves `ACA₀`. -/
 theorem not_wkl₀_entails_atr₀ : ¬(WKL₀ ⊨ₛ ATR₀) :=

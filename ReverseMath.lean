@@ -56,6 +56,7 @@ public import ReverseMath.Principles.RamseyBounding
 public import ReverseMath.Principles.PreHomogeneous
 public import ReverseMath.Principles.RamseyACA
 public import ReverseMath.Principles.RamseyOrdering
+public import ReverseMath.Principles.RamseyTriples
 public import ReverseMath.OmegaModel.Basic
 public import ReverseMath.OmegaModel.Full
 public import ReverseMath.OmegaModel.Reals
@@ -379,6 +380,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.PreHomogeneous`](##ReverseMath.Principles.PreHomogeneous): pre-homogeneous sequences in `ACA₀`, and iterated pigeonhole.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 * [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `CAC` and `ADS`.
+* [`Principles.RamseyTriples`](##ReverseMath.Principles.RamseyTriples): `RT³₂ ↔ ACA` over `RCA₀`, and `ACA₀` proves `RT³`.
 
 ### ω-models and separations
 

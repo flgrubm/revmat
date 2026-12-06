@@ -1286,5 +1286,87 @@ info: 'ReverseMath.Zoo.not_rca₀_entails_heineBorel' depends on axioms:
 #guard_msgs in
 #print axioms ReverseMath.Zoo.not_rca₀_entails_heineBorel
 
+section RamseyTriples
+
+/-! `RT²₂` implies `CAC` and `ADS`; `RT³₂ ↔ ACA` over `RCA₀`; `ACA₀` proves `RT³`. -/
+
+example (𝔐 : Model) [RCA₀ 𝔐] (h : RT2 𝔐 2) : CAC 𝔐 ∧ ADS 𝔐 := ⟨h.cac, h.ads⟩
+example : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 2) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ADS 𝔐 := rt2_entails_ads
+example (𝔐 : Model) [RCA₀ 𝔐] (h : RT3 𝔐 5) : RT3 𝔐 2 ∧ RT2 𝔐 5 :=
+  ⟨h.mono (by exact_mod_cast (by decide : 2 ≤ 5)), h.rt2⟩
+example (𝔐 : Model) [RCA₀ 𝔐] (h : RT3 𝔐 2) : RangeInj 𝔐 ∧ ACA 𝔐 :=
+  ⟨RCA₀.rangeInj_of_rt3 h, RCA₀.aca_of_rt3 h⟩
+example (𝔐 : Model) [RCA₀ 𝔐] : RT3 𝔐 2 ↔ ACA 𝔐 := RCA₀.rt3_iff_aca
+example (𝔐 : Model) [ACA₀ 𝔐] (k : 𝔐.N) : RT3 𝔐 k := ACA₀.rt3 k
+example : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT3 𝔐 2) ⊨ₛ ACA₀ := rt3_entails_aca₀
+example : ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ∀ k, RT3 𝔐 k := aca₀_entails_rt3_all
+example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT3 𝔐 (2 : ℕ)) := Zoo.not_wkl₀_entails_rt3 le_rfl
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT3 𝔐 (2 : ℕ)) := Zoo.not_rca₀_entails_rt3 le_rfl
+
+/--
+info: 'ReverseMath.RT2.cac' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RT2.cac
+
+/--
+info: 'ReverseMath.RT2.ads' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RT2.ads
+
+/--
+info: 'ReverseMath.RCA₀.exists_increasing_enum' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.exists_increasing_enum
+
+/--
+info: 'ReverseMath.RCA₀.rangeInj_of_rt3' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.rangeInj_of_rt3
+
+/--
+info: 'ReverseMath.RCA₀.aca_of_rt3' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.aca_of_rt3
+
+/--
+info: 'ReverseMath.ACA₀.rt3' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.rt3
+
+/--
+info: 'ReverseMath.RCA₀.rt3_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.rt3_iff_aca
+
+/--
+info: 'ReverseMath.Zoo.not_wkl₀_entails_rt3' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_wkl₀_entails_rt3
+
+/--
+info: 'ReverseMath.Zoo.not_rca₀_entails_rt3' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_rca₀_entails_rt3
+
+end RamseyTriples
+
 /-! Every theorem and lemma of the library has a docstring. (`lake lint` checks definitions.) -/
 #lint only docBlameThm in ReverseMath
