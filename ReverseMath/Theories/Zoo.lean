@@ -7,6 +7,7 @@ public import ReverseMath.OmegaModel.Separation
 public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.ATR
+public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Theories.RCA0Star
 
@@ -36,6 +37,7 @@ class of `T`. The exception of substance is `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀` ([
 | `Σ¹ₖ-DC₀` | `ACA₀` | `sigma1DC₀_entails_aca₀` |
 | `Σ¹ₖ'-DC₀` | `Σ¹ₖ-DC₀` (`k ≤ k'`) | `sigma1DC₀_entails_of_le` |
 | `Σ¹₂-AC₀` | `Π¹₁-CA₀` | `sigma1AC₀_two_entails_pi11CA₀` |
+| `ATR₀` | comparability of countable well-orderings (`CWO`) | `atr₀_entails_cwo` |
 
 Chaining with `Entails.trans` gives the others:
 
@@ -179,6 +181,11 @@ theorem sigma1AC₀_two_entails_atr₀ : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 2) ⊨�
 /-- `Σ¹ₖ-DC₀` proves `ACA₀`. -/
 theorem sigma1DC₀_entails_aca₀ (k : ℕ) : (fun 𝔐 ↦ Sigma1DC₀ 𝔐 k) ⊨ₛ ACA₀ :=
   fun _ _ ↦ inferInstance
+
+/-- `ATR₀` proves the comparability of countable well-orderings ([Simpson2009], §V.6; see
+[`ATR₀.cwo`](##ReverseMath.ATR₀.cwo)). -/
+theorem atr₀_entails_cwo : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CWO 𝔐 :=
+  fun _ (h : ATR₀ _) ↦ have := h; ⟨inferInstance, ATR₀.cwo⟩
 
 /-! ## Separations -/
 

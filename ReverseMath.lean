@@ -37,6 +37,7 @@ public import ReverseMath.Principles.SigmaSep
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.ATR
+public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.Analytic
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.ADS
@@ -346,6 +347,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence and Cauchy completeness are equivalent to `ACA`.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
+* [`Principles.Comparability`](##ReverseMath.Principles.Comparability): `ATR₀` proves the comparability of countable well-orderings.
 * [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
 * [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`; they prove `Δ¹ₖ-CA` and `Π¹ₖ₋₁-CA`.
 * [`Principles.ADS`](##ReverseMath.Principles.ADS): `ADS` and `CAC`; `ADS` with sequences as sets or functions.

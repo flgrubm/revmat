@@ -1043,5 +1043,34 @@ info: 'ReverseMath.Deduction.rca₀_not_proves_haltingComprehension' depends on 
 #guard_msgs in
 #print axioms ReverseMath.Deduction.rca₀_not_proves_haltingComprehension
 
+/-! ## Comparability of countable well-orderings -/
+
+section Comparability
+
+open Model
+
+variable {𝔐 : Model.{0}}
+
+/-- `ATR₀` proves that any two countable well-orderings are comparable. -/
+example [ATR₀ 𝔐] {X Y : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) (hXo : WO X) (hYo : WO Y) :
+    (∃ F ∈ 𝔐.sets, IsInitIso X Y F) ∨ ∃ F ∈ 𝔐.sets, IsInitIso Y X F :=
+  ATR₀.cwo X hX Y hY hXo hYo
+
+example : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CWO 𝔐 := Zoo.atr₀_entails_cwo
+
+/--
+info: 'ReverseMath.ATR₀.cwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ATR₀.cwo
+
+/--
+info: 'ReverseMath.Zoo.atr₀_entails_cwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.atr₀_entails_cwo
+
+end Comparability
+
 /-! Every theorem and lemma of the library has a docstring. (`lake lint` checks definitions.) -/
 #lint only docBlameThm in ReverseMath
