@@ -25,7 +25,9 @@ public import ReverseMath.RCA0.NormalForm
 public import ReverseMath.RCA0.Finite
 public import ReverseMath.Numbers.Int
 public import ReverseMath.Numbers.Rat
+public import ReverseMath.Numbers.RatDefinable
 public import ReverseMath.Numbers.Real
+public import ReverseMath.Numbers.RealOrder
 public import ReverseMath.Numbers.RealQuot
 public import ReverseMath.Numbers.RealSeq
 public import ReverseMath.Numbers.Expansion
@@ -352,7 +354,9 @@ Integers, rationals and real numbers coded in a model of `RCA₀`.
 
 * [`Numbers.Int`](##ReverseMath.Numbers.Int): integers as codes; an ordered ring.
 * [`Numbers.Rat`](##ReverseMath.Numbers.Rat): rationals as codes; an ordered field.
-* [`Numbers.Real`](##ReverseMath.Numbers.Real): real numbers as Cauchy sequences of rationals.
+* [`Numbers.RatDefinable`](##ReverseMath.Numbers.RatDefinable): definability of the rational codes.
+* [`Numbers.Real`](##ReverseMath.Numbers.Real): real numbers as Cauchy sequences of rationals; ring laws.
+* [`Numbers.RealOrder`](##ReverseMath.Numbers.RealOrder): order, definability, inverses of the reals.
 * [`Numbers.RealQuot`](##ReverseMath.Numbers.RealQuot): the reals modulo `=ℝ`; an ordered field.
 * [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq): sequences of reals; fast Cauchy sequences converge in `RCA₀`.
 * [`Numbers.Expansion`](##ReverseMath.Numbers.Expansion): digit expansions in base `d + 1`; the real of a chain of binary sequences.

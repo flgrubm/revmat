@@ -1,6 +1,6 @@
 module
 
-public import ReverseMath.Numbers.Real
+public import ReverseMath.Numbers.RealOrder
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
