@@ -53,6 +53,7 @@ public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.ADS
 public import ReverseMath.Principles.Ramsey
 public import ReverseMath.Principles.RamseyBounding
+public import ReverseMath.Principles.PreHomogeneous
 public import ReverseMath.Principles.RamseyACA
 public import ReverseMath.Principles.RamseyOrdering
 public import ReverseMath.OmegaModel.Basic
@@ -375,6 +376,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.ADS`](##ReverseMath.Principles.ADS): `ADS` and `CAC`; `ADS` with sequences as sets or functions.
 * [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT¹`, `RT²`, `SRT²`, `COH`.
 * [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`.
+* [`Principles.PreHomogeneous`](##ReverseMath.Principles.PreHomogeneous): pre-homogeneous sequences in `ACA₀`, and iterated pigeonhole.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 * [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `CAC` and `ADS`.
 
