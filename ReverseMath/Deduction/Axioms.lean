@@ -84,7 +84,10 @@ lemma eval_allNum {K : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N K) (
     simp only [SecondOrder.Semiformula.eval_fal₀]
     exact forall_comm
 
-/-- Semantics of the closure over set variables: all sets of the structure. -/
+/-- Semantics of the closure over set variables: all sets of the structure.
+
+Proof: induction on the number `K` of set variables, peeling off one universal set quantifier at
+a time. -/
 lemma eval_allSet {K : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ K n) (E : Fin 0 → Set A)
     (e : Fin n → A) :
     (allSet K φ).Eval 𝓢 F f E e ↔

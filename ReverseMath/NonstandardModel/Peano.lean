@@ -70,6 +70,34 @@ private lemma sigma_mono {k s s' : ℕ} {P : (Fin k → M) → Prop}
 
 /-! ## `ofFirstOrderArith` is a model of `ACA₀` -/
 
+/-- A conjunction of relations that are `Σₛ` for some `s` is `Σₜ` for some `t`: take the larger
+level. -/
+private lemma exists_sigma_and {k : ℕ} {P Q R : (Fin k → M) → Prop}
+    (hP : ∃ s : ℕ, Bounding.HierarchySymbol.Definable (V := M)
+      (⟨𝚺, s⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) P)
+    (hQ : ∃ s : ℕ, Bounding.HierarchySymbol.Definable (V := M)
+      (⟨𝚺, s⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) Q) (hR : ∀ v, R v ↔ P v ∧ Q v) :
+    ∃ s : ℕ, Bounding.HierarchySymbol.Definable (V := M)
+      (⟨𝚺, s⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) R := by
+  obtain ⟨s₁, h₁⟩ := hP
+  obtain ⟨s₂, h₂⟩ := hQ
+  exact ⟨max s₁ s₂, ((sigma_mono h₁ (le_max_left _ _)).and
+    (sigma_mono h₂ (le_max_right _ _))).of_iff hR⟩
+
+/-- A disjunction of relations that are `Σₛ` for some `s` is `Σₜ` for some `t`: take the larger
+level. -/
+private lemma exists_sigma_or {k : ℕ} {P Q R : (Fin k → M) → Prop}
+    (hP : ∃ s : ℕ, Bounding.HierarchySymbol.Definable (V := M)
+      (⟨𝚺, s⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) P)
+    (hQ : ∃ s : ℕ, Bounding.HierarchySymbol.Definable (V := M)
+      (⟨𝚺, s⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) Q) (hR : ∀ v, R v ↔ P v ∨ Q v) :
+    ∃ s : ℕ, Bounding.HierarchySymbol.Definable (V := M)
+      (⟨𝚺, s⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) R := by
+  obtain ⟨s₁, h₁⟩ := hP
+  obtain ⟨s₂, h₂⟩ := hQ
+  exact ⟨max s₁ s₂, ((sigma_mono h₁ (le_max_left _ _)).or
+    (sigma_mono h₂ (le_max_right _ _))).of_iff hR⟩
+
 /-- An arithmetical formula of `ofFirstOrderArith M` defines a first-order definable relation
 of `M`: one that is `Σₛ` for some `s`.
 
@@ -98,16 +126,8 @@ theorem exists_definable_realize_of_isArith {n : ℕ} {φ : (ofFirstOrderArith M
     obtain ⟨s, hX⟩ := X.2
     exact ⟨s + 1, (Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺)
       (hX.retractiont ![t]).notSigma (Nat.lt_succ_self s)).of_iff fun v ↦ realize_nmem⟩
-  | and _ _ _ _ ih₁ ih₂ =>
-    obtain ⟨s₁, h₁⟩ := ih₁
-    obtain ⟨s₂, h₂⟩ := ih₂
-    exact ⟨max s₁ s₂, ((sigma_mono h₁ (le_max_left _ _)).and
-      (sigma_mono h₂ (le_max_right _ _))).of_iff fun v ↦ realize_and⟩
-  | or _ _ _ _ ih₁ ih₂ =>
-    obtain ⟨s₁, h₁⟩ := ih₁
-    obtain ⟨s₂, h₂⟩ := ih₂
-    exact ⟨max s₁ s₂, ((sigma_mono h₁ (le_max_left _ _)).or
-      (sigma_mono h₂ (le_max_right _ _))).of_iff fun v ↦ realize_or⟩
+  | and _ _ _ _ ih₁ ih₂ => exact exists_sigma_and ih₁ ih₂ fun v ↦ realize_and
+  | or _ _ _ _ ih₁ ih₂ => exact exists_sigma_or ih₁ ih₂ fun v ↦ realize_or
   | @exs₁ _ _ _ ih =>
     obtain ⟨s, hs⟩ := ih
     exact ⟨s + 1, definable_realize_exs (𝔐 := ofFirstOrderArith M)

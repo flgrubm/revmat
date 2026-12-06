@@ -81,26 +81,11 @@ lemma exists_support {N n : ℕ} (φ : SecondOrder.Semiformula L Ξ ξ N n) :
     have h1 := h₁ 𝓢 F F' f f' E e (fun X hX ↦ hS X (by simp [hX])) (fun a ha ↦ hT a (by simp [ha]))
     have h2 := h₂ 𝓢 F F' f f' E e (fun X hX ↦ hS X (by simp [hX])) (fun a ha ↦ hT a (by simp [ha]))
     simp [h1, h2]
-  | hAll₁ φ ih =>
+  | hAll₁ φ ih | hExs₁ φ ih | hAll₂ φ ih | hExs₂ φ ih =>
     obtain ⟨S, T, h⟩ := ih
-    exact ⟨S, T, fun 𝓢 F F' f f' E e hS hT ↦ by
-      simp only [SecondOrder.Semiformula.eval_fal₀]
-      exact forall_congr' fun x ↦ h 𝓢 F F' f f' E (x :> e) hS hT⟩
-  | hExs₁ φ ih =>
-    obtain ⟨S, T, h⟩ := ih
-    exact ⟨S, T, fun 𝓢 F F' f f' E e hS hT ↦ by
-      simp only [SecondOrder.Semiformula.eval_exs₀]
-      exact exists_congr fun x ↦ h 𝓢 F F' f f' E (x :> e) hS hT⟩
-  | hAll₂ φ ih =>
-    obtain ⟨S, T, h⟩ := ih
-    exact ⟨S, T, fun 𝓢 F F' f f' E e hS hT ↦ by
-      simp only [SecondOrder.Semiformula.eval_fal₁]
-      exact forall_congr' fun X ↦ imp_congr_right fun _ ↦ h 𝓢 F F' f f' (X :> E) e hS hT⟩
-  | hExs₂ φ ih =>
-    obtain ⟨S, T, h⟩ := ih
-    exact ⟨S, T, fun 𝓢 F F' f f' E e hS hT ↦ by
-      simp only [SecondOrder.Semiformula.eval_exs₁]
-      exact exists_congr fun X ↦ and_congr_right fun _ ↦ h 𝓢 F F' f f' (X :> E) e hS hT⟩
+    refine ⟨S, T, fun 𝓢 F F' f f' E e hS hT ↦ ?_⟩
+    have h' := fun E e ↦ h 𝓢 F F' f f' E e hS hT
+    simp [h']
 
 end support
 
@@ -143,7 +128,11 @@ lemma Mem_abstract [DecidableEq Ξ] [DecidableEq ξ] {c : FormulaClass}
   (FormulaClass.Mem.app hc (simpleRew_absSets ls) h).rew _
 
 /-- The abstraction evaluated at the listed parameters is the original formula, with
-all other parameters replaced by defaults. -/
+all other parameters replaced by defaults.
+
+Proof: `abstract` is a rewriting of the free set and number variables followed by a substitution
+(`eval_app`). Evaluating it sends a listed variable to its value and any other to the default
+(`∅` for a set, `0` for a number). -/
 lemma eval_abstract {A : Type*} [ORingStructure A] [DecidableEq Ξ] [DecidableEq ξ]
     {𝓢 : Set (Set A)} (ls : List Ξ) (lf : List ξ) (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ 0 1)
     (F : Ξ → Set A) (f : ξ → A) (z : A) :
