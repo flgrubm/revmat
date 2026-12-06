@@ -21,7 +21,7 @@ public import ReverseMath.Principles.Choice
   choice has a non-arithmetical set.
 * `Model.not_sigma1AC_arith`: `¬Sigma1AC ARITH 0`.
 * `Model.not_sigma1AC₀_arith`: `ARITH` is not a model of `Σ¹ₖ-AC₀`, for every `k`.
-* `not_aca₀_entails_sigma1AC₀`: `¬(ACA₀ ⊨ₛ fun 𝔐 ↦ Sigma1AC₀ 𝔐 k)`
+* `not_aca₀_entails_sigma1AC₀`: `¬(ACA₀ ⊨ₛ Sigma1AC₀ k)`
   ([`Entails`](##ReverseMath.Entails)).
 
 ## Implementation notes
@@ -191,13 +191,13 @@ theorem not_sigma1AC_arith : ¬Sigma1AC ARITH 0 := fun h ↦
 
 /-- `ARITH` is not a model of `Σ¹ₖ-AC₀`, for every `k`: `Σ¹ₖ` choice implies arithmetical
 choice. -/
-theorem not_sigma1AC₀_arith (k : ℕ) : ¬Sigma1AC₀ ARITH k := fun h ↦
+theorem not_sigma1AC₀_arith (k : ℕ) : ¬Sigma1AC₀ k ARITH := fun h ↦
   not_sigma1AC_arith (h.sigma1_ac.mono (Nat.zero_le k))
 
 end Model
 
 /-- **`ACA₀` proves no `Σ¹ₖ-AC₀`**: for every `k`, some model of `ACA₀` fails `Σ¹ₖ` choice. -/
-theorem not_aca₀_entails_sigma1AC₀ (k : ℕ) : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ Sigma1AC₀ 𝔐 k) :=
+theorem not_aca₀_entails_sigma1AC₀ (k : ℕ) : ¬(ACA₀ ⊨ₛ Sigma1AC₀ k) :=
   not_entails_of_model Model.ARITH inferInstance (Model.not_sigma1AC₀_arith k)
 
 end ReverseMath

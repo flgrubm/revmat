@@ -18,7 +18,7 @@ The schemes of `Σ¹ₖ` choice and dependent choice, the systems `Σ¹ₖ-AC₀
 | `Sigma1DC k` (`Σ¹ₖ-DC`) | `∀n ∀X ∃Y η(n, X, Y) → ∃Z ∀n η(n, Zⁿ, Z_n)` |
 | `Delta1CA k` (`Δ¹ₖ-CA`) | a set defined by a `Σ¹ₖ` and by a `Π¹ₖ` formula exists |
 
-* `Sigma1AC₀ 𝔐 k`, `Sigma1DC₀ 𝔐 k`: the systems, each [`ACA₀`](##ReverseMath.ACA₀) and the
+* `Sigma1AC₀ k 𝔐`, `Sigma1DC₀ k 𝔐`: the systems, each [`ACA₀`](##ReverseMath.ACA₀) and the
   scheme.
 
 ## Main results
@@ -39,16 +39,15 @@ form theorem for `Σ¹₁` formulas and Kleene–Brouwer orderings of trees.
 ## Implementation notes
 
 Both schemes quantify over formulas `θ` with a free set variable that are uniformly `Σ¹ₖ`
-([`Model.UDefinable (𝚺¹ k)`](##ReverseMath.Model.UDefinable), in
-[`Model.Uniform`](##ReverseMath.Model.Uniform)), with parameters. `Y_n` is the column
+([`Model.UDefinable (𝚺¹ k)`](##ReverseMath.Model.UDefinable)), with parameters. `Y_n` is the column
 `{m | ⟪n, m⟫ ∈ Y}` ([`Model.column`](##ReverseMath.Model.column)) and `Yⁿ` the part of `Y` made of
 the columns `Y_i` with `i < n` ([`Model.colsLT`](##ReverseMath.Model.colsLT)).
 
 The tactic [`rm_definability`](##ReverseMath.Meta.Definability) proves the side conditions of
 the schemes with the closure lemmas of [`Model.Analytical`](##ReverseMath.Model.Analytical) as
 rules: it reads a `Σ¹ₖ` formula from the outside in, and applies the lemma for each `∧`, `∨`, `¬`,
-`→` above a set quantifier, `analHier_comp_set` for a hypothesis `Θ` at a set built from the set
-variable, and `Definable.exs_sets` (`all_sets`) at the set quantifier. The side condition
+`→` above a set quantifier, `analHier_comp_sets` for a hypothesis `Θ` at a set built from the set
+variables, and `DefinableFamily.exs_sets` (`all_sets`) at the set quantifier. The side condition
 `𝔐.sets.Nonempty` of the lemmas is found from `RCA₀ 𝔐`. The proofs of `Sigma1AC₀.delta1CA` and
 `Sigma1DC₀.sigma1_ac` need no hand-applied lemma. Number quantifiers `∃x` directly in front of
 `∃Y` with an arithmetical matrix commute with it and are handled; over any other formula with set
@@ -67,7 +66,7 @@ level.
 
 * [`Model.Analytical`](##ReverseMath.Model.Analytical): closure of `Σ¹ₛ` and `Π¹ₛ` formulas.
 * [`Model.Column`](##ReverseMath.Model.Column): the columns `Y_n` and the parts `Yⁿ`.
-* [`Model.Uniform`](##ReverseMath.Model.Uniform): uniformly definable families of predicates.
+* [`Model.Definable`](##ReverseMath.Model.Definable): definable families of predicates.
 
 ## References
 
@@ -113,12 +112,12 @@ def Sigma1DC (k : ℕ) : Prop :=
       ∃ Z ∈ 𝔐.sets, ∀ n, η n (colsLT Z n) (column Z n)
 
 /-- `𝔐` is a model of `Σ¹ₖ-AC₀`: `ACA₀` and `Σ¹ₖ` choice. -/
-class Sigma1AC₀ (𝔐 : Model.{u}) (k : ℕ) : Prop extends ACA₀ 𝔐 where
+class Sigma1AC₀ (k : ℕ) (𝔐 : Model.{u}) : Prop extends ACA₀ 𝔐 where
   /-- `Σ¹ₖ` choice. -/
   sigma1_ac : Sigma1AC 𝔐 k
 
 /-- `𝔐` is a model of `Σ¹ₖ-DC₀`: `ACA₀` and `Σ¹ₖ` dependent choice. -/
-class Sigma1DC₀ (𝔐 : Model.{u}) (k : ℕ) : Prop extends ACA₀ 𝔐 where
+class Sigma1DC₀ (k : ℕ) (𝔐 : Model.{u}) : Prop extends ACA₀ 𝔐 where
   /-- `Σ¹ₖ` dependent choice. -/
   sigma1_dc : Sigma1DC 𝔐 k
 
@@ -136,19 +135,19 @@ lemma Sigma1DC.mono {k k' : ℕ} (hk : k ≤ k') (h : Sigma1DC 𝔐 k') : Sigma1
 
 omit [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 /-- `Σ¹ₖ'-AC₀` implies `Σ¹ₖ-AC₀` for `k ≤ k'`. -/
-lemma Sigma1AC₀.of_le {k k' : ℕ} (hk : k ≤ k') [h : Sigma1AC₀ 𝔐 k'] : Sigma1AC₀ 𝔐 k :=
+lemma Sigma1AC₀.of_le {k k' : ℕ} (hk : k ≤ k') [h : Sigma1AC₀ k' 𝔐] : Sigma1AC₀ k 𝔐 :=
   { h.toACA₀ with sigma1_ac := Sigma1AC.mono hk h.sigma1_ac }
 
 omit [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 /-- `Σ¹ₖ'-DC₀` implies `Σ¹ₖ-DC₀` for `k ≤ k'`. -/
-lemma Sigma1DC₀.of_le {k k' : ℕ} (hk : k ≤ k') [h : Sigma1DC₀ 𝔐 k'] : Sigma1DC₀ 𝔐 k :=
+lemma Sigma1DC₀.of_le {k k' : ℕ} (hk : k ≤ k') [h : Sigma1DC₀ k' 𝔐] : Sigma1DC₀ k 𝔐 :=
   { h.toACA₀ with sigma1_dc := Sigma1DC.mono hk h.sigma1_dc }
 
 /-! ## `Δ¹ₖ` comprehension -/
 
 namespace Sigma1AC₀
 
-variable {k : ℕ} [Sigma1AC₀ 𝔐 k]
+variable {k : ℕ} [Sigma1AC₀ k 𝔐]
 
 /-- **`Σ¹ₖ-AC₀` proves `Δ¹ₖ` comprehension** ([Simpson2009], §VII.6). For `P` defined by a `Σ¹ₖ`
 formula and by a `Π¹ₖ` formula, every `n` has a set `X` with `θ(n, X)`, where
@@ -174,12 +173,12 @@ theorem delta1CA : Delta1CA 𝔐 k := by
 
 /-- **`Σ¹ₖ₊₁-AC₀` proves `Π¹ₖ` comprehension** ([Simpson2009], §VII.6). A `Π¹ₖ` formula is both
 `Σ¹ₖ₊₁` and `Π¹ₖ₊₁`, so `Δ¹ₖ₊₁` comprehension gives the set it defines. -/
-theorem pi1_comprehension {k : ℕ} [Sigma1AC₀ 𝔐 (k + 1)] : 𝔐.ComprehensionScheme (𝚷¹ k) :=
+theorem pi1_comprehension {k : ℕ} [Sigma1AC₀ (k + 1) 𝔐] : 𝔐.ComprehensionScheme (𝚷¹ k) :=
   fun _ hP ↦ delta1CA _ (hP.analHier_lift) (hP.analHier_lift)
 
 /-- **`Σ¹ₖ₊₁-AC₀` proves `Σ¹ₖ` comprehension** ([Simpson2009], §VII.6): as for `Π¹ₖ`, a `Σ¹ₖ`
 formula is both `Σ¹ₖ₊₁` and `Π¹ₖ₊₁`. -/
-theorem sigma1_comprehension {k : ℕ} [Sigma1AC₀ 𝔐 (k + 1)] : 𝔐.ComprehensionScheme (𝚺¹ k) :=
+theorem sigma1_comprehension {k : ℕ} [Sigma1AC₀ (k + 1) 𝔐] : 𝔐.ComprehensionScheme (𝚺¹ k) :=
   fun _ hP ↦ delta1CA _ (hP.analHier_lift) (hP.analHier_lift)
 
 end Sigma1AC₀
@@ -187,14 +186,14 @@ end Sigma1AC₀
 /-- `Σ¹₂-AC₀` proves `Π¹₁-CA₀` ([Simpson2009], §VII.6): `Π¹₁` comprehension is the case
 `k = 1` of `Σ¹ₖ₊₁-AC₀` proving `Π¹ₖ` comprehension. With
 [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) it gives `ATR₀`. -/
-instance Sigma1AC₀.toPi11CA₀ [Sigma1AC₀ 𝔐 2] : Pi11CA₀ 𝔐 where
+instance Sigma1AC₀.toPi11CA₀ [Sigma1AC₀ 2 𝔐] : Pi11CA₀ 𝔐 where
   pi11_comprehension := Sigma1AC₀.pi1_comprehension (k := 1)
 
 /-! ## `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀` -/
 
 namespace Sigma1DC₀
 
-variable {k : ℕ} [Sigma1DC₀ 𝔐 k]
+variable {k : ℕ} [Sigma1DC₀ k 𝔐]
 
 /-- **`Σ¹ₖ-DC₀` proves `Σ¹ₖ` choice.** Given `∀n ∃X θ(n, X)`, apply dependent choice to
 `η(n, S, Y) := θ(n, Y)`: the resulting `Z` has `θ(n, Z_n)` for all `n`. -/
@@ -207,7 +206,7 @@ theorem sigma1_ac : Sigma1AC 𝔐 k := by
   exact ⟨Z, hZ, h⟩
 
 /-- **`Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀`.** -/
-instance (priority := 100) toSigma1AC₀ : Sigma1AC₀ 𝔐 k where
+instance (priority := 100) toSigma1AC₀ : Sigma1AC₀ k 𝔐 where
   sigma1_ac := sigma1_ac
 
 end Sigma1DC₀

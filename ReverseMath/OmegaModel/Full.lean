@@ -19,8 +19,8 @@ used as a countermodel for any principle that fails in it.
   in the real world).
 * `Model.wellFounded_of_wf_full`, `instance : ATR₀ full`: `WF(X)` is well-foundedness in the full
   ω-model, and hierarchies are built by well-founded recursion.
-* `Model.sigma1AC_full`, `Model.sigma1DC_full`, with the instances `Sigma1AC₀ full k` and
-  `Sigma1DC₀ full k`: choice is done in the metatheory, dependent choice by well-founded
+* `Model.sigma1AC_full`, `Model.sigma1DC_full`, with the instances `Sigma1AC₀ k full` and
+  `Sigma1DC₀ k full`: choice is done in the metatheory, dependent choice by well-founded
   recursion on `n`.
 
 ## See also
@@ -96,11 +96,11 @@ lemma sigma1DC_full (k : ℕ) : Sigma1DC full k := by
   exact (hg _ _).2
 
 /-- The full ω-model is a model of `Σ¹ₖ-AC₀` for every `k`. -/
-instance (k : ℕ) : Sigma1AC₀ full k where
+instance (k : ℕ) : Sigma1AC₀ k full where
   sigma1_ac := sigma1AC_full k
 
 /-- The full ω-model is a model of `Σ¹ₖ-DC₀` for every `k`. -/
-instance (k : ℕ) : Sigma1DC₀ full k where
+instance (k : ℕ) : Sigma1DC₀ k full where
   sigma1_dc := sigma1DC_full k
 
 end Model

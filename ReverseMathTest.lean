@@ -476,18 +476,18 @@ section Choice
 
 open Model
 
-example (k : ℕ) : Sigma1AC₀ full k := inferInstance
-example (k : ℕ) : Sigma1DC₀ full k := inferInstance
-example {𝔐 : Model} (k : ℕ) [Sigma1DC₀ 𝔐 k] : Sigma1AC₀ 𝔐 k := inferInstance
-example {𝔐 : Model} (k : ℕ) [Sigma1AC₀ 𝔐 k] : Delta1CA 𝔐 k := Sigma1AC₀.delta1CA
-example {𝔐 : Model} (k : ℕ) [Sigma1AC₀ 𝔐 (k + 1)] : Sigma1AC₀ 𝔐 k :=
+example (k : ℕ) : Sigma1AC₀ k full := inferInstance
+example (k : ℕ) : Sigma1DC₀ k full := inferInstance
+example {𝔐 : Model} (k : ℕ) [Sigma1DC₀ k 𝔐] : Sigma1AC₀ k 𝔐 := inferInstance
+example {𝔐 : Model} (k : ℕ) [Sigma1AC₀ k 𝔐] : Delta1CA 𝔐 k := Sigma1AC₀.delta1CA
+example {𝔐 : Model} (k : ℕ) [Sigma1AC₀ (k + 1) 𝔐] : Sigma1AC₀ k 𝔐 :=
   Sigma1AC₀.of_le (Nat.le_succ k)
 
 /-- `Σ¹ₖ₊₁-AC₀` proves `Π¹ₖ` comprehension; `Σ¹₂-AC₀` proves `Π¹₁-CA₀` and `ATR₀`. -/
-example {𝔐 : Model} (k : ℕ) [Sigma1AC₀ 𝔐 (k + 1)] : 𝔐.ComprehensionScheme (𝚷¹ k) :=
+example {𝔐 : Model} (k : ℕ) [Sigma1AC₀ (k + 1) 𝔐] : 𝔐.ComprehensionScheme (𝚷¹ k) :=
   Sigma1AC₀.pi1_comprehension
-example {𝔐 : Model} [Sigma1AC₀ 𝔐 2] : Pi11CA₀ 𝔐 := inferInstance
-example {𝔐 : Model} [Sigma1AC₀ 𝔐 2] : ATR₀ 𝔐 := inferInstance
+example {𝔐 : Model} [Sigma1AC₀ 2 𝔐] : Pi11CA₀ 𝔐 := inferInstance
+example {𝔐 : Model} [Sigma1AC₀ 2 𝔐] : ATR₀ 𝔐 := inferInstance
 
 /-- `Π¹₁` and `Σ¹₁` comprehension are equivalent over `RCA₀`. -/
 example (𝔐 : Model) [RCA₀ 𝔐] :
@@ -510,7 +510,7 @@ example {𝓢 : Set (Set ℕ)} [ACA₀ (omega 𝓢)] (h : ATR (omega 𝓢)) : �
 
 /-- `ARITH` fails arithmetical choice, hence every `Σ¹ₖ-AC₀`. -/
 example : ¬Sigma1AC ARITH 0 := not_sigma1AC_arith
-example (k : ℕ) : ¬Sigma1AC₀ ARITH k := not_sigma1AC₀_arith k
+example (k : ℕ) : ¬Sigma1AC₀ k ARITH := not_sigma1AC₀_arith k
 
 /-- `REC` is the minimum ω-model of `RCA₀`. -/
 example {𝓢 : Set (Set ℕ)} [RCA₀ (omega 𝓢)] : recSets ⊆ 𝓢 := recSets_subset_of_rca₀
@@ -521,11 +521,11 @@ section Zoo
 
 /-! Implications and separations between the systems. -/
 
-example (k : ℕ) : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ Sigma1AC₀ 𝔐 k) := not_aca₀_entails_sigma1AC₀ k
+example (k : ℕ) : ¬(ACA₀ ⊨ₛ Sigma1AC₀ k) := not_aca₀_entails_sigma1AC₀ k
 example : ¬(RCA₀ ⊨ₛ Z₂) := Zoo.not_rca₀_entails_z₂
 example : ¬(WKL₀ ⊨ₛ ATR₀) := Zoo.not_wkl₀_entails_atr₀
 example : ¬(ACA₀ ⊨ₛ Pi11CA₀) := Zoo.not_aca₀_entails_pi11CA₀
-example : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 2) ⊨ₛ ATR₀ := Zoo.sigma1AC₀_two_entails_atr₀
+example : Sigma1AC₀ 2 ⊨ₛ ATR₀ := Zoo.sigma1AC₀_two_entails_atr₀
 example : Z₂ ⊨ₛ WKL₀ := Zoo.z₂_entails_atr₀.trans Zoo.atr₀_entails_wkl₀
 example : ACA₀ ⊨ₛ Sigma01CA :=
   Entails.mono (show ACA₀ ⊨ₛ ACA from fun _ h ↦ h.arith_comprehension) fun _ _ h P hP ↦

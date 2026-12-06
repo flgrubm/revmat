@@ -156,27 +156,27 @@ theorem pi11CA₀_entails_atr₀ : Pi11CA₀ ⊨ₛ ATR₀ := fun _ _ ↦ inferI
 theorem z₂_entails_pi11CA₀ : Z₂ ⊨ₛ Pi11CA₀ := fun _ _ ↦ inferInstance
 
 /-- `Σ¹ₖ-AC₀` proves `ACA₀`. -/
-theorem sigma1AC₀_entails_aca₀ (k : ℕ) : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 k) ⊨ₛ ACA₀ :=
+theorem sigma1AC₀_entails_aca₀ (k : ℕ) : Sigma1AC₀ k ⊨ₛ ACA₀ :=
   fun _ _ ↦ inferInstance
 
 /-- `Σ¹ₖ'-AC₀` proves `Σ¹ₖ-AC₀` for `k ≤ k'`. -/
 theorem sigma1AC₀_entails_of_le {k k' : ℕ} (hk : k ≤ k') :
-    (fun 𝔐 ↦ Sigma1AC₀ 𝔐 k') ⊨ₛ fun 𝔐 ↦ Sigma1AC₀ 𝔐 k :=
+    Sigma1AC₀ k' ⊨ₛ Sigma1AC₀ k :=
   fun _ _ ↦ Sigma1AC₀.of_le hk
 
 /-- `Σ¹ₖ'-DC₀` proves `Σ¹ₖ-DC₀` for `k ≤ k'`. -/
 theorem sigma1DC₀_entails_of_le {k k' : ℕ} (hk : k ≤ k') :
-    (fun 𝔐 ↦ Sigma1DC₀ 𝔐 k') ⊨ₛ fun 𝔐 ↦ Sigma1DC₀ 𝔐 k :=
+    Sigma1DC₀ k' ⊨ₛ Sigma1DC₀ k :=
   fun _ _ ↦ Sigma1DC₀.of_le hk
 
 /-- `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀`. -/
 theorem sigma1DC₀_entails_sigma1AC₀ (k : ℕ) :
-    (fun 𝔐 ↦ Sigma1DC₀ 𝔐 k) ⊨ₛ fun 𝔐 ↦ Sigma1AC₀ 𝔐 k :=
+    Sigma1DC₀ k ⊨ₛ Sigma1AC₀ k :=
   fun _ _ ↦ inferInstance
 
 /-- `Σ¹₂-AC₀` proves `Π¹₁-CA₀` ([Simpson2009], §VII.6). -/
-theorem sigma1AC₀_two_entails_pi11CA₀ : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 2) ⊨ₛ Pi11CA₀ :=
-  fun _ (h : Sigma1AC₀ _ 2) ↦ have := h; Sigma1AC₀.toPi11CA₀
+theorem sigma1AC₀_two_entails_pi11CA₀ : Sigma1AC₀ 2 ⊨ₛ Pi11CA₀ :=
+  fun _ (h : Sigma1AC₀ 2 _) ↦ have := h; Sigma1AC₀.toPi11CA₀
 
 /-- `ATR₀` proves `WKL₀`. -/
 theorem atr₀_entails_wkl₀ : ATR₀ ⊨ₛ WKL₀ := atr₀_entails_aca₀.trans aca₀_entails_wkl₀
@@ -185,11 +185,11 @@ theorem atr₀_entails_wkl₀ : ATR₀ ⊨ₛ WKL₀ := atr₀_entails_aca₀.tr
 theorem z₂_entails_atr₀ : Z₂ ⊨ₛ ATR₀ := z₂_entails_pi11CA₀.trans pi11CA₀_entails_atr₀
 
 /-- `Σ¹₂-AC₀` proves `ATR₀`. -/
-theorem sigma1AC₀_two_entails_atr₀ : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 2) ⊨ₛ ATR₀ :=
+theorem sigma1AC₀_two_entails_atr₀ : Sigma1AC₀ 2 ⊨ₛ ATR₀ :=
   sigma1AC₀_two_entails_pi11CA₀.trans pi11CA₀_entails_atr₀
 
 /-- `Σ¹ₖ-DC₀` proves `ACA₀`. -/
-theorem sigma1DC₀_entails_aca₀ (k : ℕ) : (fun 𝔐 ↦ Sigma1DC₀ 𝔐 k) ⊨ₛ ACA₀ :=
+theorem sigma1DC₀_entails_aca₀ (k : ℕ) : Sigma1DC₀ k ⊨ₛ ACA₀ :=
   fun _ _ ↦ inferInstance
 
 /-- `ATR₀` proves the comparability of countable well-orderings ([Simpson2009], §V.6; see
@@ -288,29 +288,29 @@ theorem not_rca₀_entails_z₂ : ¬(RCA₀ ⊨ₛ Z₂) :=
   not_entails_of_entails not_rca₀_entails_atr₀ (fun _ h ↦ h) z₂_entails_atr₀
 
 /-- For `k ≥ 2`, `Σ¹ₖ-AC₀` proves `ATR₀` (through `Σ¹₂-AC₀`). -/
-theorem sigma1AC₀_entails_atr₀ {k : ℕ} (hk : 2 ≤ k) : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 k) ⊨ₛ ATR₀ :=
+theorem sigma1AC₀_entails_atr₀ {k : ℕ} (hk : 2 ≤ k) : Sigma1AC₀ k ⊨ₛ ATR₀ :=
   (sigma1AC₀_entails_of_le hk).trans sigma1AC₀_two_entails_atr₀
 
 /-- `WKL₀` does not prove `Σ¹ₖ-AC₀`, for every `k`: `ACA₀` proves `WKL₀`. -/
-theorem not_wkl₀_entails_sigma1AC₀ (k : ℕ) : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ Sigma1AC₀ 𝔐 k) :=
+theorem not_wkl₀_entails_sigma1AC₀ (k : ℕ) : ¬(WKL₀ ⊨ₛ Sigma1AC₀ k) :=
   not_entails_of_entails (not_aca₀_entails_sigma1AC₀ k) aca₀_entails_wkl₀ (fun _ h ↦ h)
 
 /-- `RCA₀` does not prove `Σ¹ₖ-AC₀`, for every `k`: `ACA₀` proves `RCA₀`. -/
-theorem not_rca₀_entails_sigma1AC₀ (k : ℕ) : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ Sigma1AC₀ 𝔐 k) :=
+theorem not_rca₀_entails_sigma1AC₀ (k : ℕ) : ¬(RCA₀ ⊨ₛ Sigma1AC₀ k) :=
   not_entails_of_entails (not_aca₀_entails_sigma1AC₀ k) (fun _ h ↦ h.toRCA₀)
     (fun _ h ↦ h)
 
 /-- `ACA₀` does not prove `Σ¹ₖ-DC₀`, for every `k`, as `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀`. -/
-theorem not_aca₀_entails_sigma1DC₀ (k : ℕ) : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ Sigma1DC₀ 𝔐 k) :=
+theorem not_aca₀_entails_sigma1DC₀ (k : ℕ) : ¬(ACA₀ ⊨ₛ Sigma1DC₀ k) :=
   not_entails_of_entails (not_aca₀_entails_sigma1AC₀ k) (fun _ h ↦ h)
     (sigma1DC₀_entails_sigma1AC₀ k)
 
 /-- `WKL₀` does not prove `Σ¹ₖ-DC₀`, for every `k`. -/
-theorem not_wkl₀_entails_sigma1DC₀ (k : ℕ) : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ Sigma1DC₀ 𝔐 k) :=
+theorem not_wkl₀_entails_sigma1DC₀ (k : ℕ) : ¬(WKL₀ ⊨ₛ Sigma1DC₀ k) :=
   not_entails_of_entails (not_aca₀_entails_sigma1DC₀ k) aca₀_entails_wkl₀ (fun _ h ↦ h)
 
 /-- `RCA₀` does not prove `Σ¹ₖ-DC₀`, for every `k`. -/
-theorem not_rca₀_entails_sigma1DC₀ (k : ℕ) : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ Sigma1DC₀ 𝔐 k) :=
+theorem not_rca₀_entails_sigma1DC₀ (k : ℕ) : ¬(RCA₀ ⊨ₛ Sigma1DC₀ k) :=
   not_entails_of_entails (not_aca₀_entails_sigma1DC₀ k) (fun _ h ↦ h.toRCA₀)
     (fun _ h ↦ h)
 
