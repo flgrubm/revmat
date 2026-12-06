@@ -1,6 +1,7 @@
 import ReverseMath
 import ReverseMath.Examples.Tutorial
 import Batteries.Tactic.Lint
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -467,6 +468,14 @@ example (𝔐 : Model) [RCA₀ 𝔐] (h : RT2 𝔐 5) : RT1 𝔐 5 ∧ SRT2 𝔐
 example (𝔐 : Model) [RCA₀ 𝔐] (h : CAC 𝔐) : ADS 𝔐 := h.ads
 example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT1 𝔐 2 := rca₀_entails_rt1 2
 
+/-- Hirst's theorem, and `ADS` with sets or functions. -/
+example (𝔐 : Model) [RCA₀ 𝔐] : (∀ k, RT1 𝔐 k) ↔ BSigma0 2 𝔐 := rt1_all_iff_bSigma0_two
+example (𝔐 : Model) [RCA₀ 𝔐] : ADS 𝔐 ↔ ADSFun 𝔐 := ads_iff_adsFun
+
+/-- `ACA₀` proves `RT²ₖ` for every `k` of the model, including nonstandard ones. -/
+example (𝔐 : Model) [ACA₀ 𝔐] (k : 𝔐.N) : RT2 𝔐 k ∧ SRT2 𝔐 k := ⟨ACA₀.rt2 k, ACA₀.srt2 k⟩
+example : ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ∀ k, RT2 𝔐 k := aca₀_entails_rt2_all
+
 end Ramsey
 
 section Numbers
@@ -511,6 +520,28 @@ example (x y z : ModelReal 𝔐) : REq (x * (y + z)) (x * y + x * z) := mul_add 
 example (x : ModelReal 𝔐) (hx : ¬REq x 0) : REq (x * x⁻¹) 1 := mul_inv_cancel hx
 example (x : ModelReal 𝔐) : ∃ n : 𝔐.N, x < ofQ (QCode.ofV n) := exists_lt_ofV x
 
+/-- The reals modulo `=ℝ` form an ordered field, so Mathlib's tactics apply. -/
+example (a b : RealQuot 𝔐) (h : a < b) : 2 * a < a + b := by linarith
+example (a b : RealQuot 𝔐) (ha : 0 < a) (hb : 0 < b) : 0 < a * b + a / b := by positivity
+example (a b : RealQuot 𝔐) (ha : a ≠ 0) (hb : b ≠ 0) : a⁻¹ + b⁻¹ = (a + b) / (a * b) := by
+  field_simp
+  ring
+example (q r : QCode 𝔐.N) (h : q < r) : (RealQuot.ofQ q : RealQuot 𝔐) < RealQuot.ofQ r :=
+  RealQuot.ofQ_lt_ofQ.2 h
+
+/-- Sequences of reals: monotone convergence and Cauchy completeness are equivalent to `ACA`;
+a fast Cauchy sequence converges in `RCA₀`. -/
+example : MCT 𝔐 ↔ ACA 𝔐 := RCA₀.mct_iff_aca
+example : CauchyComplete 𝔐 ↔ ACA 𝔐 := RCA₀.cauchyComplete_iff_aca
+example (x : RealSeq 𝔐) (hx : x.FastCauchy) : x.Converges (RealSeq.fastLim x hx) :=
+  RealSeq.converges_fastLim hx
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, MCT 𝔐) := not_rca₀_entails_mct
+
+/-- Mathlib's `Archimedean` holds in ω-models; every model has the version relative to `𝔐.N`. -/
+example (x : RealQuot 𝔐) : ∃ n : 𝔐.N, x < RealQuot.ofV n := RealQuot.exists_lt_ofV x
+example (𝓢 : Set (Set ℕ)) [RCA₀ (Model.omega 𝓢)] (x : RealQuot (Model.omega 𝓢)) :
+    ∃ n : ℕ, x < n := exists_nat_gt x
+
 end Reals
 
 section LowBasis
@@ -527,6 +558,19 @@ example (A : Set ℕ) {T : Set ℕ} (hT : (omega {A}).DefinablePred (𝚷⁰ 1) 
 example {T : Set ℕ} (hT : ComputablePred (· ∈ T)) (hBT : IsBinaryTree T)
     (hinf : IsInfinite T) : ∃ P, IsPath T P ∧ Low {∅} P :=
   exists_isPath_low_of_computablePred hT hBT hinf
+
+/-- Without parameters: a low path, and a `Δ⁰₂` path (Kreisel). -/
+example {T : Set ℕ} (hT : ComputablePred (· ∈ T)) (hBT : IsBinaryTree T)
+    (hinf : IsInfinite T) : ∃ P, IsPath T P ∧ Low ∅ P :=
+  exists_isPath_low_empty_of_computablePred hT hBT hinf
+example {T : Set ℕ} (hT : ComputablePred (· ∈ T)) (hBT : IsBinaryTree T)
+    (hinf : IsInfinite T) : ∃ P, IsPath T P ∧ (omega ∅).DeltaDefinablePred 2 (· ∈ P) :=
+  exists_isPath_deltaDefinable_of_computablePred hT hBT hinf
+
+/-- An ω-model of `WKL₀` of low sets, which therefore fails `ACA₀`. -/
+example : ∃ 𝓢 : Set (Set ℕ), WKL₀ (omega 𝓢) ∧ ∀ X ∈ 𝓢, Low ∅ X := exists_wkl₀_low
+example : ∃ 𝓢 : Set (Set ℕ), WKL₀ (omega 𝓢) ∧ ¬ACA₀ (omega 𝓢) :=
+  ⟨lowSets, wkl₀_lowSets, not_aca₀_lowSets⟩
 
 end LowBasis
 

@@ -105,6 +105,7 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | `RCA₀*` (`Σ⁰₀` induction, exponentiation, `Δ⁰₁` comprehension); `RCA₀ ↔ RCA₀* + IΣ⁰₁` | `RCA₀Star`, `rca₀_iff_rca₀Star` | X.4 |
 | integers and rationals as codes, forming an ordered ring and an ordered field (Mathlib instances); `rm_definability` understands their operations | `ZCode`, `QCode`, `qAdd`, `qLt`, … | II.4 |
 | real numbers as Cauchy sequences of rationals: `=ℝ`, `Σ⁰₁` order, arithmetic in `RCA₀`, ordered field laws up to `=ℝ`, Archimedean property | `ModelReal`, `ModelReal.REq`, `ModelReal.mul_inv_cancel`, `ModelReal.exists_lt_ofV` | II.4 |
+| the reals modulo `=ℝ` form an ordered field (Mathlib instances, so `ring`, `field_simp`, `linarith`, `positivity` apply), with the rationals as an ordered subfield | `RealQuot`, `RealQuot.instField`, `RealQuot.ofQ` | II.4 |
 
 ### Reversals over `RCA₀`
 
@@ -112,6 +113,7 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 |---|---|---|
 | `ACA ↔ Σ⁰₁-CA ↔` the range of every injection exists | `RCA₀.aca_iff_sigma01CA`, `RCA₀.aca_iff_rangeInj` | Lemma III.1.3 |
 | König's lemma `↔ ACA` | `RCA₀.kl_iff_aca` | Theorem III.7.2 |
+| monotone convergence `↔ ACA`; Cauchy completeness `↔ ACA` | `RCA₀.mct_iff_aca`, `RCA₀.cauchyComplete_iff_aca` | III.2 |
 | `WKL ↔ Σ⁰₁` separation | `RCA₀.wkl_iff_sigma01Sep` | Lemma IV.4.4 |
 | `ACA₀ ⊢ WKL` | `ACA₀.wkl` | III.7 |
 | `WKL` with paths as sets `↔` with Simpson's paths as functions; infinite binary trees have nodes of every length | `wkl_iff_wklFun`, `IsBinaryTree.isInfinite_iff` | I.10, IV.1 |
@@ -127,7 +129,9 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | `Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA` and `Σ¹ₖ-CA`; so `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`, hence `ATR₀` | `Sigma1AC₀.pi1_comprehension`, `Sigma1AC₀.sigma1_comprehension`, `Sigma1AC₀.toPi11CA₀` | VII.6 |
 | `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | `comprehension_pi_iff_sigma`, `Pi11CA₀.of_sigma11_comprehension` | I.5 |
 | `Σ¹ₖ'-AC₀ ⊢ Σ¹ₖ-AC₀` and likewise for `DC` when `k ≤ k'` | `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le` | VII.6 |
-| Ramsey-type principles `RT¹`, `RT²`, `SRT²`, `COH`, `ADS`, `CAC`; `RCA₀ ⊢ RT¹ₖ` for each `k`, `BΣ⁰₂ ⊢ RT¹<∞`, `RT²ₖ → RT¹ₖ, SRT²ₖ`, `CAC → ADS` | `RCA₀.rt1_nat`, `BSigma0.rt1`, `RT2.rt1`, `RT2.srt2`, `CAC.ads` | III.7; Hirst 1987, Hirschfeldt 2014 |
+| Ramsey-type principles `RT¹`, `RT²`, `SRT²`, `COH`, `ADS`, `CAC`; `RCA₀ ⊢ RT¹ₖ` for each standard `k`, `RT²ₖ → RT¹ₖ, SRT²ₖ`, `CAC → ADS` | `RCA₀.rt1_nat`, `RT2.rt1`, `RT2.srt2`, `CAC.ads` | Hirschfeldt 2014 |
+| Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂` over `RCA₀`; `ADS` with sequences as sets `↔` as functions | `rt1_all_iff_bSigma0_two`, `ads_iff_adsFun` | Hirst 1987, Hirschfeldt 2014 |
+| `ACA₀ ⊢ RT²ₖ` and `SRT²ₖ` for every `k` of the model | `ACA₀.rt2`, `ACA₀.srt2` | III.7 |
 | countable orderings: `WF(X)` iff every nonempty set has a minimal element (in `RCA₀` for linear `X`, in `ACA₀` for all `X`), `WO(X)` iff least elements; transfinite induction (`Δ⁰₁` in `RCA₀`, arithmetical in `ACA₀`) | `RCA₀.wf_iff_exists_minimal`, `RCA₀.wo_iff_exists_least`, `ACA₀.wf_iff_exists_minimal`, `ACA₀.transfinite_induction` | V.1 |
 
 ### Separations
@@ -145,7 +149,10 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 
 The **low basis theorem** (Jockusch–Soare) is proved relativized to a set `A`: every infinite
 binary tree computable in `A` has a path `P` low over `A`, that is, every `Σ⁰₁(A, P)` set is
-`Δ⁰₂(A)` (`Model.exists_isPath_low_of_mem_deltaClosure`).
+`Δ⁰₂(A)` (`Model.exists_isPath_low_of_mem_deltaClosure`). Iterating it gives an ω-model of
+`WKL₀` whose sets are all low (`Model.exists_wkl₀_low`); such a model fails `ACA₀`
+(`Model.not_aca₀_lowSets`). The Kreisel basis theorem (a `Δ⁰₂` path) follows
+(`Model.exists_isPath_deltaDefinable_of_computablePred`).
 
 `Theories.Zoo` derives the remaining combinations, such as `RCA₀ ⊬ Z₂` and
 `WKL₀ ⊬ Σ¹ₖ-DC₀`, and lists all implications and separations in two tables.
@@ -181,14 +188,12 @@ The full model `Model.full` satisfies `Z₂`, `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀
   `→` and number quantifiers of the same polarity, but not `↔`, a `∀` number quantifier before an
   `∃` set quantifier (which needs choice), or substitution of set families that depend on number
   variables.
-- **Countable structures and the analysis reversals** (Heine–Borel, Bolzano–Weierstraß, …):
-  the integers, rationals and reals are coded, but continuous functions, complete separable
-  metric spaces and countable algebraic structures are not.
-- **The low ω-model of `WKL₀`** (every set low): the low basis theorem is proved, but iterating
-  it needs lowness over finitely many parameters and its composition along stages.
-- **Ramsey-type principles beyond definitions**: `RT¹` is proved in `RCA₀`; `RT¹<∞ → BΣ⁰₂`
-  (Hirst), `ACA₀ ⊢ RT²₂` and the separations between `RT²₂`, `SRT²₂`, `COH`, `ADS`, `CAC` are
-  not formalized.
+- **Further analysis reversals** (Heine–Borel, Bolzano–Weierstraß, …): the reals, sequences of
+  reals, monotone convergence and Cauchy completeness are formalized, but continuous functions,
+  complete separable metric spaces and countable algebraic structures are not.
+- **Separations between Ramsey-type principles** (`RT²₂`, `SRT²₂`, `COH`, `ADS`, `CAC`) and
+  `RT²₂ → COH`, `RT²₂ → ADS`: they need computability-theoretic constructions beyond the low
+  basis theorem.
 
 ## Usage
 

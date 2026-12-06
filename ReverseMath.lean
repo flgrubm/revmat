@@ -20,6 +20,8 @@ public import ReverseMath.RCA0.Finite
 public import ReverseMath.Numbers.Int
 public import ReverseMath.Numbers.Rat
 public import ReverseMath.Numbers.Real
+public import ReverseMath.Numbers.RealQuot
+public import ReverseMath.Numbers.RealSeq
 public import ReverseMath.OmegaModel.Basic
 public import ReverseMath.OmegaModel.DeltaClosure
 public import ReverseMath.OmegaModel.Computable
@@ -28,6 +30,8 @@ public import ReverseMath.OmegaModel.ConeAvoidance
 public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.OmegaModel.UniversalSigma
 public import ReverseMath.OmegaModel.LowBasis
+public import ReverseMath.OmegaModel.LowCompose
+public import ReverseMath.OmegaModel.LowModel
 public import ReverseMath.Principles.WKL
 public import ReverseMath.Principles.TreePaths
 public import ReverseMath.Principles.ACA
@@ -35,8 +39,11 @@ public import ReverseMath.Principles.KL
 public import ReverseMath.Principles.SigmaSep
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.Ramsey
+public import ReverseMath.Principles.RamseyBounding
+public import ReverseMath.Principles.RamseyACA
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Choice
+public import ReverseMath.Principles.Analysis
 public import ReverseMath.Theories.Analytic
 public import ReverseMath.Deduction.Substitution
 public import ReverseMath.Deduction.Soundness
@@ -112,11 +119,14 @@ between the systems, with their countermodels.
 | `ACA ↔ Σ⁰₁-CA` over `RCA₀` | [`RCA₀.aca_iff_sigma01CA`](##ReverseMath.RCA₀.aca_iff_sigma01CA) | Lemma III.1.3 |
 | `ACA ↔` the range of every injection exists | [`RCA₀.aca_iff_rangeInj`](##ReverseMath.RCA₀.aca_iff_rangeInj) | Lemma III.1.3 |
 | `KL ↔ ACA` over `RCA₀` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
+| Monotone convergence `↔ ACA` and Cauchy completeness `↔ ACA` over `RCA₀` | [`RCA₀.mct_iff_aca`](##ReverseMath.RCA₀.mct_iff_aca), [`RCA₀.cauchyComplete_iff_aca`](##ReverseMath.RCA₀.cauchyComplete_iff_aca) | §III.2 |
 | `WKL ↔ Σ⁰₁` separation over `RCA₀` | [`RCA₀.wkl_iff_sigma01Sep`](##ReverseMath.RCA₀.wkl_iff_sigma01Sep) | Lemma IV.4.4 |
 | `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | §III.7 |
 | `WKL` with paths as sets `↔` with paths as functions | [`wkl_iff_wklFun`](##ReverseMath.wkl_iff_wklFun) | §I.10 |
-| `RCA₀ ⊢ RT¹ₖ` for each `k`; `BΣ⁰₂ ⊢ RT¹<∞` | [`RCA₀.rt1_nat`](##ReverseMath.RCA₀.rt1_nat), [`BSigma0.rt1`](##ReverseMath.BSigma0.rt1) | [Hirst1987] |
-| The rationals of a model form an ordered field; reals satisfy the ordered field laws up to `=ℝ` | [`QCode.instField`](##ReverseMath.QCode.instField), [`ModelReal.mul_inv_cancel`](##ReverseMath.ModelReal.mul_inv_cancel) | §II.4 |
+| `RCA₀ ⊢ RT¹ₖ` for each standard `k`; `RT¹<∞ ↔ BΣ⁰₂` over `RCA₀` (Hirst) | [`RCA₀.rt1_nat`](##ReverseMath.RCA₀.rt1_nat), [`rt1_all_iff_bSigma0_two`](##ReverseMath.rt1_all_iff_bSigma0_two) | [Hirst1987] |
+| `ACA₀ ⊢ RT²ₖ` for every `k` of the model | [`ACA₀.rt2`](##ReverseMath.ACA₀.rt2) | §III.7 |
+| `ADS` with sequences as sets `↔` with sequences as functions | [`ads_iff_adsFun`](##ReverseMath.ads_iff_adsFun) | [Hirschfeldt2014] |
+| The rationals, and the reals modulo `=ℝ`, of a model of `RCA₀` form ordered fields | [`QCode.instField`](##ReverseMath.QCode.instField), [`RealQuot.instField`](##ReverseMath.RealQuot.instField) | §II.4 |
 | `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §V.2 |
 | `Σ¹ₖ-DC₀ ⊢ Σ¹ₖ-AC₀` | [`Sigma1DC₀.toSigma1AC₀`](##ReverseMath.Sigma1DC₀.toSigma1AC₀) | §VII.6 |
 | `Σ¹ₖ-AC₀ ⊢ Δ¹ₖ-CA` | [`Sigma1AC₀.delta1CA`](##ReverseMath.Sigma1AC₀.delta1CA) | §VII.6 |
@@ -128,6 +138,7 @@ between the systems, with their countermodels.
 | `RCA₀ ⊬ WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | §VIII.1, Lemma IV.4.4 |
 | `WKL₀ ⊬ ACA₀` (cone avoidance) | [`not_wkl₀_entails_aca`](##ReverseMath.not_wkl₀_entails_aca) | §VIII.2, [JockuschSoare1972] |
 | Low basis theorem: every infinite binary tree computable in `A` has a path low over `A` | [`Model.exists_isPath_low_of_mem_deltaClosure`](##ReverseMath.Model.exists_isPath_low_of_mem_deltaClosure) | §VIII.2, [JockuschSoare1972] |
+| An ω-model of `WKL₀` all of whose sets are low; it fails `ACA₀` | [`Model.exists_wkl₀_low`](##ReverseMath.Model.exists_wkl₀_low), [`Model.not_aca₀_lowSets`](##ReverseMath.Model.not_aca₀_lowSets) | §VIII.2, [JockuschSoare1972] |
 | `ACA₀ ⊬ ATR₀` (the arithmetical sets) | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | §VIII.1 |
 | `ACA₀ ⊬ Σ¹ₖ-AC₀` (the arithmetical sets fail arithmetical choice) | [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) | §VIII.1, §VIII.4 |
 | `RCA₀ ⊬ Con(𝗜𝚺₁)` | [`not_rca₀_entails_con_isigma1`](##ReverseMath.not_rca₀_entails_con_isigma1) | §IX.1, [HajekPudlak1993] |
@@ -180,6 +191,8 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 * [`Numbers.Int`](##ReverseMath.Numbers.Int): integers as codes; an ordered ring.
 * [`Numbers.Rat`](##ReverseMath.Numbers.Rat): rationals as codes; an ordered field.
 * [`Numbers.Real`](##ReverseMath.Numbers.Real): real numbers as Cauchy sequences of rationals.
+* [`Numbers.RealQuot`](##ReverseMath.Numbers.RealQuot): the reals modulo `=ℝ`; an ordered field.
+* [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq): sequences of reals; fast Cauchy sequences converge in `RCA₀`.
 
 ### Principles and reversals
 
@@ -190,7 +203,10 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 * [`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep): `Σ⁰₁` separation.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT¹`, `RT²`, `SRT²`, `COH`, `ADS`, `CAC`.
+* [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`; `ADS` with functions.
+* [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
+* [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence and Cauchy completeness are equivalent to `ACA`.
 * [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`; they prove `Δ¹ₖ-CA` and `Π¹ₖ₋₁-CA`.
 
 ### ω-models and separations
@@ -203,6 +219,8 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 * [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal): an ω-model of `WKL₀` omitting the halting set; `WKL₀ ⊬ ACA₀`.
 * [`OmegaModel.UniversalSigma`](##ReverseMath.OmegaModel.UniversalSigma): a universal `Σ⁰₁` relation with a set variable, and uniform forcing.
 * [`OmegaModel.LowBasis`](##ReverseMath.OmegaModel.LowBasis): the low basis theorem.
+* [`OmegaModel.LowCompose`](##ReverseMath.OmegaModel.LowCompose): composing lowness; the low basis theorem without parameters; the Kreisel basis theorem.
+* [`OmegaModel.LowModel`](##ReverseMath.OmegaModel.LowModel): an ω-model of `WKL₀` whose sets are all low.
 * [`OmegaModel.Arith`](##ReverseMath.OmegaModel.Arith): `ARITH`; `ACA₀ ⊬ ATR₀`.
 * [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails arithmetical choice; `ACA₀ ⊬ Σ¹ₖ-AC₀`.
 
