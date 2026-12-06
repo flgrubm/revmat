@@ -91,7 +91,11 @@ theorem aca₀_sound {σ : SecondOrder.Sentence ℒₒᵣ} (h : aca₀Calculus �
     (ACA₀.models_aca₀ 𝔐)
 
 /-- Foundation's `𝗔𝗖𝗔₀` has the same models as the library's `ACA₀`: `𝗭₂` (`𝗣𝗔⁻` and the
-set induction axiom) together with arithmetical comprehension. -/
+set induction axiom) together with arithmetical comprehension.
+
+Proof: `𝗭₂` is `𝗣𝗔⁻` and the set induction axiom. A model of `ACA₀` satisfies the axiom by `Σ⁰₁`
+induction for the set `X` (`x ∈ X` is `Σ⁰₁`). Conversely, `Σ⁰₁` induction for a definable set
+follows from set induction, since arithmetical comprehension makes the set a set of the model. -/
 theorem aca₀_iff_z₂ (𝔐 : Model.{0}) :
     ACA₀ 𝔐 ↔ 𝔐.toStruc ⊧* 𝗭₂ ∧ 𝔐.ComprehensionScheme .arith := by
   constructor

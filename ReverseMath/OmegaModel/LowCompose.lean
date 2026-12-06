@@ -73,7 +73,7 @@ noncomputable def untup : {k : ℕ} → Fin k → ℕ → ℕ
   | _ + 1, i, x => Fin.cases (π₁ x) (fun j ↦ untup j (π₂ x)) i
 
 /-- Decoding the code of a tuple returns its entries. -/
-lemma untup_tup {k : ℕ} (i : Fin k) (v : Fin k → ℕ) : untup i (tup v) = v i := by
+private lemma untup_tup {k : ℕ} (i : Fin k) (v : Fin k → ℕ) : untup i (tup v) = v i := by
   induction k with
   | zero => exact i.elim0
   | succ k ih =>
@@ -82,7 +82,7 @@ lemma untup_tup {k : ℕ} (i : Fin k) (v : Fin k → ℕ) : untup i (tup v) = v 
     | succ j => simp [untup, ih]
 
 /-- `untup i` is a definable function. -/
-lemma definableFn_untup {𝓢 : Set (Set ℕ)} {k m : ℕ} (i : Fin k) {f : (Fin m → ℕ) → ℕ}
+private lemma definableFn_untup {𝓢 : Set (Set ℕ)} {k m : ℕ} (i : Fin k) {f : (Fin m → ℕ) → ℕ}
     (hf : (omega 𝓢).DefinableFn f) : (omega 𝓢).DefinableFn fun v ↦ untup i (f v) := by
   induction k generalizing f with
   | zero => exact i.elim0
@@ -121,7 +121,7 @@ lemma Sigma01ToDelta02.rel (h : Sigma01ToDelta02 𝓐 𝓑) {k : ℕ} {R : (Fin 
     (h₂.compFn (t := ![fun v ↦ tup v]) (by norm_num) ht).of_iff fun v ↦ (key v).symm⟩
 
 /-- Bounding for `Π⁰₁` relations holds in every ω-model. -/
-lemma bPi0_one_omega (𝓢 : Set (Set ℕ)) : BPi0 1 (omega 𝓢) :=
+private lemma bPi0_one_omega (𝓢 : Set (Set ℕ)) : BPi0 1 (omega 𝓢) :=
   (ISigma0.bSigma0 (by norm_num) (omega_inductionScheme 𝓢 _)).bPi0_pred (n := 1)
 
 /-! ## Substitution at level 2 -/
@@ -150,22 +150,6 @@ theorem Sigma01ToDelta02.delta02 (h : Sigma01ToDelta02 𝓐 𝓑) {k : ℕ} {R :
 /-- A set `Σ⁰₁` in a family that is `Δ⁰₁` in `𝓑` is `Σ⁰₁` in `𝓑`, hence `Δ⁰₂`. -/
 lemma sigma01ToDelta02_of_subset (h : 𝓐 ⊆ deltaClosure 𝓑) : Sigma01ToDelta02 𝓐 𝓑 :=
   fun _ hX ↦ have h := Definable.sigma01_of_subset h hX; ⟨h.arithHier_succ, h.arithHier_succ⟩
-
-/-- Substituting `Δ⁰₁` definitions for set parameters in `Σ⁰₂` formulas: if `𝓐 ⊆ deltaClosure 𝓑`,
-a `Σ⁰₂` relation in `𝓐` is `Σ⁰₂` in `𝓑`. -/
-theorem Definable.sigma02_of_subset (h : 𝓐 ⊆ deltaClosure 𝓑) {k : ℕ} {R : (Fin k → ℕ) → Prop}
-    (hR : (omega 𝓐).Definable (𝚺⁰ 2) R) : (omega 𝓑).Definable (𝚺⁰ 2) R :=
-  (sigma01ToDelta02_of_subset h).sigma02 hR
-
-/-- `Definable.sigma02_of_subset` for `Π⁰₂` relations. -/
-theorem Definable.pi02_of_subset (h : 𝓐 ⊆ deltaClosure 𝓑) {k : ℕ} {R : (Fin k → ℕ) → Prop}
-    (hR : (omega 𝓐).Definable (𝚷⁰ 2) R) : (omega 𝓑).Definable (𝚷⁰ 2) R :=
-  (sigma01ToDelta02_of_subset h).pi02 hR
-
-/-- `Definable.sigma02_of_subset` for `Δ⁰₂` relations. -/
-theorem DeltaDefinable.of_subset₂ (h : 𝓐 ⊆ deltaClosure 𝓑) {k : ℕ} {R : (Fin k → ℕ) → Prop}
-    (hR : (omega 𝓐).DeltaDefinable 2 R) : (omega 𝓑).DeltaDefinable 2 R :=
-  (sigma01ToDelta02_of_subset h).delta02 hR
 
 /-! ## Composition of lowness -/
 
@@ -224,7 +208,8 @@ universal `Σ⁰₂` set `{⟪e, n⟫ | ∃ x, ¬Halts ⟪e, ⟪x, n⟫⟫}`. -/
 def diagSet : Set ℕ := {n | ∀ x, Halts ⟪n, ⟪x, n⟫⟫}
 
 /-- The diagonal set is `Π⁰₂`. -/
-lemma definable_diagSet (𝓢 : Set (Set ℕ)) : (omega 𝓢).DefinablePred (𝚷⁰ 2) (· ∈ diagSet) := by
+private lemma definable_diagSet (𝓢 : Set (Set ℕ)) :
+    (omega 𝓢).DefinablePred (𝚷⁰ 2) (· ∈ diagSet) := by
   have hH := definable_halts 𝓢
   have h : (omega 𝓢).Definable (𝚺⁰ 1) fun w : Fin (1 + 1) → ℕ ↦ Halts ⟪w 1, ⟪w 0, w 1⟫⟫ := by
     rm_definability

@@ -71,7 +71,7 @@ variable {Ξ ξ : Type*} {M : Type*} [FirstOrder.Tarski.Structure L M] {𝓢 : S
   {N n : ℕ}
 
 /-- Shifting the free number variables. -/
-lemma eval_shift₀ (γ : SecondOrder.Semiformula L Ξ ℕ N n) (F : Ξ → Set M) (f : ℕ → M)
+private lemma eval_shift₀ (γ : SecondOrder.Semiformula L Ξ ℕ N n) (F : Ξ → Set M) (f : ℕ → M)
     (x : M) (E : Fin N → Set M) (e : Fin n → M) :
     (Rewriting.shift γ).Eval 𝓢 F (x :>ₙ f) E e ↔ γ.Eval 𝓢 F f E e := by
   rw [eval_rew]
@@ -83,7 +83,7 @@ lemma eval_shift₀ (γ : SecondOrder.Semiformula L Ξ ℕ N n) (F : Ξ → Set 
   rw [h₁, h₂]
 
 /-- Freeing the last bound number variable as the first free one. -/
-lemma eval_free₀ (γ : SecondOrder.Semiformula L Ξ ℕ N (n + 1)) (F : Ξ → Set M) (f : ℕ → M)
+private lemma eval_free₀ (γ : SecondOrder.Semiformula L Ξ ℕ N (n + 1)) (F : Ξ → Set M) (f : ℕ → M)
     (x : M) (E : Fin N → Set M) (e : Fin n → M) :
     (Rewriting.free γ).Eval 𝓢 F (x :>ₙ f) E e ↔ γ.Eval 𝓢 F f E (Fin.snoc e x) := by
   rw [eval_rew]
@@ -96,7 +96,7 @@ lemma eval_free₀ (γ : SecondOrder.Semiformula L Ξ ℕ N (n + 1)) (F : Ξ →
   rw [h₁, h₂]
 
 /-- Shifting the free set variables. -/
-lemma eval_shift₁ (γ : SecondOrder.Semiformula L ℕ ℕ N n) (F : ℕ → Set M) (f : ℕ → M)
+private lemma eval_shift₁ (γ : SecondOrder.Semiformula L ℕ ℕ N n) (F : ℕ → Set M) (f : ℕ → M)
     (X : Set M) (E : Fin N → Set M) (e : Fin n → M) :
     (SecondOrder.Rew.shift.app γ).Eval 𝓢 (X :>ₙ F) f E e ↔ γ.Eval 𝓢 F f E e := by
   rw [eval_app]
@@ -105,7 +105,7 @@ lemma eval_shift₁ (γ : SecondOrder.Semiformula L ℕ ℕ N n) (F : ℕ → Se
   · funext Y; ext x; simp
 
 /-- Freeing the last bound set variable as the first free one. -/
-lemma eval_free₁ (γ : SecondOrder.Semiformula L ℕ ℕ (N + 1) n) (F : ℕ → Set M) (f : ℕ → M)
+private lemma eval_free₁ (γ : SecondOrder.Semiformula L ℕ ℕ (N + 1) n) (F : ℕ → Set M) (f : ℕ → M)
     (X : Set M) (E : Fin N → Set M) (e : Fin n → M) :
     (SecondOrder.Rew.free.app γ).Eval 𝓢 (X :>ₙ F) f E e ↔ γ.Eval 𝓢 F f (Fin.snoc E X) e := by
   rw [eval_app]
@@ -174,7 +174,11 @@ private lemma Sat.or (h : Sat 𝓈 F f (Γ + ⦃φ, ψ⦄)) : Sat 𝓈 F f (Γ +
   · refine ⟨φ ⋎ ψ, by simp, ?_⟩
     rcases (by simpa using hχ : χ = φ ∨ χ = ψ) with rfl | rfl <;> simp [h]
 
-/-- The number quantifier rule: the premise holds for every value of the new free variable. -/
+/-- The number quantifier rule: the premise holds for every value of the new free variable.
+
+Proof: if the conclusion fails, its universal formula fails at some `x`. The premise at `x` has a
+true formula, which is neither a shifted formula of `Γ` (false by assumption) nor the freed body
+(false at `x`). -/
 private lemma Sat.all₁ {φ : SecondOrder.Semiproposition L 0 1}
     (h : ∀ x : 𝓈.Dom, Sat 𝓈 F (x :>ₙ f) (SecondOrder.LK.Sequent.shift₀ Γ + ⦃φ.free₀⦄)) :
     Sat 𝓈 F f (Γ + ⦃∀¹ φ⦄) := by
@@ -201,7 +205,9 @@ private lemma Sat.exs₁ {φ : SecondOrder.Semiproposition L 0 1} {t : Semiterm 
     exact ⟨t.val ![] f, (eval_subst_one φ t).1 h⟩
 
 /-- The set quantifier rule: the premise holds for every set of the structure as the new free
-set variable. -/
+set variable.
+
+Proof: as for `Sat.all₁`, with the failing set `X` in place of `x`. -/
 private lemma Sat.all₂ {φ : SecondOrder.Semiproposition L 1 0}
     (h : ∀ X ∈ 𝓈.sets, Sat 𝓈 (X :>ₙ F) f (SecondOrder.LK.Sequent.shift₁ Γ + ⦃φ.free₁⦄)) :
     Sat 𝓈 F f (Γ + ⦃∀² φ⦄) := by
@@ -219,7 +225,10 @@ private lemma Sat.all₂ {φ : SecondOrder.Semiproposition L 1 0}
     convert this using 2
     funext i; obtain rfl : i = 0 := Subsingleton.elim _ _; simp
 
-/-- The set instantiation rule: the set defined by `ψ` is a set of the structure. -/
+/-- The set instantiation rule: the set defined by `ψ` is a set of the structure.
+
+Proof: instantiate the quantifier with the set defined by `ψ`; the body `φ/⟦ψ⟧` of the premise
+evaluates as `φ` at that set (`eval_app`). -/
 private lemma Sat.exs₂ {φ : SecondOrder.Semiproposition L 1 0}
     {ψ : SecondOrder.Semiproposition L 0 1}
     (hψ : {x | ψ.Eval 𝓈.sets F f ![] ![x]} ∈ 𝓈.sets) (h : Sat 𝓈 F f (Γ + ⦃φ/⟦ψ⟧⦄)) :
@@ -261,7 +270,7 @@ theorem sound_aux (hC : HenkinComprehension 𝓈 C) {Γ : SecondOrder.LK.Sequent
   | exs₂ _ hψ ih => exact Sat.exs₂ (hC _ hψ F f hF) (ih F hF f)
 
 /-- Evaluating an embedded sentence. -/
-lemma eval_emb {M : Type*} [FirstOrder.Tarski.Structure L M] {𝓢 : Set (Set M)}
+private lemma eval_emb {M : Type*} [FirstOrder.Tarski.Structure L M] {𝓢 : Set (Set M)}
     (a : SecondOrder.Sentence L) (F : ℕ → Set M) (f : ℕ → M) :
     (SecondOrder.Rew.emb.app (FirstOrder.Rewriting.emb a) : SecondOrder.Proposition L).Eval
         𝓢 F f ![] ![] ↔
@@ -271,7 +280,10 @@ lemma eval_emb {M : Type*} [FirstOrder.Tarski.Structure L M] {𝓢 : Set (Set M)
   congr! 3
 
 /-- Soundness of second-order provability with restricted comprehension in Henkin structures
-with a set and comprehension for `T.comprehension`. -/
+with a set and comprehension for `T.comprehension`.
+
+Proof: apply `sound_aux` at a constant valuation. A true formula of the sequent is the embedded
+`σ`, or the negation of an axiom, which is false. -/
 theorem sound_proof {T : TheoryRestrictedComprehension L} {σ : SecondOrder.Sentence L}
     (h : T ⊢ σ) {𝓈 : SecondOrder.Tarski.Struc L} (hne : 𝓈.sets.Nonempty)
     (hC : HenkinComprehension 𝓈 T.comprehension) (hT : 𝓈 ⊧* T.theory) : 𝓈 ⊧ σ := by
@@ -300,7 +312,11 @@ variable {𝔐 : Model.{0}}
 
 /-- Comprehension for a class `c` of formulas without set quantifiers, in the library's
 sense (with parameters), gives Foundation's comprehension for the formulas `c.Mem` of `L₂`
-with free variables. -/
+with free variables.
+
+Proof: substituting the parameters `F`, `f` into a formula of `c.Mem` is a simple rewriting that
+keeps the class, so the set it defines is defined in the library's sense by a formula of `c`, and
+is in `𝔐.sets` by comprehension. -/
 theorem henkinComprehension {c : FormulaClass} (hc : c.NotAnalHier)
     (h : 𝔐.ComprehensionScheme c) : HenkinComprehension 𝔐.toStruc c.Mem := by
   intro ψ hψ

@@ -78,8 +78,11 @@ sequences. -/
 def PrefEval {𝓐 : Set (Set ℕ)} (φ : GFormula 𝓐) (n σ : ℕ) : Prop :=
   EvalPN (prefPos σ) (prefNeg σ) id φ ![n]
 
-/-- Reading a `Σ⁰₁` formula through finite sequences is `Σ⁰₁` without parameters. -/
-lemma definable_prefEval {𝓐 : Set (Set ℕ)} {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) :
+/-- Reading a `Σ⁰₁` formula through finite sequences is `Σ⁰₁` without parameters.
+
+Proof: substitute the definitions of the readings through `⟪a, p⟫` into the `Σ⁰₁` formula
+(`definable_evalPN₁`). -/
+private lemma definable_prefEval {𝓐 : Set (Set ℕ)} {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) :
     (omega ∅).DefinableRel (𝚺⁰ 1) (PrefEval φ) := by
   have hP : ∀ X : Option 𝓐, (omega ∅).DefinableRel (𝚺⁰ 1) fun σ x ↦ prefPos σ X x := fun X ↦ by
     cases X with
@@ -108,8 +111,11 @@ def UnivSigma (A P : Set ℕ) (e n : ℕ) : Prop :=
     Halts ⟪e, ⟪⟪a, p⟫, n⟫⟫
 
 /-- Reading a true `Σ⁰₁` formula through initial segments (the use principle): initial segments
-`a` of `A` and `p` of `P` of the same length make it true. -/
-lemma GEval.exists_prefEval {A : Set ℕ} {φ : GFormula ({A} : Set (Set ℕ))}
+`a` of `A` and `p` of `P` of the same length make it true.
+
+Proof: by compactness (`GEval.exists_truncated`) cut `A` and `P` off at some `m`, and read through
+their initial segments of length `m`. -/
+private lemma GEval.exists_prefEval {A : Set ℕ} {φ : GFormula ({A} : Set (Set ℕ))}
     (hφ : IsArithHier 𝚺 1 φ) {P : Set ℕ} {n : ℕ} (h : GEval φ P n) :
     ∃ a p, IsBinarySeq a ∧ AgreesWith a A ∧ IsBinarySeq p ∧ AgreesWith p P ∧ lh a = lh p ∧
       PrefEval φ n ⟪a, p⟫ := by
@@ -138,7 +144,10 @@ lemma GEval.exists_prefEval {A : Set ℕ} {φ : GFormula ({A} : Set (Set ℕ))}
       simpa using (ha.2 x (hla ▸ hx)).resolve_right fun h1 ↦ hxP ((haA x (hla ▸ hx)).1 h1)
 
 /-- Reading is sound: if initial segments `a` of `A` and `p` of `P` make a formula true, it is
-true at `P`. -/
+true at `P`.
+
+Proof: initial segments agreeing with `A` and `P` read every atom at most as truly as `A` and `P`
+themselves. -/
 lemma PrefEval.gEval {A : Set ℕ} {φ : GFormula ({A} : Set (Set ℕ))} {P : Set ℕ} {n a p : ℕ}
     (haA : AgreesWith a A) (hpP : AgreesWith p P) (h : PrefEval φ n ⟪a, p⟫) : GEval φ P n := by
   refine EvalPN.mono (fun X x hx ↦ ?_) (fun X x hx ↦ ?_) h

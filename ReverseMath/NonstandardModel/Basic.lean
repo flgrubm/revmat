@@ -101,7 +101,7 @@ section Quantifiers
 variable {𝔐 : Model.{u}} {C : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]} {n : ℕ}
 
 /-- Definability in `C` is preserved by bounded universal quantification in any model. -/
-lemma definable_realize_ball {φ : 𝔐.Formula (n + 1)} {t : 𝔐.Term (n + 1)} (ht : t.Positive)
+private lemma definable_realize_ball {φ : 𝔐.Formula (n + 1)} {t : 𝔐.Term (n + 1)} (ht : t.Positive)
     (h : Bounding.HierarchySymbol.Definable (V := 𝔐.N) C fun v ↦ 𝔐.Realize φ v) :
     Bounding.HierarchySymbol.Definable (V := 𝔐.N) C
       fun v : Fin n → 𝔐.N ↦ 𝔐.Realize (∀¹[ltFormula #0 t] φ) v := by
@@ -112,7 +112,7 @@ lemma definable_realize_ball {φ : 𝔐.Formula (n + 1)} {t : 𝔐.Term (n + 1)}
   · rw [realize_ball]; simp [Semiterm.val_bShift]
 
 /-- Definability in `C` is preserved by bounded existential quantification in any model. -/
-lemma definable_realize_bexs {φ : 𝔐.Formula (n + 1)} {t : 𝔐.Term (n + 1)} (ht : t.Positive)
+private lemma definable_realize_bexs {φ : 𝔐.Formula (n + 1)} {t : 𝔐.Term (n + 1)} (ht : t.Positive)
     (h : Bounding.HierarchySymbol.Definable (V := 𝔐.N) C fun v ↦ 𝔐.Realize φ v) :
     Bounding.HierarchySymbol.Definable (V := 𝔐.N) C
       fun v : Fin n → 𝔐.N ↦ 𝔐.Realize (∃¹[ltFormula #0 t] φ) v := by
@@ -122,10 +122,33 @@ lemma definable_realize_bexs {φ : 𝔐.Formula (n + 1)} {t : 𝔐.Term (n + 1)}
   · simp
   · rw [realize_bexs]; simp [Semiterm.val_bShift]
 
+/-- `Σₘ₊₁`-definability is preserved by existential number quantification in any model. -/
+lemma definable_realize_exs {m : ℕ} {φ : 𝔐.Formula (n + 1)}
+    (h : Bounding.HierarchySymbol.Definable (V := 𝔐.N)
+      (⟨𝚺, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) fun v ↦ 𝔐.Realize φ v) :
+    Bounding.HierarchySymbol.Definable (V := 𝔐.N)
+      (⟨𝚺, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ])
+      fun v : Fin n → 𝔐.N ↦ 𝔐.Realize (∃¹ φ) v :=
+  (Bounding.HierarchySymbol.Definable.exsCons h).of_iff fun _ ↦ realize_exs
+
+/-- `Πₘ₊₁`-definability is preserved by universal number quantification in any model. -/
+lemma definable_realize_all {m : ℕ} {φ : 𝔐.Formula (n + 1)}
+    (h : Bounding.HierarchySymbol.Definable (V := 𝔐.N)
+      (⟨𝚷, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) fun v ↦ 𝔐.Realize φ v) :
+    Bounding.HierarchySymbol.Definable (V := 𝔐.N)
+      (⟨𝚷, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ])
+      fun v : Fin n → 𝔐.N ↦ 𝔐.Realize (∀¹ φ) v := by
+  refine (Bounding.HierarchySymbol.Definable.all
+    (P := fun v x ↦ 𝔐.Realize φ (x :> v)) (h.of_iff fun w ↦ ?_)).of_iff fun v ↦ realize_all
+  simp
+
 end Quantifiers
 
-/-- A bounded formula of `ofFirstOrder M` defines a `Δ₁` relation of `M`. -/
-lemma definable_realize_of_isBounded {n : ℕ} {φ : (ofFirstOrder M).Formula n}
+/-- A bounded formula of `ofFirstOrder M` defines a `Δ₁` relation of `M`.
+
+Proof: induction on boundedness, with the same steps as `definable_realize_of_isArithHier`; the
+atoms with a set parameter are `Δ₁` because the sets of `ofFirstOrder M` are. -/
+private lemma definable_realize_of_isBounded {n : ℕ} {φ : (ofFirstOrder M).Formula n}
     (h : IsBounded φ) :
     Bounding.HierarchySymbol.Definable (V := M) 𝚫₁ fun v ↦ (ofFirstOrder M).Realize φ v := by
   induction h with
@@ -156,7 +179,11 @@ lemma definable_realize_of_isBounded {n : ℕ} {φ : (ofFirstOrder M).Formula n}
 
 /-- **Key lemma.** A formula of class `Σ⁰ₛ`/`Π⁰ₛ` of `ofFirstOrder M`, with set parameters,
 defines a relation that is `Σₛ`/`Πₛ` in Foundation's first-order hierarchy over `M` (`Δ₁` if
-`s = 0`). -/
+`s = 0`).
+
+Proof: induction on `IsArithHier`. Foundation's definability predicates are closed under the
+connectives and under (bounded) quantifiers, with the same level changes as `IsArithHier`;
+atoms with a set parameter are definable by the choice of the sets of `ofFirstOrder M`. -/
 theorem definable_realize_of_isArithHier {Γ : Polarity} {s n : ℕ}
     {φ : (ofFirstOrder M).Formula n} (h : IsArithHier Γ s φ) :
     Bounding.HierarchySymbol.Definable (V := M) (hierSym Γ s)
@@ -171,47 +198,30 @@ theorem definable_realize_of_isArithHier {Γ : Polarity} {s n : ℕ}
   | or _ _ ih₁ ih₂ => exact (ih₁.or ih₂).of_iff fun v ↦ realize_or
   | ball ht _ ih => exact definable_realize_ball ht ih
   | bexs ht _ ih => exact definable_realize_bexs ht ih
-  | exs _ ih =>
-    exact (Bounding.HierarchySymbol.Definable.exsCons ih).of_iff fun v ↦ realize_exs
-  | all _ ih =>
-    refine (Bounding.HierarchySymbol.Definable.all
-      (P := fun v x ↦ (ofFirstOrder M).Realize _ (x :> v)) (ih.of_iff fun w ↦ ?_)).of_iff
-      fun v ↦ realize_all
-    simp
-  | @sigma s n φ _ ih =>
+  | exs _ ih => exact definable_realize_exs (𝔐 := ofFirstOrder M) ih
+  | all _ ih => exact definable_realize_all (𝔐 := ofFirstOrder M) ih
+  | @sigma s _ _ _ ih =>
     cases s with
     | zero =>
-      exact (Bounding.HierarchySymbol.Definable.exsCons
-        (Bounding.HierarchySymbol.Definable.of_delta (Γ := 𝚺) ih)).of_iff fun v ↦ realize_exs
+      exact definable_realize_exs (𝔐 := ofFirstOrder M)
+        (Bounding.HierarchySymbol.Definable.of_delta (Γ := 𝚺) ih)
     | succ t =>
-      exact (Bounding.HierarchySymbol.Definable.exsCons
-        (Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) ih (Nat.lt_succ_self _))).of_iff
-        fun v ↦ realize_exs
-  | @pi s n φ _ ih =>
+      exact definable_realize_exs (𝔐 := ofFirstOrder M)
+        (Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) ih (Nat.lt_succ_self _))
+  | @pi s _ _ _ ih =>
     cases s with
     | zero =>
-      refine (Bounding.HierarchySymbol.Definable.all
-        (P := fun v x ↦ (ofFirstOrder M).Realize φ (x :> v))
-        ((Bounding.HierarchySymbol.Definable.of_delta (Γ := 𝚷) ih).of_iff fun w ↦ ?_)).of_iff
-        fun v ↦ realize_all
-      simp
+      exact definable_realize_all (𝔐 := ofFirstOrder M)
+        (Bounding.HierarchySymbol.Definable.of_delta (Γ := 𝚷) ih)
     | succ t =>
-      refine (Bounding.HierarchySymbol.Definable.all
-        (P := fun v x ↦ (ofFirstOrder M).Realize φ (x :> v))
-        ((Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚷) ih
-          (Nat.lt_succ_self _)).of_iff fun w ↦ ?_)).of_iff
-        fun v ↦ realize_all
-      simp
-  | @dummy_sigma s n φ _ ih =>
-    refine Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) (C := ⟨𝚷, s + 1⟩)
-      ((Bounding.HierarchySymbol.Definable.all
-        (P := fun v x ↦ (ofFirstOrder M).Realize φ (x :> v))
-        (ih.of_iff fun w ↦ ?_)).of_iff fun v ↦ realize_all) (Nat.lt_succ_self _)
-    simp
-  | @dummy_pi s n φ _ ih =>
-    refine Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚷) (C := ⟨𝚺, s + 1⟩)
-      ((Bounding.HierarchySymbol.Definable.exsCons ih).of_iff fun v ↦ realize_exs)
-      (Nat.lt_succ_self _)
+      exact definable_realize_all (𝔐 := ofFirstOrder M)
+        (Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚷) ih (Nat.lt_succ_self _))
+  | @dummy_sigma s _ _ _ ih =>
+    exact Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) (C := ⟨𝚷, s + 1⟩)
+      (definable_realize_all (𝔐 := ofFirstOrder M) ih) (Nat.lt_succ_self _)
+  | @dummy_pi s _ _ _ ih =>
+    exact Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚷) (C := ⟨𝚺, s + 1⟩)
+      (definable_realize_exs (𝔐 := ofFirstOrder M) ih) (Nat.lt_succ_self _)
 
 end Key
 
@@ -230,7 +240,10 @@ theorem ofFirstOrder_inductionScheme {n : ℕ} (hn : 1 ≤ n) [M↓[ℒₒᵣ] �
 variable {𝔐 : Model.{u}}
 
 /-- `Σ⁰ₙ` induction in a model `𝔐` whose first-order part satisfies `𝗣𝗔⁻` gives `𝗜𝚺n` in its
-first-order part. -/
+first-order part.
+
+Proof: an axiom of `𝗜𝚺n` is induction for a `Σₙ` formula; its relation, with the first-order
+parameters substituted, is `Σ⁰ₙ`-definable in `𝔐`, so the hypothesis applies. -/
 theorem models_ISigma_of_inductionScheme {n : ℕ} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     (h : 𝔐.InductionScheme (𝚺⁰ n)) : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺n := by
   simp only [ISigma, InductionOnPrenexHierarchy, Semantics.ModelsSet.union_iff]

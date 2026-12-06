@@ -65,7 +65,7 @@ def IsFinHierarchy (n : 𝔐.N) (H : Set 𝔐.N) : Prop :=
   ∀ j m, ⟪j, m⟫ ∈ H ↔ j < n ∧ satOp (colsLT H j) m
 
 /-- The condition `IsFinHierarchy n H` is arithmetical in `n` and `H`. -/
-lemma udefinable_isFinHierarchy :
+private lemma udefinable_isFinHierarchy :
     𝔐.UDefinablePred .arith fun (H : Set 𝔐.N) n ↦ IsFinHierarchy n H := by
   have := satOp_udefinable (𝔐 := 𝔐)
   unfold IsFinHierarchy colsLT
@@ -79,7 +79,7 @@ variable {𝓢 : Set (Set ℕ)}
 @[nolint synTaut] private lemma omega_lt_iff {a b : ℕ} : (a : (omega 𝓢).N) < b ↔ a < b := Iff.rfl
 
 /-- Two finite hierarchies agree on the columns below both lengths. -/
-lemma IsFinHierarchy.mem_iff {a b : ℕ} {H H' : Set ℕ}
+private lemma IsFinHierarchy.mem_iff {a b : ℕ} {H H' : Set ℕ}
     (h : IsFinHierarchy (𝔐 := omega 𝓢) a H) (h' : IsFinHierarchy (𝔐 := omega 𝓢) b H')
     {j : ℕ} (ha : j < a) (hb : j < b) (m : ℕ) : ⟪j, m⟫ ∈ H ↔ ⟪j, m⟫ ∈ H' := by
   induction j using Nat.strong_induction_on generalizing m with
@@ -91,7 +91,33 @@ lemma IsFinHierarchy.mem_iff {a b : ℕ} {H H' : Set ℕ}
     rw [h, h', hc]
     simp [ha, hb]
 
-/-- In an ω-model of `ACA₀`, the hierarchy of `satOp` along `{i | i < n}` exists, for every `n`. -/
+/-- Adjoining the column `c` (the `satOp` of `H`) to `H` does not change the columns of `H`
+below `j ≤ c`. -/
+private lemma colsLT_insertCol {H : Set ℕ} {c j : ℕ} (hj : j ≤ c) :
+    colsLT (𝔐 := omega 𝓢) {p | p ∈ H ∨ (π₁ p = c ∧ satOp (𝔐 := omega 𝓢) H (π₂ p))} j =
+      colsLT H j := by
+  ext p
+  rw [← pair_unpair p, pair_mem_colsLT, pair_mem_colsLT]
+  refine and_congr_right fun hij ↦ ?_
+  have : π₁ p ≠ c := by
+    have := omega_lt_iff.1 hij
+    exact (show (π₁ p : ℕ) ≠ c by omega)
+  simp [this]
+
+/-- If `H` has no entries in columns `i ≥ n`, its columns below `n` are all of `H`. -/
+private lemma colsLT_eq_self {H : Set ℕ} {n : ℕ} (hH : ∀ i k : ℕ, n ≤ i → ⟪i, k⟫ ∉ H) :
+    colsLT (𝔐 := omega 𝓢) H n = H := by
+  ext p
+  rw [← pair_unpair p, pair_mem_colsLT]
+  refine ⟨fun h ↦ h.2, fun hp ↦ ⟨?_, hp⟩⟩
+  by_contra hge
+  exact hH _ _ (not_lt.1 hge) hp
+
+/-- In an ω-model of `ACA₀`, the hierarchy of `satOp` along `{i | i < n}` exists, for every `n`.
+
+Proof: induction on `n`. Given the hierarchy `H` for `n`, adjoin the column `n`, the `satOp` of
+`H` (arithmetical comprehension). Its columns below `n` are those of `H`, and its column `n` is
+`satOp (colsLT _ n)` with `colsLT _ n = H`. -/
 lemma exists_isFinHierarchy [ACA₀ (omega 𝓢)] (n : ℕ) :
     ∃ H ∈ 𝓢, IsFinHierarchy (𝔐 := omega 𝓢) n H := by
   have hΘ := satOp_udefinable (𝔐 := omega 𝓢)
@@ -107,37 +133,15 @@ lemma exists_isFinHierarchy [ACA₀ (omega 𝓢)] (n : ℕ) :
     have key : ∀ c : (omega 𝓢).N,
         {p | p ∈ H ∨ (π₁ p = c ∧ satOp (𝔐 := omega 𝓢) H (π₂ p))} ∈ 𝓢 := fun c ↦
       ACA₀.setOf_mem (𝔐 := omega 𝓢) (P := fun p ↦ p ∈ H ∨ (π₁ p = c ∧ satOp H (π₂ p)))
-    have hS := key n
-    refine ⟨_, hS, fun j m ↦ ?_⟩
+    refine ⟨_, key n, fun j m ↦ ?_⟩
     have hHj {i k : ℕ} (hk : n ≤ i) : ⟪i, k⟫ ∉ H := fun hm ↦ by
       have := omega_lt_iff.1 ((h i k).1 hm).1
       omega
     rcases lt_trichotomy (α := ℕ) j n with hj | rfl | hj
-    · have hcol : colsLT (𝔐 := omega 𝓢)
-          {p | p ∈ H ∨ (π₁ p = n ∧ satOp (𝔐 := omega 𝓢) H (π₂ p))} j = colsLT H j := by
-        ext p
-        rw [← pair_unpair p, pair_mem_colsLT, pair_mem_colsLT]
-        refine and_congr_right fun hij ↦ ?_
-        have : π₁ p ≠ n := by
-          have := omega_lt_iff.1 hij
-          exact (show (π₁ p : ℕ) ≠ n by omega)
-        simp [this]
-      rw [Set.mem_ofPred_eq, pi₁_pair, hcol, h]
+    · rw [Set.mem_ofPred_eq, pi₁_pair, colsLT_insertCol hj.le, h]
       simp [hj.ne, hj, hj.trans (Nat.lt_succ_self n)]
-    · have hc : colsLT (𝔐 := omega 𝓢)
-          {p | p ∈ H ∨ (π₁ p = j ∧ satOp (𝔐 := omega 𝓢) H (π₂ p))} j = H := by
-        ext p
-        rw [← pair_unpair p, pair_mem_colsLT]
-        simp only [Set.mem_ofPred_eq, pi₁_pair, pi₂_pair]
-        constructor
-        · rintro ⟨hij, hp⟩
-          simpa [hij.ne] using hp
-        · intro hp
-          have hlt : π₁ p < j := by
-            by_contra hge
-            exact hHj (not_lt.1 hge) hp
-          exact ⟨hlt, Or.inl hp⟩
-      rw [Set.mem_ofPred_eq, pi₁_pair, pi₂_pair, hc]
+    · rw [Set.mem_ofPred_eq, pi₁_pair, pi₂_pair, colsLT_insertCol le_rfl,
+        colsLT_eq_self fun i k hik ↦ hHj hik]
       simp [hHj le_rfl]
     · have h1 : ⟪j, m⟫ ∉ {p | p ∈ H ∨ (π₁ p = n ∧ satOp (𝔐 := omega 𝓢) H (π₂ p))} := by
         simp [hHj hj.le, hj.ne']

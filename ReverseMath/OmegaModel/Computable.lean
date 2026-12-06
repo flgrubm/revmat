@@ -88,7 +88,7 @@ def elimSetParams (σ τ : Ξ → FirstOrder.Semiformula ℒₒᵣ ξ 1) :
 variable {σ τ : Ξ → FirstOrder.Semiformula ℒₒᵣ ξ 1} {N : ℕ}
 
 /-- `elimSetParams` commutes with bounded universal quantification. -/
-lemma elimSetParams_ball {n : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1))
+private lemma elimSetParams_ball {n : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1))
     (t : Semiterm ℒₒᵣ ξ (n + 1)) :
     elimSetParams σ τ (∀¹[ltFormula #0 t] φ) =
       ∀¹[Semiformula.Operator.LT.lt.operator ![#0, t]] elimSetParams σ τ φ := by
@@ -96,7 +96,7 @@ lemma elimSetParams_ball {n : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ
   rfl
 
 /-- `elimSetParams` commutes with bounded existential quantification. -/
-lemma elimSetParams_bexs {n : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1))
+private lemma elimSetParams_bexs {n : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1))
     (t : Semiterm ℒₒᵣ ξ (n + 1)) :
     elimSetParams σ τ (∃¹[ltFormula #0 t] φ) =
       ∃¹[Semiformula.Operator.LT.lt.operator ![#0, t]] elimSetParams σ τ φ := by
@@ -105,7 +105,7 @@ lemma elimSetParams_bexs {n : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ
 
 /-- `elimSetParams` preserves truth in `ℕ`, when `σ X` defines `F X` and `τ X` its
 complement. -/
-lemma eval_elimSetParams {𝓢 : Set (Set ℕ)} {F : Ξ → Set ℕ} {f : ξ → ℕ}
+private lemma eval_elimSetParams {𝓢 : Set (Set ℕ)} {F : Ξ → Set ℕ} {f : ξ → ℕ}
     (hσ : ∀ X x, (σ X).Eval ![x] f ↔ x ∈ F X) (hτ : ∀ X x, (τ X).Eval ![x] f ↔ x ∉ F X)
     {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ 0 n} (hφ : φ.IsSecondOrderQuantifierFree)
     (e : Fin n → ℕ) :
@@ -128,7 +128,7 @@ variable (hσ : ∀ X, ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (σ X)) (hτ : ∀ X, 
 include hσ hτ
 
 /-- With `Σ₁` formulas for the atoms, `elimSetParams` takes bounded formulas to `Σ₁` ones. -/
-lemma hierarchy_elimSetParams_of_isBounded {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
+private lemma hierarchy_elimSetParams_of_isBounded {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
     (h : IsBounded φ) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (elimSetParams σ τ φ) := by
   induction h with
   | verum => exact Bounding.Hierarchy.verum _ _ _
@@ -150,7 +150,7 @@ lemma hierarchy_elimSetParams_of_isBounded {n : ℕ} {φ : SecondOrder.Semiformu
 
 /-- With `Σ₁` formulas for the atoms, `elimSetParams` takes `Σ⁰₁` formulas (and `Σ⁰₀`, `Π⁰₀`
 ones) to `Σ₁` ones. -/
-lemma hierarchy_elimSetParams {Γ : Polarity} {s n : ℕ}
+private lemma hierarchy_elimSetParams {Γ : Polarity} {s n : ℕ}
     {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArithHier Γ s φ)
     (hs : s = 0 ∨ (Γ = 𝚺 ∧ s = 1)) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (elimSetParams σ τ φ) := by
   induction h with
@@ -208,7 +208,10 @@ lemma rePred_realize_of_sigma1 {k : ℕ} {φ : REC.Formula k} (hφ : IsArithHier
     (fun X x ↦ (hστ X x).1) (fun X x ↦ (hστ X x).2) hφ.isArith v.get
 
 /-- `REC` is a model of `RCA₀`: a set that is `Δ⁰₁`-definable from computable parameters is
-computable. -/
+computable.
+
+Proof: by `rePred_realize_of_sigma1`, a set defined by a `Σ⁰₁` formula and its complement, defined
+by a `Σ⁰₁` formula too, are r.e., so the set is computable. -/
 instance rec_rca₀ : RCA₀ REC := by
   refine (rca₀_omega_iff recSets).2 fun P hS hP ↦ ?_
   obtain ⟨φ, hφ, hPφ⟩ := hS

@@ -63,15 +63,17 @@ namespace Model
 def setJoin (A B : Set ℕ) : Set ℕ := {x | (π₁ x = 0 ∧ π₂ x ∈ A) ∨ (π₁ x = 1 ∧ π₂ x ∈ B)}
 
 /-- `⟪0, n⟫ ∈ A ⊕ B` iff `n ∈ A`. -/
-@[simp] lemma pair_zero_mem_setJoin {A B : Set ℕ} {n : ℕ} : ⟪0, n⟫ ∈ setJoin A B ↔ n ∈ A := by
+@[simp] private lemma pair_zero_mem_setJoin {A B : Set ℕ} {n : ℕ} :
+    ⟪0, n⟫ ∈ setJoin A B ↔ n ∈ A := by
   simp [setJoin]
 
 /-- `⟪1, n⟫ ∈ A ⊕ B` iff `n ∈ B`. -/
-@[simp] lemma pair_one_mem_setJoin {A B : Set ℕ} {n : ℕ} : ⟪1, n⟫ ∈ setJoin A B ↔ n ∈ B := by
+@[simp] private lemma pair_one_mem_setJoin {A B : Set ℕ} {n : ℕ} :
+    ⟪1, n⟫ ∈ setJoin A B ↔ n ∈ B := by
   simp [setJoin]
 
 /-- The join of two sets of `𝓐` is `Δ⁰₁` in `𝓐`. -/
-lemma setJoin_mem_deltaClosure {𝓐 : Set (Set ℕ)} {A B : Set ℕ} (hA : A ∈ 𝓐) (hB : B ∈ 𝓐) :
+private lemma setJoin_mem_deltaClosure {𝓐 : Set (Set ℕ)} {A B : Set ℕ} (hA : A ∈ 𝓐) (hB : B ∈ 𝓐) :
     setJoin A B ∈ deltaClosure 𝓐 := by
   have hA : A ∈ (omega 𝓐).sets := hA
   have hB : B ∈ (omega 𝓐).sets := hB
@@ -81,7 +83,7 @@ lemma setJoin_mem_deltaClosure {𝓐 : Set (Set ℕ)} {A B : Set ℕ} (hA : A �
       (π₁ x = 0 ∧ π₂ x ∈ A) ∨ (π₁ x = 1 ∧ π₂ x ∈ B)).of_iff fun v ↦ Iff.rfl⟩
 
 /-- The first set is `Δ⁰₁` in the join. -/
-lemma left_mem_deltaClosure_setJoin (A B : Set ℕ) : A ∈ deltaClosure {setJoin A B} := by
+private lemma left_mem_deltaClosure_setJoin (A B : Set ℕ) : A ∈ deltaClosure {setJoin A B} := by
   have hJ : setJoin A B ∈ (omega {setJoin A B}).sets := rfl
   have h : ∀ n, n ∈ A ↔ ⟪0, n⟫ ∈ setJoin A B := fun n ↦ pair_zero_mem_setJoin.symm
   exact ⟨(by rm_definability : (omega {setJoin A B}).DefinablePred (𝚺⁰ 1)
@@ -90,7 +92,7 @@ lemma left_mem_deltaClosure_setJoin (A B : Set ℕ) : A ∈ deltaClosure {setJoi
       fun n ↦ ⟪0, n⟫ ∈ setJoin A B).of_iff fun v ↦ (h _).symm⟩
 
 /-- The second set is `Δ⁰₁` in the join. -/
-lemma right_mem_deltaClosure_setJoin (A B : Set ℕ) : B ∈ deltaClosure {setJoin A B} := by
+private lemma right_mem_deltaClosure_setJoin (A B : Set ℕ) : B ∈ deltaClosure {setJoin A B} := by
   have hJ : setJoin A B ∈ (omega {setJoin A B}).sets := rfl
   have h : ∀ n, n ∈ B ↔ ⟪1, n⟫ ∈ setJoin A B := fun n ↦ pair_one_mem_setJoin.symm
   exact ⟨(by rm_definability : (omega {setJoin A B}).DefinablePred (𝚺⁰ 1)
@@ -115,7 +117,7 @@ noncomputable def lowPath (A T : Set ℕ) : Set ℕ :=
   if h : ∃ P, IsPath T P ∧ Low {A} P then h.choose else ∅
 
 /-- `lowPath A T` is low over `{A}`, whether or not it is a path. -/
-lemma low_lowPath (A T : Set ℕ) : Low {A} (lowPath A T) := by
+private lemma low_lowPath (A T : Set ℕ) : Low {A} (lowPath A T) := by
   unfold lowPath
   split_ifs with h
   · exact h.choose_spec.2
@@ -123,7 +125,7 @@ lemma low_lowPath (A T : Set ℕ) : Low {A} (lowPath A T) := by
 
 /-- For an infinite binary tree `T` that is `Δ⁰₁` in `A`, `lowPath A T` is a path through `T`
 (the low basis theorem). -/
-lemma isPath_lowPath {A T : Set ℕ} (hT : T ∈ deltaClosure {A}) (hBT : IsBinaryTree T)
+private lemma isPath_lowPath {A T : Set ℕ} (hT : T ∈ deltaClosure {A}) (hBT : IsBinaryTree T)
     (hinf : IsInfinite T) : IsPath T (lowPath A T) := by
   have h := exists_isPath_low_of_mem_deltaClosure A hT hBT hinf
   rw [lowPath, dite_eq_left h]
@@ -141,7 +143,7 @@ decreasing_by
   · exact Nat.lt_succ_of_le (Nat.unpair_left_le j)
 
 /-- The recursion equation of `lowSet`. -/
-lemma lowSet_succ (j : ℕ) : lowSet (j + 1) = setJoin (lowSet j)
+private lemma lowSet_succ (j : ℕ) : lowSet (j + 1) = setJoin (lowSet j)
     (lowPath (lowSet j) (enumDeltaClosure {lowSet j.unpair.1} j.unpair.2)) := by
   rw [lowSet]
 
@@ -156,7 +158,7 @@ theorem low_lowSet (j : ℕ) : Low ∅ (lowSet j) := by
     exact ih.setJoin (low_lowPath _ _)
 
 /-- The sets `Δ⁰₁` in `lowSet j` increase with `j`. -/
-lemma monotone_deltaClosure_lowSet : Monotone fun j ↦ deltaClosure {lowSet j} := by
+private lemma monotone_deltaClosure_lowSet : Monotone fun j ↦ deltaClosure {lowSet j} := by
   refine monotone_nat_of_le_succ fun j ↦ deltaClosure_subset ?_
   rw [Set.singleton_subset_iff, lowSet_succ]
   exact left_mem_deltaClosure_setJoin _ _
@@ -167,7 +169,7 @@ lemma monotone_deltaClosure_lowSet : Monotone fun j ↦ deltaClosure {lowSet j} 
 noncomputable def lowSets : Set (Set ℕ) := ⋃ j, deltaClosure {lowSet j}
 
 /-- `lowSets` is the `Δ⁰₁` closure of an increasing union of `Δ⁰₁` closures. -/
-lemma lowSets_eq : lowSets = deltaClosure (⋃ j, deltaClosure {lowSet j}) := by
+private lemma lowSets_eq : lowSets = deltaClosure (⋃ j, deltaClosure {lowSet j}) := by
   rw [deltaClosure_iUnion monotone_deltaClosure_lowSet]
   simp [lowSets]
 
@@ -177,13 +179,13 @@ instance rca₀_lowSets : RCA₀ (omega lowSets) := by
   exact rca₀_deltaClosure _
 
 /-- Every set of `lowSets` is low. -/
-theorem low_of_mem_lowSets {X : Set ℕ} (hX : X ∈ lowSets) : Low ∅ X := by
+private theorem low_of_mem_lowSets {X : Set ℕ} (hX : X ∈ lowSets) : Low ∅ X := by
   obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hX
   exact (low_lowSet j).of_mem_deltaClosure_insert (by simpa using hj)
 
 /-- `lowSets` satisfies weak König's lemma: an infinite binary tree `Δ⁰₁` in `lowSet a`, the
 `k`-th one, receives a low path at stage `⟪a, k⟫`. -/
-theorem wkl_lowSets : WKL (omega lowSets) := by
+private theorem wkl_lowSets : WKL (omega lowSets) := by
   intro T hT hBT hinf
   obtain ⟨a, ha⟩ := Set.mem_iUnion.1 hT
   obtain ⟨k, hk⟩ := exists_enumDeltaClosure_eq (Set.countable_singleton (lowSet a)) ha

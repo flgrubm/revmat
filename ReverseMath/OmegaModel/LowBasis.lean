@@ -137,7 +137,7 @@ def Correct (s : ℕ) : Prop := IsBinarySeq s ∧ ∀ j < lh s, (znth s j = 1 �
 variable {F T} {𝓑 : Set (Set ℕ)}
 
 /-- Liveness is `Π⁰₁` when `F` is `Σ⁰₁` and `T` is a `Π⁰₁` set of binary sequences. -/
-lemma definable_live (hF : (omega 𝓑).DefinableRel (𝚺⁰ 1) F)
+private lemma definable_live (hF : (omega 𝓑).DefinableRel (𝚺⁰ 1) F)
     (hT : (omega 𝓑).DefinablePred (𝚷⁰ 1) T) (hTb : ∀ σ, T σ → IsBinarySeq σ) :
     (omega 𝓑).DefinableRel (𝚷⁰ 1) (Live F T) := by
   have h : (omega 𝓑).DefinableRel (𝚷⁰ 1) fun s j ↦ ∀ L : (omega 𝓑).N, ∃ σ < Exp.exp ⟪L, 1⟫,
@@ -149,7 +149,7 @@ lemma definable_live (hF : (omega 𝓑).DefinableRel (𝚺⁰ 1) F)
 
 /-- Correctness is `Δ⁰₂`: a bounded conjunction of equivalences between a bit and a `Π⁰₁`
 condition. -/
-lemma definable_correct (hL : (omega 𝓑).DefinableRel (𝚷⁰ 1) (Live F T)) :
+private lemma definable_correct (hL : (omega 𝓑).DefinableRel (𝚷⁰ 1) (Live F T)) :
     (omega 𝓑).DefinablePred (𝚺⁰ 2) (Correct F T) ∧
       (omega 𝓑).DefinablePred (𝚷⁰ 2) (Correct F T) := by
   have h₁ : (omega 𝓑).DefinablePred (𝚺⁰ 2) fun s ↦
@@ -175,25 +175,25 @@ noncomputable def dec : ℕ → ℕ
   | k + 1 => dec k ⁀' decBit F T (dec k) k
 
 /-- The decision is `1` iff the requirement is not live. -/
-lemma decBit_eq_one {s k : ℕ} : decBit F T s k = 1 ↔ ¬Live F T s k := by
+private lemma decBit_eq_one {s k : ℕ} : decBit F T s k = 1 ↔ ¬Live F T s k := by
   classical
   unfold decBit; split_ifs with h <;> simp [h]
 
 /-- The decision is `0` iff the requirement is live. -/
-lemma decBit_eq_zero {s k : ℕ} : decBit F T s k = 0 ↔ Live F T s k := by
+private lemma decBit_eq_zero {s k : ℕ} : decBit F T s k = 0 ↔ Live F T s k := by
   classical
   unfold decBit; split_ifs with h <;> simp [h]
 
 /-- A decision is `0` or `1`. -/
-lemma decBit_le {s k : ℕ} : decBit F T s k = 0 ∨ decBit F T s k = 1 := by
+private lemma decBit_le {s k : ℕ} : decBit F T s k = 0 ∨ decBit F T s k = 1 := by
   classical
   unfold decBit; split_ifs <;> simp
 
 /-- `dec (k + 1)` is `dec k` followed by the decision for `k`. -/
-lemma dec_succ (k : ℕ) : dec F T (k + 1) = dec F T k ⁀' decBit F T (dec F T k) k := rfl
+private lemma dec_succ (k : ℕ) : dec F T (k + 1) = dec F T k ⁀' decBit F T (dec F T k) k := rfl
 
 /-- `dec k` is a sequence of length `k`. -/
-lemma seq_dec (k : ℕ) : Seq (dec F T k) ∧ lh (dec F T k) = k := by
+private lemma seq_dec (k : ℕ) : Seq (dec F T k) ∧ lh (dec F T k) = k := by
   induction k with
   | zero => exact ⟨seq_empty, lh_empty⟩
   | succ k ih =>
@@ -201,12 +201,12 @@ lemma seq_dec (k : ℕ) : Seq (dec F T k) ∧ lh (dec F T k) = k := by
     exact ⟨ih.1.seqCons _, by rw [ih.1.lh_seqCons, ih.2]⟩
 
 /-- The last entry of `dec (k + 1)` is the decision for `k`. -/
-lemma znth_dec_self (k : ℕ) : znth (dec F T (k + 1)) k = decBit F T (dec F T k) k := by
+private lemma znth_dec_self (k : ℕ) : znth (dec F T (k + 1)) k = decBit F T (dec F T k) k := by
   have := (seq_dec (F := F) (T := T) k).1.znth_seqCons_lh (x := decBit F T (dec F T k) k)
   rwa [(seq_dec (F := F) (T := T) k).2] at this
 
 /-- The entries of `dec k` do not depend on `k`. -/
-lemma znth_dec_of_lt {j k : ℕ} (h : j < k) :
+private lemma znth_dec_of_lt {j k : ℕ} (h : j < k) :
     znth (dec F T k) j = znth (dec F T (j + 1)) j := by
   induction k, h using Nat.le_induction with
   | base => rfl
@@ -215,39 +215,39 @@ lemma znth_dec_of_lt {j k : ℕ} (h : j < k) :
       (by rw [(seq_dec (F := F) (T := T) k).2]; omega), ih]
 
 /-- `dec k` is a binary sequence. -/
-lemma isBinarySeq_dec (k : ℕ) : IsBinarySeq (dec F T k) := by
+private lemma isBinarySeq_dec (k : ℕ) : IsBinarySeq (dec F T k) := by
   refine ⟨(seq_dec k).1, fun i hi ↦ ?_⟩
   rw [(seq_dec (F := F) (T := T) k).2] at hi
   rw [znth_dec_of_lt hi, znth_dec_self]
   exact decBit_le
 
 /-- Avoiding the requirements below `j` depends only on the entries below `j`. -/
-lemma avoid_congr {s s' j σ : ℕ} (h : ∀ j' < j, znth s j' = znth s' j') :
+private lemma avoid_congr {s s' j σ : ℕ} (h : ∀ j' < j, znth s j' = znth s' j') :
     Avoid F s j σ ↔ Avoid F s' j σ :=
   forall_congr' fun j' ↦ imp_congr_right fun hj ↦ by rw [h j' hj]
 
 /-- Liveness of `j` depends only on the entries below `j`. -/
-lemma live_congr {s s' j : ℕ} (h : ∀ j' < j, znth s j' = znth s' j') :
+private lemma live_congr {s s' j : ℕ} (h : ∀ j' < j, znth s j' = znth s' j') :
     Live F T s j ↔ Live F T s' j :=
   forall_congr' fun _ ↦ exists_congr fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
     and_congr (avoid_congr h) Iff.rfl
 
 /-- Liveness of `j` in a longer sequence of decisions is liveness in `dec j`. -/
-lemma live_dec {j k : ℕ} (hjk : j ≤ k) : Live F T (dec F T k) j ↔ Live F T (dec F T j) j :=
+private lemma live_dec {j k : ℕ} (hjk : j ≤ k) : Live F T (dec F T k) j ↔ Live F T (dec F T j) j :=
   live_congr fun _ hj' ↦ (znth_dec_of_lt (hj'.trans_le hjk)).trans (znth_dec_of_lt hj').symm
 
 /-- The entry `j` of `dec (j + 1)` is `1` iff requirement `j` is not live. -/
-lemma dec_bit (j : ℕ) : znth (dec F T (j + 1)) j = 1 ↔ ¬Live F T (dec F T j) j := by
+private lemma dec_bit (j : ℕ) : znth (dec F T (j + 1)) j = 1 ↔ ¬Live F T (dec F T j) j := by
   rw [znth_dec_self, decBit_eq_one]
 
 /-- The sequences `dec k` are correct. -/
-lemma correct_dec (k : ℕ) : Correct F T (dec F T k) :=
+private lemma correct_dec (k : ℕ) : Correct F T (dec F T k) :=
   ⟨isBinarySeq_dec k, fun j hj ↦ by
     rw [(seq_dec (F := F) (T := T) k).2] at hj
     rw [znth_dec_of_lt hj, dec_bit, live_dec hj.le]⟩
 
 /-- A correct sequence of decisions has the entries of `dec`: correct sequences are unique. -/
-lemma znth_eq_dec {s : ℕ} (hs : Correct F T s) :
+private lemma znth_eq_dec {s : ℕ} (hs : Correct F T s) :
     ∀ j < lh s, znth s j = znth (dec F T (j + 1)) j := by
   intro j
   induction j using Nat.strong_induction_on with
@@ -261,12 +261,12 @@ lemma znth_eq_dec {s : ℕ} (hs : Correct F T s) :
     rcases hs.1.2 j hj with h | h <;> rcases hb' with h' | h' <;> simp_all
 
 /-- Binary sequences of length `i + 1` are bounded. -/
-lemma lt_exp_of_binary {s i : ℕ} (hs : IsBinarySeq s) (hl : lh s = i + 1) :
+private lemma lt_exp_of_binary {s i : ℕ} (hs : IsBinarySeq s) (hl : lh s = i + 1) :
     s < Exp.exp ⟪i + 1, 1⟫ :=
   hs.lt_exp (le_def.2 (.inl hl))
 
 /-- Requirement `i` is decided `1` iff some correct sequence of length `i + 1` ends in `1`. -/
-lemma not_live_dec_iff_exists (i : ℕ) : ¬Live F T (dec F T i) i ↔
+private lemma not_live_dec_iff_exists (i : ℕ) : ¬Live F T (dec F T i) i ↔
     ∃ s < Exp.exp ⟪i + 1, 1⟫, Correct F T s ∧ lh s = i + 1 ∧ znth s i = 1 := by
   refine ⟨fun h ↦ ⟨dec F T (i + 1), ?_, correct_dec _, by rw [(seq_dec _).2], (dec_bit i).2 h⟩,
     fun ⟨s, _, hs, hl, h1⟩ ↦ ?_⟩
@@ -275,7 +275,7 @@ lemma not_live_dec_iff_exists (i : ℕ) : ¬Live F T (dec F T i) i ↔
     exact h1
 
 /-- Requirement `i` is decided `1` iff every correct sequence of length `i + 1` ends in `1`. -/
-lemma not_live_dec_iff_forall (i : ℕ) : ¬Live F T (dec F T i) i ↔
+private lemma not_live_dec_iff_forall (i : ℕ) : ¬Live F T (dec F T i) i ↔
     ∀ s < Exp.exp ⟪i + 1, 1⟫, Correct F T s → lh s = i + 1 → znth s i = 1 := by
   refine ⟨fun h s _ hs hl ↦ ?_, fun h ↦ ?_⟩
   · rw [znth_eq_dec hs i (by omega)]
@@ -284,7 +284,7 @@ lemma not_live_dec_iff_forall (i : ℕ) : ¬Live F T (dec F T i) i ↔
     exact lt_exp_of_binary (isBinarySeq_dec _) (by rw [(seq_dec (F := F) (T := T) _).2])
 
 /-- **The decisions are `Δ⁰₂`**: the set of requirements decided `1` is `Δ⁰₂`. -/
-lemma deltaDefinable_dec (hL : (omega 𝓑).DefinableRel (𝚷⁰ 1) (Live F T)) :
+private lemma deltaDefinable_dec (hL : (omega 𝓑).DefinableRel (𝚷⁰ 1) (Live F T)) :
     (omega 𝓑).DeltaDefinablePred 2 fun i ↦ ¬Live F T (dec F T i) i := by
   obtain ⟨hC₁, hC₂⟩ := definable_correct hL
   have h₁ : (omega 𝓑).DefinablePred (𝚺⁰ 2) fun i ↦ ∃ s < Exp.exp ⟪i + 1, 1⟫,
@@ -303,7 +303,7 @@ variable (F T) in
 def Stage (k σ : ℕ) : Prop := T σ ∧ Avoid F (dec F T k) k σ
 
 /-- Avoiding the requirements below `k + 1` is avoiding those below `k` and requirement `k`. -/
-lemma avoid_dec_succ_iff {k σ : ℕ} :
+private lemma avoid_dec_succ_iff {k σ : ℕ} :
     Avoid F (dec F T (k + 1)) (k + 1) σ ↔
       Avoid F (dec F T k) k σ ∧ (znth (dec F T (k + 1)) k = 1 ∨ ¬F k σ) := by
   unfold Avoid
@@ -317,11 +317,11 @@ lemma Stage.succ {k σ : ℕ} (h : Stage F T (k + 1) σ) : Stage F T k σ :=
   ⟨h.1, (avoid_dec_succ_iff.1 h.2).1⟩
 
 /-- The tree at stage `0` is `T`. -/
-lemma stage_zero {σ : ℕ} : Stage F T 0 σ ↔ T σ :=
+private lemma stage_zero {σ : ℕ} : Stage F T 0 σ ↔ T σ :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun _ hj' ↦ absurd hj' (Nat.not_lt_zero _)⟩⟩
 
 /-- Each tree is a binary tree, provided forcing is monotone. -/
-lemma isBinaryTree_stage (hmono : ∀ i σ τ : ℕ, Seq σ → Seq τ → σ ⊆ τ → F i σ → F i τ)
+private lemma isBinaryTree_stage (hmono : ∀ i σ τ : ℕ, Seq σ → Seq τ → σ ⊆ τ → F i σ → F i τ)
     (hTb : ∀ σ, T σ → IsBinarySeq σ) (hTc : ∀ σ τ : ℕ, T σ → Seq τ → τ ⊆ σ → T τ) (k : ℕ) :
     IsBinaryTree {σ | Stage F T k σ} :=
   ⟨⟨fun σ hσ ↦ (hTb σ hσ.1).1, fun σ hσ τ hτ hτσ ↦ ⟨hTc σ τ hσ.1 hτ hτσ, fun j' hj' ↦
@@ -330,7 +330,7 @@ lemma isBinaryTree_stage (hmono : ∀ i σ τ : ℕ, Seq σ → Seq τ → σ �
 
 /-- Each tree has nodes of every length: a live requirement leaves the nodes that do not force
 it, and otherwise the tree is not changed. -/
-lemma stage_lengths (hTl : ∀ L, ∃ σ, T σ ∧ lh σ = L) (k L : ℕ) :
+private lemma stage_lengths (hTl : ∀ L, ∃ σ, T σ ∧ lh σ = L) (k L : ℕ) :
     ∃ σ, Stage F T k σ ∧ lh σ = L := by
   induction k with
   | zero =>
@@ -396,7 +396,7 @@ end LowBasis
 /-! ## The low basis theorem -/
 
 /-- Composing a `Δ⁰₂` predicate with the pairing function `n ↦ ⟪e, n⟫` keeps it `Δ⁰₂`. -/
-lemma deltaDefinablePred_comp_pair {𝓑 : Set (Set ℕ)} {D : ℕ → Prop}
+private lemma deltaDefinablePred_comp_pair {𝓑 : Set (Set ℕ)} {D : ℕ → Prop}
     (hD : (omega 𝓑).DeltaDefinablePred 2 D) (e : (omega 𝓑).N) :
     (omega 𝓑).DeltaDefinablePred 2 fun n ↦ D ⟪e, n⟫ := by
   obtain ⟨h₁, h₂⟩ := hD
@@ -405,7 +405,11 @@ lemma deltaDefinablePred_comp_pair {𝓑 : Set (Set ℕ)} {D : ℕ → Prop}
 /-- **The low basis theorem** ([JockuschSoare1972]; [Simpson2009], §VIII.2). Every binary tree
 `T` with nodes of every length that is `Π⁰₁` in `A` has a path `P` that is low over `A`: every
 set `Σ⁰₁`-definable from `A` and `P` is `Δ⁰₂`-definable from `A`. Equivalently,
-`(A ⊕ P)′ ≤_T A′`. -/
+`(A ⊕ P)′ ≤_T A′`.
+
+Proof: apply the abstract construction to `UnivForces`; a `Σ⁰₁` set over `A` and `P` is `UnivSigma
+A P e` for one `e` (`exists_univSigma_iff`), that is, `{n | d ⟪e, n⟫ = 1}` for the `Δ⁰₂` sequence
+`d` of decisions. -/
 theorem exists_isPath_low (A : Set ℕ) {T : Set ℕ}
     (hT : (omega {A}).DefinablePred (𝚷⁰ 1) (· ∈ T)) (hBT : IsBinaryTree T)
     (hlen : ∀ L : ℕ, ∃ s ∈ T, lh s = L) : ∃ P, IsPath T P ∧ Low {A} P := by

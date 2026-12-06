@@ -71,7 +71,10 @@ private lemma sigma_mono {k s s' : ℕ} {P : (Fin k → M) → Prop}
 /-! ## `ofFirstOrderArith` is a model of `ACA₀` -/
 
 /-- An arithmetical formula of `ofFirstOrderArith M` defines a first-order definable relation
-of `M`: one that is `Σₛ` for some `s`. -/
+of `M`: one that is `Σₛ` for some `s`.
+
+Proof: induction on `IsArith`. Each connective and quantifier raises the level `s` by at most
+two, and `Σₛ ⊆ Σₜ` for `s ≤ t` (`sigma_mono`). -/
 theorem exists_definable_realize_of_isArith {n : ℕ} {φ : (ofFirstOrderArith M).Formula n}
     (h : IsArith φ) :
     ∃ s : ℕ, Bounding.HierarchySymbol.Definable (V := M)
@@ -105,19 +108,16 @@ theorem exists_definable_realize_of_isArith {n : ℕ} {φ : (ofFirstOrderArith M
     obtain ⟨s₂, h₂⟩ := ih₂
     exact ⟨max s₁ s₂, ((sigma_mono h₁ (le_max_left _ _)).or
       (sigma_mono h₂ (le_max_right _ _))).of_iff fun v ↦ realize_or⟩
-  | @exs₁ _ φ _ ih =>
+  | @exs₁ _ _ _ ih =>
     obtain ⟨s, hs⟩ := ih
-    exact ⟨s + 1, (Bounding.HierarchySymbol.Definable.exsCons
-      (Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) hs (Nat.lt_succ_self s))).of_iff
-      fun v ↦ realize_exs⟩
-  | @all₁ _ φ _ ih =>
+    exact ⟨s + 1, definable_realize_exs (𝔐 := ofFirstOrderArith M)
+      (Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) hs (Nat.lt_succ_self s))⟩
+  | @all₁ _ _ _ ih =>
     obtain ⟨s, hs⟩ := ih
-    refine ⟨s + 2, Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) (C := ⟨𝚷, s + 1⟩)
-      ((Bounding.HierarchySymbol.Definable.all
-        (P := fun v x ↦ (ofFirstOrderArith M).Realize φ (x :> v))
-        ((Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚷) hs (Nat.lt_succ_self s)).of_iff
-          fun w ↦ ?_)).of_iff fun v ↦ realize_all) (Nat.lt_succ_self _)⟩
-    simp
+    exact ⟨s + 2, Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) (C := ⟨𝚷, s + 1⟩)
+      (definable_realize_all (𝔐 := ofFirstOrderArith M)
+        (Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚷) hs (Nat.lt_succ_self s)))
+      (Nat.lt_succ_self _)⟩
 
 /-- In `ofFirstOrderArith M`, arithmetical comprehension holds by construction. -/
 theorem ofFirstOrderArith_comprehension :

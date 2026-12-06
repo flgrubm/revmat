@@ -129,7 +129,8 @@ def abstract [DecidableEq Ξ] [DecidableEq ξ] (ls : List Ξ) (lf : List ξ)
   absNums lf ▹ (absSets ls).app φ
 
 /-- `absSets` substitutes bounded formulas. -/
-lemma simpleRew_absSets [DecidableEq Ξ] (ls : List Ξ) : SimpleRew (absSets (ξ := ξ) ls) := by
+private lemma simpleRew_absSets [DecidableEq Ξ] (ls : List Ξ) :
+    SimpleRew (absSets (ξ := ξ) ls) := by
   refine ⟨fun X ↦ X.elim0, fun X ↦ ?_⟩
   by_cases h : X ∈ ls
   · simpa [absSets, h] using IsBounded.bvar _ _
@@ -178,7 +179,9 @@ open Deduction
 variable {𝔐 : Model.{0}}
 
 /-- Set induction holds in `𝔐`: the sentence `Theory.induction` of Foundation's `𝗭₂` is true in
-`𝔐` iff every set of `𝔐` containing `0` and closed under successor is everything. -/
+`𝔐` iff every set of `𝔐` containing `0` and closed under successor is everything.
+
+Proof: unfold the semantics of the axiom and split on whether the set is everything. -/
 lemma models_induction : 𝔐.Models Theory.induction ↔
     ∀ X ∈ 𝔐.sets, 0 ∈ X → (∀ x, x ∈ X → x + 1 ∈ X) → ∀ x, x ∈ X := by
   unfold Model.Models
@@ -214,7 +217,10 @@ lemma models_closure {M K : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Empty E
   refine forall_congr' fun E ↦ imp_congr_right fun _ ↦ ?_
   rw [eval_allNum]
 
-/-- Formulas with bound parameters, with the sets plugged in, define predicates in `𝔐`. -/
+/-- Formulas with bound parameters, with the sets plugged in, define predicates in `𝔐`.
+
+Proof: plug the sets `E i` into the formula by a simple rewriting (`eval_app`), which keeps the
+class `c`. -/
 lemma definable_eval {c : FormulaClass} (hc : c.NotAnalHier) {M K : ℕ}
     {φ : SecondOrder.Semiformula ℒₒᵣ Empty Empty M K} (hφ : c.Mem φ) (E : Fin M → 𝔐.sets) :
     𝔐.Definable c fun w : Fin K → 𝔐.N ↦
@@ -235,7 +241,11 @@ lemma definable_eval {c : FormulaClass} (hc : c.NotAnalHier) {M K : ℕ}
   congr! 3
 
 /-- Two definitions with parameters of one predicate are abstracted, with the same parameter
-lists, to two formulas with bound parameters, evaluated at the parameters. -/
+lists, to two formulas with bound parameters, evaluated at the parameters.
+
+Proof: take the finite supports of the two defining formulas (`exists_support`), abstract both
+with the concatenated lists of their free variables (`abstract`), and evaluate at those parameters
+(`eval_abstract`). -/
 lemma exists_closed₂ {c₁ c₂ : FormulaClass} (hc₁ : c₁.NotAnalHier)
     (hc₂ : c₂.NotAnalHier) {P : 𝔐.N → Prop} (h₁ : 𝔐.DefinablePred c₁ P)
     (h₂ : 𝔐.DefinablePred c₂ P) :
@@ -277,7 +287,7 @@ lemma exists_closed₂ {c₁ c₂ : FormulaClass} (hc₁ : c₁.NotAnalHier)
     simp
 
 /-- `φ(z)` evaluated at fixed sets and parameters defines a predicate. -/
-lemma definablePred_eval {c : FormulaClass} (hc : c.NotAnalHier) {M K : ℕ}
+private lemma definablePred_eval {c : FormulaClass} (hc : c.NotAnalHier) {M K : ℕ}
     {φ : SecondOrder.Semiformula ℒₒᵣ Empty Empty M (K + 1)} (hφ : c.Mem φ)
     (E : Fin M → Set 𝔐.N) (hE : ∀ i, E i ∈ 𝔐.sets) (w : Fin K → 𝔐.N) :
     𝔐.DefinablePred c fun z ↦ φ.Eval 𝔐.sets Empty.elim Empty.elim E (z :> w) := by
@@ -291,7 +301,10 @@ end Model
 
 open Deduction
 
-/-- Every model of `RCA₀` satisfies the sentences of `rca₀`. -/
+/-- Every model of `RCA₀` satisfies the sentences of `rca₀`.
+
+Proof: the basic axioms hold. An instance of `Σ⁰₁` induction or `Δ⁰₁` comprehension, with the sets
+and numbers of `𝔐` plugged in (`definablePred_eval`), is an instance of the scheme in `𝔐`. -/
 theorem RCA₀.models_rca₀ (𝔐 : Model.{0}) [h : RCA₀ 𝔐] : 𝔐.toStruc ⊧* rca₀ := by
   have hc₁ := FormulaClass.notAnalHier_arithHier 𝚺 1
   have hc₂ := FormulaClass.notAnalHier_arithHier 𝚷 1
@@ -312,7 +325,10 @@ theorem RCA₀.models_rca₀ (𝔐 : Model.{0}) [h : RCA₀ 𝔐] : 𝔐.toStruc
     have hP₂ := (Model.definablePred_eval hc₂ h₂ E hE w).of_iff fun v ↦ (hiff _).symm
     exact ⟨_, h.delta01_comprehension _ hP₁ hP₂, fun z ↦ Iff.rfl⟩
 
-/-- A structure satisfying the sentences of `rca₀` is a model of `RCA₀`. -/
+/-- A structure satisfying the sentences of `rca₀` is a model of `RCA₀`.
+
+Proof: the scheme instance for a formula with parameters is abstracted to a sentence of `rca₀`
+(`exists_closed₂`), which holds by assumption. -/
 theorem RCA₀.of_models_rca₀ (𝔐 : Model.{0}) (h : 𝔐.toStruc ⊧* rca₀) : RCA₀ 𝔐 := by
   have hc₁ := FormulaClass.notAnalHier_arithHier 𝚺 1
   have hc₂ := FormulaClass.notAnalHier_arithHier 𝚷 1

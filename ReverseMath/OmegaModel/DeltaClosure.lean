@@ -483,7 +483,9 @@ section Support
 variable {L : Language} {M : Type*} [FirstOrder.Tarski.Structure L M] {Ξ ξ : Type*} {f : ξ → M}
 
 /-- A formula mentions only finitely many set parameters: its split evaluation depends on the
-readings of finitely many of them. -/
+readings of finitely many of them.
+
+Proof: induction on the formula; a formula mentions finitely many set variables. -/
 lemma EvalPN.exists_finite_support {K n : ℕ} (φ : SecondOrder.Semiformula L Ξ ξ K n) :
     ∃ S : Set Ξ, S.Finite ∧ ∀ P N P' N' : Ξ → M → Prop, (∀ X ∈ S, P X = P' X ∧ N X = N' X) →
       ∀ e, EvalPN P N f φ e ↔ EvalPN P' N' f φ e := by
@@ -554,10 +556,6 @@ is `Δ⁰₁` over `𝓑`. -/
 lemma DeltaDefinable.of_subset (h : 𝓐 ⊆ deltaClosure 𝓑) {k : ℕ} {R : (Fin k → ℕ) → Prop}
     (hR : (omega 𝓐).DeltaDefinable 1 R) : (omega 𝓑).DeltaDefinable 1 R :=
   ⟨Definable.sigma01_of_subset h hR.1, Definable.pi01_of_subset h hR.2⟩
-
-/-- A set is in `deltaClosure 𝓐` iff it is `Δ⁰₁`-definable with parameters from `𝓐`. -/
-lemma mem_deltaClosure {X : Set ℕ} :
-    X ∈ deltaClosure 𝓐 ↔ (omega 𝓐).DeltaDefinablePred 1 (· ∈ X) := Iff.rfl
 
 /-- Every family is contained in its `Δ⁰₁` closure. -/
 lemma subset_deltaClosure : 𝓐 ⊆ deltaClosure 𝓐 := fun _ hX ↦

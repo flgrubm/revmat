@@ -114,8 +114,11 @@ variable {𝓢 : Set (Set ℕ)}
 
 /-- The hierarchy of `satOp` along `≤` is satisfaction: its row `s` holds `⟪s, b, e, p⟫` iff the
 prenex formula with matrix `p` and `s` quantifiers, starting with `Σ` if `b = 0` and with `Π`
-otherwise, is satisfied by `e`. -/
-lemma isHierarchy_sat {Y : Set ℕ} (h : IsHierarchy (𝔐 := omega 𝓢) satOp leSet Y) (s b e p : ℕ) :
+otherwise, is satisfied by `e`.
+
+Proof: induction on the number `s` of quantifiers, unfolding `satOp` one row at a time. -/
+private lemma isHierarchy_sat {Y : Set ℕ} (h : IsHierarchy (𝔐 := omega 𝓢) satOp leSet Y)
+    (s b e p : ℕ) :
     ⟪s, satRow (𝔐 := omega 𝓢) s b e p⟫ ∈ Y ↔
       if b = 0 then PrenexSatisfied 𝚺 s e p else PrenexSatisfied 𝚷 s e p := by
   have hfield (j : ℕ) : j ∈ field (𝔐 := omega 𝓢) leSet := by
@@ -138,25 +141,33 @@ lemma isHierarchy_sat {Y : Set ℕ} (h : IsHierarchy (𝔐 := omega 𝓢) satOp 
 /-! ## The diagonal argument -/
 
 open Bounding.HierarchySymbol in
-/-- Satisfaction of `Σ`-prenex formulas with `m + 2` quantifiers is not `Σₘ₊₁`-definable in `ℕ`.
-If it were, the diagonal set `{x | ¬PrenexSatisfied 𝚺 (m + 2) (x ∷ 0) x}` would be `Πₘ₊₁`, hence
-defined by a prenex formula `φ` with `m + 2` quantifiers. Satisfaction of `φ` at the code of its
-own matrix holds iff it fails. -/
-lemma not_definable_prenexSatisfied (m : ℕ)
+/-- If satisfaction of `Σ`-prenex formulas with `m + 2` quantifiers were `Σₘ₊₁`-definable, the
+diagonal set `{x | ¬PrenexSatisfied 𝚺 (m + 2) (x ∷ 0) x}` would be `Πₘ₊₁`-definable. -/
+private lemma definable_diagonal (m : ℕ)
     (hS : Bounding.HierarchySymbol.Definable (V := ℕ)
       (⟨𝚺, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ])
-      fun v : Fin 2 → ℕ ↦ PrenexSatisfied 𝚺 (m + 2) (v 0) (v 1)) : False := by
-  have hB : Bounding.HierarchySymbol.Definable (V := ℕ)
+      fun v : Fin 2 → ℕ ↦ PrenexSatisfied 𝚺 (m + 2) (v 0) (v 1)) :
+    Bounding.HierarchySymbol.Definable (V := ℕ)
       (⟨𝚷, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ])
       fun v : Fin 1 → ℕ ↦ ¬PrenexSatisfied 𝚺 (m + 2) (v 0 ∷ 0) (v 0) := by
-    refine Definable.substitution (Γ := 𝚷) (m := m)
-      (f := ![fun v : Fin 1 → ℕ ↦ v 0 ∷ 0, fun v ↦ v 0]) hS.notSigma ?_
-    have hv : (⟨𝚺, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]).DefinableFunction
-        (fun v : Fin 1 → ℕ ↦ v 0) := DefinableFunction.var 0
-    have hc : (⟨𝚺, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]).DefinableFunction
-        (fun _ : Fin 1 → ℕ ↦ (0 : ℕ)) := DefinableFunction.const 0
-    refine Fin.forall_fin_two.2 ⟨?_, hv⟩
-    exact DefinableFunction₂.comp (F := fun a b : ℕ ↦ a ∷ b) hv hc
+  refine Definable.substitution (Γ := 𝚷) (m := m)
+    (f := ![fun v : Fin 1 → ℕ ↦ v 0 ∷ 0, fun v ↦ v 0]) hS.notSigma ?_
+  have hv : (⟨𝚺, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]).DefinableFunction
+      (fun v : Fin 1 → ℕ ↦ v 0) := DefinableFunction.var 0
+  have hc : (⟨𝚺, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]).DefinableFunction
+      (fun _ : Fin 1 → ℕ ↦ (0 : ℕ)) := DefinableFunction.const 0
+  refine Fin.forall_fin_two.2 ⟨?_, hv⟩
+  exact DefinableFunction₂.comp (F := fun a b : ℕ ↦ a ∷ b) hv hc
+
+open Bounding.HierarchySymbol in
+/-- A `Πₘ₊₁`-definable diagonal set is defined by a prenex formula `χ` with `m + 2`
+quantifiers and no parameters: the parameters of a defining formula are replaced by numerals. -/
+private lemma exists_prenex_diagonal (m : ℕ)
+    (hB : Bounding.HierarchySymbol.Definable (V := ℕ)
+      (⟨𝚷, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ])
+      fun v : Fin 1 → ℕ ↦ ¬PrenexSatisfied 𝚺 (m + 2) (v 0 ∷ 0) (v 0)) :
+    ∃ χ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (m + 2) Empty 1,
+      ∀ x : ℕ, (¬PrenexSatisfied 𝚺 (m + 2) (x ∷ 0) x) ↔ ℕ ⊧/![x] χ.val := by
   have hB' : Bounding.HierarchySymbol.Definable (V := ℕ)
       (⟨𝚺, m + 2⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ])
       fun v : Fin 1 → ℕ ↦ ¬PrenexSatisfied 𝚺 (m + 2) (v 0 ∷ 0) (v 0) :=
@@ -164,23 +175,33 @@ lemma not_definable_prenexSatisfied (m : ℕ)
   obtain ⟨φ, hφ⟩ := hB'.definable
   have hh : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (m + 2) φ.val := φ.sigma_prop
   have : ℕ↓[ℒₒᵣ] ⊧* 𝗕𝚺 (m + 2) := models_of_subtheory (inferInstance : ℕ↓[ℒₒᵣ] ⊧* 𝗣𝗔)
-  -- a prenex formula equivalent to `φ`, with its parameters replaced by numerals
   obtain ⟨ψ, hψ⟩ := Bounding.Prenex.models_exists_prenex (Γ' := 𝚺) hh
   let ω : Rew ℒₒᵣ ℕ 1 Empty 1 := Rew.rewrite fun a ↦ (Semiterm.Operator.numeral ℒₒᵣ a).const
-  let χ : ℬ[<, ℒₒᵣ].Prenex 𝚺 (m + 2) Empty 1 := ψ.rew ω
-  have hχ (x : ℕ) : (¬PrenexSatisfied 𝚺 (m + 2) (x ∷ 0) x) ↔ ℕ ⊧/![x] χ.val := by
-    have h1 := hφ.iff (v := ![x])
-    have h2 := hψ ℕ ![x] id
-    have h3 : ℕ ⊧/![x] χ.val ↔ FirstOrder.Semiformula.Eval ![x] id ψ.val := by
-      have hv : χ.val = ω ▹ ψ.val := Bounding.Prenex.val_rew ψ ω
-      have e1 : (FirstOrder.Semiterm.val ![x] (Empty.elim : Empty → ℕ) ∘ ω ∘
-          FirstOrder.Semiterm.bvar) = ![x] := by
-        funext i; simp [ω]
-      have e2 : (FirstOrder.Semiterm.val ![x] (Empty.elim : Empty → ℕ) ∘ ω ∘
-          FirstOrder.Semiterm.fvar) = id := by
-        funext a; simp [ω]
-      rw [hv, FirstOrder.Semiformula.eval_rew, e1, e2]
-    exact h1.symm.trans (h2.trans h3.symm)
+  refine ⟨ψ.rew ω, fun x ↦ ?_⟩
+  have h1 := hφ.iff (v := ![x])
+  have h2 := hψ ℕ ![x] id
+  have h3 : ℕ ⊧/![x] (ψ.rew ω).val ↔ FirstOrder.Semiformula.Eval ![x] id ψ.val := by
+    have hv : (ψ.rew ω).val = ω ▹ ψ.val := Bounding.Prenex.val_rew ψ ω
+    have e1 : (FirstOrder.Semiterm.val ![x] (Empty.elim : Empty → ℕ) ∘ ω ∘
+        FirstOrder.Semiterm.bvar) = ![x] := by
+      funext i; simp [ω]
+    have e2 : (FirstOrder.Semiterm.val ![x] (Empty.elim : Empty → ℕ) ∘ ω ∘
+        FirstOrder.Semiterm.fvar) = id := by
+      funext a; simp [ω]
+    rw [hv, FirstOrder.Semiformula.eval_rew, e1, e2]
+  exact h1.symm.trans (h2.trans h3.symm)
+
+/-- Satisfaction of `Σ`-prenex formulas with `m + 2` quantifiers is not `Σₘ₊₁`-definable in `ℕ`.
+
+Proof (diagonal argument): otherwise the set `{x | ¬PrenexSatisfied 𝚺 (m + 2) (x ∷ 0) x}` is
+`Πₘ₊₁`, hence defined by a prenex formula `χ` with `m + 2` quantifiers
+(`definable_diagonal`, `exists_prenex_diagonal`). Satisfaction of `χ` at the code of its own
+matrix holds iff it fails. -/
+private lemma not_definable_prenexSatisfied (m : ℕ)
+    (hS : Bounding.HierarchySymbol.Definable (V := ℕ)
+      (⟨𝚺, m + 1⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ])
+      fun v : Fin 2 → ℕ ↦ PrenexSatisfied 𝚺 (m + 2) (v 0) (v 1)) : False := by
+  obtain ⟨χ, hχ⟩ := exists_prenex_diagonal m (definable_diagonal m hS)
   have h := prenexSatisfied_quote_iff (V := ℕ) χ ![(⌜χ.matrix.val⌝ : ℕ)]
   have hm : matrixToVec ![(⌜χ.matrix.val⌝ : ℕ)] = (⌜χ.matrix.val⌝ : ℕ) ∷ 0 := by simp
   rw [hm, ← hχ] at h

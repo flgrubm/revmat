@@ -112,7 +112,7 @@ def ofMem {T : Set ℕ} (hT : T ∈ deltaClosure 𝓐) (hBT : IsBinaryTree T) (h
 
 /-- Every node of a condition lies on a path through it: a node agreeing with a path has nodes
 of every length comparable with it. -/
-lemma lengths_cone (T : PiTree 𝓐) {P : Set ℕ} (hP : IsPath T.carrier P) {σ : ℕ}
+private lemma lengths_cone (T : PiTree 𝓐) {P : Set ℕ} (hP : IsPath T.carrier P) {σ : ℕ}
     (hσ : σ ∈ T.carrier) (hσP : AgreesWith σ P) (L : ℕ) :
     ∃ s ∈ {s ∈ T.carrier | s ⊆ σ ∨ σ ⊆ s}, lh s = L := by
   obtain ⟨s, hs, hl, hsP⟩ := hP.exists_agreesWith L
@@ -158,7 +158,10 @@ def Forces (φ : GFormula 𝓐) (s n : ℕ) : Prop :=
   EvalPN (fun X x ↦ X.elim (x < lh s ∧ znth s x = 1) fun Y ↦ x ∈ Y.1)
     (fun X x ↦ X.elim (x < lh s ∧ znth s x = 0) fun Y ↦ x ∉ Y.1) id φ ![n]
 
-/-- Forcing a `Σ⁰₁` formula is `Σ⁰₁` in `𝓐`. -/
+/-- Forcing a `Σ⁰₁` formula is `Σ⁰₁` in `𝓐`.
+
+Proof: substitute the definitions of the readings of the atoms into the `Σ⁰₁` formula
+(`definable_evalPN₁`). -/
 lemma definable_forces {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) :
     (omega 𝓐).DefinableRel (𝚺⁰ 1) fun n s ↦ Forces φ s n := by
   have hP : ∀ X : Option 𝓐, (omega 𝓐).DefinableRel (𝚺⁰ 1)
@@ -199,8 +202,12 @@ lemma Forces.gEval {φ : GFormula 𝓐} {s n : ℕ} {P : Set ℕ} (hsP : AgreesW
   | some Y => exact hx
 
 /-- Forcing is complete for `Σ⁰₁` formulas (the use principle): what holds of `P` is forced by
-all binary sequences of some length agreeing with `P`. -/
-lemma GEval.exists_forces {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) {P : Set ℕ} {n : ℕ}
+all binary sequences of some length agreeing with `P`.
+
+Proof: by compactness (`GEval.exists_truncated`) the formula holds with `P` and the parameters cut
+off at some `m`; a binary sequence of length `m` agreeing with `P` reads every atom at least as
+truly. -/
+private lemma GEval.exists_forces {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) {P : Set ℕ} {n : ℕ}
     (h : GEval φ P n) :
     ∃ m, ∀ s, IsBinarySeq s → lh s = m → AgreesWith s P → Forces φ s n := by
   obtain ⟨m, hm⟩ := h.exists_truncated hφ
@@ -242,8 +249,11 @@ def avoid (T : PiTree 𝓐) {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) (
     {hlen} {s : ℕ} : s ∈ (T.avoid hφ n hlen).carrier ↔ s ∈ T.carrier ∧ ¬Forces φ s n := Iff.rfl
 
 /-- "All nodes of some length force `F n`" is `Σ⁰₁` in `𝓐` when `F` is: the nodes of a given
-length are bounded. -/
-lemma definable_forall_lh (T : PiTree 𝓐) {F : ℕ → ℕ → Prop}
+length are bounded.
+
+Proof: the nodes of length `L` are bounded by `exp ⟪L, 1⟫`, so the quantifier over them is
+bounded. -/
+private lemma definable_forall_lh (T : PiTree 𝓐) {F : ℕ → ℕ → Prop}
     (hF : (omega 𝓐).DefinableRel (𝚺⁰ 1) F) :
     (omega 𝓐).DefinablePred (𝚺⁰ 1) fun n ↦ ∃ L, ∀ s ∈ T.carrier, lh s = L → F n s := by
   have h₁ : (omega 𝓐).Definable (𝚺⁰ 1) fun w : Fin 3 → ℕ ↦ w 0 ∉ T.carrier :=
@@ -271,7 +281,7 @@ lemma definable_forall_lh (T : PiTree 𝓐) {F : ℕ → ℕ → Prop}
 
 /-- If all nodes of `T` of some length force `φ` at `n` and all nodes of some length force `ψ`
 at `n`, some node with nodes of every length above it forces both. -/
-lemma exists_forces_both (T : PiTree 𝓐) {φ ψ : GFormula 𝓐} {n L₁ L₂ : ℕ}
+private lemma exists_forces_both (T : PiTree 𝓐) {φ ψ : GFormula 𝓐} {n L₁ L₂ : ℕ}
     (h₁ : ∀ s ∈ T.carrier, lh s = L₁ → Forces φ s n)
     (h₂ : ∀ s ∈ T.carrier, lh s = L₂ → Forces ψ s n) :
     ∃ σ ∈ T.carrier, (∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | s ⊆ σ ∨ σ ⊆ s}, lh s = L) ∧
@@ -291,46 +301,49 @@ lemma exists_forces_both (T : PiTree 𝓐) {φ ψ : GFormula 𝓐} {n L₁ L₂ 
     key (le_max_left _ _) h₁ fun t ht hts h ↦ h.mono ht hσs hts,
     key (le_max_right _ _) h₂ fun t ht hts h ↦ h.mono ht hσs hts⟩
 
-/-- **One step of the construction**: every condition has a subcondition all of whose paths
-meet the requirement of a given pair of `Σ⁰₁` formulas, unless `C` is `Δ⁰₁` in `𝓐`. -/
-theorem exists_req {C : Set ℕ} (hC : C ∉ deltaClosure 𝓐) (T : PiTree 𝓐) {φ ψ : GFormula 𝓐}
-    (hφ : IsArithHier 𝚺 1 φ) (hψ : IsArithHier 𝚺 1 ψ) :
-    ∃ T' : PiTree 𝓐, T'.carrier ⊆ T.carrier ∧ ∀ P, IsPath T'.carrier P → Req C φ ψ P := by
-  -- 1. Some `n ∈ C` has every length among the nodes not forcing `φ` at `n`.
-  by_cases h₁ : ∃ n ∈ C, ∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | ¬Forces φ s n}, lh s = L
-  · obtain ⟨n, hn, hlen⟩ := h₁
-    refine ⟨T.avoid hφ n hlen, fun _ hs ↦ (mem_avoid.1 hs).1, fun P hP hreq ↦ ?_⟩
-    obtain ⟨m, hm⟩ := ((hreq n).1.1 hn).exists_forces hφ
-    obtain ⟨s, hs, hl, hsP⟩ := hP.exists_agreesWith m
-    obtain ⟨hs, hsF⟩ := mem_avoid.1 hs
-    exact hsF (hm s (T.isBinaryTree.isBinarySeq hs) hl hsP)
-  -- 2. Some `n ∉ C` has every length among the nodes not forcing `ψ` at `n`.
-  by_cases h₂ : ∃ n ∉ C, ∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | ¬Forces ψ s n}, lh s = L
-  · obtain ⟨n, hn, hlen⟩ := h₂
-    refine ⟨T.avoid hψ n hlen, fun _ hs ↦ (mem_avoid.1 hs).1, fun P hP hreq ↦ ?_⟩
-    obtain ⟨m, hm⟩ := ((hreq n).2.1 hn).exists_forces hψ
-    obtain ⟨s, hs, hl, hsP⟩ := hP.exists_agreesWith m
-    obtain ⟨hs, hsF⟩ := mem_avoid.1 hs
-    exact hsF (hm s (T.isBinaryTree.isBinarySeq hs) hl hsP)
-  -- 3. Some extendible node forces both `φ` and `ψ` at some `n`.
-  by_cases h₃ : ∃ σ ∈ T.carrier, (∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | s ⊆ σ ∨ σ ⊆ s}, lh s = L) ∧
-      ∃ n, Forces φ σ n ∧ Forces ψ σ n
-  · obtain ⟨σ, hσ, hlen, n, hφσ, hψσ⟩ := h₃
-    refine ⟨T.cone σ hσ hlen, fun _ hs ↦ (mem_cone.1 hs).1, fun P hP hreq ↦ ?_⟩
-    obtain ⟨s, hs, hl, hsP⟩ := hP.exists_agreesWith (lh σ)
-    obtain ⟨hs, hsσ⟩ := mem_cone.1 hs
-    have hss := T.isBinaryTree.seq hs
-    have hσs := T.isBinaryTree.seq hσ
-    have hseq : s = σ := by
-      rcases hsσ with h | h
-      · exact hss.eq_of_eq_of_subset hσs hl h
-      · exact (hσs.eq_of_eq_of_subset hss hl.symm h).symm
-    subst hseq
-    by_cases hn : n ∈ C
-    · exact (hreq n).2.2 (hψσ.gEval hsP) hn
-    · exact hn ((hreq n).1.2 (hφσ.gEval hsP))
-  -- 4. Otherwise `C` is `Δ⁰₁` in `𝓐`.
-  exfalso
+/-- If the nodes of `T` not forcing `φ` at `n` have every length, they form a subcondition all of
+whose paths make `φ` false at `n`. -/
+private lemma exists_not_gEval (T : PiTree 𝓐) {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) (n : ℕ)
+    (hlen : ∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | ¬Forces φ s n}, lh s = L) :
+    ∃ T' : PiTree 𝓐, T'.carrier ⊆ T.carrier ∧ ∀ P, IsPath T'.carrier P → ¬GEval φ P n := by
+  refine ⟨T.avoid hφ n hlen, fun _ hs ↦ (mem_avoid.1 hs).1, fun P hP h ↦ ?_⟩
+  obtain ⟨m, hm⟩ := h.exists_forces hφ
+  obtain ⟨s, hs, hl, hsP⟩ := hP.exists_agreesWith m
+  obtain ⟨hs, hsF⟩ := mem_avoid.1 hs
+  exact hsF (hm s (T.isBinaryTree.isBinarySeq hs) hl hsP)
+
+/-- If a node `σ` with nodes of every length above it forces `φ` and `ψ` at `n`, the nodes
+comparable with `σ` form a subcondition all of whose paths make both true at `n`.
+
+Proof: every path of the cone passes through `σ`, which forces both formulas, and forcing is sound
+(`Forces.gEval`). -/
+private lemma exists_gEval_both (T : PiTree 𝓐) {φ ψ : GFormula 𝓐} {σ n : ℕ} (hσ : σ ∈ T.carrier)
+    (hlen : ∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | s ⊆ σ ∨ σ ⊆ s}, lh s = L)
+    (hφσ : Forces φ σ n) (hψσ : Forces ψ σ n) :
+    ∃ T' : PiTree 𝓐, T'.carrier ⊆ T.carrier ∧
+      ∀ P, IsPath T'.carrier P → GEval φ P n ∧ GEval ψ P n := by
+  refine ⟨T.cone σ hσ hlen, fun _ hs ↦ (mem_cone.1 hs).1, fun P hP ↦ ?_⟩
+  obtain ⟨s, hs, hl, hsP⟩ := hP.exists_agreesWith (lh σ)
+  obtain ⟨hs, hsσ⟩ := mem_cone.1 hs
+  have hss := T.isBinaryTree.seq hs
+  have hσs := T.isBinaryTree.seq hσ
+  have hseq : s = σ := by
+    rcases hsσ with h | h
+    · exact hss.eq_of_eq_of_subset hσs hl h
+    · exact (hσs.eq_of_eq_of_subset hss hl.symm h).symm
+  subst hseq
+  exact ⟨hφσ.gEval hsP, hψσ.gEval hsP⟩
+
+/-- If none of the three cases of `exists_req` applies, `C` is `Δ⁰₁` in `𝓐`: `n ∈ C` iff all
+nodes of some length force `φ` at `n`, and `n ∉ C` iff all nodes of some length force `ψ` at
+`n`; both conditions are `Σ⁰₁` in `𝓐`. -/
+private lemma mem_deltaClosure_of_no_extension {C : Set ℕ} (T : PiTree 𝓐) {φ ψ : GFormula 𝓐}
+    (hφ : IsArithHier 𝚺 1 φ) (hψ : IsArithHier 𝚺 1 ψ)
+    (h₁ : ¬∃ n ∈ C, ∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | ¬Forces φ s n}, lh s = L)
+    (h₂ : ¬∃ n ∉ C, ∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | ¬Forces ψ s n}, lh s = L)
+    (h₃ : ¬∃ σ ∈ T.carrier, (∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | s ⊆ σ ∨ σ ⊆ s}, lh s = L) ∧
+      ∃ n, Forces φ σ n ∧ Forces ψ σ n) :
+    C ∈ deltaClosure 𝓐 := by
   push Not at h₁ h₂ h₃
   have hboth : ∀ n L₁ L₂, (∀ s ∈ T.carrier, lh s = L₁ → Forces φ s n) →
       (∀ s ∈ T.carrier, lh s = L₂ → Forces ψ s n) → False := fun n L₁ L₂ hφn hψn ↦ by
@@ -348,52 +361,95 @@ theorem exists_req {C : Set ℕ} (hC : C ∉ deltaClosure 𝓐) (T : PiTree 𝓐
       exact ⟨L, fun s hs hl ↦ by_contra fun h ↦ hL s ⟨hs, h⟩ hl⟩
     · obtain ⟨L₁, hL₁⟩ := h₁ n hn
       exact hboth n L₁ L₂ (fun s hs hl ↦ by_contra fun h ↦ hL₁ s ⟨hs, h⟩ hl) hL₂
-  exact hC ⟨(T.definable_forall_lh (definable_forces hφ)).of_iff fun v ↦ (hφC (v 0)).symm,
+  exact ⟨(T.definable_forall_lh (definable_forces hφ)).of_iff fun v ↦ (hφC (v 0)).symm,
     (Definable.not_pi (T.definable_forall_lh (definable_forces hψ))).of_iff fun v ↦
       not_iff_comm.1 (hψC (v 0))⟩
+
+/-- **One step of the construction**: every condition has a subcondition all of whose paths
+meet the requirement of a given pair of `Σ⁰₁` formulas, unless `C` is `Δ⁰₁` in `𝓐`.
+
+Proof, by cases (the cases of the implementation notes): `C` is not `Δ⁰₁`, so one of
+`exists_not_gEval` (for `φ` and some `n ∈ C`, or for `ψ` and some `n ∉ C`) and
+`exists_gEval_both` applies, and each defeats the requirement at some `n`; otherwise
+`mem_deltaClosure_of_no_extension` shows that `C` is `Δ⁰₁`. -/
+private theorem exists_req {C : Set ℕ} (hC : C ∉ deltaClosure 𝓐) (T : PiTree 𝓐) {φ ψ : GFormula 𝓐}
+    (hφ : IsArithHier 𝚺 1 φ) (hψ : IsArithHier 𝚺 1 ψ) :
+    ∃ T' : PiTree 𝓐, T'.carrier ⊆ T.carrier ∧ ∀ P, IsPath T'.carrier P → Req C φ ψ P := by
+  by_cases h₁ : ∃ n ∈ C, ∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | ¬Forces φ s n}, lh s = L
+  · obtain ⟨n, hn, hlen⟩ := h₁
+    obtain ⟨T', hsub, hT'⟩ := T.exists_not_gEval hφ n hlen
+    exact ⟨T', hsub, fun P hP hreq ↦ hT' P hP ((hreq n).1.1 hn)⟩
+  by_cases h₂ : ∃ n ∉ C, ∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | ¬Forces ψ s n}, lh s = L
+  · obtain ⟨n, hn, hlen⟩ := h₂
+    obtain ⟨T', hsub, hT'⟩ := T.exists_not_gEval hψ n hlen
+    exact ⟨T', hsub, fun P hP hreq ↦ hT' P hP ((hreq n).2.1 hn)⟩
+  by_cases h₃ : ∃ σ ∈ T.carrier, (∀ L : ℕ, ∃ s ∈ {s ∈ T.carrier | s ⊆ σ ∨ σ ⊆ s}, lh s = L) ∧
+      ∃ n, Forces φ σ n ∧ Forces ψ σ n
+  · obtain ⟨σ, hσ, hlen, n, hφσ, hψσ⟩ := h₃
+    obtain ⟨T', hsub, hT'⟩ := T.exists_gEval_both hσ hlen hφσ hψσ
+    refine ⟨T', hsub, fun P hP hreq ↦ ?_⟩
+    obtain ⟨hφP, hψP⟩ := hT' P hP
+    by_cases hn : n ∈ C
+    · exact (hreq n).2.2 hψP hn
+    · exact hn ((hreq n).1.2 hφP)
+  exact absurd (T.mem_deltaClosure_of_no_extension hφ hψ h₁ h₂ h₃) hC
 
 end PiTree
 
 /-! ## The basis theorem -/
 
-/-- **The cone-avoidance basis theorem** ([JockuschSoare1972]). If `C` is not `Δ⁰₁` in the countable
-family `𝓐`, every condition has a path `P` such that `C` is not `Δ⁰₁` in `𝓐` and `P`. -/
-theorem PiTree.exists_isPath_not_mem_deltaClosure (h𝓐 : 𝓐.Countable) {C : Set ℕ}
-    (hC : C ∉ deltaClosure 𝓐) (T : PiTree 𝓐) :
-    ∃ P, IsPath T.carrier P ∧ C ∉ deltaClosure (insert P 𝓐) := by
+/-- **A decreasing sequence of conditions meeting every requirement.** If `C` is not `Δ⁰₁` in the
+countable family `𝓐`, every condition `T` starts a decreasing sequence of conditions such that for
+every pair of `Σ⁰₁` formulas some term of the sequence has only paths meeting its requirement.
+
+Proof: enumerate the pairs of formulas (countably many) and apply `exists_req` to each in turn. -/
+private lemma PiTree.exists_chain (h𝓐 : 𝓐.Countable) {C : Set ℕ} (hC : C ∉ deltaClosure 𝓐)
+    (T : PiTree 𝓐) :
+    ∃ S : ℕ → PiTree 𝓐, S 0 = T ∧ Antitone (fun e ↦ (S e).carrier) ∧
+      ∀ φ ψ : GFormula 𝓐, IsArithHier 𝚺 1 φ → IsArithHier 𝚺 1 ψ →
+        ∃ e, ∀ P, IsPath (S e).carrier P → Req C φ ψ P := by
   classical
   have := h𝓐.to_subtype
-  -- Enumerate the requirements.
   obtain ⟨req, hreq⟩ := exists_surjective_nat (GFormula 𝓐 × GFormula 𝓐)
   let step (T : PiTree 𝓐) (p : GFormula 𝓐 × GFormula 𝓐) : PiTree 𝓐 :=
     if h : IsArithHier 𝚺 1 p.1 ∧ IsArithHier 𝚺 1 p.2 then (T.exists_req hC h.1 h.2).choose
     else T
-  let seq : ℕ → PiTree 𝓐 := fun e ↦ Nat.rec T (fun e T' ↦ step T' (req e)) e
+  let S : ℕ → PiTree 𝓐 := fun e ↦ Nat.rec T (fun e T' ↦ step T' (req e)) e
   have hstep (T : PiTree 𝓐) (p) : (step T p).carrier ⊆ T.carrier := by
     simp only [step]
     split_ifs with h
     exacts [(T.exists_req hC h.1 h.2).choose_spec.1, subset_rfl]
-  have hanti : Antitone fun e ↦ (seq e).carrier :=
-    antitone_nat_of_succ_le fun e ↦ hstep (seq e) (req e)
-  -- The conditions have a common path.
-  obtain ⟨P, hPe⟩ := exists_isPath_of_antitone hanti (fun e ↦ (seq e).isBinaryTree)
-    fun e ↦ (seq e).lengths
-  refine ⟨P, hPe 0, fun hCP ↦ ?_⟩
-  -- A definition of `C` and its complement from `𝓐` and `P`, as formulas over `Option 𝓐`.
+  refine ⟨S, rfl, antitone_nat_of_succ_le fun e ↦ hstep (S e) (req e), fun φ ψ hφ hψ ↦ ?_⟩
+  obtain ⟨e, he⟩ := hreq (φ, ψ)
+  refine ⟨e + 1, fun P hP ↦ ?_⟩
+  have hσ : IsArithHier 𝚺 1 (φ, ψ).1 ∧ IsArithHier 𝚺 1 (φ, ψ).2 := ⟨hφ, hψ⟩
+  have h : IsPath (step (S e) (φ, ψ)).carrier P := by
+    have := hP
+    simp only [S, he] at this ⊢
+    exact this
+  simp only [step, hσ, and_self, dite_true] at h
+  exact ((S e).exists_req hC hφ hψ).choose_spec.2 P h
+
+/-- **The cone-avoidance basis theorem** ([JockuschSoare1972]). If `C` is not `Δ⁰₁` in the countable
+family `𝓐`, every condition has a path `P` such that `C` is not `Δ⁰₁` in `𝓐` and `P`.
+
+Proof: take a decreasing sequence of conditions meeting every requirement
+(`PiTree.exists_chain`) and a path `P` through all of them. A definition of `C` and its complement
+from `𝓐` and `P` is a pair of `Σ⁰₁` formulas over `𝓐` and the new variable
+(`exists_gFormula_of_realize`), a requirement that some condition of the sequence meets. -/
+theorem PiTree.exists_isPath_not_mem_deltaClosure (h𝓐 : 𝓐.Countable) {C : Set ℕ}
+    (hC : C ∉ deltaClosure 𝓐) (T : PiTree 𝓐) :
+    ∃ P, IsPath T.carrier P ∧ C ∉ deltaClosure (insert P 𝓐) := by
+  obtain ⟨S, hS0, hanti, hmeet⟩ := T.exists_chain h𝓐 hC
+  obtain ⟨P, hPe⟩ := exists_isPath_of_antitone hanti (fun e ↦ (S e).isBinaryTree)
+    fun e ↦ (S e).lengths
+  refine ⟨P, hS0 ▸ hPe 0, fun hCP ↦ ?_⟩
   obtain ⟨φ₀, hφ₀, hCφ₀⟩ := hCP.1
   obtain ⟨ψ₀, hψ₀, hCψ₀⟩ := Definable.not_sigma hCP.2
   obtain ⟨φ, hφ, hφC⟩ := exists_gFormula_of_realize hφ₀
   obtain ⟨ψ, hψ, hψC⟩ := exists_gFormula_of_realize hψ₀
-  obtain ⟨e, he⟩ := hreq (φ, ψ)
-  have hσ : IsArithHier 𝚺 1 (φ, ψ).1 ∧ IsArithHier 𝚺 1 (φ, ψ).2 := ⟨hφ, hψ⟩
-  have hseq : (seq (e + 1)).carrier = (step (seq e) (φ, ψ)).carrier := by
-    simp only [seq, he]
-  have hmeet : Req C φ ψ P := by
-    have h := hPe (e + 1)
-    rw [hseq] at h
-    simp only [step, hσ, and_self, dite_true] at h
-    exact ((seq e).exists_req hC hσ.1 hσ.2).choose_spec.2 P h
-  refine hmeet fun n ↦ ⟨?_, ?_⟩
+  obtain ⟨e, he⟩ := hmeet φ ψ hφ hψ
+  refine he P (hPe e) fun n ↦ ⟨?_, ?_⟩
   · rw [hφC]
     exact hCφ₀ ![n]
   · rw [hψC]

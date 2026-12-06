@@ -68,7 +68,10 @@ noncomputable abbrev conISigma1 : ArithmeticSentence := (𝗜𝚺₁ : Arithmeti
 noncomputable abbrev conPeano : ArithmeticSentence := (𝗣𝗔 : ArithmeticTheory).consistent
 
 /-- A first-order model of `𝗣𝗔⁻` that disagrees with `ℕ` on a sentence has a nonstandard
-element: one that is not the value of a numeral. -/
+element: one that is not the value of a numeral.
+
+Proof: if every element is a numeral, `x ↦ x` identifies `ℕ` with `M` as structures, so they are
+elementarily equivalent and agree on `σ`. -/
 theorem exists_nonstandard_of_not_models {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
     {σ : ArithmeticSentence} (hℕ : ℕ↓[ℒₒᵣ] ⊧ σ) (hM : ¬M↓[ℒₒᵣ] ⊧ σ) :
     ∃ x : M, ∀ n : ℕ, x ≠ ORingStructure.numeral n := by

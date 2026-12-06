@@ -51,7 +51,7 @@ namespace Model
 variable {C : Set ℕ} {𝓐 : Set (Set ℕ)}
 
 /-- A set that is not computable is not `Δ⁰₁` without parameters. -/
-lemma not_mem_deltaClosure_empty (hC : ¬ComputablePred (· ∈ C)) : C ∉ deltaClosure ∅ :=
+private lemma not_mem_deltaClosure_empty (hC : ¬ComputablePred (· ∈ C)) : C ∉ deltaClosure ∅ :=
   fun h ↦ hC (show C ∈ recSets from
     deltaClosure_empty ▸ h)
 
@@ -64,7 +64,7 @@ noncomputable def avoidingPath (C : Set ℕ) (𝓐 : Set (Set ℕ)) (T : Set ℕ
   if h : ∃ P, IsPath T P ∧ C ∉ deltaClosure (insert P 𝓐) then h.choose else ∅
 
 /-- If `C` is not `Δ⁰₁` in `𝓐`, it is not `Δ⁰₁` in `𝓐` together with `avoidingPath C 𝓐 T`. -/
-lemma not_mem_deltaClosure_insert_avoidingPath (hC : C ∉ deltaClosure 𝓐) (T : Set ℕ) :
+private lemma not_mem_deltaClosure_insert_avoidingPath (hC : C ∉ deltaClosure 𝓐) (T : Set ℕ) :
     C ∉ deltaClosure (insert (avoidingPath C 𝓐 T) 𝓐) := by
   unfold avoidingPath
   split_ifs with h
@@ -74,7 +74,7 @@ lemma not_mem_deltaClosure_insert_avoidingPath (hC : C ∉ deltaClosure 𝓐) (T
 
 /-- For a countable `𝓐` with `C ∉ deltaClosure 𝓐` and an infinite binary tree `T` that is `Δ⁰₁` in
 `𝓐`, `avoidingPath C 𝓐 T` is a path through `T` (cone avoidance). -/
-lemma isPath_avoidingPath (h𝓐 : 𝓐.Countable) (hC : C ∉ deltaClosure 𝓐) {T : Set ℕ}
+private lemma isPath_avoidingPath (h𝓐 : 𝓐.Countable) (hC : C ∉ deltaClosure 𝓐) {T : Set ℕ}
     (hT : T ∈ deltaClosure 𝓐) (hBT : IsBinaryTree T) (hinf : IsInfinite T) :
     IsPath T (avoidingPath C 𝓐 T) := by
   have h := exists_isPath_not_mem_deltaClosure h𝓐 hC hT hBT hinf
@@ -110,33 +110,34 @@ noncomputable def stage (C : Set ℕ) : ℕ → List (Set ℕ)
 def stageSets (C : Set ℕ) (j : ℕ) : Set (Set ℕ) := {X | X ∈ stage C j}
 
 /-- Exactly `j` paths are chosen in the first `j` stages. -/
-lemma length_stage (j : ℕ) : (stage C j).length = j := by
+private lemma length_stage (j : ℕ) : (stage C j).length = j := by
   induction j with
   | zero => rfl
   | succ j ih => simp [stage, ih]
 
 /-- The paths of stage `a` are an initial part of those of stage `b ≥ a`. -/
-lemma stage_prefix {a b : ℕ} (h : a ≤ b) : stage C a <+: stage C b := by
+private lemma stage_prefix {a b : ℕ} (h : a ≤ b) : stage C a <+: stage C b := by
   induction h with
   | refl => exact List.prefix_refl _
   | step _ ih => exact ih.trans (List.prefix_append _ _)
 
 /-- The first `a` paths chosen in the first `j ≥ a` stages are those of stage `a`. -/
-lemma take_stage {a j : ℕ} (h : a ≤ j) : (stage C j).take a = stage C a := by
+private lemma take_stage {a j : ℕ} (h : a ≤ j) : (stage C j).take a = stage C a := by
   have := List.prefix_iff_eq_take.1 (stage_prefix (C := C) h)
   rw [length_stage] at this
   exact this.symm
 
 /-- The families `stageSets C j` increase with `j`. -/
-lemma monotone_stageSets : Monotone (stageSets C) := fun _ _ h _ hX ↦ (stage_prefix h).subset hX
+private lemma monotone_stageSets : Monotone (stageSets C) := fun _ _ h _ hX ↦
+  (stage_prefix h).subset hX
 
 /-- Each `stageSets C j` is finite, hence countable. -/
-lemma countable_stageSets (j : ℕ) : (stageSets C j).Countable :=
+private lemma countable_stageSets (j : ℕ) : (stageSets C j).Countable :=
   (List.finite_toSet (stage C j)).countable
 
 /-- Stage `j + 1` extends stage `j` by `avoidingPath` for the `j.unpair.2`-th member of the `Δ⁰₁`
 closure of stage `j.unpair.1`. -/
-lemma stageSets_succ (j : ℕ) :
+private lemma stageSets_succ (j : ℕ) :
     stageSets C (j + 1) = insert (avoidingPath C (stageSets C j)
       (enumDeltaClosure (stageSets C j.unpair.1) j.unpair.2)) (stageSets C j) := by
   ext X
@@ -145,7 +146,7 @@ lemma stageSets_succ (j : ℕ) :
   exact or_comm
 
 /-- The set `C` is not `Δ⁰₁` in the paths of any stage, provided `C ∉ deltaClosure ∅`. -/
-lemma not_mem_deltaClosure_stageSets (hC : C ∉ deltaClosure ∅) (j : ℕ) :
+private lemma not_mem_deltaClosure_stageSets (hC : C ∉ deltaClosure ∅) (j : ℕ) :
     C ∉ deltaClosure (stageSets C j) := by
   induction j with
   | zero => simpa [stageSets, stage] using hC
@@ -163,13 +164,13 @@ instance rca₀_wklSets (C : Set ℕ) : RCA₀ (omega (wklSets C)) := rca₀_del
 
 /-- `wklSets C` omits `C`: a set `Δ⁰₁` in all the chosen paths is `Δ⁰₁` in those of one stage
 (`deltaClosure_iUnion`). -/
-theorem not_mem_wklSets (hC : C ∉ deltaClosure ∅) : C ∉ wklSets C := by
+private theorem not_mem_wklSets (hC : C ∉ deltaClosure ∅) : C ∉ wklSets C := by
   rw [wklSets, deltaClosure_iUnion monotone_stageSets, Set.mem_iUnion]
   exact fun ⟨j, hj⟩ ↦ not_mem_deltaClosure_stageSets hC j hj
 
 /-- `wklSets C` satisfies weak König's lemma: an infinite binary tree `Δ⁰₁` in the paths of some
 stages receives a path at a later stage. -/
-theorem wkl_wklSets (hC : C ∉ deltaClosure ∅) : WKL (omega (wklSets C)) := by
+private theorem wkl_wklSets (hC : C ∉ deltaClosure ∅) : WKL (omega (wklSets C)) := by
   intro T hT hBT hinf
   have hT : T ∈ ⋃ j, deltaClosure (stageSets C j) := by
     rw [← deltaClosure_iUnion monotone_stageSets]
@@ -186,7 +187,7 @@ theorem wkl_wklSets (hC : C ∉ deltaClosure ∅) : WKL (omega (wklSets C)) := b
   exact Set.mem_insert _ _
 
 /-- `wklSets C` is an ω-model of `WKL₀` that omits `C`, for `C` not computable. -/
-theorem wkl₀_wklSets (hC : C ∉ deltaClosure ∅) : WKL₀ (omega (wklSets C)) :=
+private theorem wkl₀_wklSets (hC : C ∉ deltaClosure ∅) : WKL₀ (omega (wklSets C)) :=
   (wkl₀_iff_of_rca₀ _).2 (wkl_wklSets hC)
 
 /-- **An ω-model of `WKL₀` omitting a given non-computable set** ([Simpson2009], §VIII.2). -/

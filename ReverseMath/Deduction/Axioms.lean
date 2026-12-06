@@ -125,8 +125,8 @@ def instSucc {K : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (K + 1)) 
   FirstOrder.Rew.subst (succTerm #0 :> fun i ↦ #i.succ) ▹ φ
 
 /-- Semantics of `instHead`. -/
-lemma eval_instHead {K : ℕ} (t : Semiterm ℒₒᵣ ξ K) (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (K + 1))
-    (E : Fin N → Set A) (e : Fin K → A) :
+private lemma eval_instHead {K : ℕ} (t : Semiterm ℒₒᵣ ξ K)
+    (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (K + 1)) (E : Fin N → Set A) (e : Fin K → A) :
     (instHead t φ).Eval 𝓢 F f E e ↔ φ.Eval 𝓢 F f E (t.val e f :> e) := by
   unfold instHead
   rw [eval_rew]
@@ -139,7 +139,7 @@ lemma eval_instHead {K : ℕ} (t : Semiterm ℒₒᵣ ξ K) (φ : SecondOrder.Se
   rw [h₁, h₂]
 
 /-- Semantics of `instSucc`. -/
-lemma eval_instSucc {K : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (K + 1))
+private lemma eval_instSucc {K : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (K + 1))
     (E : Fin N → Set A) (z : A) (e : Fin K → A) :
     (instSucc φ).Eval 𝓢 F f E (z :> e) ↔ φ.Eval 𝓢 F f E ((z + 1) :> e) := by
   unfold instSucc
