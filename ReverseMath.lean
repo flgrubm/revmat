@@ -315,11 +315,11 @@ Models of `L₂`, and the predicates that formulas define in them.
 
 * [`Model.Basic`](##ReverseMath.Model.Basic): `Model` and the evaluation of formulas.
 * [`Model.Substitution`](##ReverseMath.Model.Substitution): semantics of rewriting and of substituting formulas for set variables.
-* [`Model.Definable`](##ReverseMath.Model.Definable): definability with parameters and its closure lemmas.
+* [`Model.Definable`](##ReverseMath.Model.Definable): definability with parameters, of families with set variables, and the closure lemmas.
 * [`Model.FirstOrder`](##ReverseMath.Model.FirstOrder): the first-order part inside `L₂`.
 * [`Model.Seq`](##ReverseMath.Model.Seq): facts about finite sequences.
 * [`Model.DefinableFn`](##ReverseMath.Model.DefinableFn): definable functions and tuple coding.
-* [`Model.Uniform`](##ReverseMath.Model.Uniform): uniform definability (operators on sets).
+* [`Model.Uniform`](##ReverseMath.Model.Uniform): substituting arithmetical families of sets for set variables.
 * [`Model.Analytical`](##ReverseMath.Model.Analytical): closure of `Σ¹ₙ` and `Π¹ₙ` definability under connectives and substitution.
 * [`Model.Column`](##ReverseMath.Model.Column): the columns `Yⱼ` and parts `Yʲ` of a set.
 
