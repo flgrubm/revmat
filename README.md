@@ -165,7 +165,7 @@ The full model `Model.full` satisfies `Z₂`, `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀
 `ReverseMath/Deduction/` connects the semantic definitions to Foundation's proof calculus.
 
 - `Deduction.rca₀`, `Deduction.aca₀`: the axiom systems as sets of `L₂` sentences.
-- Faithfulness: `Deduction.rca₀_iff_models`, `Deduction.aca₀_iff_models`.
+- Faithfulness: `RCA₀.iff_models_rca₀`, `ACA₀.iff_models_aca₀`.
 - Soundness of second-order LK with restricted comprehension for Henkin structures
   (`Deduction.rca₀_sound`, `Deduction.aca₀_sound`). Foundation's calculus with full comprehension
   is not sound for Henkin semantics; the restricted one is.

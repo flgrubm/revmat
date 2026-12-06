@@ -25,8 +25,8 @@ comprehension and its comprehension schemes as axioms
 * `sound_proof`: provability from a `TheoryRestrictedComprehension` implies truth in every
   structure with a set that satisfies the axioms and `HenkinComprehension`.
 * `Model.henkinComprehension`: for the library's `Model`, `ComprehensionScheme c` gives
-  `HenkinComprehension 𝔐.toStruc c.Mem` for every formula class `c` without set quantifiers
-  (that is, all but the `𝚺¹`/`𝚷¹` classes).
+  `HenkinComprehension 𝔐.toStruc c.Mem` for every formula class `c` that is not a level of the
+  analytical hierarchy.
 
 ## Implementation notes
 
@@ -121,8 +121,125 @@ section sound
 
 variable {𝓈 : SecondOrder.Tarski.Struc L} {C : Semiproposition L 0 1 → Prop}
 
-/-- Soundness of derivations with restricted comprehension, for sequents with free
-variables: under every valuation in `𝓈.sets`, some formula of the sequent holds. -/
+/-- Some formula of the sequent `Γ` is true under the valuation `F` of the free set variables
+and `f` of the free number variables. -/
+private def Sat (𝓈 : SecondOrder.Tarski.Struc L) (F : ℕ → Set 𝓈.Dom) (f : ℕ → 𝓈.Dom)
+    (Γ : SecondOrder.LK.Sequent L) : Prop :=
+  ∃ φ ∈ Γ, φ.Eval 𝓈.sets F f ![] ![]
+
+variable {F : ℕ → Set 𝓈.Dom} {f : ℕ → 𝓈.Dom} {Γ Δ : SecondOrder.LK.Sequent L}
+  {φ ψ : SecondOrder.Proposition L}
+
+/-- The witness split behind every rule: a true formula of `Γ + ⦃φ⦄` is in `Γ`, or is `φ`. -/
+private lemma Sat.split (h : Sat 𝓈 F f (Γ + ⦃φ⦄)) : Sat 𝓈 F f Γ ∨ φ.Eval 𝓈.sets F f ![] ![] := by
+  obtain ⟨χ, hχ, h⟩ := h
+  rcases Multiset.mem_add.1 hχ with hχ | hχ
+  · exact .inl ⟨χ, hχ, h⟩
+  · obtain rfl : χ = φ := by simpa using hχ
+    exact .inr h
+
+private lemma Sat.add_right (h : Sat 𝓈 F f Γ) : Sat 𝓈 F f (Γ + Δ) :=
+  let ⟨χ, hχ, h⟩ := h
+  ⟨χ, Multiset.mem_add.2 (.inl hχ), h⟩
+
+private lemma Sat.add_left (h : Sat 𝓈 F f Δ) : Sat 𝓈 F f (Γ + Δ) :=
+  let ⟨χ, hχ, h⟩ := h
+  ⟨χ, Multiset.mem_add.2 (.inr hχ), h⟩
+
+/-- The truth of a formula excludes the truth of its negation. -/
+private lemma Sat.cut (h₁ : Sat 𝓈 F f (Γ + ⦃φ⦄)) (h₂ : Sat 𝓈 F f (Δ + ⦃∼φ⦄)) :
+    Sat 𝓈 F f (Γ + Δ) := by
+  rcases h₁.split with h₁ | h
+  · exact h₁.add_right
+  · rcases h₂.split with h₂ | h'
+    · exact h₂.add_left
+    · exact absurd h (by simpa using h')
+
+private lemma Sat.contraction (h : Sat 𝓈 F f (Γ + ⦃φ, φ⦄)) : Sat 𝓈 F f (Γ + ⦃φ⦄) := by
+  obtain ⟨χ, hχ, h⟩ := h
+  exact ⟨χ, by simpa [or_assoc] using hχ, h⟩
+
+private lemma Sat.and (h₁ : Sat 𝓈 F f (Γ + ⦃φ⦄)) (h₂ : Sat 𝓈 F f (Γ + ⦃ψ⦄)) :
+    Sat 𝓈 F f (Γ + ⦃φ ⋏ ψ⦄) := by
+  rcases h₁.split with h₁ | h
+  · exact h₁.add_right
+  · rcases h₂.split with h₂ | h'
+    · exact h₂.add_right
+    · exact ⟨φ ⋏ ψ, by simp, by simp [h, h']⟩
+
+private lemma Sat.or (h : Sat 𝓈 F f (Γ + ⦃φ, ψ⦄)) : Sat 𝓈 F f (Γ + ⦃φ ⋎ ψ⦄) := by
+  obtain ⟨χ, hχ, h⟩ := h
+  rcases Multiset.mem_add.1 hχ with hχ | hχ
+  · exact ⟨χ, Multiset.mem_add.2 (.inl hχ), h⟩
+  · refine ⟨φ ⋎ ψ, by simp, ?_⟩
+    rcases (by simpa using hχ : χ = φ ∨ χ = ψ) with rfl | rfl <;> simp [h]
+
+/-- The number quantifier rule: the premise holds for every value of the new free variable. -/
+private lemma Sat.all₁ {φ : SecondOrder.Semiproposition L 0 1}
+    (h : ∀ x : 𝓈.Dom, Sat 𝓈 F (x :>ₙ f) (SecondOrder.LK.Sequent.shift₀ Γ + ⦃φ.free₀⦄)) :
+    Sat 𝓈 F f (Γ + ⦃∀¹ φ⦄) := by
+  by_contra hcon
+  unfold Sat at hcon
+  push Not at hcon
+  have hall := hcon (∀¹ φ) (by simp)
+  simp only [SecondOrder.Semiformula.eval_fal₀, not_forall] at hall
+  obtain ⟨x, hx⟩ := hall
+  rcases (h x).split with ⟨γ', hγ', h'⟩ | h'
+  · obtain ⟨γ, hγ, rfl⟩ := Multiset.mem_map.1 hγ'
+    exact hcon γ (Multiset.mem_add.2 (.inl hγ)) ((eval_shift₀ γ _ _ _ _ _).1 h')
+  · refine hx ?_
+    have := (eval_free₀ φ F f x ![] ![]).1 h'
+    convert this using 2
+    funext i; obtain rfl : i = 0 := Subsingleton.elim _ _; simp
+
+private lemma Sat.exs₁ {φ : SecondOrder.Semiproposition L 0 1} {t : Semiterm L ℕ 0}
+    (h : Sat 𝓈 F f (Γ + ⦃φ/[t]⦄)) : Sat 𝓈 F f (Γ + ⦃∃¹ φ⦄) := by
+  rcases h.split with h | h
+  · exact h.add_right
+  · refine ⟨∃¹ φ, by simp, ?_⟩
+    simp only [SecondOrder.Semiformula.eval_exs₀]
+    exact ⟨t.val ![] f, (eval_subst_one φ t).1 h⟩
+
+/-- The set quantifier rule: the premise holds for every set of the structure as the new free
+set variable. -/
+private lemma Sat.all₂ {φ : SecondOrder.Semiproposition L 1 0}
+    (h : ∀ X ∈ 𝓈.sets, Sat 𝓈 (X :>ₙ F) f (SecondOrder.LK.Sequent.shift₁ Γ + ⦃φ.free₁⦄)) :
+    Sat 𝓈 F f (Γ + ⦃∀² φ⦄) := by
+  by_contra hcon
+  unfold Sat at hcon
+  push Not at hcon
+  have hall := hcon (∀² φ) (by simp)
+  simp only [SecondOrder.Semiformula.eval_fal₁, not_forall] at hall
+  obtain ⟨X, hX, hx⟩ := hall
+  rcases (h X hX).split with ⟨γ', hγ', h'⟩ | h'
+  · obtain ⟨γ, hγ, rfl⟩ := Multiset.mem_map.1 hγ'
+    exact hcon γ (Multiset.mem_add.2 (.inl hγ)) ((eval_shift₁ γ _ _ _ _ _).1 h')
+  · refine hx ?_
+    have := (eval_free₁ φ F f X ![] ![]).1 h'
+    convert this using 2
+    funext i; obtain rfl : i = 0 := Subsingleton.elim _ _; simp
+
+/-- The set instantiation rule: the set defined by `ψ` is a set of the structure. -/
+private lemma Sat.exs₂ {φ : SecondOrder.Semiproposition L 1 0}
+    {ψ : SecondOrder.Semiproposition L 0 1}
+    (hψ : {x | ψ.Eval 𝓈.sets F f ![] ![x]} ∈ 𝓈.sets) (h : Sat 𝓈 F f (Γ + ⦃φ/⟦ψ⟧⦄)) :
+    Sat 𝓈 F f (Γ + ⦃∃² φ⦄) := by
+  rcases h.split with h | h
+  · exact h.add_right
+  · refine ⟨∃² φ, by simp, ?_⟩
+    simp only [SecondOrder.Semiformula.eval_exs₁]
+    refine ⟨{x | ψ.Eval 𝓈.sets F f ![] ![x]}, hψ, ?_⟩
+    have := (eval_app (𝓢 := 𝓈.sets) _ φ F f ![] ![]).1 h
+    convert this using 2
+    · funext Y; ext x; simp
+    · funext i; obtain rfl : i = 0 := Subsingleton.elim _ _; simp
+
+/-- **Soundness of derivations with restricted comprehension**, for sequents with free
+variables: under every valuation in `𝓈.sets`, some formula of the sequent holds.
+
+Proof: induction on the derivation, one lemma per rule (`Sat.cut`, `Sat.all₂`, …). Each rule
+turns a true formula of a premise into a true formula of the conclusion. The set instantiation
+rule `exs₂` uses `HenkinComprehension`: the instance `ψ` defines a set of the structure. -/
 theorem sound_aux (hC : HenkinComprehension 𝓈 C) {Γ : SecondOrder.LK.Sequent L}
     {d : SecondOrder.LK.Derivation Γ} (hd : SecondOrder.LK.Derivation.RestrictedComprehension C d)
     (F : ℕ → Set 𝓈.Dom) (hF : ∀ i, F i ∈ 𝓈.sets) (f : ℕ → 𝓈.Dom) :
@@ -132,89 +249,16 @@ theorem sound_aux (hC : HenkinComprehension 𝓈 C) {Γ : SecondOrder.LK.Sequent
     by_cases h : φ.Eval 𝓈.sets F f ![] ![]
     · exact ⟨φ, by simp, h⟩
     · exact ⟨∼φ, by simp, by simpa using h⟩
-  | @cut Γ Δ φ _ _ _ _ ih₁ ih₂ =>
-    obtain ⟨χ, hχ, h⟩ := ih₁ F hF f
-    rcases Multiset.mem_add.1 hχ with hχ | hχ
-    · exact ⟨χ, Multiset.mem_add.2 (Or.inl hχ), h⟩
-    · obtain rfl : χ = φ := by simpa using hχ
-      obtain ⟨χ', hχ', h'⟩ := ih₂ F hF f
-      rcases Multiset.mem_add.1 hχ' with hχ' | hχ'
-      · exact ⟨χ', Multiset.mem_add.2 (Or.inr hχ'), h'⟩
-      · obtain rfl : χ' = ∼χ := by simpa using hχ'
-        exact absurd h (by simpa using h')
-  | contraction _ ih =>
-    obtain ⟨χ, hχ, h⟩ := ih F hF f
-    exact ⟨χ, by simpa [or_assoc] using hχ, h⟩
-  | weakening _ ih =>
-    obtain ⟨χ, hχ, h⟩ := ih F hF f
-    exact ⟨χ, Multiset.mem_add.2 (Or.inl hχ), h⟩
+  | cut _ _ ih₁ ih₂ => exact Sat.cut (ih₁ F hF f) (ih₂ F hF f)
+  | contraction _ ih => exact Sat.contraction (ih F hF f)
+  | weakening _ ih => exact Sat.add_right (ih F hF f)
   | verum => exact ⟨⊤, by simp, by simp⟩
-  | @and Γ φ ψ _ _ _ _ ih₁ ih₂ =>
-    obtain ⟨χ, hχ, h⟩ := ih₁ F hF f
-    rcases Multiset.mem_add.1 hχ with hχ | hχ
-    · exact ⟨χ, Multiset.mem_add.2 (Or.inl hχ), h⟩
-    · obtain rfl : χ = φ := by simpa using hχ
-      obtain ⟨χ', hχ', h'⟩ := ih₂ F hF f
-      rcases Multiset.mem_add.1 hχ' with hχ' | hχ'
-      · exact ⟨χ', Multiset.mem_add.2 (Or.inl hχ'), h'⟩
-      · obtain rfl : χ' = ψ := by simpa using hχ'
-        exact ⟨χ ⋏ χ', by simp, by simp [h, h']⟩
-  | @or Γ φ ψ _ _ ih =>
-    obtain ⟨χ, hχ, h⟩ := ih F hF f
-    rcases Multiset.mem_add.1 hχ with hχ | hχ
-    · exact ⟨χ, Multiset.mem_add.2 (Or.inl hχ), h⟩
-    · refine ⟨φ ⋎ ψ, by simp, ?_⟩
-      rcases (by simpa using hχ : χ = φ ∨ χ = ψ) with rfl | rfl <;> simp [h]
-  | @all₁ Γ φ _ _ ih =>
-    by_contra hcon
-    push Not at hcon
-    have hall := hcon (∀¹ φ) (by simp)
-    simp only [SecondOrder.Semiformula.eval_fal₀, not_forall] at hall
-    obtain ⟨x, hx⟩ := hall
-    obtain ⟨χ, hχ, h⟩ := ih F hF (x :>ₙ f)
-    rcases Multiset.mem_add.1 hχ with hχ | hχ
-    · obtain ⟨γ, hγ, rfl⟩ := Multiset.mem_map.1 hχ
-      exact hcon γ (Multiset.mem_add.2 (Or.inl hγ)) ((eval_shift₀ γ _ _ _ _ _).1 h)
-    · obtain rfl : χ = Semiproposition.free₀ φ := by simpa using hχ
-      refine hx ?_
-      have := (eval_free₀ φ F f x ![] ![]).1 h
-      convert this using 2
-      funext i; obtain rfl : i = 0 := Subsingleton.elim _ _; simp
-  | @exs₁ Γ φ t _ _ ih =>
-    obtain ⟨χ, hχ, h⟩ := ih F hF f
-    rcases Multiset.mem_add.1 hχ with hχ | hχ
-    · exact ⟨χ, Multiset.mem_add.2 (Or.inl hχ), h⟩
-    · obtain rfl : χ = φ/[t] := by simpa using hχ
-      refine ⟨∃¹ φ, by simp, ?_⟩
-      simp only [SecondOrder.Semiformula.eval_exs₀]
-      exact ⟨t.val ![] f, (eval_subst_one φ t).1 h⟩
-  | @all₂ Γ φ _ _ ih =>
-    by_contra hcon
-    push Not at hcon
-    have hall := hcon (∀² φ) (by simp)
-    simp only [SecondOrder.Semiformula.eval_fal₁, not_forall] at hall
-    obtain ⟨X, hX, hx⟩ := hall
-    obtain ⟨χ, hχ, h⟩ := ih (X :>ₙ F) (fun i ↦ by cases i <;> simp [hX, hF]) f
-    rcases Multiset.mem_add.1 hχ with hχ | hχ
-    · obtain ⟨γ, hγ, rfl⟩ := Multiset.mem_map.1 hχ
-      exact hcon γ (Multiset.mem_add.2 (Or.inl hγ)) ((eval_shift₁ γ _ _ _ _ _).1 h)
-    · obtain rfl : χ = Semiproposition.free₁ φ := by simpa using hχ
-      refine hx ?_
-      have := (eval_free₁ φ F f X ![] ![]).1 h
-      convert this using 2
-      funext i; obtain rfl : i = 0 := Subsingleton.elim _ _; simp
-  | @exs₂ Γ φ ψ _ _ hψ ih =>
-    obtain ⟨χ, hχ, h⟩ := ih F hF f
-    rcases Multiset.mem_add.1 hχ with hχ | hχ
-    · exact ⟨χ, Multiset.mem_add.2 (Or.inl hχ), h⟩
-    · obtain rfl : χ = φ/⟦ψ⟧ := by simpa using hχ
-      refine ⟨∃² φ, by simp, ?_⟩
-      simp only [SecondOrder.Semiformula.eval_exs₁]
-      refine ⟨{x | ψ.Eval 𝓈.sets F f ![] ![x]}, hC ψ hψ F f hF, ?_⟩
-      have := (eval_app (𝓢 := 𝓈.sets) _ φ F f ![] ![]).1 h
-      convert this using 2
-      · funext Y; ext x; simp
-      · funext i; obtain rfl : i = 0 := Subsingleton.elim _ _; simp
+  | and _ _ ih₁ ih₂ => exact Sat.and (ih₁ F hF f) (ih₂ F hF f)
+  | or _ ih => exact Sat.or (ih F hF f)
+  | all₁ _ ih => exact Sat.all₁ fun x ↦ ih F hF (x :>ₙ f)
+  | exs₁ _ ih => exact Sat.exs₁ (ih F hF f)
+  | all₂ _ ih => exact Sat.all₂ fun X hX ↦ ih (X :>ₙ F) (fun i ↦ by cases i <;> simp [hX, hF]) f
+  | exs₂ _ hψ ih => exact Sat.exs₂ (hC _ hψ F f hF) (ih F hF f)
 
 /-- Evaluating an embedded sentence. -/
 lemma eval_emb {M : Type*} [FirstOrder.Tarski.Structure L M] {𝓢 : Set (Set M)}
@@ -257,7 +301,7 @@ variable {𝔐 : Model.{0}}
 /-- Comprehension for a class `c` of formulas without set quantifiers, in the library's
 sense (with parameters), gives Foundation's comprehension for the formulas `c.Mem` of `L₂`
 with free variables. -/
-theorem henkinComprehension {c : FormulaClass} (hc : ∀ Γ s, c ≠ .analHier Γ s)
+theorem henkinComprehension {c : FormulaClass} (hc : c.NotAnalHier)
     (h : 𝔐.ComprehensionScheme c) : HenkinComprehension 𝔐.toStruc c.Mem := by
   intro ψ hψ
   change ∀ (F : ℕ → Set 𝔐.N) (f : ℕ → 𝔐.N), (∀ i, F i ∈ 𝔐.sets) →

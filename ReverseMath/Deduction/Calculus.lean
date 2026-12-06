@@ -5,7 +5,7 @@ public import ReverseMath.RCA0.Basic
 public import Foundation.SecondOrder.Arithmetic.ACA0
 
 /-!
-# Soundness for the deep axiom systems
+# Proof calculi for `RCA₀` and `ACA₀`
 
 The deep axiom systems ([`Deduction.Axioms`](##ReverseMath.Deduction.Axioms)) with a proof
 calculus whose comprehension is limited to bounded formulas, and soundness corollaries: what
@@ -65,66 +65,29 @@ def aca₀Calculus : TheoryRestrictedComprehension ℒₒᵣ where
 
 end Deduction
 
-/-! ## Induction and bounded comprehension in models -/
-
-namespace Model
-
-variable (𝔐 : Model.{0})
-
-/-- Set induction holds in `𝔐`. -/
-lemma models_induction : 𝔐.Models Theory.induction ↔
-    ∀ X ∈ 𝔐.sets, 0 ∈ X → (∀ x, x ∈ X → x + 1 ∈ X) → ∀ x, x ∈ X := by
-  unfold Model.Models
-  rw [SecondOrder.models_def]
-  unfold Theory.induction
-  change (∀ X ∈ 𝔐.sets, _) ↔ _
-  simp only [SecondOrder.Semiformula.EvalAux, Nat.succ_eq_add_one, Nat.reduceAdd,
-    Fin.Fin1.eq_one, Fin.isValue, SecondOrder.Semiformula.EvalAux_neg, Matrix.cons_val,
-    Semiterm.val_operator, Matrix.comp₀, Semiformula.neg_bvar, Semiterm.val_bvar,
-    Matrix.cons_val_fin_one, Matrix.comp₂, not_and, not_forall, not_or, not_not]
-  refine forall₂_congr fun X _ ↦ ?_
-  change (((0 : 𝔐.N) ∈ X → ∃ x ∈ X, x + 1 ∉ X) ∨ ∀ x : 𝔐.N, x ∈ X) ↔ _
-  constructor
-  · rintro (h | h) h0 hs
-    · obtain ⟨x, hx, hx'⟩ := h h0
-      exact absurd (hs x hx) hx'
-    · exact h
-  · intro h
-    by_cases hall : ∀ x : 𝔐.N, x ∈ X
-    · exact Or.inr hall
-    · refine Or.inl fun h0 ↦ ?_
-      by_contra hne
-      exact hall (h h0 fun x hx ↦ by_contra fun hc ↦ hne ⟨x, hx, hc⟩)
-
-end Model
-
-namespace RCA₀
-
-variable (𝔐 : Model.{0}) [RCA₀ 𝔐]
-
-/-- In a model of `RCA₀`, comprehension holds for bounded formulas with parameters. -/
-lemma comprehension_bounded : 𝔐.ComprehensionScheme (𝚺⁰ 0) :=
-  fun _ hP ↦ setOf_mem (Model.Definable.arithHier_zero hP) (Model.Definable.arithHier_zero hP)
-
-end RCA₀
-
 namespace Deduction
 
 /-! ## Soundness -/
+
+/-- A model of `RCA₀` satisfies Henkin comprehension for bounded formulas. -/
+lemma _root_.ReverseMath.RCA₀.henkinComprehension_bounded (𝔐 : Model.{0}) [RCA₀ 𝔐] :
+    HenkinComprehension 𝔐.toStruc (𝚺⁰ 0).Mem :=
+  Model.henkinComprehension (FormulaClass.notAnalHier_arithHier _ _)
+    RCA₀.comprehension_bounded
 
 /-- Soundness of the calculus with the deep axioms of `RCA₀`: what it proves holds in every
 model of `RCA₀`. -/
 theorem rca₀_sound {σ : SecondOrder.Sentence ℒₒᵣ} (h : 𝗥𝗖𝗔₀ ⊢ σ) (𝔐 : Model.{0}) [RCA₀ 𝔐] :
     𝔐.Models σ :=
   sound_proof h ⟨∅, RCA₀.empty_mem⟩
-    (Model.henkinComprehension (c := 𝚺⁰ 0) (fun _ _ ↦ by simp) (RCA₀.comprehension_bounded 𝔐))
+    (RCA₀.henkinComprehension_bounded 𝔐)
     (RCA₀.models_rca₀ 𝔐)
 
 /-- Soundness of the calculus with the deep axioms of `ACA₀`. -/
 theorem aca₀_sound {σ : SecondOrder.Sentence ℒₒᵣ} (h : aca₀Calculus ⊢ σ) (𝔐 : Model.{0})
     [ACA₀ 𝔐] : 𝔐.Models σ :=
   sound_proof h ⟨∅, RCA₀.empty_mem⟩
-    (Model.henkinComprehension (c := 𝚺⁰ 0) (fun _ _ ↦ by simp) (RCA₀.comprehension_bounded 𝔐))
+    (RCA₀.henkinComprehension_bounded 𝔐)
     (ACA₀.models_aca₀ 𝔐)
 
 /-- Foundation's `𝗔𝗖𝗔₀` has the same models as the library's `ACA₀`: `𝗭₂` (`𝗣𝗔⁻` and the
@@ -137,7 +100,7 @@ theorem aca₀_iff_z₂ (𝔐 : Model.{0}) :
     rw [Semantics.modelsSet_iff]
     intro σ hσ
     rcases Set.mem_insert_iff.1 hσ with rfl | hσ
-    · refine (Model.models_induction 𝔐).2 fun X hX h0 hs x ↦ ?_
+    · refine (Model.models_induction (𝔐 := 𝔐)).2 fun X hX h0 hs x ↦ ?_
       exact h.sigma01_induction (fun z ↦ z ∈ X) (Model.Definable.mem hX (.var 0)) h0 hs x
     · exact Semantics.modelsSet_iff.1 ((Model.models_toSecondOrder 𝔐 _).2 h.basic) hσ
   · rintro ⟨hZ, hcomp⟩
@@ -146,7 +109,7 @@ theorem aca₀_iff_z₂ (𝔐 : Model.{0}) :
     refine (aca₀_iff 𝔐).2 ⟨⟨?_, fun P hP h0 hs ↦ ?_, fun P hP _ ↦ hsets P hP⟩, hcomp⟩
     · exact (Model.models_toSecondOrder 𝔐 _).1 (Semantics.modelsSet_iff.2 fun σ hσ ↦
         Semantics.modelsSet_iff.1 hZ (Set.mem_insert_of_mem _ hσ))
-    · exact (Model.models_induction 𝔐).1 (Semantics.modelsSet_iff.1 hZ (Set.mem_insert _ _))
+    · exact (Model.models_induction (𝔐 := 𝔐)).1 (Semantics.modelsSet_iff.1 hZ (Set.mem_insert _ _))
         _ (hsets P hP) h0 hs
 
 /-- Soundness of Foundation's `𝗔𝗖𝗔₀` (axioms `𝗭₂`, arithmetical comprehension in the logic) for
@@ -155,7 +118,7 @@ theorem aca₀_foundation_sound {σ : SecondOrder.Sentence ℒₒᵣ}
     (h : TheoryRestrictedComprehension.ArithmeticalComprehensionAxiom ⊢ σ) (𝔐 : Model.{0})
     [ACA₀ 𝔐] : 𝔐.Models σ :=
   sound_proof h ⟨∅, RCA₀.empty_mem⟩
-    (Model.henkinComprehension (c := .arith) (fun _ _ ↦ by simp) ACA₀.arith_comprehension)
+    (Model.henkinComprehension FormulaClass.notAnalHier_arith ACA₀.arith_comprehension)
     ((aca₀_iff_z₂ 𝔐).1 inferInstance).1
 
 /-- An axiom of the theory is provable in the calculus. -/

@@ -2,6 +2,7 @@ module
 
 public import ReverseMath.Deduction.Axioms
 public import ReverseMath.Model.FirstOrder
+public import Foundation.SecondOrder.Arithmetic.ACA0
 
 /-!
 # Faithfulness of the deep axiom systems
@@ -13,8 +14,8 @@ classes agree.
 
 ## Main results
 
-* `Deduction.rca₀_iff_models`: `RCA₀ 𝔐 ↔ 𝔐.toStruc ⊧* rca₀`.
-* `Deduction.aca₀_iff_models`: `ACA₀ 𝔐 ↔ 𝔐.toStruc ⊧* aca₀`.
+* `RCA₀.iff_models_rca₀`: `RCA₀ 𝔐 ↔ 𝔐.toStruc ⊧* rca₀`.
+* `ACA₀.iff_models_aca₀`: `ACA₀ 𝔐 ↔ 𝔐.toStruc ⊧* aca₀`.
 
 ## Implementation notes
 
@@ -49,48 +50,31 @@ section support
 variable {L : Language} {Ξ ξ : Type*} {A : Type*} [FirstOrder.Tarski.Structure L A]
 
 open Classical in
-/-- Truth of a formula depends only on finitely many free variables. -/
+/-- Truth of a formula depends only on finitely many free variables.
+
+Proof: induction on the formula. An atom depends on the free variables of its terms (and, for a
+set atom, on its free set variable); a connective on the union of the supports of its parts; a
+quantifier on the support of its body. -/
 lemma exists_support {N n : ℕ} (φ : SecondOrder.Semiformula L Ξ ξ N n) :
     ∃ (S : Finset Ξ) (T : Finset ξ), ∀ (𝓢 : Set (Set A)) (F F' : Ξ → Set A) (f f' : ξ → A)
       (E : Fin N → Set A) (e : Fin n → A), (∀ X ∈ S, F X = F' X) → (∀ a ∈ T, f a = f' a) →
         (φ.Eval 𝓢 F f E e ↔ φ.Eval 𝓢 F' f' E e) := by
   induction φ using SecondOrder.Semiformula.rec' with
-  | hRel r v =>
+  | hRel r v | hNrel r v =>
     refine ⟨∅, Finset.univ.biUnion fun i ↦ (v i).freeVariables, fun 𝓢 F F' f f' E e _ hT ↦ ?_⟩
     have : ∀ i, (v i).val e f = (v i).val e f' := fun i ↦
       Semiterm.val_eq_of_funEqOn _ fun x hx ↦ hT x (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, hx⟩)
     simp [this, Function.comp_def]
-  | hNrel r v =>
-    refine ⟨∅, Finset.univ.biUnion fun i ↦ (v i).freeVariables, fun 𝓢 F F' f f' E e _ hT ↦ ?_⟩
-    have : ∀ i, (v i).val e f = (v i).val e f' := fun i ↦
-      Semiterm.val_eq_of_funEqOn _ fun x hx ↦ hT x (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, hx⟩)
-    simp [this, Function.comp_def]
-  | hBvar X t =>
+  | hBvar X t | hNbvar X t =>
     refine ⟨∅, t.freeVariables, fun 𝓢 F F' f f' E e _ hT ↦ ?_⟩
     have : t.val e f = t.val e f' := Semiterm.val_eq_of_funEqOn _ hT
     simp [this]
-  | hNbvar X t =>
-    refine ⟨∅, t.freeVariables, fun 𝓢 F F' f f' E e _ hT ↦ ?_⟩
-    have : t.val e f = t.val e f' := Semiterm.val_eq_of_funEqOn _ hT
-    simp [this]
-  | hFvar X t =>
+  | hFvar X t | hNfvar X t =>
     refine ⟨{X}, t.freeVariables, fun 𝓢 F F' f f' E e hS hT ↦ ?_⟩
     have : t.val e f = t.val e f' := Semiterm.val_eq_of_funEqOn _ hT
     simp [this, hS X (by simp)]
-  | hNfvar X t =>
-    refine ⟨{X}, t.freeVariables, fun 𝓢 F F' f f' E e hS hT ↦ ?_⟩
-    have : t.val e f = t.val e f' := Semiterm.val_eq_of_funEqOn _ hT
-    simp [this, hS X (by simp)]
-  | hVerum => exact ⟨∅, ∅, fun _ _ _ _ _ _ _ _ _ ↦ by simp⟩
-  | hFalsum => exact ⟨∅, ∅, fun _ _ _ _ _ _ _ _ _ ↦ by simp⟩
-  | hAnd φ ψ ihφ ihψ =>
-    obtain ⟨S₁, T₁, h₁⟩ := ihφ
-    obtain ⟨S₂, T₂, h₂⟩ := ihψ
-    refine ⟨S₁ ∪ S₂, T₁ ∪ T₂, fun 𝓢 F F' f f' E e hS hT ↦ ?_⟩
-    have h1 := h₁ 𝓢 F F' f f' E e (fun X hX ↦ hS X (by simp [hX])) (fun a ha ↦ hT a (by simp [ha]))
-    have h2 := h₂ 𝓢 F F' f f' E e (fun X hX ↦ hS X (by simp [hX])) (fun a ha ↦ hT a (by simp [ha]))
-    simp [h1, h2]
-  | hOr φ ψ ihφ ihψ =>
+  | hVerum | hFalsum => exact ⟨∅, ∅, fun _ _ _ _ _ _ _ _ _ ↦ by simp⟩
+  | hAnd φ ψ ihφ ihψ | hOr φ ψ ihφ ihψ =>
     obtain ⟨S₁, T₁, h₁⟩ := ihφ
     obtain ⟨S₂, T₂, h₂⟩ := ihψ
     refine ⟨S₁ ∪ S₂, T₁ ∪ T₂, fun 𝓢 F F' f f' E e hS hT ↦ ?_⟩
@@ -153,7 +137,7 @@ lemma simpleRew_absSets [DecidableEq Ξ] (ls : List Ξ) : SimpleRew (absSets (ξ
 
 /-- Abstraction preserves the formula classes without set quantifiers. -/
 lemma Mem_abstract [DecidableEq Ξ] [DecidableEq ξ] {c : FormulaClass}
-    (hc : ∀ Γ s, c ≠ .analHier Γ s) (ls : List Ξ) (lf : List ξ)
+    (hc : c.NotAnalHier) (ls : List Ξ) (lf : List ξ)
     {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ 0 1} (h : c.Mem φ) : c.Mem (abstract ls lf φ) :=
   (FormulaClass.Mem.app hc (simpleRew_absSets ls) h).rew _
 
@@ -193,6 +177,32 @@ open Deduction
 
 variable {𝔐 : Model.{0}}
 
+/-- Set induction holds in `𝔐`: the sentence `Theory.induction` of Foundation's `𝗭₂` is true in
+`𝔐` iff every set of `𝔐` containing `0` and closed under successor is everything. -/
+lemma models_induction : 𝔐.Models Theory.induction ↔
+    ∀ X ∈ 𝔐.sets, 0 ∈ X → (∀ x, x ∈ X → x + 1 ∈ X) → ∀ x, x ∈ X := by
+  unfold Model.Models
+  rw [SecondOrder.models_def]
+  unfold Theory.induction
+  change (∀ X ∈ 𝔐.sets, _) ↔ _
+  simp only [SecondOrder.Semiformula.EvalAux, Nat.succ_eq_add_one, Nat.reduceAdd,
+    Fin.Fin1.eq_one, Fin.isValue, SecondOrder.Semiformula.EvalAux_neg, Matrix.cons_val,
+    Semiterm.val_operator, Matrix.comp₀, Semiformula.neg_bvar, Semiterm.val_bvar,
+    Matrix.cons_val_fin_one, Matrix.comp₂, not_and, not_forall, not_or, not_not]
+  refine forall₂_congr fun X _ ↦ ?_
+  change (((0 : 𝔐.N) ∈ X → ∃ x ∈ X, x + 1 ∉ X) ∨ ∀ x : 𝔐.N, x ∈ X) ↔ _
+  constructor
+  · rintro (h | h) h0 hs
+    · obtain ⟨x, hx, hx'⟩ := h h0
+      exact absurd (hs x hx) hx'
+    · exact h
+  · intro h
+    by_cases hall : ∀ x : 𝔐.N, x ∈ X
+    · exact Or.inr hall
+    · refine Or.inl fun h0 ↦ ?_
+      by_contra hne
+      exact hall (h h0 fun x hx ↦ by_contra fun hc ↦ hne ⟨x, hx, hc⟩)
+
 /-- A sentence `closure M K φ` holds in `𝔐` iff `φ` holds for all sets and numbers of `𝔐`. -/
 lemma models_closure {M K : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Empty Empty M K) :
     𝔐.Models (closure M K φ) ↔ ∀ E : Fin M → Set 𝔐.N, (∀ i, E i ∈ 𝔐.sets) →
@@ -205,7 +215,7 @@ lemma models_closure {M K : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Empty E
   rw [eval_allNum]
 
 /-- Formulas with bound parameters, with the sets plugged in, define predicates in `𝔐`. -/
-lemma definable_eval {c : FormulaClass} (hc : ∀ Γ s, c ≠ .analHier Γ s) {M K : ℕ}
+lemma definable_eval {c : FormulaClass} (hc : c.NotAnalHier) {M K : ℕ}
     {φ : SecondOrder.Semiformula ℒₒᵣ Empty Empty M K} (hφ : c.Mem φ) (E : Fin M → 𝔐.sets) :
     𝔐.Definable c fun w : Fin K → 𝔐.N ↦
       φ.Eval 𝔐.sets Empty.elim Empty.elim (fun i ↦ (E i : Set 𝔐.N)) w := by
@@ -226,8 +236,8 @@ lemma definable_eval {c : FormulaClass} (hc : ∀ Γ s, c ≠ .analHier Γ s) {M
 
 /-- Two definitions with parameters of one predicate are abstracted, with the same parameter
 lists, to two formulas with bound parameters, evaluated at the parameters. -/
-lemma exists_closed₂ {c₁ c₂ : FormulaClass} (hc₁ : ∀ Γ s, c₁ ≠ .analHier Γ s)
-    (hc₂ : ∀ Γ s, c₂ ≠ .analHier Γ s) {P : 𝔐.N → Prop} (h₁ : 𝔐.DefinablePred c₁ P)
+lemma exists_closed₂ {c₁ c₂ : FormulaClass} (hc₁ : c₁.NotAnalHier)
+    (hc₂ : c₂.NotAnalHier) {P : 𝔐.N → Prop} (h₁ : 𝔐.DefinablePred c₁ P)
     (h₂ : 𝔐.DefinablePred c₂ P) :
     ∃ (M K : ℕ) (ψ₁ ψ₂ : SecondOrder.Semiformula ℒₒᵣ Empty Empty M (K + 1))
       (E : Fin M → 𝔐.sets) (w : Fin K → 𝔐.N), c₁.Mem ψ₁ ∧ c₂.Mem ψ₂ ∧ ∀ z,
@@ -267,7 +277,7 @@ lemma exists_closed₂ {c₁ c₂ : FormulaClass} (hc₁ : ∀ Γ s, c₁ ≠ .a
     simp
 
 /-- `φ(z)` evaluated at fixed sets and parameters defines a predicate. -/
-lemma definablePred_eval {c : FormulaClass} (hc : ∀ Γ s, c ≠ .analHier Γ s) {M K : ℕ}
+lemma definablePred_eval {c : FormulaClass} (hc : c.NotAnalHier) {M K : ℕ}
     {φ : SecondOrder.Semiformula ℒₒᵣ Empty Empty M (K + 1)} (hφ : c.Mem φ)
     (E : Fin M → Set 𝔐.N) (hE : ∀ i, E i ∈ 𝔐.sets) (w : Fin K → 𝔐.N) :
     𝔐.DefinablePred c fun z ↦ φ.Eval 𝔐.sets Empty.elim Empty.elim E (z :> w) := by
@@ -283,8 +293,8 @@ open Deduction
 
 /-- Every model of `RCA₀` satisfies the sentences of `rca₀`. -/
 theorem RCA₀.models_rca₀ (𝔐 : Model.{0}) [h : RCA₀ 𝔐] : 𝔐.toStruc ⊧* rca₀ := by
-  have hc₁ : ∀ Γ s, (𝚺⁰ 1 : FormulaClass) ≠ .analHier Γ s := fun _ _ ↦ by simp
-  have hc₂ : ∀ Γ s, (𝚷⁰ 1 : FormulaClass) ≠ .analHier Γ s := fun _ _ ↦ by simp
+  have hc₁ := FormulaClass.notAnalHier_arithHier 𝚺 1
+  have hc₂ := FormulaClass.notAnalHier_arithHier 𝚷 1
   rw [Semantics.modelsSet_iff]
   intro σ hσ
   rcases hσ with (hσ | hσ) | hσ
@@ -303,9 +313,9 @@ theorem RCA₀.models_rca₀ (𝔐 : Model.{0}) [h : RCA₀ 𝔐] : 𝔐.toStruc
     exact ⟨_, h.delta01_comprehension _ hP₁ hP₂, fun z ↦ Iff.rfl⟩
 
 /-- A structure satisfying the sentences of `rca₀` is a model of `RCA₀`. -/
-theorem Deduction.rca₀_of_models (𝔐 : Model.{0}) (h : 𝔐.toStruc ⊧* rca₀) : RCA₀ 𝔐 := by
-  have hc₁ : ∀ Γ s, (𝚺⁰ 1 : FormulaClass) ≠ .analHier Γ s := fun _ _ ↦ by simp
-  have hc₂ : ∀ Γ s, (𝚷⁰ 1 : FormulaClass) ≠ .analHier Γ s := fun _ _ ↦ by simp
+theorem RCA₀.of_models_rca₀ (𝔐 : Model.{0}) (h : 𝔐.toStruc ⊧* rca₀) : RCA₀ 𝔐 := by
+  have hc₁ := FormulaClass.notAnalHier_arithHier 𝚺 1
+  have hc₂ := FormulaClass.notAnalHier_arithHier 𝚷 1
   refine ⟨?_, fun P hP h0 hs ↦ ?_, fun P hP₁ hP₂ ↦ ?_⟩
   · exact (Model.models_toSecondOrder 𝔐 _).1 (Semantics.modelsSet_iff.2 fun σ hσ ↦
       Semantics.modelsSet_iff.1 h (Or.inl (Or.inl hσ)))
@@ -326,12 +336,12 @@ theorem Deduction.rca₀_of_models (𝔐 : Model.{0}) (h : 𝔐.toStruc ⊧* rca
 
 /-- Faithfulness of the deep axiomatization of `RCA₀`: the models of `RCA₀` are exactly the
 structures satisfying the sentences of `rca₀`. -/
-theorem Deduction.rca₀_iff_models (𝔐 : Model.{0}) : RCA₀ 𝔐 ↔ 𝔐.toStruc ⊧* rca₀ :=
-  ⟨fun _ ↦ RCA₀.models_rca₀ 𝔐, rca₀_of_models 𝔐⟩
+theorem RCA₀.iff_models_rca₀ (𝔐 : Model.{0}) : RCA₀ 𝔐 ↔ 𝔐.toStruc ⊧* rca₀ :=
+  ⟨fun _ ↦ RCA₀.models_rca₀ 𝔐, RCA₀.of_models_rca₀ 𝔐⟩
 
 /-- Every model of `ACA₀` satisfies the sentences of `aca₀`. -/
 theorem ACA₀.models_aca₀ (𝔐 : Model.{0}) [h : ACA₀ 𝔐] : 𝔐.toStruc ⊧* aca₀ := by
-  have hc : ∀ Γ s, (FormulaClass.arith : FormulaClass) ≠ .analHier Γ s := fun _ _ ↦ by simp
+  have hc := FormulaClass.notAnalHier_arith
   rw [Semantics.modelsSet_iff]
   intro σ hσ
   rcases hσ with hσ | hσ
@@ -342,10 +352,10 @@ theorem ACA₀.models_aca₀ (𝔐 : Model.{0}) [h : ACA₀ 𝔐] : 𝔐.toStruc
     exact ⟨_, h.arith_comprehension _ (Model.definablePred_eval hc hφ E hE w), fun z ↦ Iff.rfl⟩
 
 /-- Faithfulness of the deep axiomatization of `ACA₀`. -/
-theorem Deduction.aca₀_iff_models (𝔐 : Model.{0}) : ACA₀ 𝔐 ↔ 𝔐.toStruc ⊧* aca₀ := by
+theorem ACA₀.iff_models_aca₀ (𝔐 : Model.{0}) : ACA₀ 𝔐 ↔ 𝔐.toStruc ⊧* aca₀ := by
   refine ⟨fun _ ↦ ACA₀.models_aca₀ 𝔐, fun h ↦ ?_⟩
-  have hc : ∀ Γ s, (FormulaClass.arith : FormulaClass) ≠ .analHier Γ s := fun _ _ ↦ by simp
-  refine (aca₀_iff 𝔐).2 ⟨rca₀_of_models 𝔐 (Semantics.modelsSet_iff.2 fun σ hσ ↦
+  have hc := FormulaClass.notAnalHier_arith
+  refine (aca₀_iff 𝔐).2 ⟨RCA₀.of_models_rca₀ 𝔐 (Semantics.modelsSet_iff.2 fun σ hσ ↦
     Semantics.modelsSet_iff.1 h (Or.inl hσ)), fun P hP ↦ ?_⟩
   obtain ⟨M, K, ψ, _, E, w, hψ, _, e⟩ := Model.exists_closed₂ hc hc hP hP
   have := (Model.models_closure _).1 (Semantics.modelsSet_iff.1 h

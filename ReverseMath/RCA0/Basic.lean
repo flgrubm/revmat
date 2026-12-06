@@ -23,7 +23,8 @@ example [RCA₀ 𝔐] (X Y : Set 𝔐) (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.s
   `RCA₀.pi01_strong_induction`: induction principles.
 * `RCA₀.least_number`, `RCA₀.pi01_least_number`: the `Σ⁰₁` and `Π⁰₁` least number principles.
 * `RCA₀.bounding`: `Σ⁰₁` bounding (collection), `BΣ⁰₁`.
-* `RCA₀.setOf_mem`, `RCA₀.exists_set`: `Δ⁰₁` comprehension in usable form.
+* `RCA₀.setOf_mem`, `RCA₀.exists_set`: `Δ⁰₁` comprehension in usable form;
+  `RCA₀.comprehension_bounded`: comprehension for bounded formulas.
 * `RCA₀.empty_mem`, `compl_mem`, `inter_mem`, `union_mem`, `Iio_mem`, `join_mem`: closure of
   `𝔐.sets` under the Boolean operations, initial segments, and `join`.
 
@@ -110,6 +111,10 @@ theorem exists_set {P : 𝔐.N → Prop} (hσ : 𝔐.DefinablePred (𝚺⁰ 1) P
     (hπ : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) :
     ∃ X ∈ 𝔐.sets, ∀ x, x ∈ X ↔ P x :=
   RCA₀.delta01_comprehension.exists_set hσ hπ
+
+/-- Comprehension holds for bounded formulas (`Σ⁰₀`) with parameters. -/
+lemma comprehension_bounded : 𝔐.ComprehensionScheme (𝚺⁰ 0) :=
+  fun _ hP ↦ setOf_mem (Model.Definable.arithHier_zero hP) (Model.Definable.arithHier_zero hP)
 
 /-- `∅` is a set of the model. -/
 lemma empty_mem : (∅ : Set 𝔐.N) ∈ 𝔐.sets := RCA₀.delta01_comprehension.empty_mem

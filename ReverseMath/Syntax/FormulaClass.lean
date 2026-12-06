@@ -60,6 +60,17 @@ def Mem {Ξ ξ : Type*} {N n : ℕ} : FormulaClass → SecondOrder.Semiformula �
 @[inherit_doc] notation "𝚺¹ " s:max => FormulaClass.analHier 𝚺 s
 @[inherit_doc] notation "𝚷¹ " s:max => FormulaClass.analHier 𝚷 s
 
+/-- The class is not a level `Σ¹ₛ` or `Π¹ₛ` of the analytical hierarchy. These classes are
+preserved by simple rewritings (`Mem.app`). -/
+def NotAnalHier (c : FormulaClass) : Prop := ∀ Γ s, c ≠ .analHier Γ s
+
+/-- The classes `Σ⁰ₛ` and `Π⁰ₛ` are not analytical. -/
+lemma notAnalHier_arithHier (Γ : Polarity) (s : ℕ) : (arithHier Γ s).NotAnalHier :=
+  fun _ _ ↦ nofun
+
+/-- The class of arithmetical formulas is not analytical. -/
+lemma notAnalHier_arith : arith.NotAnalHier := fun _ _ ↦ nofun
+
 section Mem
 
 variable {Ξ ξ ξ₁ ξ₂ Ξ₁ Ξ₂ : Type*} {c : FormulaClass}
@@ -92,8 +103,8 @@ lemma Mem.bmap {N K n : ℕ} {g : Fin N → Fin K} {φ : SecondOrder.Semiformula
   | all => trivial
 
 /-- A simple rewriting (one that substitutes bounded formulas) preserves every formula class
-without set quantifiers. -/
-lemma Mem.app (hc : ∀ Γ s, c ≠ .analHier Γ s) {N₁ N₂ n : ℕ}
+other than the levels of the analytical hierarchy. -/
+lemma Mem.app (hc : c.NotAnalHier) {N₁ N₂ n : ℕ}
     {Ω : SecondOrder.Rew ℒₒᵣ Ξ₁ N₁ Ξ₂ N₂ ξ} (hΩ : SimpleRew Ω)
     {φ : SecondOrder.Semiformula ℒₒᵣ Ξ₁ ξ N₁ n} (h : c.Mem φ) : c.Mem (Ω.app φ) := by
   cases c with
