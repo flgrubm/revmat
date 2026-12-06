@@ -19,6 +19,8 @@ Over `RCA₀`, paths through binary trees given as sets (`IsPath`, as in
 * `RCA₀.exists_isPath_iff_exists_isFunPath`: over `RCA₀`, a binary tree has a set path iff it has
   a function path.
 * `RCA₀.wkl_iff_wklFun`: over `RCA₀`, `WKL` is equivalent to `WKLFun`.
+* `RCA₀.exists_chain_of_isFunPath`: a function path in a tree has its initial segments as a
+  function of the model.
 
 ## Implementation notes
 
@@ -85,6 +87,21 @@ theorem exists_isPath_iff_exists_isFunPath (hT : IsBinaryTree T) :
 theorem wkl_iff_wklFun : WKL 𝔐 ↔ WKLFun 𝔐 :=
   ⟨fun h T hT hB hI ↦ (exists_isPath_iff_exists_isFunPath hB).1 (h T hT hB hI),
    fun h T hT hB hI ↦ (exists_isPath_iff_exists_isFunPath hB).2 (h T hT hB hI)⟩
+
+/-- A function path `f` through a tree gives its initial segments `p k = ⟨f 0, …, f (k - 1)⟩` as a
+function `p` of the model; they are nodes of the tree, extending each other. -/
+theorem exists_chain_of_isFunPath (hT : IsTree T) {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
+    (h : IsFunPath T f) :
+    ∃ p ∈ 𝔐.funs, (∀ k, p k ∈ T ∧ lh (p k) = k) ∧ ∀ k i, i < k → znth (p k) i = f i := by
+  have := Model.DefinableFn.of_mem_funs hf
+  obtain ⟨p, hp, -, -, hpl, hpz⟩ := RCA₀.exists_primrecPath (fun s ↦ f (lh s))
+  have hz (k i : 𝔐.N) (hi : i < k) : znth (p k) i = f i := by
+    rw [hpz k i hi, (hpl i).2]
+  refine ⟨p, hp, fun k ↦ ⟨?_, (hpl k).2⟩, hz⟩
+  obtain ⟨s, hs, hl, hsz⟩ := h k
+  have : s = p k := (hT.seq hs).ext_znth (hpl k).1 (hl.trans (hpl k).2.symm)
+    fun i hi ↦ (hsz i (hl ▸ hi)).trans (hz k i (hl ▸ hi)).symm
+  exact this ▸ hs
 
 end RCA₀
 
