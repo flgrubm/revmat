@@ -30,7 +30,7 @@ first-order arithmetic (pairing, sequences, exponentiation, …) be used inside 
   `𝗜𝚺₁`, so all of Foundation's `𝗜𝚺₁` library is available in `𝔐.N`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 

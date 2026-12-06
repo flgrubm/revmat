@@ -27,7 +27,7 @@ does for Foundation's own lemmas (`hs.seqCons x`, `hs.znth hi`, …).
   `znth` and `⁀'`.
 -/
 
-@[expose] public section
+public section
 
 namespace FFL.FirstOrder.Arithmetic
 

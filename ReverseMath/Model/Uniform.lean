@@ -32,10 +32,13 @@ columns `Yʲ` of a hierarchy, without proving that they are sets of the model:
 `Definable.comp_family` and `UDefinable.comp_family` substitute an arithmetical family of sets
 for the set variable.
 
-## Main definitions and results
+## Main definitions
 
 * `Model.UFormula`, `Model.URealize`: formulas with one bound set variable and their truth.
 * `Model.UDefinable`, `Model.UDefinablePred`: uniform definability of families.
+
+## Main results
+
 * Closure lemmas mirroring those of `Model.Definable`, the atoms `UDefinable.memVar`,
   `UDefinable.memVar_fn`, and the substitution of definable functions (`UDefinable.compFn`).
 * `UDefinable.comp_family`, `Definable.comp_family`: substituting an arithmetical family of sets

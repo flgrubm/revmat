@@ -33,10 +33,11 @@ These classes restrict the comprehension and induction schemes of the subsystems
 
 The arithmetical hierarchy follows Foundation's `FirstOrder.Bounding.Hierarchy` and
 [HajekPudlak1993]: bounded quantifiers may occur anywhere, so, for example, `∀ x < t, ∃ y, φ`
-with `φ` bounded is `Σ⁰₁`. The strict classes of [Simpson2009] (a block of unbounded quantifiers
-in front of a bounded matrix) are a subclass. Unlike [Simpson2009], quantifier blocks of the same
-kind are allowed (`∃ x ∃ y φ` is `Σ⁰₁`). The arithmetical formulas (`IsArith`) are the same in
-both conventions.
+with `φ` bounded is `Σ⁰₁`. The strict classes of [Simpson2009] are a subclass: strict `Σ⁰ₛ` is
+`∃ x φ` with `φ` strict `Π⁰ₛ₋₁`, strict `Π⁰ₛ` is `∀ x φ` with `φ` strict `Σ⁰ₛ₋₁`, and strict
+`Σ⁰₀ = Π⁰₀` is bounded: one unbounded quantifier per level in front of a bounded matrix. Unlike
+[Simpson2009], quantifier blocks of the same kind are allowed (`∃ x ∃ y φ` is `Σ⁰₁`). The
+arithmetical formulas (`IsArith`) are the same in both conventions.
 
 At level `1` the difference is harmless. In a model of `RCA₀`, every predicate defined by a
 generalized `Σ⁰₁` formula with parameters is defined by a strict one

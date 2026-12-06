@@ -7,7 +7,7 @@ public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 # Models of second-order arithmetic
 
 A `ReverseMath.Model` is a structure for the language `L₂` of second-order arithmetic in the
-general (Henkin) sense: a first-order part `𝔐.N` with `0, 1, +, ·, <`, and a second-order part
+general (*Henkin*) sense: a first-order part `𝔐.N` with `0, 1, +, ·, <`, and a second-order part
 `𝔐.sets ⊆ 𝒫(𝔐.N)` over which the set quantifiers range ([Simpson2009], §I.2). Second-order
 objects are literal Lean sets of numbers, so membership and extensionality are Lean's own.
 

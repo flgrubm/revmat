@@ -36,7 +36,7 @@ the substituted formulas (`eval_app`).
   sentences with bound parameters and formulas with parameters.
 -/
 
-@[expose] public section
+public section
 
 namespace ReverseMath
 
