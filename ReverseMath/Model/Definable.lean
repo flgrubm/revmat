@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Model.Basic
+public import ReverseMath.Model.Substitution
 public import ReverseMath.Meta.Rules
 
 /-!
@@ -60,231 +61,6 @@ universe u
 namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
-
-/-- Classes of `L₂` formulas, used to restrict comprehension and induction schemes. -/
-inductive FormulaClass where
-  /-- `Σ⁰ₛ` (`Γ = 𝚺`) or `Π⁰ₛ` (`Γ = 𝚷`). -/
-  | arithHier (Γ : Polarity) (s : ℕ)
-  /-- All arithmetical formulas (no set quantifiers). -/
-  | arith
-  /-- `Σ¹ₛ` (`Γ = 𝚺`) or `Π¹ₛ` (`Γ = 𝚷`). -/
-  | analHier (Γ : Polarity) (s : ℕ)
-  /-- All formulas. -/
-  | all
-
-namespace FormulaClass
-
-/-- Membership of a formula in a class. -/
-def Mem {Ξ ξ : Type*} {N n : ℕ} : FormulaClass → SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n → Prop
-  | arithHier Γ s, φ => IsArithHier Γ s φ
-  | arith, φ => IsArith φ
-  | analHier Γ s, φ => IsAnalHier Γ s φ
-  | all, _ => True
-
-@[inherit_doc] notation "𝚺⁰ " s:max => FormulaClass.arithHier 𝚺 s
-@[inherit_doc] notation "𝚷⁰ " s:max => FormulaClass.arithHier 𝚷 s
-@[inherit_doc] notation "𝚺¹ " s:max => FormulaClass.analHier 𝚺 s
-@[inherit_doc] notation "𝚷¹ " s:max => FormulaClass.analHier 𝚷 s
-
-end FormulaClass
-
-/-! ### Rewriting the number variables of `L₂` formulas
-
-Foundation's first-order rewritings `ω : FirstOrder.Rew L ξ₁ n₁ ξ₂ n₂` act on the number
-variables (bound and free) of second-order formulas, `ω ▹ φ`. This section computes the
-semantics of `ω ▹ φ` and shows that rewriting preserves every formula class; it is what the
-substitution lemma `Model.Definable.comp` needs. -/
-
-section Rewriting
-
-variable {Ξ ξ₁ ξ₂ : Type*}
-
-/-- Evaluating `ω ▹ φ` is evaluating `φ` at the values of the terms that `ω` substitutes for
-its number variables. -/
-lemma eval_rew {L : Language} {M : Type*} [FirstOrder.Tarski.Structure L M]
-    {𝓢 : Set (Set M)} {F : Ξ → Set M} {N n₁ n₂ : ℕ} {E : Fin N → Set M} {e₂ : Fin n₂ → M}
-    {f₂ : ξ₂ → M} (ω : FirstOrder.Rew L ξ₁ n₁ ξ₂ n₂) (φ : SecondOrder.Semiformula L Ξ ξ₁ N n₁) :
-    SecondOrder.Semiformula.Eval 𝓢 F f₂ E e₂ (ω ▹ φ) ↔
-      SecondOrder.Semiformula.Eval 𝓢 F (Semiterm.val e₂ f₂ ∘ ω ∘ Semiterm.fvar) E
-        (Semiterm.val e₂ f₂ ∘ ω ∘ Semiterm.bvar) φ := by
-  match φ with
-  | .rel r v =>
-    simp only [SecondOrder.Semiformula.rew_rel_eq_comp, SecondOrder.Semiformula.eval_rel]
-    apply iff_of_eq; congr; funext i
-    simp [Semiterm.val_rew]
-  | .nrel r v =>
-    simp only [SecondOrder.Semiformula.rew_nrel, SecondOrder.Semiformula.eval_nrel]
-    apply iff_of_eq; congr; funext i
-    simp [Semiterm.val_rew]
-  | .bvar X t =>
-    rw [SecondOrder.Semiformula.rew_bvar]
-    simp [Semiterm.val_rew]
-  | .nbvar X t =>
-    rw [SecondOrder.Semiformula.rew_nbvar]
-    simp [Semiterm.val_rew]
-  | .fvar X t =>
-    rw [SecondOrder.Semiformula.rew_fvar]
-    simp [Semiterm.val_rew]
-  | .nfvar X t =>
-    rw [SecondOrder.Semiformula.rew_nfvar]
-    simp [Semiterm.val_rew]
-  | ⊤ | ⊥ => simp
-  | φ ⋏ ψ | φ ⋎ ψ => simp [eval_rew ω φ, eval_rew ω ψ]
-  | ∀¹ φ =>
-    simpa [Function.comp_def, eval_rew ω.q φ] using
-      iff_of_eq <| forall_congr fun x ↦ by congr; funext i; cases i using Fin.cases <;> simp
-  | ∃¹ φ =>
-    simpa [Function.comp_def, eval_rew ω.q φ] using
-      exists_congr fun x ↦ iff_of_eq <| by congr; funext i; cases i using Fin.cases <;> simp
-  | ∀² φ | ∃² φ => simp [eval_rew ω φ]
-
-/-- Rewriting the number variables of an atomic formula `t < u`. -/
-lemma rew_ltFormula {N n₁ n₂ : ℕ} (ω : FirstOrder.Rew ℒₒᵣ ξ₁ n₁ ξ₂ n₂)
-    (t u : Semiterm ℒₒᵣ ξ₁ n₁) :
-    ω ▹ (ltFormula t u : SecondOrder.Semiformula ℒₒᵣ Ξ ξ₁ N n₁) = ltFormula (ω t) (ω u) := by
-  rw [SecondOrder.Semiformula.rew_rel_eq_comp]
-  congr 1
-  funext i
-  match i with
-  | 0 => rfl
-  | 1 => rfl
-
-private lemma rew_ball_lt {N n₁ n₂ : ℕ} (ω : FirstOrder.Rew ℒₒᵣ ξ₁ n₁ ξ₂ n₂)
-    (t : Semiterm ℒₒᵣ ξ₁ (n₁ + 1)) (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ₁ N (n₁ + 1)) :
-    ω ▹ (∀¹[ltFormula #0 t] φ) = ∀¹[ltFormula #0 (ω.q t)] (ω.q ▹ φ) := by
-  rw [Rewriting.smul_ball, rew_ltFormula, FirstOrder.Rew.q_bvar_zero]
-
-private lemma rew_bexs_lt {N n₁ n₂ : ℕ} (ω : FirstOrder.Rew ℒₒᵣ ξ₁ n₁ ξ₂ n₂)
-    (t : Semiterm ℒₒᵣ ξ₁ (n₁ + 1)) (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ₁ N (n₁ + 1)) :
-    ω ▹ (∃¹[ltFormula #0 t] φ) = ∃¹[ltFormula #0 (ω.q t)] (ω.q ▹ φ) := by
-  rw [Rewriting.smul_bexs, rew_ltFormula, FirstOrder.Rew.q_bvar_zero]
-
-/-- Rewriting number variables preserves bounded formulas. -/
-lemma IsBounded.rew {N n₁ n₂ : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ₁ N n₁}
-    (h : IsBounded φ) (ω : FirstOrder.Rew ℒₒᵣ ξ₁ n₁ ξ₂ n₂) : IsBounded (ω ▹ φ) := by
-  induction h generalizing n₂ with
-  | verum => rw [LogicalConnective.HomClass.map_top]; exact .verum
-  | falsum => rw [LogicalConnective.HomClass.map_bot]; exact .falsum
-  | rel R v => rw [SecondOrder.Semiformula.rew_rel_eq_comp]; exact .rel R _
-  | nrel R v => rw [SecondOrder.Semiformula.rew_nrel]; exact .nrel R _
-  | bvar X t => rw [SecondOrder.Semiformula.rew_bvar]; exact .bvar X _
-  | nbvar X t => rw [SecondOrder.Semiformula.rew_nbvar]; exact .nbvar X _
-  | fvar X t => rw [SecondOrder.Semiformula.rew_fvar]; exact .fvar X _
-  | nfvar X t => rw [SecondOrder.Semiformula.rew_nfvar]; exact .nfvar X _
-  | and _ _ ih₁ ih₂ => rw [LogicalConnective.HomClass.map_and]; exact .and (ih₁ ω) (ih₂ ω)
-  | or _ _ ih₁ ih₂ => rw [LogicalConnective.HomClass.map_or]; exact .or (ih₁ ω) (ih₂ ω)
-  | ball ht _ ih =>
-    rw [rew_ball_lt]; exact .ball ((FirstOrder.Rew.q_positive_iff ω).mpr ht) (ih ω.q)
-  | bexs ht _ ih =>
-    rw [rew_bexs_lt]; exact .bexs ((FirstOrder.Rew.q_positive_iff ω).mpr ht) (ih ω.q)
-
-/-- Rewriting number variables preserves the levels of the arithmetical hierarchy. -/
-lemma IsArithHier.rew {Γ : Polarity} {s N n₁ n₂ : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ₁ N n₁}
-    (h : IsArithHier Γ s φ) (ω : FirstOrder.Rew ℒₒᵣ ξ₁ n₁ ξ₂ n₂) :
-    IsArithHier Γ s (ω ▹ φ) := by
-  induction h generalizing n₂ with
-  | bounded Γ s h => exact .bounded Γ s (h.rew ω)
-  | and _ _ ih₁ ih₂ => rw [LogicalConnective.HomClass.map_and]; exact .and (ih₁ ω) (ih₂ ω)
-  | or _ _ ih₁ ih₂ => rw [LogicalConnective.HomClass.map_or]; exact .or (ih₁ ω) (ih₂ ω)
-  | ball ht _ ih =>
-    rw [rew_ball_lt]; exact .ball ((FirstOrder.Rew.q_positive_iff ω).mpr ht) (ih ω.q)
-  | bexs ht _ ih =>
-    rw [rew_bexs_lt]; exact .bexs ((FirstOrder.Rew.q_positive_iff ω).mpr ht) (ih ω.q)
-  | exs _ ih => rw [Rewriting.app_exs]; exact .exs (ih ω.q)
-  | all _ ih => rw [Rewriting.app_all]; exact .all (ih ω.q)
-  | sigma _ ih => rw [Rewriting.app_exs]; exact .sigma (ih ω.q)
-  | pi _ ih => rw [Rewriting.app_all]; exact .pi (ih ω.q)
-  | dummy_sigma _ ih => rw [Rewriting.app_all]; exact .dummy_sigma (ih ω.q)
-  | dummy_pi _ ih => rw [Rewriting.app_exs]; exact .dummy_pi (ih ω.q)
-
-/-- Rewriting number variables preserves arithmetical formulas. -/
-lemma IsArith.rew {N n₁ n₂ : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ₁ N n₁}
-    (h : IsArith φ) (ω : FirstOrder.Rew ℒₒᵣ ξ₁ n₁ ξ₂ n₂) : IsArith (ω ▹ φ) := by
-  induction h generalizing n₂ with
-  | rel R v => rw [SecondOrder.Semiformula.rew_rel_eq_comp]; exact .rel R _
-  | nrel R v => rw [SecondOrder.Semiformula.rew_nrel]; exact .nrel R _
-  | bvar => rw [SecondOrder.Semiformula.rew_bvar]; exact .bvar
-  | nbvar => rw [SecondOrder.Semiformula.rew_nbvar]; exact .nbvar
-  | fvar => rw [SecondOrder.Semiformula.rew_fvar]; exact .fvar
-  | nfvar => rw [SecondOrder.Semiformula.rew_nfvar]; exact .nfvar
-  | verum => rw [LogicalConnective.HomClass.map_top]; exact .verum
-  | falsum => rw [LogicalConnective.HomClass.map_bot]; exact .falsum
-  | and _ _ _ _ ih₁ ih₂ =>
-    rw [LogicalConnective.HomClass.map_and]; exact .and _ _ (ih₁ ω) (ih₂ ω)
-  | or _ _ _ _ ih₁ ih₂ =>
-    rw [LogicalConnective.HomClass.map_or]; exact .or _ _ (ih₁ ω) (ih₂ ω)
-  | all₁ _ _ ih => rw [Rewriting.app_all]; exact .all₁ _ (ih ω.q)
-  | exs₁ _ _ ih => rw [Rewriting.app_exs]; exact .exs₁ _ (ih ω.q)
-
-/-- Rewriting number variables preserves the levels of the analytical hierarchy. -/
-lemma IsAnalHier.rew {Γ : Polarity} {s N n₁ n₂ : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ₁ N n₁}
-    (h : IsAnalHier Γ s φ) (ω : FirstOrder.Rew ℒₒᵣ ξ₁ n₁ ξ₂ n₂) :
-    IsAnalHier Γ s (ω ▹ φ) := by
-  induction h with
-  | arith Γ s h => exact .arith Γ s (h.rew ω)
-  | exs _ ih => rw [SecondOrder.Semiformula.rew_exs₁]; exact .exs (ih ω)
-  | all _ ih => rw [SecondOrder.Semiformula.rew_all₁]; exact .all (ih ω)
-  | sigma _ ih => rw [SecondOrder.Semiformula.rew_exs₁]; exact .sigma (ih ω)
-  | pi _ ih => rw [SecondOrder.Semiformula.rew_all₁]; exact .pi (ih ω)
-  | lift Γ Γ' _ ih => exact .lift Γ Γ' (ih ω)
-
-/-- Rewriting number variables preserves every formula class. -/
-lemma FormulaClass.Mem.rew {c : FormulaClass} {N n₁ n₂ : ℕ}
-    {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ₁ N n₁} (h : c.Mem φ)
-    (ω : FirstOrder.Rew ℒₒᵣ ξ₁ n₁ ξ₂ n₂) : c.Mem (ω ▹ φ) := by
-  cases c with
-  | arithHier Γ s => exact IsArithHier.rew h ω
-  | arith => exact IsArith.rew h ω
-  | analHier Γ s => exact IsAnalHier.rew h ω
-  | all => trivial
-
-end Rewriting
-
-/-! ### Auxiliary facts about the formula classes -/
-
-section Classes
-
-variable {Ξ ξ : Type*} {N n : ℕ}
-
-/-- Bounded formulas belong to every class. -/
-lemma FormulaClass.mem_of_isBounded {c : FormulaClass}
-    {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsBounded φ) : c.Mem φ := by
-  cases c with
-  | arithHier Γ s => exact .bounded Γ s h
-  | arith => exact h.isArith
-  | analHier Γ s => exact .arith Γ s h.isArith
-  | all => trivial
-
-/-- `Σ⁰₀`/`Π⁰₀` formulas are bounded. -/
-lemma isBounded_of_isArithHier_zero {Γ : Polarity}
-    {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArithHier Γ 0 φ) : IsBounded φ := by
-  generalize hs : (0 : ℕ) = s at h
-  induction h with
-  | bounded _ _ h => exact h
-  | and _ _ ih₁ ih₂ => exact .and (ih₁ hs) (ih₂ hs)
-  | or _ _ ih₁ ih₂ => exact .or (ih₁ hs) (ih₂ hs)
-  | ball ht _ ih => exact .ball ht (ih hs)
-  | bexs ht _ ih => exact .bexs ht (ih hs)
-  | exs | all | sigma | pi | dummy_sigma | dummy_pi => simp at hs
-
-/-- Arithmetical formulas are closed under negation. -/
-lemma IsArith.neg {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArith φ) :
-    IsArith (∼φ) := by
-  induction h with
-  | rel R v => exact .nrel R v
-  | nrel R v => exact .rel R v
-  | bvar => exact .nbvar
-  | nbvar => exact .bvar
-  | fvar => exact .nfvar
-  | nfvar => exact .fvar
-  | verum => exact .falsum
-  | falsum => exact .verum
-  | and _ _ _ _ ih₁ ih₂ => exact .or _ _ ih₁ ih₂
-  | or _ _ _ _ ih₁ ih₂ => exact .and _ _ ih₁ ih₂
-  | all₁ _ _ ih => exact .exs₁ _ ih
-  | exs₁ _ _ ih => exact .all₁ _ ih
-
-end Classes
 
 namespace Model
 
@@ -361,7 +137,7 @@ lemma arithHier_mono (h : 𝔐.Definable (.arithHier Γ s) P) (hs : s ≤ s') :
 lemma arithHier_zero (h : 𝔐.Definable (.arithHier Γ 0) P) :
     𝔐.Definable (.arithHier Γ' s) P := by
   obtain ⟨φ, hφ, hP⟩ := h
-  exact ⟨φ, .bounded Γ' s (isBounded_of_isArithHier_zero hφ), hP⟩
+  exact ⟨φ, .bounded Γ' s (hφ.isBounded_of_zero), hP⟩
 
 /-- Every `Σ⁰ₛ` or `Π⁰ₛ` definable predicate is arithmetically definable. -/
 lemma arith_of_arithHier (h : 𝔐.Definable (.arithHier Γ s) P) : 𝔐.Definable .arith P := by
@@ -510,8 +286,8 @@ lemma iff_zero (hP : 𝔐.Definable (.arithHier Γ 0) P) (hQ : 𝔐.Definable (.
     𝔐.Definable (.arithHier Γ' 0) fun v ↦ P v ↔ Q v := by
   obtain ⟨φ, hφ, hP⟩ := hP
   obtain ⟨ψ, hψ, hQ⟩ := hQ
-  have hφ := isBounded_of_isArithHier_zero hφ
-  have hψ := isBounded_of_isArithHier_zero hψ
+  have hφ := hφ.isBounded_of_zero
+  have hψ := hψ.isBounded_of_zero
   refine ⟨(φ ⋏ ψ) ⋎ (∼φ ⋏ ∼ψ), .bounded Γ' 0 (.or (.and hφ hψ) (.and hφ.neg hψ.neg)),
     fun v ↦ ?_⟩
   simp only [realize_or, realize_and, realize_neg, hP, hQ]

@@ -1,7 +1,7 @@
 module
 
 public import ReverseMath.Principles.ATR
-public import ReverseMath.Deduction.Substitution
+public import ReverseMath.Model.Substitution
 
 /-!
 # Choice schemes
@@ -190,25 +190,6 @@ private lemma Eqv.neg {b : Bool} {χ φ ψ : SecondOrder.Semiformula ℒₒᵣ �
   simp only [LogicalConnective.HomClass.map_neg, LogicalConnective.Prop.neg_eq] at this ⊢
   cases b <;> simp only [semOp, Bool.not_true, Bool.not_false] at this ⊢ <;> grind
 
-namespace IsAnalHier
-
-variable {Γ Γ' : Polarity} {s t : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
-
-/-- The levels of the analytical hierarchy are cumulative, within one polarity. -/
-lemma of_le (h : IsAnalHier Γ s φ) (hst : s ≤ t) : IsAnalHier Γ t φ := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hst
-  clear hst
-  induction d with
-  | zero => exact h
-  | succ d ih => exact .lift Γ Γ ih
-
-/-- A `Σ¹₀` or `Π¹₀` formula is arithmetical. -/
-lemma isArith_of_zero (h : IsAnalHier Γ 0 φ) : IsArith φ := by
-  cases h with
-  | arith _ _ h => exact h
-
-end IsAnalHier
-
 /-- `Σ¹ₛ` (`Γ = 𝚺`) or `Π¹ₛ` (`Γ = 𝚷`) formulas are closed under the connective `b`, up to
 equivalence in every Henkin structure with a set. -/
 private def Closed (Ξ ξ : Type u) (Γ : Polarity) (s : ℕ) (b : Bool) : Prop :=
@@ -349,60 +330,6 @@ private lemma closed_sigma (s : ℕ) (b : Bool) : Closed Ξ ξ 𝚺 s b := by
     exact closed_succ (Bool.not_not b ▸ h)
 
 end Prenex
-
-section Subst
-
-variable {Ξ ξ : Type u}
-
-/-- A rewriting of set variables is *arithmetical* if it substitutes arithmetical formulas. -/
-private def ArithRew {N₁ N₂ : ℕ} (Ω : SecondOrder.Rew ℒₒᵣ Ξ N₁ Ξ N₂ ξ) : Prop :=
-  (∀ X, IsArith (Ω.bv X)) ∧ ∀ X, IsArith (Ω.fv X)
-
-private lemma ArithRew.q {N₁ N₂ : ℕ} {Ω : SecondOrder.Rew ℒₒᵣ Ξ N₁ Ξ N₂ ξ} (h : ArithRew Ω) :
-    ArithRew Ω.q := by
-  refine ⟨fun X ↦ ?_, fun X ↦ ?_⟩
-  · cases X using Fin.cases
-    · simp
-    · simpa using (h.1 _).bmap
-  · simpa using (h.2 X).bmap
-
-open SecondOrder.Semiformula in
-private lemma isArith_app {N₁ N₂ n : ℕ} {Ω : SecondOrder.Rew ℒₒᵣ Ξ N₁ Ξ N₂ ξ}
-    (hΩ : ArithRew Ω) {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N₁ n} (h : IsArith φ) :
-    IsArith (Ω.app φ) := by
-  induction h with
-  | rel R v => simp
-  | nrel R v => simp
-  | bvar => exact ((hΩ.1 _).rew _)
-  | nbvar =>
-    rename_i X t
-    simpa [← LogicalConnective.HomClass.map_neg] using
-      (hΩ.1 X).neg.rew (FirstOrder.Rew.subst ![t])
-  | fvar => exact ((hΩ.2 _).rew _)
-  | nfvar =>
-    rename_i X t
-    simpa [← LogicalConnective.HomClass.map_neg] using
-      (hΩ.2 X).neg.rew (FirstOrder.Rew.subst ![t])
-  | verum => simp
-  | falsum => simp
-  | and _ _ _ _ ih₁ ih₂ => simpa using IsSecondOrderQuantifierFree.and _ _ ih₁ ih₂
-  | or _ _ _ _ ih₁ ih₂ => simpa using IsSecondOrderQuantifierFree.or _ _ ih₁ ih₂
-  | all₁ _ _ ih => simpa using IsSecondOrderQuantifierFree.all₁ _ ih
-  | exs₁ _ _ ih => simpa using IsSecondOrderQuantifierFree.exs₁ _ ih
-
-private lemma isAnalHier_app {Γ : Polarity} {s N₁ N₂ n : ℕ}
-    {Ω : SecondOrder.Rew ℒₒᵣ Ξ N₁ Ξ N₂ ξ} (hΩ : ArithRew Ω)
-    {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N₁ n} (h : IsAnalHier Γ s φ) :
-    IsAnalHier Γ s (Ω.app φ) := by
-  induction h generalizing N₂ with
-  | arith Γ s h => exact .arith Γ s (isArith_app hΩ h)
-  | exs _ ih => simpa using IsAnalHier.exs (ih hΩ.q)
-  | all _ ih => simpa using IsAnalHier.all (ih hΩ.q)
-  | sigma _ ih => simpa using IsAnalHier.sigma (ih hΩ.q)
-  | pi _ ih => simpa using IsAnalHier.pi (ih hΩ.q)
-  | lift Γ Γ' _ ih => exact .lift Γ Γ' (ih hΩ)
-
-end Subst
 
 section Push
 
@@ -598,7 +525,7 @@ lemma analHier_comp_set {Γ : Polarity} {Θ : Set 𝔐.N → (Fin k → 𝔐.N) 
   obtain ⟨ρ, hρ, hF⟩ := hF
   let Ω : SecondOrder.Rew ℒₒᵣ 𝔐.sets 1 𝔐.sets 1 𝔐.N := SecondOrder.Rew.subst fun _ ↦ ρ
   have hΩ : ArithRew Ω := ⟨fun _ ↦ hρ, fun X ↦ by simp [Ω]⟩
-  refine ⟨Ω.app φ, isAnalHier_app hΩ hφ, fun Z v ↦ ?_⟩
+  refine ⟨Ω.app φ, IsAnalHier.app hΩ hφ, fun Z v ↦ ?_⟩
   · change Θ (F Z) v ↔ _
     rw [hΘ]
     unfold URealize
@@ -711,7 +638,7 @@ lemma analHier_comp_set {Γ : Polarity} {Θ : Set 𝔐.N → (Fin k → 𝔐.N) 
   obtain ⟨ρ, hρ, hF⟩ := hF
   let Ω : SecondOrder.Rew ℒₒᵣ 𝔐.sets 1 𝔐.sets 0 𝔐.N := SecondOrder.Rew.subst fun _ ↦ ρ
   have hΩ : ArithRew Ω := ⟨fun _ ↦ hρ, fun X ↦ by simp [Ω]⟩
-  refine ⟨Ω.app φ, isAnalHier_app hΩ hφ, fun v ↦ ?_⟩
+  refine ⟨Ω.app φ, IsAnalHier.app hΩ hφ, fun v ↦ ?_⟩
   · change Θ F v ↔ _
     rw [hΘ]
     unfold URealize Realize

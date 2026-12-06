@@ -30,7 +30,7 @@ abstracted with the concatenated lists (`Model.exists_closed₂`).
 
 ## See also
 
-* [`Deduction.Substitution`](##ReverseMath.Deduction.Substitution): the substitution lemma used
+* [`Model.Substitution`](##ReverseMath.Model.Substitution): the substitution lemma used
   here.
 -/
 

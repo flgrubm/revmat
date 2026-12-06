@@ -27,7 +27,6 @@ finite-set membership), … over them, at every class containing the `Δ⁰₁` 
 ## Main definitions
 
 * `Model.DefinableFn f`: `f` has a `Σ⁰₁`-definable graph with parameters.
-* `FormulaClass.ContainsDelta01 c`: `c` contains every `Δ⁰₁` predicate.
 * `Model.tup v`: the code `⟪v 0, ⟪v 1, …⟪v (k-1), 0⟫…⟫⟫` of a tuple, an injective definable
   function.
 
@@ -52,27 +51,6 @@ universe u
 namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
-
-/-- The classes containing every `Δ⁰₁` predicate: everything except `Σ⁰₀ = Π⁰₀`. -/
-def FormulaClass.ContainsDelta01 : FormulaClass → Prop
-  | arithHier _ s => 0 < s
-  | arith => True
-  | analHier _ _ => True
-  | all => True
-
-/-- A class `Γ⁰ₛ` contains the `Δ⁰₁` predicates iff `s > 0`. -/
-@[simp] lemma FormulaClass.containsDelta01_arithHier {Γ : Polarity} {s : ℕ} :
-    (FormulaClass.arithHier Γ s).ContainsDelta01 ↔ 0 < s := Iff.rfl
-
-/-- The class of arithmetical formulas contains the `Δ⁰₁` predicates. -/
-@[simp] lemma FormulaClass.containsDelta01_arith : FormulaClass.arith.ContainsDelta01 := trivial
-
-/-- The classes `Σ¹ₛ` and `Π¹ₛ` contain the `Δ⁰₁` predicates. -/
-@[simp] lemma FormulaClass.containsDelta01_analHier {Γ : Polarity} {s : ℕ} :
-    (FormulaClass.analHier Γ s).ContainsDelta01 := trivial
-
-/-- The class of all formulas contains the `Δ⁰₁` predicates. -/
-@[simp] lemma FormulaClass.containsDelta01_all : FormulaClass.all.ContainsDelta01 := trivial
 
 namespace Model
 

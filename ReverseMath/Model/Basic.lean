@@ -1,6 +1,6 @@
 module
 
-public import ReverseMath.Syntax.Hierarchy
+public import ReverseMath.Syntax.FormulaClass
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 
 /-!

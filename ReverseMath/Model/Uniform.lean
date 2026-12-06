@@ -62,96 +62,6 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
-/-! ### Renaming bound set variables -/
-
-section BMap
-
-variable {Ξ ξ : Type*}
-
-/-- Evaluating `bmap g φ` is evaluating `φ` with its bound set variables read through `g`. -/
-lemma eval_bmap {L : Language} {M : Type*} [FirstOrder.Tarski.Structure L M]
-    {𝓢 : Set (Set M)} {F : Ξ → Set M} {f : ξ → M} {N K n : ℕ} (g : Fin N → Fin K)
-    (φ : SecondOrder.Semiformula L Ξ ξ N n) (E : Fin K → Set M) (e : Fin n → M) :
-    (SecondOrder.Semiformula.bmap g φ).Eval 𝓢 F f E e ↔ φ.Eval 𝓢 F f (E ∘ g) e := by
-  have hq {N K : ℕ} (g : Fin N → Fin K) (E : Fin K → Set M) (X : Set M) :
-      (X :> E) ∘ Fin.retrusion g = X :> (E ∘ g) := by
-    funext i; cases i using Fin.cases <;> simp
-  induction φ using SecondOrder.Semiformula.rec' generalizing K <;> simp [*]
-
-variable {N K n : ℕ} {g : Fin N → Fin K}
-
-/-- Renaming bound set variables preserves bounded formulas. -/
-lemma IsBounded.bmap {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsBounded φ) :
-    IsBounded (SecondOrder.Semiformula.bmap g φ) := by
-  induction h with
-  | verum => exact .verum
-  | falsum => exact .falsum
-  | rel R v => exact .rel R v
-  | nrel R v => exact .nrel R v
-  | bvar X t => exact .bvar _ t
-  | nbvar X t => exact .nbvar _ t
-  | fvar X t => exact .fvar X t
-  | nfvar X t => exact .nfvar X t
-  | and _ _ ih₁ ih₂ => exact .and ih₁ ih₂
-  | or _ _ ih₁ ih₂ => exact .or ih₁ ih₂
-  | ball ht _ ih => exact .ball ht ih
-  | bexs ht _ ih => exact .bexs ht ih
-
-/-- Renaming bound set variables preserves the levels of the arithmetical hierarchy. -/
-lemma IsArithHier.bmap {Γ : Polarity} {s : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
-    (h : IsArithHier Γ s φ) : IsArithHier Γ s (SecondOrder.Semiformula.bmap g φ) := by
-  induction h with
-  | bounded Γ s h => exact .bounded Γ s h.bmap
-  | and _ _ ih₁ ih₂ => exact .and ih₁ ih₂
-  | or _ _ ih₁ ih₂ => exact .or ih₁ ih₂
-  | ball ht _ ih => exact .ball ht ih
-  | bexs ht _ ih => exact .bexs ht ih
-  | exs _ ih => exact .exs ih
-  | all _ ih => exact .all ih
-  | sigma _ ih => exact .sigma ih
-  | pi _ ih => exact .pi ih
-  | dummy_sigma _ ih => exact .dummy_sigma ih
-  | dummy_pi _ ih => exact .dummy_pi ih
-
-/-- Renaming bound set variables preserves arithmetical formulas. -/
-lemma IsArith.bmap {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArith φ) :
-    IsArith (SecondOrder.Semiformula.bmap g φ) := by
-  induction h with
-  | rel R v => exact .rel R v
-  | nrel R v => exact .nrel R v
-  | bvar => exact .bvar
-  | nbvar => exact .nbvar
-  | fvar => exact .fvar
-  | nfvar => exact .nfvar
-  | verum => exact .verum
-  | falsum => exact .falsum
-  | and _ _ _ _ ih₁ ih₂ => exact .and _ _ ih₁ ih₂
-  | or _ _ _ _ ih₁ ih₂ => exact .or _ _ ih₁ ih₂
-  | all₁ _ _ ih => exact .all₁ _ ih
-  | exs₁ _ _ ih => exact .exs₁ _ ih
-
-/-- Renaming bound set variables preserves the levels of the analytical hierarchy. -/
-lemma IsAnalHier.bmap {Γ : Polarity} {s : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
-    (h : IsAnalHier Γ s φ) : IsAnalHier Γ s (SecondOrder.Semiformula.bmap g φ) := by
-  induction h generalizing K with
-  | arith Γ s h => exact .arith Γ s h.bmap
-  | exs _ ih => exact .exs ih
-  | all _ ih => exact .all ih
-  | sigma _ ih => exact .sigma ih
-  | pi _ ih => exact .pi ih
-  | lift Γ Γ' _ ih => exact .lift Γ Γ' ih
-
-/-- Renaming bound set variables preserves every formula class. -/
-lemma FormulaClass.Mem.bmap {c : FormulaClass} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
-    (h : c.Mem φ) : c.Mem (SecondOrder.Semiformula.bmap g φ) := by
-  cases c with
-  | arithHier Γ s => exact IsArithHier.bmap h
-  | arith => exact IsArith.bmap h
-  | analHier Γ s => exact IsAnalHier.bmap h
-  | all => trivial
-
-end BMap
-
 namespace Model
 
 variable (𝔐 : Model.{u})
@@ -354,7 +264,7 @@ definability. -/
 lemma arithHier_zero (h : 𝔐.UDefinable (.arithHier Γ 0) P) :
     𝔐.UDefinable (.arithHier Γ' s) P := by
   obtain ⟨φ, hφ, hP⟩ := h
-  exact ⟨φ, .bounded Γ' s (isBounded_of_isArithHier_zero hφ), hP⟩
+  exact ⟨φ, .bounded Γ' s (hφ.isBounded_of_zero), hP⟩
 
 /-- Every uniformly `Σ⁰ₛ` or `Π⁰ₛ` definable family is uniformly arithmetical. -/
 lemma arith_of_arithHier (h : 𝔐.UDefinable (.arithHier Γ s) P) : 𝔐.UDefinable .arith P := by

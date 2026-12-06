@@ -1,6 +1,6 @@
 module
 
-public import ReverseMath.Deduction.Substitution
+public import ReverseMath.Model.Substitution
 public import ReverseMath.Theories.Basic
 public import Foundation.SecondOrder.LK.RestrictedComprehension
 
@@ -41,7 +41,7 @@ The structure needs a set because `∃² ⊤` is derivable.
 
 ## See also
 
-* [`Deduction.Substitution`](##ReverseMath.Deduction.Substitution): the substitution lemma used
+* [`Model.Substitution`](##ReverseMath.Model.Substitution): the substitution lemma used
   in the proof.
 * [`Deduction.Calculus`](##ReverseMath.Deduction.Calculus): the soundness corollaries for `𝗥𝗖𝗔₀`.
 -/

@@ -181,7 +181,7 @@ lemma eval_compBody {K : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (K
     (e : Fin K → A) :
     (compBody φ).Eval 𝓢 F f E e ↔
       ∃ X ∈ 𝓢, ∀ z, z ∈ X ↔ φ.Eval 𝓢 F f E (z :> e) := by
-  simp [compBody, SecondOrder.Semiformula.eval_bmap, Function.comp_def]
+  simp [compBody, eval_bmap, Function.comp_def]
 
 /-- Semantics of the `Δ`-comprehension axiom body. -/
 lemma eval_deltaBody {K : ℕ} (φ₁ φ₂ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (K + 1))

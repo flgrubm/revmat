@@ -1,8 +1,11 @@
 module
 
 public import ReverseMath.Syntax.Hierarchy
+public import ReverseMath.Syntax.Rewriting
+public import ReverseMath.Syntax.FormulaClass
 public import ReverseMath.Syntax.Countable
 public import ReverseMath.Model.Basic
+public import ReverseMath.Model.Substitution
 public import ReverseMath.Model.Definable
 public import ReverseMath.Model.FirstOrder
 public import ReverseMath.Model.DefinableFn
@@ -45,7 +48,6 @@ public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Theories.Analytic
-public import ReverseMath.Deduction.Substitution
 public import ReverseMath.Deduction.Soundness
 public import ReverseMath.Deduction.Axioms
 public import ReverseMath.Deduction.Faithful
@@ -232,7 +234,7 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 
 ### Deduction
 
-* [`Deduction.Substitution`](##ReverseMath.Deduction.Substitution): semantics of second-order substitution.
+* [`Model.Substitution`](##ReverseMath.Model.Substitution): semantics of second-order substitution.
 * [`Deduction.Soundness`](##ReverseMath.Deduction.Soundness): soundness of second-order LK with restricted comprehension.
 * [`Deduction.Axioms`](##ReverseMath.Deduction.Axioms): the axiom systems as sets of sentences.
 * [`Deduction.Faithful`](##ReverseMath.Deduction.Faithful): the sentence versions have the same models.

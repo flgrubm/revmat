@@ -125,7 +125,7 @@ becomes the fork.
 What should go upstream once stable (each is generic second-order logic, not reverse
 mathematics): the formula classes of `ReverseMath/Syntax/Hierarchy.lean`; the semantics of
 substitution for second-order formulas and the first-order/second-order truth agreement
-(`ReverseMath/Deduction/Substitution.lean`, `ReverseMath/Model/FirstOrder.lean`); soundness of
+(`ReverseMath/Model/Substitution.lean`, `ReverseMath/Model/FirstOrder.lean`); soundness of
 second-order LK with restricted comprehension for Henkin structures
 (`ReverseMath/Deduction/Soundness.lean`); the theories `RCA₀`, `WKL₀`, `ATR₀`, `Π¹₁-CA₀` next to
 their `𝗔𝗖𝗔₀`. Their issue #483 ("Add Z₂ and ACA₀", closed March 2026) shows interest; no plan

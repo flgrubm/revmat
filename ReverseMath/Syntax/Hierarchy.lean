@@ -327,7 +327,35 @@ lemma isArith (h : IsArithHier Γ s φ) : IsArith φ := by
   | dummy_sigma _ ih => exact .all₁ _ ih
   | dummy_pi _ ih => exact .exs₁ _ ih
 
+/-- `Σ⁰₀` and `Π⁰₀` formulas are bounded. -/
+lemma isBounded_of_zero (h : IsArithHier Γ 0 φ) : IsBounded φ := by
+  generalize hs : (0 : ℕ) = s at h
+  induction h with
+  | bounded _ _ h => exact h
+  | and _ _ ih₁ ih₂ => exact .and (ih₁ hs) (ih₂ hs)
+  | or _ _ ih₁ ih₂ => exact .or (ih₁ hs) (ih₂ hs)
+  | ball ht _ ih => exact .ball ht (ih hs)
+  | bexs ht _ ih => exact .bexs ht (ih hs)
+  | exs | all | sigma | pi | dummy_sigma | dummy_pi => simp at hs
+
 end IsArithHier
+
+/-- Arithmetical formulas are closed under negation. -/
+lemma IsArith.neg {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArith φ) :
+    IsArith (∼φ) := by
+  induction h with
+  | rel R v => exact .nrel R v
+  | nrel R v => exact .rel R v
+  | bvar => exact .nbvar
+  | nbvar => exact .bvar
+  | fvar => exact .nfvar
+  | nfvar => exact .fvar
+  | verum => exact .falsum
+  | falsum => exact .verum
+  | and _ _ _ _ ih₁ ih₂ => exact .or _ _ ih₁ ih₂
+  | or _ _ _ _ ih₁ ih₂ => exact .and _ _ ih₁ ih₂
+  | all₁ _ _ ih => exact .exs₁ _ ih
+  | exs₁ _ _ ih => exact .all₁ _ ih
 
 /-- Every arithmetical formula lies at some level of the arithmetical hierarchy. -/
 lemma IsArith.exists_isArithHier {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
@@ -356,23 +384,6 @@ lemma IsArith.exists_isArithHier {n : ℕ} {φ : SecondOrder.Semiformula ℒₒ�
     obtain ⟨s, h⟩ := ih
     exact ⟨s + 1, .exs (h.succ (Γ' := 𝚺))⟩
 
-/-- Arithmetical formulas are closed under negation. -/
-private lemma isArith_neg {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (h : IsArith φ) :
-    IsArith (∼φ) := by
-  induction h with
-  | rel R v => exact .nrel R v
-  | nrel R v => exact .rel R v
-  | bvar => exact .nbvar
-  | nbvar => exact .bvar
-  | fvar => exact .nfvar
-  | nfvar => exact .fvar
-  | verum => exact .falsum
-  | falsum => exact .verum
-  | and _ _ _ _ ih₁ ih₂ => exact .or _ _ ih₁ ih₂
-  | or _ _ _ _ ih₁ ih₂ => exact .and _ _ ih₁ ih₂
-  | all₁ _ _ ih => exact .exs₁ _ ih
-  | exs₁ _ _ ih => exact .all₁ _ ih
-
 namespace IsAnalHier
 
 variable {Γ : Polarity} {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n}
@@ -380,12 +391,25 @@ variable {Γ : Polarity} {s n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ 
 /-- Negation swaps `Σ¹ₛ` and `Π¹ₛ`. -/
 lemma neg (h : IsAnalHier Γ s φ) : IsAnalHier Γ.alt s (∼φ) := by
   induction h with
-  | arith Γ s h => exact .arith _ _ (isArith_neg h)
+  | arith Γ s h => exact .arith _ _ h.neg
   | exs _ ih => exact .all ih
   | all _ ih => exact .exs ih
   | sigma _ ih => exact .pi ih
   | pi _ ih => exact .sigma ih
   | lift Γ Γ' _ ih => exact .lift _ _ ih
+
+/-- The levels of the analytical hierarchy are cumulative, within one polarity. -/
+lemma of_le {t : ℕ} (h : IsAnalHier Γ s φ) (hst : s ≤ t) : IsAnalHier Γ t φ := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hst
+  clear hst
+  induction d with
+  | zero => exact h
+  | succ d ih => exact .lift Γ Γ ih
+
+/-- `Σ¹₀` and `Π¹₀` formulas are arithmetical. -/
+lemma isArith_of_zero (h : IsAnalHier Γ 0 φ) : IsArith φ := by
+  cases h with
+  | arith _ _ h => exact h
 
 end IsAnalHier
 
