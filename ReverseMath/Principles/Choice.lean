@@ -38,8 +38,9 @@ form theorem for `Σ¹₁` formulas and Kleene–Brouwer orderings of trees.
 
 ## Implementation notes
 
-Both schemes quantify over formulas `θ` with a free set variable that are uniformly `Σ¹ₖ`
-([`Model.UDefinable (𝚺¹ k)`](##ReverseMath.Model.UDefinable)), with parameters. `Y_n` is the column
+Both schemes quantify over formulas with free set variables that are `Σ¹ₖ` with parameters: `θ`
+has one ([`Model.UDefinable (𝚺¹ k)`](##ReverseMath.Model.UDefinable)), `η` two
+([`Model.DefinableFamily (𝚺¹ k)`](##ReverseMath.Model.DefinableFamily)). `Y_n` is the column
 `{m | ⟪n, m⟫ ∈ Y}` ([`Model.column`](##ReverseMath.Model.column)) and `Yⁿ` the part of `Y` made of
 the columns `Y_i` with `i < n` ([`Model.colsLT`](##ReverseMath.Model.colsLT)).
 
@@ -55,9 +56,8 @@ quantifiers `Σ¹ₖ` is not closed under `∃x` in general (that is `Σ¹ₖ` c
 `sigma1_exs_unique` covers a unique witness, which the tactic cannot check, so it is applied by
 hand.
 
-The relation `η` of `Σ¹ₖ-DC` has two set variables, while a uniformly definable family has one
-(`Model.UDefinable`). `η` is therefore required to be uniformly `Σ¹ₖ` on the *join* of its two
-arguments: the family `Z ↦ η(n, Z₀, Z₁)` of the columns `Z₀`, `Z₁` of one set `Z`.
+The relation `η` of `Σ¹ₖ-DC` has two set variables, so it is a family in `m = 2` set variables
+(`Model.DefinableFamily`), as in [Simpson2009], Definition VII.6.1.
 
 The numbering follows [`Pi11CA₀`](##ReverseMath.Pi11CA₀) (`Π¹₁`): `Sigma1` is `Σ¹`, and `k` the
 level.
@@ -102,12 +102,12 @@ def Sigma1AC (k : ℕ) : Prop :=
     (∀ n, ∃ X ∈ 𝔐.sets, Θ X n) → ∃ Y ∈ 𝔐.sets, ∀ n, Θ (column Y n) n
 
 /-- **`Σ¹ₖ` dependent choice** ([Simpson2009], Definition VII.6.1): if `∀n ∀X ∃Y η(n, X, Y)` for a
-relation `η` that is uniformly `Σ¹ₖ` with parameters on the join of its set arguments (the family
-`Z ↦ η(n, Z₀, Z₁)` of the columns `Z₀`, `Z₁` of `Z`), then there is a set `Z` with
-`∀n η(n, Zⁿ, Z_n)`, where `Zⁿ` is the part of `Z` below `n` and `Z_n` its `n`-th column. -/
+relation `η` that is `Σ¹ₖ` with parameters in the two set variables `X`, `Y` (a
+`DefinableFamily` with `m = 2`), then there is a set `Z` with `∀n η(n, Zⁿ, Z_n)`, where `Zⁿ` is
+the part of `Z` below `n` and `Z_n` its `n`-th column. -/
 def Sigma1DC (k : ℕ) : Prop :=
   ∀ η : 𝔐.N → Set 𝔐.N → Set 𝔐.N → Prop,
-    𝔐.UDefinable (𝚺¹ k) (k := 1) (fun Z v ↦ η (v 0) (column Z 0) (column Z 1)) →
+    𝔐.DefinableFamily (𝚺¹ k) (m := 2) (k := 1) (fun V v ↦ η (v 0) (V 0) (V 1)) →
     (∀ n, ∀ X ∈ 𝔐.sets, ∃ Y ∈ 𝔐.sets, η n X Y) →
       ∃ Z ∈ 𝔐.sets, ∀ n, η n (colsLT Z n) (column Z n)
 
@@ -199,7 +199,7 @@ variable {k : ℕ} [Sigma1DC₀ k 𝔐]
 `η(n, S, Y) := θ(n, Y)`: the resulting `Z` has `θ(n, Z_n)` for all `n`. -/
 theorem sigma1_ac : Sigma1AC 𝔐 k := by
   intro Θ hΘ hex
-  have hη : 𝔐.UDefinable (𝚺¹ k) (k := 1) fun Z v ↦ Θ (column Z 1) (v 0) := by
+  have hη : 𝔐.DefinableFamily (𝚺¹ k) (m := 2) (k := 1) fun V v ↦ Θ (V 1) (v 0) := by
     rm_definability
   obtain ⟨Z, hZ, h⟩ := Sigma1DC₀.sigma1_dc (fun n _ Y ↦ Θ Y n) hη
     fun n _ _ ↦ hex n
