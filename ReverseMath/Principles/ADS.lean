@@ -27,6 +27,7 @@ second-order arithmetic. A set is infinite if it is unbounded
 * `CAC.ads`: over `RCA₀`, `CAC` implies `ADS`.
 * `ADS.adsFun`, `ADSFun.ads`, `RCA₀.ads_iff_adsFun`: over `RCA₀`, `ADS` and `ADSFun` are
   equivalent.
+* `RCA₀.exists_increasing_enum`: an infinite set has an increasing enumeration in the model.
 * `RCA₀.exists_max_of_bounded`, `RCA₀.exists_ascending_set`: a bounded nonempty set of the field
   of a linear ordering has a greatest element, and an `X`-ascending function gives an
   `X`-ascending set.
@@ -40,7 +41,8 @@ second-order arithmetic. A set is infinite if it is unbounded
 * `CAC → ADS`. Apply `CAC` to the partial ordering `i ≼ j ↔ i ≤ j ∧ i ≤_X j`. A chain is an
   ascending sequence; in an antichain `i < j` implies `j <_X i`, by linearity of `X`.
 * `ADS → ADSFun`. From an infinite ascending or descending set, primitive recursion gives the
-  increasing enumeration `f`, whose consecutive values are `X`-ordered.
+  increasing enumeration `f` (`RCA₀.exists_increasing_enum`), whose consecutive values are
+  `X`-ordered.
 * `ADSFun → ADS`. If `f` is `X`-ascending, either its range is bounded, which is impossible
   because a bounded range is a finite linear ordering with a greatest element
   (`RCA₀.exists_max_of_bounded`), or the record values of `f` (the `f n` above all earlier values,
@@ -233,12 +235,13 @@ theorem ADSFun.ads [RCA₀ 𝔐] (h : ADSFun 𝔐) : ADS 𝔐 := by
     refine ⟨H, hH, hHinf, Model.field_revOrd (X := X) ▸ hHf, .inr fun i hi j hj hij ↦ ?_⟩
     exact Model.ordLT_revOrd.1 (hH' i hi j hj hij)
 
-/-- **`ADS` implies `ADSFun` over `RCA₀`**: the increasing enumeration of an ascending or
-descending set `H`, by primitive recursion with `f (n + 1)` the least element of `H` above `f n`,
-is an ascending or descending function. -/
-theorem ADS.adsFun [RCA₀ 𝔐] (h : ADS 𝔐) : ADSFun 𝔐 := by
-  intro X hX hlo hinf
-  obtain ⟨H, hH, hHinf, hHf, hcase⟩ := h X hX hlo hinf
+namespace RCA₀
+
+/-- **Increasing enumeration** of an infinite set in `RCA₀`: an infinite set `H ∈ 𝔐.sets` contains
+the values of a strictly increasing function `f` of the model. By primitive recursion, `f (n + 1)`
+is the least element of `H` above `f n`. -/
+theorem exists_increasing_enum [RCA₀ 𝔐] {H : Set 𝔐.N} (hH : H ∈ 𝔐.sets) (hHinf : IsInfinite H) :
+    ∃ f ∈ 𝔐.funs, StrictMono f ∧ ∀ n, f n ∈ H := by
   obtain ⟨a, ha, -⟩ := hHinf 0
   obtain ⟨G, hG, hGmin⟩ : ∃ G : 𝔐.N → 𝔐.N, (∀ x, G x ∈ H ∧ x < G x) ∧
       ∀ x, ∀ y < G x, ¬(y ∈ H ∧ x < y) := by
@@ -252,11 +255,20 @@ theorem ADS.adsFun [RCA₀ 𝔐] (h : ADS 𝔐) : ADSFun 𝔐 := by
   obtain ⟨f, hf, hf0, hfS⟩ := RCA₀.primrec a (g := fun _ x ↦ G x)
   have hfH (n : 𝔐.N) : f n ∈ H :=
     RCA₀.induction (P := fun n ↦ f n ∈ H) (hf0 ▸ ha) (fun n hn ↦ by rw [hfS]; exact (hG _).1) n
-  have hlt (n : 𝔐.N) : f n < f (n + 1) := by rw [hfS]; exact (hG _).2
+  exact ⟨f, hf, strictMono_of_lt_succ hf fun n ↦ by rw [hfS]; exact (hG _).2, hfH⟩
+
+end RCA₀
+
+/-- **`ADS` implies `ADSFun` over `RCA₀`**: the increasing enumeration of an ascending or
+descending set `H` (`RCA₀.exists_increasing_enum`) is an ascending or descending function. -/
+theorem ADS.adsFun [RCA₀ 𝔐] (h : ADS 𝔐) : ADSFun 𝔐 := by
+  intro X hX hlo hinf
+  obtain ⟨H, hH, hHinf, hHf, hcase⟩ := h X hX hlo hinf
+  obtain ⟨f, hf, hmono, hfH⟩ := RCA₀.exists_increasing_enum hH hHinf
   refine ⟨f, hf, ?_⟩
   rcases hcase with hasc | hdesc
-  · exact .inl fun n ↦ hasc _ (hfH n) _ (hfH _) (hlt n)
-  · exact .inr fun n ↦ hdesc _ (hfH n) _ (hfH _) (hlt n)
+  · exact .inl fun n ↦ hasc _ (hfH n) _ (hfH _) (hmono (lt_add_one n))
+  · exact .inr fun n ↦ hdesc _ (hfH n) _ (hfH _) (hmono (lt_add_one n))
 
 namespace RCA₀
 

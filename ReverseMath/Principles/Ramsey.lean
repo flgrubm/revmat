@@ -35,6 +35,8 @@ code `⟪i, j⟫` of the pair `i < j`. A set is infinite if it is unbounded
 * `RCA₀.rt1_nat`: `RCA₀` proves `RT¹_k` for every standard `k`, by induction on `k`.
 * `RT2.mono`, `RT2.rt1`, `RT2.srt2`: over `RCA₀`, `RT²_k` implies `RT²_j` for `j ≤ k`, `RT¹_k` and
   `SRT²_k`.
+* `RCA₀.exists_image_set`: the image of an infinite set under a strictly increasing function is an
+  infinite set of the model.
 * `rca₀_entails_rt1`, `rt2_entails_rt1`, `rt2_entails_srt2`,
   `rt2_entails_rt2`: the same results as `⊨ₛ` statements.
 
@@ -60,6 +62,8 @@ code `⟪i, j⟫` of the pair `i < j`. A set is infinite if it is unbounded
 * [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem
   `RT¹_{<∞} ↔ BΣ⁰₂`, both directions.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
+* [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `CAC`
+  and `ADS`.
 
 ## References
 
@@ -170,6 +174,32 @@ theorem rt1_nat (k : ℕ) : RT1 𝔐 (k : 𝔐.N) := by
         exact ⟨x + (m + 1), ⟨x, le_self_add, rfl, hx⟩, lt_of_lt_of_le hnx le_self_add⟩
       · rintro n ⟨x, -, rfl, hx⟩
         exact ha x hx
+
+end RCA₀
+
+/-! ## Image of a set under an increasing function -/
+
+namespace RCA₀
+
+variable [RCA₀ 𝔐]
+
+/-- **Image of an infinite set under an increasing function** in `RCA₀`: if `f ∈ 𝔐.funs` is strictly
+increasing and `G ∈ 𝔐.sets` is infinite, then `{f i | i ∈ G}` is an infinite set of the model. It
+is `Δ⁰₁`, as `n = f i` forces `i ≤ n`. -/
+lemma exists_image_set {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (hinc : StrictMono f)
+    {G : Set 𝔐.N} (hG : G ∈ 𝔐.sets) (hGinf : IsInfinite G) :
+    ∃ H ∈ 𝔐.sets, IsInfinite H ∧ ∀ n, n ∈ H ↔ ∃ i ∈ G, f i = n := by
+  have hfd := Model.DefinableFn.of_mem_funs hf
+  have hge := le_apply_of_strictMono hf hinc
+  refine ⟨{n | ∃ i ≤ n, i ∈ G ∧ f i = n}, RCA₀.setOf_mem (by rm_definability), fun m ↦ ?_,
+    fun n ↦ ?_⟩
+  · obtain ⟨i, hi, hmi⟩ := hGinf m
+    exact ⟨f i, ⟨i, hge i, hi, rfl⟩, hmi.trans_le (hge i)⟩
+  · constructor
+    · rintro ⟨i, -, hi, h⟩
+      exact ⟨i, hi, h⟩
+    · rintro ⟨i, hi, rfl⟩
+      exact ⟨i, hge i, hi, rfl⟩
 
 end RCA₀
 

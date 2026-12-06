@@ -54,6 +54,7 @@ public import ReverseMath.Principles.ADS
 public import ReverseMath.Principles.Ramsey
 public import ReverseMath.Principles.RamseyBounding
 public import ReverseMath.Principles.RamseyACA
+public import ReverseMath.Principles.RamseyOrdering
 public import ReverseMath.OmegaModel.Basic
 public import ReverseMath.OmegaModel.Full
 public import ReverseMath.OmegaModel.Reals
@@ -375,6 +376,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT¹`, `RT²`, `SRT²`, `COH`.
 * [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
+* [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `CAC` and `ADS`.
 
 ### ω-models and separations
 

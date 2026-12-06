@@ -206,22 +206,19 @@ private lemma exists_homogeneous_of_preHom {c : 𝔐.N → 𝔐.N} (hc : c ∈ �
     ∃ H ∈ 𝔐.sets, IsInfinite H ∧ Model.HomogeneousFor c H := by
   have hcd := Model.DefinableFn.of_mem_funs hc
   have hfd := Model.DefinableFn.of_mem_funs hf
-  have hge (i : 𝔐.N) : i ≤ f i := by
-    refine ACA₀.induction (P := fun i ↦ i ≤ f i) zero_le (fun i ih ↦ ?_) i
-    exact succ_le_iff_lt.2 (lt_of_le_of_lt ih (hinc i (i + 1) (lt_add_one i)))
   have hd : (fun i ↦ c ⟪f i, f (i + 1)⟫) ∈ 𝔐.funs := RCA₀.fun_mem (by rm_definability)
   obtain ⟨G, hG, hGinf, a, ha⟩ := BSigma0.rt1 (bSigma0_of_aca₀ 𝔐 2) k _ hd
     fun i ↦ hck _ _ (hinc _ _ (lt_add_one i))
-  refine ⟨{n | ∃ i ≤ n, i ∈ G ∧ f i = n}, RCA₀.setOf_mem (by rm_definability), fun m ↦ ?_, a, ?_⟩
-  · obtain ⟨i, hi, hmi⟩ := hGinf m
-    exact ⟨f i, ⟨i, hge i, hi, rfl⟩, hmi.trans_le (hge i)⟩
-  · rintro _ ⟨i, -, hi, rfl⟩ _ ⟨j, -, hj, rfl⟩ huv
-    have hij : i < j := lt_of_not_ge fun h ↦ by
-      rcases h.lt_or_eq with h | rfl
-      · exact absurd huv (not_lt.2 (hinc j i h).le)
-      · exact _root_.lt_irrefl _ huv
-    rw [hcol i j hij]
-    exact ha i hi
+  obtain ⟨H, hH, hHinf, hmem⟩ := RCA₀.exists_image_set hf (fun _ _ h ↦ hinc _ _ h) hG hGinf
+  refine ⟨H, hH, hHinf, a, fun u hu v hv huv ↦ ?_⟩
+  obtain ⟨i, hi, rfl⟩ := (hmem u).1 hu
+  obtain ⟨j, hj, rfl⟩ := (hmem v).1 hv
+  have hij : i < j := lt_of_not_ge fun h ↦ by
+    rcases h.lt_or_eq with h | rfl
+    · exact absurd huv (not_lt.2 (hinc j i h).le)
+    · exact _root_.lt_irrefl _ huv
+  rw [hcol i j hij]
+  exact ha i hi
 
 /-- **`ACA₀` proves Ramsey's theorem for pairs** ([Simpson2009], §III.7), for every number `k` of
 the model. A pre-homogeneous sequence `x₀ < x₁ < ⋯` is obtained as the leftmost path through the
