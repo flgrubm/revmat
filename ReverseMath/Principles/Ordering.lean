@@ -21,6 +21,10 @@ A countable ordering is a set `X` of pairs, `⟪i, j⟫ ∈ X` meaning `i ≤_X 
 * `Model.WF`: Simpson's `WF(X)`, no descending sequence `f 0 >_X f 1 >_X ⋯` among the functions
   of the model.
 * `Model.WO`: Simpson's `WO(X)`, a countable well-ordering: linear and well-founded.
+* `Model.IsIsoSeg`: an isomorphism of an initial segment of `X` onto an initial segment of `Y`,
+  given by its graph; `Model.IsInitIso`: one whose domain is all of `X`, an isomorphism of `X`
+  onto an initial segment of `Y`. The converse `revOrd F` of an isomorphism is one the other way
+  (`Model.IsIsoSeg.revOrd`).
 
 ## Main results
 
@@ -436,5 +440,69 @@ theorem transfinite_induction_field (hX : X ∈ 𝔐.sets) (hwo : WO X) {P : �
     (by rm_definability) hj
 
 end ACA₀
+
+/-! ## Isomorphisms of initial segments -/
+
+namespace Model
+
+variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {X Y F : Set 𝔐.N} {i i' k k' : 𝔐.N}
+
+/-- `F` is an isomorphism of an initial segment of `X` onto an initial segment of `Y`. The set `F`
+of pairs is the graph of the isomorphism, `⟪i, k⟫ ∈ F` meaning that `i` is mapped to `k`.
+Its domain is downward closed in `X`, its range is downward closed in `Y`, and `i ≤_X i'` iff
+`k ≤_Y k'` for `⟪i, k⟫, ⟪i', k'⟫ ∈ F`. The conditions are symmetric in `X` and `Y`:
+[`IsIsoSeg.revOrd`](##ReverseMath.Model.IsIsoSeg.revOrd) inverts `F`. -/
+structure IsIsoSeg (X Y F : Set 𝔐.N) : Prop where
+  /-- The domain of `F` lies in the field of `X`. -/
+  left_mem_field {i k : 𝔐.N} : ⟪i, k⟫ ∈ F → i ∈ field X
+  /-- The range of `F` lies in the field of `Y`. -/
+  right_mem_field {i k : 𝔐.N} : ⟪i, k⟫ ∈ F → k ∈ field Y
+  /-- `F` preserves and reflects the order. -/
+  order {i k i' k' : 𝔐.N} : ⟪i, k⟫ ∈ F → ⟪i', k'⟫ ∈ F → (⟪i, i'⟫ ∈ X ↔ ⟪k, k'⟫ ∈ Y)
+  /-- The domain of `F` is downward closed in `X`. -/
+  left_initial {i k i' : 𝔐.N} : ⟪i, k⟫ ∈ F → OrdLT X i' i → ∃ k', ⟪i', k'⟫ ∈ F
+  /-- The range of `F` is downward closed in `Y`. -/
+  right_initial {i k k' : 𝔐.N} : ⟪i, k⟫ ∈ F → OrdLT Y k' k → ∃ i', ⟪i', k'⟫ ∈ F
+
+/-- `F` is an isomorphism of `X` onto an initial segment of `Y`: an isomorphism of initial
+segments ([`IsIsoSeg`](##ReverseMath.Model.IsIsoSeg)) whose domain is the whole field of `X`. -/
+def IsInitIso (X Y F : Set 𝔐.N) : Prop :=
+  IsIsoSeg X Y F ∧ ∀ i ∈ field X, ∃ k, ⟪i, k⟫ ∈ F
+
+/-- The converse of an isomorphism of initial segments is an isomorphism of initial segments
+the other way: the relation `revOrd F` holds of `⟪k, i⟫` iff `F` holds of `⟪i, k⟫`. -/
+lemma IsIsoSeg.revOrd (h : IsIsoSeg X Y F) : IsIsoSeg Y X (Model.revOrd F) where
+  left_mem_field hp := h.right_mem_field (pair_mem_revOrd.1 hp)
+  right_mem_field hp := h.left_mem_field (pair_mem_revOrd.1 hp)
+  order hp hq := (h.order (pair_mem_revOrd.1 hp) (pair_mem_revOrd.1 hq)).symm
+  left_initial hp hlt := by
+    obtain ⟨i', hi'⟩ := h.right_initial (pair_mem_revOrd.1 hp) hlt
+    exact ⟨i', pair_mem_revOrd.2 hi'⟩
+  right_initial hp hlt := by
+    obtain ⟨k', hk'⟩ := h.left_initial (pair_mem_revOrd.1 hp) hlt
+    exact ⟨k', pair_mem_revOrd.2 hk'⟩
+
+/-- An isomorphism of initial segments is a function: `i` has at most one image if `Y` is a
+partial ordering. -/
+lemma IsIsoSeg.eq_of_pair (h : IsIsoSeg X Y F) (hY : PO Y) (hik : ⟪i, k⟫ ∈ F)
+    (hik' : ⟪i, k'⟫ ∈ F) : k = k' := by
+  have hi : ⟪i, i⟫ ∈ X := h.left_mem_field hik
+  exact hY.antisymm ((h.order hik hik').1 hi) ((h.order hik' hik).1 hi)
+
+/-- An isomorphism of initial segments is injective if `X` is a partial ordering. -/
+lemma IsIsoSeg.eq_of_pair_right (h : IsIsoSeg X Y F) (hX : PO X) (hik : ⟪i, k⟫ ∈ F)
+    (hi'k : ⟪i', k⟫ ∈ F) : i = i' := by
+  have hk : ⟪k, k⟫ ∈ Y := h.right_mem_field hik
+  exact hX.antisymm ((h.order hik hi'k).2 hk) ((h.order hi'k hik).2 hk)
+
+/-- If the range of an isomorphism of initial segments is the whole field of `Y`, its converse
+is an isomorphism of `Y` onto an initial segment of `X`. -/
+lemma IsIsoSeg.isInitIso_revOrd (h : IsIsoSeg X Y F) (honto : ∀ k ∈ field Y, ∃ i, ⟪i, k⟫ ∈ F) :
+    IsInitIso Y X (Model.revOrd F) :=
+  ⟨h.revOrd, fun k hk ↦ by
+    obtain ⟨i, hi⟩ := honto k hk
+    exact ⟨i, pair_mem_revOrd.2 hi⟩⟩
+
+end Model
 
 end ReverseMath
