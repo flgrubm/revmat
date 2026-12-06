@@ -105,4 +105,8 @@ lemma restr_succ (hs : Seq s) (hj : j < lh s) :
 
 end Seq
 
+/-- Foundation's pairing `⟪x, y⟫` on `ℕ` is Mathlib's `Nat.pair`. -/
+lemma pair_eq_natPair (x y : ℕ) : ⟪x, y⟫ = Nat.pair x y := by
+  simp [Arithmetic.pair, Nat.pair]
+
 end FFL.FirstOrder.Arithmetic

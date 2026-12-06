@@ -1,14 +1,13 @@
 module
 
-public import ReverseMath.NonstandardModel.Incompleteness
+public import ReverseMath.NonstandardModel.Basic
 
 /-!
 # Models of `ACA₀` from models of `𝗣𝗔`
 
 For a first-order model `M` of `𝗣𝗔`, `Model.ofFirstOrderArith M` is the `L₂` model whose sets are
 all the first-order definable subsets of `M` with parameters. It is a model of
-[`ACA₀`](##ReverseMath.ACA₀) ([Simpson2009], §IX.1). With Gödel's second incompleteness theorem
-for `𝗣𝗔` this separates `ACA₀` from `Con(𝗣𝗔)` by a countermodel that is not an ω-model.
+[`ACA₀`](##ReverseMath.ACA₀) ([Simpson2009], §IX.1).
 
 ## Main definitions
 
@@ -17,10 +16,6 @@ for `𝗣𝗔` this separates `ACA₀` from `Con(𝗣𝗔)` by a countermodel th
 ## Main results
 
 * `Model.ofFirstOrderArith_aca₀`: it is a model of `ACA₀` if `M ⊧ 𝗣𝗔`.
-* `exists_model_peano_not_con`: a model of `𝗣𝗔` in `Type` in which `Con(𝗣𝗔)` fails.
-* `not_aca₀_entails_con_peano`: `¬(ACA₀ ⊨ₛ Con(𝗣𝗔))`, that is, some model of `ACA₀` fails
-  `Con(𝗣𝗔)` ([`Entails`](##ReverseMath.Entails)).
-* `exists_nonstandard_aca₀_not_con`: the countermodel has a nonstandard element.
 
 ## Implementation notes
 
@@ -33,7 +28,7 @@ with such set parameters then define relations that are `Σₛ` for some `s` (Fo
 * [`NonstandardModel.Basic`](##ReverseMath.NonstandardModel.Basic): the analogous construction
   `Model.ofFirstOrder` for `RCA₀`.
 * [`NonstandardModel.Incompleteness`](##ReverseMath.NonstandardModel.Incompleteness): the
-  corresponding countermodel for `RCA₀`.
+  countermodels to `Con(𝗣𝗔)` and `Con(𝗜𝚺₁)`.
 
 ## References
 
@@ -72,15 +67,6 @@ private lemma sigma_mono {k s s' : ℕ} {P : (Fin k → M) → Prop}
   rcases hs.lt_or_eq with hs | rfl
   · exact Bounding.HierarchySymbol.Definable.of_lt (Γ := 𝚺) h hs
   · exact h
-
-private lemma definable_realize_toSecondOrder {n : ℕ} {ψ : FirstOrder.Semiformula ℒₒᵣ M n}
-    (h : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 0 ψ) {φ : (ofFirstOrderArith M).Formula n}
-    (hφ : φ = ψ.toSecondOrder (arithSets M) 0) :
-    Bounding.HierarchySymbol.Definable (V := M) (⟨𝚺, 0⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ])
-      fun v ↦ (ofFirstOrderArith M).Realize φ v := by
-  subst hφ
-  exact (Bounding.definable_of_hierarchy (Γ := 𝚺) h id).of_iff fun v ↦
-    realize_toSecondOrder (𝔐 := ofFirstOrderArith M) ψ v
 
 /-! ## `ofFirstOrderArith` is a model of `ACA₀` -/
 
@@ -159,37 +145,5 @@ instance ofFirstOrderArith_aca₀ [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : ACA₀ (ofFi
   arith_comprehension := ofFirstOrderArith_comprehension
 
 end Model
-
-/-! ## Separating `ACA₀` from `Con(𝗣𝗔)` -/
-
-/-- The consistency of `𝗣𝗔`, as a sentence of arithmetic. -/
-noncomputable abbrev conPeano : ArithmeticSentence := (𝗣𝗔 : ArithmeticTheory).consistent
-
-/-- `Con(𝗣𝗔)` is true in `ℕ`. -/
-lemma conPeano_nat : ℕ↓[ℒₒᵣ] ⊧ conPeano :=
-  Semantics.ModelsSet.models (T := 𝗣𝗔 ∪ 𝗣𝗔.Con) ℕ↓[ℒₒᵣ] (Set.mem_union_right _ rfl)
-
-/-- **A model of `𝗣𝗔` in `Type` in which `Con(𝗣𝗔)` fails.** -/
-theorem exists_model_peano_not_con :
-    ∃ (M : Type) (_ : ORingStructure M), M↓[ℒₒᵣ] ⊧* 𝗣𝗔 ∧ ¬M↓[ℒₒᵣ] ⊧ conPeano := by
-  by_contra hcon
-  push Not at hcon
-  refine consistent_unprovable 𝗣𝗔 ?_
-  exact Arithmetic.complete 𝗣𝗔 _ fun M _ hM ↦ hcon M ‹_› hM
-
-/-- **`ACA₀` does not prove `Con(𝗣𝗔)`.** -/
-theorem not_aca₀_entails_con_peano :
-    ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ 𝔐.N↓[ℒₒᵣ] ⊧ conPeano) := by
-  obtain ⟨M, _, hM, hcon⟩ := exists_model_peano_not_con
-  exact not_entails_of_model (Model.ofFirstOrderArith M) inferInstance hcon
-
-/-- A countermodel to `Con(𝗣𝗔)` that is a model of `ACA₀` and has a nonstandard element. -/
-theorem exists_nonstandard_aca₀_not_con :
-    ∃ 𝔐 : Model.{0}, ACA₀ 𝔐 ∧ ¬𝔐.N↓[ℒₒᵣ] ⊧ conPeano ∧
-      ∃ x : 𝔐.N, ∀ n : ℕ, x ≠ ORingStructure.numeral n := by
-  obtain ⟨M, _, hM, hcon⟩ := exists_model_peano_not_con
-  have : M↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := models_of_subtheory hM
-  exact ⟨Model.ofFirstOrderArith M, inferInstance, hcon,
-    exists_nonstandard_of_not_models (M := M) conPeano_nat hcon⟩
 
 end ReverseMath

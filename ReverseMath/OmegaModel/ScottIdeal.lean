@@ -50,16 +50,10 @@ namespace Model
 
 variable {C : Set ℕ} {𝓐 : Set (Set ℕ)}
 
-/-- A set `Δ⁰₁` in computable sets is computable: `REC` is a model of `RCA₀`. -/
-lemma deltaClosure_recSets : deltaClosure recSets = recSets :=
-  subset_antisymm
-    (fun X hX ↦ by simpa using (rca₀_omega_iff recSets).1 rec_rca₀ (· ∈ X) hX.1 hX.2)
-    subset_deltaClosure
-
 /-- A set that is not computable is not `Δ⁰₁` without parameters. -/
 lemma not_mem_deltaClosure_empty (hC : ¬ComputablePred (· ∈ C)) : C ∉ deltaClosure ∅ :=
   fun h ↦ hC (show C ∈ recSets from
-    deltaClosure_recSets ▸ deltaClosure_mono (Set.empty_subset recSets) h)
+    deltaClosure_empty ▸ h)
 
 /-! ## One stage -/
 

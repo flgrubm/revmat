@@ -1,6 +1,6 @@
 module
 
-public import ReverseMath.OmegaModel.DeltaClosure
+public import ReverseMath.OmegaModel.Forcing
 public import ReverseMath.Principles.Trees
 
 /-!
@@ -36,7 +36,7 @@ complement. There are countably many requirements. A finite binary sequence `s` 
 `n` if `φ` holds at `n` with the atoms `t ∈ G` read as "`s` has a `1` at `t`" and the atoms
 `t ∉ G` as "`s` has a `0` at `t`" (`Forces`). This is `Σ⁰₁` in `𝓐` uniformly in `s` and `n`
 (`definable_evalPN`), monotone along extensions, sound for every set extending `s`, and complete
-by the use principle (`EvalPN.exists_of_iUnion`). Given a condition `T` and a requirement:
+by the use principle (`GEval.exists_truncated`). Given a condition `T` and a requirement:
 
 1. if for some `n ∈ C` the nodes of `T` not forcing `φ` at `n` have every length, they form a
    condition all of whose paths make `φ` false at `n`;
@@ -54,6 +54,8 @@ requirement.
 
 ## See also
 
+* [`OmegaModel.Forcing`](##ReverseMath.OmegaModel.Forcing): formulas about a generic set, with
+  transfer and compactness.
 * [`OmegaModel.DeltaClosure`](##ReverseMath.OmegaModel.DeltaClosure): the `Δ⁰₁` closure and the
   split evaluation used here.
 * [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal): the ω-model of `WKL₀` built from
@@ -149,14 +151,6 @@ end PiTree
 
 /-! ## Forcing -/
 
-/-- Formulas with parameters from `𝓐`, a new set variable `none` (for the path being built) and
-one number variable. -/
-abbrev GFormula (𝓐 : Set (Set ℕ)) := SecondOrder.Semiformula ℒₒᵣ (Option 𝓐) ℕ 0 1
-
-/-- The truth of `φ` at `n` when the new set variable is `P`. -/
-def GEval (φ : GFormula 𝓐) (P : Set ℕ) (n : ℕ) : Prop :=
-  EvalPN (fun X x ↦ x ∈ X.elim P Subtype.val) (fun X x ↦ x ∉ X.elim P Subtype.val) id φ ![n]
-
 /-- The finite sequence `s` forces `φ` at `n`: `φ` holds at `n` when the atoms `t ∈ G` of the
 new set variable are read as "`s` has a `1` at `t`" and the atoms `t ∉ G` as "`s` has a `0` at
 `t`". -/
@@ -181,10 +175,7 @@ lemma definable_forces {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) :
       change (omega 𝓐).Definable _ fun v ↦ v 1 < lh (v 0) ∧ znth (v 0) (v 1) = 0
       rm_definability
     | some Y => exact Definable.not_mem (𝔐 := omega 𝓐) Y.2 (.var 1)
-  refine (definable_evalPN hP hN hφ (.inr ⟨rfl, rfl⟩)).of_iff fun u ↦ ?_
-  have : Fin.init u = ![u 0] := funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl
-  rw [this]
-  rfl
+  exact definable_evalPN₁ hP hN hφ (.inr ⟨rfl, rfl⟩)
 
 /-- Forcing is preserved by extending the sequence. -/
 lemma Forces.mono {φ : GFormula 𝓐} {s t n : ℕ} (hs : Seq s) (ht : Seq t) (hst : s ⊆ t)
@@ -212,22 +203,7 @@ all binary sequences of some length agreeing with `P`. -/
 lemma GEval.exists_forces {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) {P : Set ℕ} {n : ℕ}
     (h : GEval φ P n) :
     ∃ m, ∀ s, IsBinarySeq s → lh s = m → AgreesWith s P → Forces φ s n := by
-  obtain ⟨m, hm⟩ := EvalPN.exists_of_iUnion
-    (Pm := fun m X x ↦ X.elim (x < m ∧ x ∈ P) fun Y ↦ x ∈ Y.1)
-    (Nm := fun m X x ↦ X.elim (x < m ∧ x ∉ P) fun Y ↦ x ∉ Y.1)
-    (fun m m' hmm X x hx ↦ by cases X with
-      | none => exact ⟨hx.1.trans_le hmm, hx.2⟩
-      | some Y => exact hx)
-    (fun m m' hmm X x hx ↦ by cases X with
-      | none => exact ⟨hx.1.trans_le hmm, hx.2⟩
-      | some Y => exact hx)
-    (fun X x hx ↦ by cases X with
-      | none => exact ⟨x + 1, Nat.lt_succ_self x, hx⟩
-      | some Y => exact ⟨0, hx⟩)
-    (fun X x hx ↦ by cases X with
-      | none => exact ⟨x + 1, Nat.lt_succ_self x, hx⟩
-      | some Y => exact ⟨0, hx⟩)
-    hφ (.inr ⟨rfl, rfl⟩) h
+  obtain ⟨m, hm⟩ := h.exists_truncated hφ
   refine ⟨m, fun s hs hl hsP ↦ EvalPN.mono (fun X x hx ↦ ?_) (fun X x hx ↦ ?_) hm⟩ <;>
     cases X with
   | none =>
@@ -236,7 +212,7 @@ lemma GEval.exists_forces {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) {P 
       first
       | exact ⟨hx, (hsP x hx).2 hxP⟩
       | exact ⟨hx, (hs.2 x hx).resolve_right fun h1 ↦ hxP ((hsP x hx).1 h1)⟩
-  | some Y => exact hx
+  | some Y => exact hx.2
 
 /-! ## Meeting one requirement -/
 
@@ -406,30 +382,21 @@ theorem PiTree.exists_isPath_not_mem_deltaClosure (h𝓐 : 𝓐.Countable) {C : 
   -- A definition of `C` and its complement from `𝓐` and `P`, as formulas over `Option 𝓐`.
   obtain ⟨φ₀, hφ₀, hCφ₀⟩ := hCP.1
   obtain ⟨ψ₀, hψ₀, hCψ₀⟩ := Definable.not_sigma hCP.2
-  let g : ↥(insert P 𝓐) → Option 𝓐 := fun X ↦ if h : X.1 ∈ 𝓐 then some ⟨X.1, h⟩ else none
-  have hg (X : ↥(insert P 𝓐)) : (g X).elim P Subtype.val = X.1 := by
-    by_cases h : X.1 ∈ 𝓐
-    · simp [g, h]
-    · simp only [g, h, dite_false, Option.elim_none]
-      exact ((Set.mem_insert_iff.1 X.2).resolve_right h).symm
-  have hgeval {χ : (omega (insert P 𝓐)).Formula 1} (hχ : IsArith χ) (n : ℕ) :
-      GEval (mapSets g χ) P n ↔ (omega (insert P 𝓐)).Realize χ ![n] := by
-    simp only [GEval, evalPN_mapSets, hg]
-    exact (realize_iff_evalPN hχ _).symm
-  obtain ⟨e, he⟩ := hreq (mapSets g φ₀, mapSets g ψ₀)
-  have hσ : IsArithHier 𝚺 1 (mapSets g φ₀) ∧ IsArithHier 𝚺 1 (mapSets g ψ₀) :=
-    ⟨hφ₀.mapSets, hψ₀.mapSets⟩
-  have hseq : (seq (e + 1)).carrier = (step (seq e) (mapSets g φ₀, mapSets g ψ₀)).carrier := by
+  obtain ⟨φ, hφ, hφC⟩ := exists_gFormula_of_realize hφ₀
+  obtain ⟨ψ, hψ, hψC⟩ := exists_gFormula_of_realize hψ₀
+  obtain ⟨e, he⟩ := hreq (φ, ψ)
+  have hσ : IsArithHier 𝚺 1 (φ, ψ).1 ∧ IsArithHier 𝚺 1 (φ, ψ).2 := ⟨hφ, hψ⟩
+  have hseq : (seq (e + 1)).carrier = (step (seq e) (φ, ψ)).carrier := by
     simp only [seq, he]
-  have hmeet : Req C (mapSets g φ₀) (mapSets g ψ₀) P := by
+  have hmeet : Req C φ ψ P := by
     have h := hPe (e + 1)
     rw [hseq] at h
     simp only [step, hσ, and_self, dite_true] at h
     exact ((seq e).exists_req hC hσ.1 hσ.2).choose_spec.2 P h
   refine hmeet fun n ↦ ⟨?_, ?_⟩
-  · rw [hgeval hφ₀.isArith]
+  · rw [hφC]
     exact hCφ₀ ![n]
-  · rw [hgeval hψ₀.isArith]
+  · rw [hψC]
     exact hCψ₀ ![n]
 
 /-- The cone-avoidance basis theorem for trees `Δ⁰₁` in `𝓐`. -/

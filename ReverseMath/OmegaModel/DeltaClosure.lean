@@ -461,6 +461,17 @@ theorem definable_evalPN₀ {P N : Ξ → ℕ → Prop} (hP : ∀ X, (omega 𝓑
     | cast j => exact ⟨#j, fun v ↦ by simp⟩
   exact (h.comp ht).of_iff fun v ↦ by simp
 
+/-- `definable_evalPN` for a formula with one free number variable: the relation of `n` and `σ`. -/
+theorem definable_evalPN₁ {Γ : Polarity} {s : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ℕ 0 1}
+    (hP : ∀ X, (omega 𝓑).DefinableRel (𝚺⁰ 1) (P X))
+    (hN : ∀ X, (omega 𝓑).DefinableRel (𝚺⁰ 1) (N X)) (hφ : IsArithHier Γ s φ)
+    (hs : s = 0 ∨ Γ = 𝚺 ∧ s = 1) :
+    (omega 𝓑).DefinableRel (𝚺⁰ 1) fun n σ ↦ EvalPN (P · σ) (N · σ) id φ ![n] :=
+  (definable_evalPN hP hN hφ hs).of_iff fun u ↦ by
+    have : Fin.init u = ![u 0] := funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl
+    rw [this]
+    rfl
+
 end Model
 
 end Substitution

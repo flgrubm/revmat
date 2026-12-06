@@ -20,8 +20,6 @@ formula.
 
 ## Main definitions
 
-* `Model.Halts`: the universal r.e. relation, `Halts ⟪e, y⟫` iff the `e`-th partial recursive
-  function (Mathlib's `Nat.Partrec.Code`) halts on `y`.
 * `Model.UnivSigma`: the `e`-th `Σ⁰₁` relation of `A` and `P`.
 * `Model.UnivForces`: the forcing relation of `UnivSigma`.
 
@@ -40,9 +38,10 @@ A `Σ⁰₁` formula `φ` over the parameter `A` and the new variable `G`, read 
 replaced by finite binary sequences `a` and `p` (positive atoms through the `1`s, negative atoms
 through the `0`s, as `Model.Forces`), defines a relation of `⟪a, p⟫` and `n` that is `Σ⁰₁`
 without parameters (`definable_evalPN`). Hence it is r.e., and so it is `Halts ⟪e, ·⟫` for some
-`e` ([`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable); Mathlib's enumeration of the
-partial recursive functions). Compactness of `Σ⁰₁` formulas (`EvalPN.exists_of_iUnion`) turns
-truth for `A` and `P` into truth for initial segments of both.
+`e` (`Model.exists_halts` in [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable), by
+Mathlib's enumeration of the partial recursive functions). Compactness of `Σ⁰₁` formulas
+(`GEval.exists_truncated` in [`OmegaModel.Forcing`](##ReverseMath.OmegaModel.Forcing)) turns truth
+for `A` and `P` into truth for initial segments of both.
 
 ## See also
 
@@ -62,50 +61,6 @@ namespace ReverseMath
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 namespace Model
-
-/-! ## The universal r.e. relation -/
-
-open Nat.Partrec in
-/-- The universal r.e. relation: `Halts ⟪e, y⟫` holds iff the `e`-th partial recursive function
-halts on input `y`. -/
-def Halts (x : ℕ) : Prop :=
-  (Code.eval (Denumerable.ofNat Code (Nat.unpair x).1) (Nat.unpair x).2).Dom
-
-/-- Foundation's pairing `⟪x, y⟫` on `ℕ` is Mathlib's `Nat.pair`. -/
-lemma pair_eq_natPair (x y : ℕ) : ⟪x, y⟫ = Nat.pair x y := by
-  simp [Arithmetic.pair, Nat.pair]
-
-open Nat.Partrec in
-/-- `Halts` is recursively enumerable. -/
-lemma rePred_halts : REPred Halts := by
-  have h : Partrec fun x : ℕ ↦
-      Code.eval (Denumerable.ofNat Code (Nat.unpair x).1) (Nat.unpair x).2 :=
-    Code.eval_part.comp ((Computable.ofNat Code).comp (Computable.fst.comp Computable.unpair))
-      (Computable.snd.comp Computable.unpair)
-  exact h.dom_re
-
-/-- `Halts` is `Σ⁰₁`-definable without parameters, in every ω-model. -/
-lemma definable_halts (𝓢 : Set (Set ℕ)) : (omega 𝓢).DefinablePred (𝚺⁰ 1) Halts :=
-  Definable.of_firstOrder (rePred_iff_sigma1.mp rePred_halts)
-
-open Nat.Partrec in
-/-- **Enumeration of the r.e. predicates**: every r.e. predicate `R` is `Halts ⟪e, ·⟫` for some
-index `e`. -/
-lemma exists_halts {R : ℕ → Prop} (hR : REPred R) : ∃ e, ∀ y, R y ↔ Halts ⟪e, y⟫ := by
-  have h : Partrec fun y : ℕ ↦ (Part.assert (R y) fun _ ↦ Part.some 0 : Part ℕ) :=
-    hR.map (Computable.const 0).to₂
-  obtain ⟨c, hc⟩ := Code.exists_code.1 (Partrec.nat_iff.1 h)
-  refine ⟨Encodable.encode c, fun y ↦ ?_⟩
-  simp only [Halts, pair_eq_natPair, Nat.unpair_pair, Denumerable.ofNat_encode, hc]
-  exact ⟨fun h ↦ ⟨h, trivial⟩, fun ⟨h, _⟩ ↦ h⟩
-
-/-- A predicate that is `Σ⁰₁`-definable without parameters is r.e. -/
-lemma rePred_of_definable {R : ℕ → Prop} (h : (omega ∅).DefinablePred (𝚺⁰ 1) R) : REPred R := by
-  obtain ⟨φ, hφ, hR⟩ := Definable.sigma01_of_subset (𝓑 := recSets)
-    (Set.empty_subset _ |>.trans subset_deltaClosure) h
-  have hcons : Computable fun x : ℕ ↦ x ::ᵥ List.Vector.nil :=
-    Primrec.to_comp (Primrec.vector_cons.comp .id (.const _))
-  exact ((rePred_realize_of_sigma1 hφ).comp hcons).of_eq fun x ↦ (hR _).symm
 
 /-! ## Reading formulas through initial segments -/
 
@@ -142,10 +97,7 @@ lemma definable_prefEval {𝓐 : Set (Set ℕ)} {φ : GFormula 𝓐} (hφ : IsAr
     | some Y =>
       change (omega ∅).Definable _ fun v ↦ v 1 < lh (π₁ (v 0)) ∧ znth (π₁ (v 0)) (v 1) = 0
       rm_definability
-  refine (definable_evalPN hP hN hφ (.inr ⟨rfl, rfl⟩)).of_iff fun u ↦ ?_
-  have : Fin.init u = ![u 0] := funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl
-  rw [this]
-  rfl
+  exact definable_evalPN₁ hP hN hφ (.inr ⟨rfl, rfl⟩)
 
 /-! ## The universal `Σ⁰₁` predicate -/
 
@@ -155,87 +107,83 @@ def UnivSigma (A P : Set ℕ) (e n : ℕ) : Prop :=
   ∃ a p, IsBinarySeq a ∧ AgreesWith a A ∧ IsBinarySeq p ∧ AgreesWith p P ∧ lh a = lh p ∧
     Halts ⟪e, ⟪⟪a, p⟫, n⟫⟫
 
+/-- Reading a true `Σ⁰₁` formula through initial segments (the use principle): initial segments
+`a` of `A` and `p` of `P` of the same length make it true. -/
+lemma GEval.exists_prefEval {A : Set ℕ} {φ : GFormula ({A} : Set (Set ℕ))}
+    (hφ : IsArithHier 𝚺 1 φ) {P : Set ℕ} {n : ℕ} (h : GEval φ P n) :
+    ∃ a p, IsBinarySeq a ∧ AgreesWith a A ∧ IsBinarySeq p ∧ AgreesWith p P ∧ lh a = lh p ∧
+      PrefEval φ n ⟪a, p⟫ := by
+  obtain ⟨m, hm⟩ := h.exists_truncated hφ
+  obtain ⟨a, ha, hla, haA⟩ := exists_binarySeq_agreesWith A m
+  obtain ⟨p, hp, hlp, hpP⟩ := exists_binarySeq_agreesWith P m
+  refine ⟨a, p, ha, haA, hp, hpP, hla.trans hlp.symm, ?_⟩
+  refine EvalPN.mono (fun X x hx ↦ ?_) (fun X x hx ↦ ?_) hm
+  · cases X with
+    | none =>
+      obtain ⟨hx, hxP⟩ := hx
+      exact ⟨by simpa [hlp] using hx, by simp [(hpP x (hlp ▸ hx)).2 hxP]⟩
+    | some Y =>
+      obtain ⟨hx, hxP⟩ := hx
+      rw [Set.mem_singleton_iff.1 Y.2] at hxP
+      exact ⟨by simpa [hla] using hx, by simp [(haA x (hla ▸ hx)).2 hxP]⟩
+  · cases X with
+    | none =>
+      obtain ⟨hx, hxP⟩ := hx
+      refine ⟨by simpa [hlp] using hx, ?_⟩
+      simpa using (hp.2 x (hlp ▸ hx)).resolve_right fun h1 ↦ hxP ((hpP x (hlp ▸ hx)).1 h1)
+    | some Y =>
+      obtain ⟨hx, hxP⟩ := hx
+      rw [Set.mem_singleton_iff.1 Y.2] at hxP
+      refine ⟨by simpa [hla] using hx, ?_⟩
+      simpa using (ha.2 x (hla ▸ hx)).resolve_right fun h1 ↦ hxP ((haA x (hla ▸ hx)).1 h1)
+
+/-- Reading is sound: if initial segments `a` of `A` and `p` of `P` make a formula true, it is
+true at `P`. -/
+lemma PrefEval.gEval {A : Set ℕ} {φ : GFormula ({A} : Set (Set ℕ))} {P : Set ℕ} {n a p : ℕ}
+    (haA : AgreesWith a A) (hpP : AgreesWith p P) (h : PrefEval φ n ⟪a, p⟫) : GEval φ P n := by
+  refine EvalPN.mono (fun X x hx ↦ ?_) (fun X x hx ↦ ?_) h
+  · cases X with
+    | none =>
+      obtain ⟨hx, he⟩ := hx
+      exact (hpP x (by simpa using hx)).1 (by simpa using he)
+    | some Y =>
+      obtain ⟨hx, he⟩ := hx
+      have hY : Y.1 = A := Set.mem_singleton_iff.1 Y.2
+      change x ∈ Y.1
+      rw [hY]
+      exact (haA x (by simpa using hx)).1 (by simpa using he)
+  · cases X with
+    | none =>
+      obtain ⟨hx, he⟩ := hx
+      have he' : znth p x = 0 := by simpa using he
+      exact fun hxP ↦ zero_ne_one (he'.symm.trans ((hpP x (by simpa using hx)).2 hxP))
+    | some Y =>
+      obtain ⟨hx, he⟩ := hx
+      have hY : Y.1 = A := Set.mem_singleton_iff.1 Y.2
+      have he' : znth a x = 0 := by simpa using he
+      change x ∉ Y.1
+      rw [hY]
+      exact fun hxP ↦ zero_ne_one (he'.symm.trans ((haA x (by simpa using hx)).2 hxP))
+
 /-- **Enumeration of the `Σ⁰₁` relations of `A` and `P`**: a `Σ⁰₁` formula over the parameter `A`
 and a new set variable is, at every set `P` for the new variable, the relation `UnivSigma A P e`
-for one index `e`. -/
+for one index `e`.
+
+Proof: the formula read through initial segments `⟪a, p⟫` is `Σ⁰₁` without parameters
+(`definable_prefEval`), so r.e., so `Halts ⟪e, ·⟫` for some `e`. By the use principle, truth at
+`A` and `P` is truth at initial segments of both (`GEval.exists_prefEval`, `PrefEval.gEval`). -/
 theorem exists_univSigma_iff {A : Set ℕ} {φ : GFormula ({A} : Set (Set ℕ))}
     (hφ : IsArithHier 𝚺 1 φ) : ∃ e, ∀ (P : Set ℕ) (n : ℕ), GEval φ P n ↔ UnivSigma A P e n := by
-  have h := definable_prefEval hφ
   have hR : (omega ∅).DefinablePred (𝚺⁰ 1) fun y ↦ PrefEval φ (π₂ y) (π₁ y) := by
+    have := definable_prefEval hφ
     rm_definability
   obtain ⟨e, he⟩ := exists_halts (rePred_of_definable hR)
-  refine ⟨e, fun P n ↦ ?_⟩
-  have key : GEval φ P n ↔ ∃ a p, IsBinarySeq a ∧ AgreesWith a A ∧ IsBinarySeq p ∧
-      AgreesWith p P ∧ lh a = lh p ∧ PrefEval φ n ⟪a, p⟫ := by
-    refine ⟨fun hg ↦ ?_, fun ⟨a, p, ha, haA, hp, hpP, hl, hE⟩ ↦ ?_⟩
-    · obtain ⟨m, hm⟩ := EvalPN.exists_of_iUnion
-        (Pm := fun m X x ↦ X.elim (x < m ∧ x ∈ P) fun Y ↦ x < m ∧ x ∈ Y.1)
-        (Nm := fun m X x ↦ X.elim (x < m ∧ x ∉ P) fun Y ↦ x < m ∧ x ∉ Y.1)
-        (fun m m' hmm X x hx ↦ by cases X with
-          | none => exact ⟨hx.1.trans_le hmm, hx.2⟩
-          | some Y => exact ⟨hx.1.trans_le hmm, hx.2⟩)
-        (fun m m' hmm X x hx ↦ by cases X with
-          | none => exact ⟨hx.1.trans_le hmm, hx.2⟩
-          | some Y => exact ⟨hx.1.trans_le hmm, hx.2⟩)
-        (fun X x hx ↦ by cases X with
-          | none => exact ⟨x + 1, Nat.lt_succ_self x, hx⟩
-          | some Y => exact ⟨x + 1, Nat.lt_succ_self x, by simpa using hx⟩)
-        (fun X x hx ↦ by cases X with
-          | none => exact ⟨x + 1, Nat.lt_succ_self x, hx⟩
-          | some Y => exact ⟨x + 1, Nat.lt_succ_self x, by simpa using hx⟩)
-        hφ (.inr ⟨rfl, rfl⟩) hg
-      obtain ⟨a, ha, hla, haA⟩ := exists_binarySeq_agreesWith A m
-      obtain ⟨p, hp, hlp, hpP⟩ := exists_binarySeq_agreesWith P m
-      refine ⟨a, p, ha, haA, hp, hpP, hla.trans hlp.symm, ?_⟩
-      refine EvalPN.mono (fun X x hx ↦ ?_) (fun X x hx ↦ ?_) hm
-      · cases X with
-        | none =>
-          obtain ⟨hx, hxP⟩ := hx
-          exact ⟨by simpa [hlp] using hx, by simp [(hpP x (hlp ▸ hx)).2 hxP]⟩
-        | some Y =>
-          obtain ⟨hx, hxP⟩ := hx
-          rw [Set.mem_singleton_iff.1 Y.2] at hxP
-          exact ⟨by simpa [hla] using hx, by simp [(haA x (hla ▸ hx)).2 hxP]⟩
-      · cases X with
-        | none =>
-          obtain ⟨hx, hxP⟩ := hx
-          refine ⟨by simpa [hlp] using hx, ?_⟩
-          simpa using (hp.2 x (hlp ▸ hx)).resolve_right fun h1 ↦ hxP ((hpP x (hlp ▸ hx)).1 h1)
-        | some Y =>
-          obtain ⟨hx, hxP⟩ := hx
-          rw [Set.mem_singleton_iff.1 Y.2] at hxP
-          refine ⟨by simpa [hla] using hx, ?_⟩
-          simpa using (ha.2 x (hla ▸ hx)).resolve_right fun h1 ↦ hxP ((haA x (hla ▸ hx)).1 h1)
-    · refine EvalPN.mono (fun X x hx ↦ ?_) (fun X x hx ↦ ?_) hE
-      · cases X with
-        | none =>
-          obtain ⟨hx, he⟩ := hx
-          exact (hpP x (by simpa using hx)).1 (by simpa using he)
-        | some Y =>
-          obtain ⟨hx, he⟩ := hx
-          have hY : Y.1 = A := Set.mem_singleton_iff.1 Y.2
-          change x ∈ Y.1
-          rw [hY]
-          exact (haA x (by simpa using hx)).1 (by simpa using he)
-      · cases X with
-        | none =>
-          obtain ⟨hx, he⟩ := hx
-          have he' : znth p x = 0 := by simpa using he
-          exact fun hxP ↦ zero_ne_one (he'.symm.trans ((hpP x (by simpa using hx)).2 hxP))
-        | some Y =>
-          obtain ⟨hx, he⟩ := hx
-          have hY : Y.1 = A := Set.mem_singleton_iff.1 Y.2
-          have he' : znth a x = 0 := by simpa using he
-          change x ∉ Y.1
-          rw [hY]
-          exact fun hxP ↦ zero_ne_one (he'.symm.trans ((haA x (by simpa using hx)).2 hxP))
-  rw [key]
-  refine exists_congr fun a ↦ exists_congr fun p ↦ ?_
-  have h1 : PrefEval φ n ⟪a, p⟫ ↔ Halts ⟪e, ⟪⟪a, p⟫, n⟫⟫ := by
-    have := he ⟪⟪a, p⟫, n⟫
-    simp only [pi₁_pair, pi₂_pair] at this
-    exact this
-  simp only [h1]
+  refine ⟨e, fun P n ↦ ⟨fun hg ↦ ?_, fun ⟨a, p, ha, haA, hp, hpP, hl, hH⟩ ↦ ?_⟩⟩
+  · obtain ⟨a, p, ha, haA, hp, hpP, hl, hE⟩ := hg.exists_prefEval hφ
+    refine ⟨a, p, ha, haA, hp, hpP, hl, ?_⟩
+    simpa only [pi₁_pair, pi₂_pair] using (he ⟪⟪a, p⟫, n⟫).1 (by simpa using hE)
+  · refine PrefEval.gEval haA hpP ?_
+    simpa only [pi₁_pair, pi₂_pair] using (he ⟪⟪a, p⟫, n⟫).2 hH
 
 /-! ## The forcing relation -/
 

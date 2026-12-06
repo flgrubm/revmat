@@ -32,6 +32,7 @@ public import ReverseMath.OmegaModel.Reals
 public import ReverseMath.OmegaModel.DeltaClosure
 public import ReverseMath.OmegaModel.Computable
 public import ReverseMath.OmegaModel.Separation
+public import ReverseMath.OmegaModel.Forcing
 public import ReverseMath.OmegaModel.ConeAvoidance
 public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.OmegaModel.UniversalSigma
@@ -59,8 +60,8 @@ public import ReverseMath.Deduction.Faithful
 public import ReverseMath.Deduction.Calculus
 public import ReverseMath.Deduction.NonDerivability
 public import ReverseMath.NonstandardModel.Basic
-public import ReverseMath.NonstandardModel.Incompleteness
 public import ReverseMath.NonstandardModel.Peano
+public import ReverseMath.NonstandardModel.Incompleteness
 public import ReverseMath.OmegaModel.Arith
 public import ReverseMath.OmegaModel.ArithChoice
 public import ReverseMath.Theories.Zoo
@@ -230,6 +231,7 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 * [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC`, the minimum ω-model of `RCA₀`; `RCA₀ ⊬ ACA₀`.
 * [`OmegaModel.Separation`](##ReverseMath.OmegaModel.Separation): `RCA₀ ⊬ WKL₀`.
 * [`OmegaModel.DeltaClosure`](##ReverseMath.OmegaModel.DeltaClosure): relative computability as `Δ⁰₁` definability.
+* [`OmegaModel.Forcing`](##ReverseMath.OmegaModel.Forcing): formulas about a generic set: transfer and compactness.
 * [`OmegaModel.ConeAvoidance`](##ReverseMath.OmegaModel.ConeAvoidance): the cone-avoidance basis theorem.
 * [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal): an ω-model of `WKL₀` omitting the halting set; `WKL₀ ⊬ ACA₀`.
 * [`OmegaModel.UniversalSigma`](##ReverseMath.OmegaModel.UniversalSigma): a universal `Σ⁰₁` relation with a set variable, and uniform forcing.
@@ -242,8 +244,8 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 ### Nonstandard models
 
 * [`NonstandardModel.Basic`](##ReverseMath.NonstandardModel.Basic): models of `RCA₀` from models of `𝗜𝚺₁`.
-* [`NonstandardModel.Incompleteness`](##ReverseMath.NonstandardModel.Incompleteness): `RCA₀ ⊬ Con(𝗜𝚺₁)`.
-* [`NonstandardModel.Peano`](##ReverseMath.NonstandardModel.Peano): models of `ACA₀` from models of `𝗣𝗔`; `ACA₀ ⊬ Con(𝗣𝗔)`.
+* [`NonstandardModel.Peano`](##ReverseMath.NonstandardModel.Peano): models of `ACA₀` from models of `𝗣𝗔`.
+* [`NonstandardModel.Incompleteness`](##ReverseMath.NonstandardModel.Incompleteness): `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)`.
 
 ### Deduction
 

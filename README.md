@@ -243,9 +243,9 @@ python3 -m http.server -d .lake/build/doc
 | `Principles/Ordering`, `ADS`, `Ramsey`, `RamseyBounding`, `RamseyACA`, `ATR` | countable orderings; `ADS` and `CAC`; `RT¹`, `RT²`; Hirst's theorem; `ACA₀ ⊢ RT²`; `ATR₀` |
 | `Principles/Choice`, `Analytic` | `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`, `Δ¹ₖ-CA`; `Π¹ₖ-CA ↔ Σ¹ₖ-CA` |
 | `OmegaModel/Basic`, `Full`, `Computable`, `Separation` | ω-models; the full ω-model satisfies `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀`; `REC`; `RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀` |
-| `OmegaModel/DeltaClosure`, `ConeAvoidance`, `ScottIdeal` | relative computability as `Δ⁰₁` definability; the cone-avoidance basis theorem; `WKL₀ ⊬ ACA₀` |
+| `OmegaModel/DeltaClosure`, `Forcing`, `ConeAvoidance`, `ScottIdeal` | relative computability as `Δ⁰₁` definability; the cone-avoidance basis theorem; `WKL₀ ⊬ ACA₀` |
 | `OmegaModel/Arith` | `ARITH`; `ACA₀ ⊬ ATR₀` |
-| `NonstandardModel/Basic`, `Incompleteness`, `Peano` | models of `RCA₀` and `ACA₀` from first-order models; `Con(𝗜𝚺₁)`, `Con(𝗣𝗔)` |
+| `NonstandardModel/Basic`, `Peano`, `Incompleteness` | models of `RCA₀` and `ACA₀` from first-order models; `Con(𝗜𝚺₁)`, `Con(𝗣𝗔)` |
 | `Deduction/Soundness`, `Axioms`, `Faithful`, `Calculus`, `NonDerivability` | the proof-calculus link |
 | `Examples/Tutorial` | guided tour |
 

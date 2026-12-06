@@ -1,6 +1,6 @@
 module
 
-public import ReverseMath.OmegaModel.Basic
+public import ReverseMath.OmegaModel.DeltaClosure
 public import ReverseMath.RCA0.Basic
 public import Mathlib.Computability.Halting
 public import Foundation.FirstOrder.Arithmetic.R0.Representation
@@ -17,13 +17,17 @@ public import Foundation.FirstOrder.Arithmetic.R0.Representation
 
 * `Model.REC`: the ω-model of the computable sets.
 * `Model.haltingSet`: the halting set.
+* `Model.Halts`: the universal r.e. relation.
 
 ## Main results
 
 * `Model.rec_rca₀`: `REC` is a model of `RCA₀`.
 * `Model.recSets_subset_of_rca₀`: every ω-model of `RCA₀` contains every computable set.
+* `Model.deltaClosure_empty`: the sets `Δ⁰₁` without parameters are the computable sets.
 * `Model.definable_haltingSet`, `Model.not_computablePred_haltingSet`: the halting set is r.e.
   but not computable.
+* `Model.Halts`, `Model.exists_halts`: the universal r.e. relation and the enumeration of the r.e.
+  predicates by it.
 * `Model.not_aca₀_rec`: `REC` is not a model of `ACA₀`.
 * `not_rca₀_entails_aca`: `¬(RCA₀ ⊨ₛ ACA)`, that is, some model of `RCA₀` fails `ACA`
   ([`Entails`](##ReverseMath.Entails)).
@@ -218,15 +222,58 @@ instance rec_rca₀ : RCA₀ REC := by
       realize_neg.trans (not_congr (hPψ _).symm)
   exact ComputablePred.computable_iff_re_compl_re'.2 ⟨h₁, h₂⟩
 
-/-! ## The halting set -/
+/-! ## The universal r.e. relation and the halting set -/
 
-/-- The halting set: the codes of the partial recursive functions that halt on input `0`. -/
-def haltingSet : Set ℕ :=
-  {c | (Nat.Partrec.Code.eval (Denumerable.ofNat Nat.Partrec.Code c) 0).Dom}
+open Nat.Partrec in
+/-- The universal r.e. relation: `Halts ⟪e, y⟫` holds iff the `e`-th partial recursive function
+(Mathlib's `Nat.Partrec.Code`) halts on input `y`. -/
+def Halts (x : ℕ) : Prop :=
+  (Code.eval (Denumerable.ofNat Code (Nat.unpair x).1) (Nat.unpair x).2).Dom
+
+open Nat.Partrec in
+/-- `Halts` is recursively enumerable. -/
+lemma rePred_halts : REPred Halts := by
+  have h : Partrec fun x : ℕ ↦
+      Code.eval (Denumerable.ofNat Code (Nat.unpair x).1) (Nat.unpair x).2 :=
+    Code.eval_part.comp ((Computable.ofNat Code).comp (Computable.fst.comp Computable.unpair))
+      (Computable.snd.comp Computable.unpair)
+  exact h.dom_re
+
+/-- `Halts` is `Σ⁰₁`-definable without parameters, in every ω-model. -/
+lemma definable_halts (𝓢 : Set (Set ℕ)) : (omega 𝓢).DefinablePred (𝚺⁰ 1) Halts :=
+  Definable.of_firstOrder (rePred_iff_sigma1.mp rePred_halts)
+
+open Nat.Partrec in
+/-- **Enumeration of the r.e. predicates**: every r.e. predicate `R` is `Halts ⟪e, ·⟫` for some
+index `e`. -/
+lemma exists_halts {R : ℕ → Prop} (hR : REPred R) : ∃ e, ∀ y, R y ↔ Halts ⟪e, y⟫ := by
+  have h : Partrec fun y : ℕ ↦ (Part.assert (R y) fun _ ↦ Part.some 0 : Part ℕ) :=
+    hR.map (Computable.const 0).to₂
+  obtain ⟨c, hc⟩ := Code.exists_code.1 (Partrec.nat_iff.1 h)
+  refine ⟨Encodable.encode c, fun y ↦ ?_⟩
+  simp only [Halts, pair_eq_natPair, Nat.unpair_pair, Denumerable.ofNat_encode, hc]
+  exact ⟨fun h ↦ ⟨h, trivial⟩, fun ⟨h, _⟩ ↦ h⟩
+
+/-- A predicate that is `Σ⁰₁`-definable without parameters is r.e. -/
+lemma rePred_of_definable {R : ℕ → Prop} (h : (omega ∅).DefinablePred (𝚺⁰ 1) R) : REPred R := by
+  obtain ⟨φ, hφ, hR⟩ := Definable.sigma01_of_subset (𝓑 := recSets)
+    (Set.empty_subset _ |>.trans subset_deltaClosure) h
+  have hcons : Computable fun x : ℕ ↦ x ::ᵥ List.Vector.nil :=
+    Primrec.to_comp (Primrec.vector_cons.comp .id (.const _))
+  exact ((rePred_realize_of_sigma1 hφ).comp hcons).of_eq fun x ↦ (hR _).symm
+
+/-- The halting set: the codes `c` of partial recursive functions that halt on input `0`. -/
+def haltingSet : Set ℕ := {c | Halts ⟪c, 0⟫}
+
+/-- A code is in the halting set iff its partial recursive function halts on input `0`. -/
+lemma mem_haltingSet {c : ℕ} :
+    c ∈ haltingSet ↔ (Nat.Partrec.Code.eval (Denumerable.ofNat Nat.Partrec.Code c) 0).Dom := by
+  simp [haltingSet, Halts, pair_eq_natPair]
 
 /-- The halting set is recursively enumerable. -/
 lemma rePred_haltingSet : REPred (· ∈ haltingSet) :=
-  (ComputablePred.halting_problem_re 0).comp (Computable.ofNat Nat.Partrec.Code)
+  ((ComputablePred.halting_problem_re 0).comp (Computable.ofNat Nat.Partrec.Code)).of_eq
+    fun _ ↦ mem_haltingSet.symm
 
 /-- The halting set is not computable. -/
 lemma not_computablePred_haltingSet : ¬ComputablePred (· ∈ haltingSet) := by
@@ -234,7 +281,7 @@ lemma not_computablePred_haltingSet : ¬ComputablePred (· ∈ haltingSet) := by
   apply ComputablePred.halting_problem_not_re 0
   have := (ComputablePred.computable_iff_re_compl_re'.mp hc).2.comp
     (Computable.encode (α := Nat.Partrec.Code))
-  simpa [haltingSet] using this
+  simpa [mem_haltingSet] using this
 
 /-- The halting set is not in `REC`. -/
 lemma haltingSet_not_mem_recSets : haltingSet ∉ recSets :=
@@ -271,6 +318,13 @@ contains every computable set, by `Δ⁰₁` comprehension. -/
 theorem recSets_subset_of_rca₀ {𝓢 : Set (Set ℕ)} [RCA₀ (omega 𝓢)] : recSets ⊆ 𝓢 := fun X hX ↦ by
   obtain ⟨hσ, hπ⟩ := definable_delta01_of_computablePred 𝓢 hX
   exact RCA₀.setOf_mem (𝔐 := omega 𝓢) (P := (· ∈ X)) hσ hπ
+
+/-- The sets `Δ⁰₁` without parameters are the computable sets. -/
+lemma deltaClosure_empty : deltaClosure ∅ = recSets := by
+  refine subset_antisymm (fun X hX ↦ ?_) fun X hX ↦ ?_
+  · have h : deltaClosure ∅ ⊆ deltaClosure recSets := deltaClosure_mono (Set.empty_subset _)
+    simpa using (rca₀_omega_iff recSets).1 rec_rca₀ (· ∈ X) (h hX).1 (h hX).2
+  · exact definable_delta01_of_computablePred ∅ hX
 
 end Model
 

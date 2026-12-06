@@ -418,23 +418,11 @@ theorem exists_isPath_low (A : Set ℕ) {T : Set ℕ}
   refine ⟨P, hP, fun X hX ↦ ?_⟩
   obtain ⟨φ₀, hφ₀, hXφ⟩ := hX
   -- The formula for `X` over `{P, A}`, as a formula over `A` and the new set variable.
-  let g : ↥(insert P ({A} : Set (Set ℕ))) → Option ↥({A} : Set (Set ℕ)) := fun Y ↦
-    if h : Y.1 ∈ ({A} : Set (Set ℕ)) then some ⟨Y.1, h⟩ else none
-  have hg (Y : ↥(insert P ({A} : Set (Set ℕ)))) : (g Y).elim P Subtype.val = Y.1 := by
-    by_cases h : Y.1 ∈ ({A} : Set (Set ℕ))
-    · simp only [g]
-      split_ifs
-      rfl
-    · simp only [g, h, dite_false, Option.elim_none]
-      exact ((Set.mem_insert_iff.1 Y.2).resolve_right h).symm
-  have hgeval (n : ℕ) : GEval (mapSets g φ₀) P n ↔
-      (omega (insert P ({A} : Set (Set ℕ)))).Realize φ₀ ![n] := by
-    simp only [GEval, evalPN_mapSets, hg]
-    exact (realize_iff_evalPN hφ₀.isArith _).symm
-  obtain ⟨e, he⟩ := exists_univSigma_iff (A := A) (φ := mapSets g φ₀) hφ₀.mapSets
+  obtain ⟨φ, hφ, hφX⟩ := exists_gFormula_of_realize hφ₀
+  obtain ⟨e, he⟩ := exists_univSigma_iff (A := A) (φ := φ) hφ
   have hXe (n : ℕ) : n ∈ X ↔ UnivSigma A P (π₁ ⟪e, n⟫) (π₂ ⟪e, n⟫) := by
     simp only [pi₁_pair, pi₂_pair]
-    rw [← he P n, hgeval n]
+    rw [← he P n, hφX n]
     exact hXφ ![n]
   obtain ⟨h₁, h₂⟩ := deltaDefinablePred_comp_pair hD e
   exact ⟨h₁.of_iff fun v ↦ (hXe _).symm, h₂.of_iff fun v ↦ (hXe _).symm⟩
