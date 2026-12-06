@@ -9,11 +9,12 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # The real numbers of a model of `RCA₀` as an ordered field
 
-[`Numbers.Real`](##ReverseMath.Numbers.Real) proves the laws of an ordered field for the reals of a
-model `𝔐` of [`RCA₀`](##ReverseMath.RCA₀) up to `=ℝ`. This file takes the quotient by `=ℝ`: the
-type `RealQuot 𝔐` is a Mathlib `Field`, `LinearOrder` and `IsStrictOrderedRing`, so `ring`,
-`field_simp`, `linarith`, `positivity` and the lemmas of Mathlib apply to it. The rationals
-`QCode 𝔐.N` embed as an ordered subfield.
+[`Numbers.Real`](##ReverseMath.Numbers.Real) and
+[`Numbers.RealOrder`](##ReverseMath.Numbers.RealOrder) prove the laws of an ordered field for the
+reals of a model `𝔐` of [`RCA₀`](##ReverseMath.RCA₀) up to `=ℝ`. This file takes the quotient by
+`=ℝ`: the type `RealQuot 𝔐` is a Mathlib `Field`, `LinearOrder` and `IsStrictOrderedRing`, so
+`ring`, `field_simp`, `linarith`, `positivity` and the lemmas of Mathlib apply to it. The
+rationals `QCode 𝔐.N` embed as an ordered subfield.
 
 ## Main definitions
 
@@ -37,7 +38,7 @@ type `RealQuot 𝔐` is a Mathlib `Field`, `LinearOrder` and `IsStrictOrderedRin
 ## Implementation notes
 
 * `RealQuot 𝔐` is the `Quotient` of the setoid `ModelReal.setoid`; each field axiom reduces to
-  the corresponding lemma up to `=ℝ` of `Numbers.Real`.
+  the corresponding lemma up to `=ℝ` of `Numbers.Real` or `Numbers.RealOrder`.
 * `RealQuot 𝔐` is Archimedean in Mathlib's sense (with respect to the metatheory's `ℕ`) only if
   the natural numbers of `𝔐` are standard: in a nonstandard model the infinite elements of
   `𝔐.N` give reals above every standard natural number. The relative statement
