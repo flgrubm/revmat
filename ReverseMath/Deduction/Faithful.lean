@@ -281,21 +281,6 @@ end Model
 
 open Deduction
 
-/-- `𝔐.toStruc` satisfies the second-order translation of a first-order theory iff the first-order
-part does. -/
-lemma Model.models_toSecondOrder (𝔐 : Model.{0}) (T : FirstOrder.Theory ℒₒᵣ) :
-    𝔐.toStruc ⊧* (T : SecondOrder.Theory ℒₒᵣ) ↔ 𝔐.N↓[ℒₒᵣ] ⊧* T := by
-  simp only [Semantics.modelsSet_iff]
-  constructor
-  · intro h τ hτ
-    have := h (φ := τ.toSecondOrder Empty 0) ⟨τ, hτ, rfl⟩
-    rw [SecondOrder.models_def] at this
-    exact (eval_toSecondOrder 𝔐.sets _ _ _ _ _).1 this
-  · intro h φ hφ
-    obtain ⟨τ, hτ, rfl⟩ := hφ
-    rw [SecondOrder.models_def, eval_toSecondOrder]
-    exact h hτ
-
 /-- Every model of `RCA₀` satisfies the sentences of `rca₀`. -/
 theorem RCA₀.models_rca₀ (𝔐 : Model.{0}) [h : RCA₀ 𝔐] : 𝔐.toStruc ⊧* rca₀ := by
   have hc₁ : ∀ Γ s, (𝚺⁰ 1 : FormulaClass) ≠ .analHier Γ s := fun _ _ ↦ by simp

@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Theories.Basic
+public import ReverseMath.Model.FirstOrder
 public import ReverseMath.Meta.Definability
 
 /-!
@@ -238,5 +239,21 @@ lemma join_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : join X Y ∈ 𝔐
   rw [this]; exact setOf_mem
 
 end RCA₀
+
+/-- The first-order part of a model of `RCA₀` satisfies `𝗜𝚺₁`. -/
+instance RCA₀.models_ISigma1 (𝔐 : Model.{u}) [RCA₀ 𝔐] : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := by
+  simp only [ISigma, InductionOnPrenexHierarchy, Semantics.ModelsSet.union_iff, InductionScheme]
+  refine ⟨RCA₀.basic, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
+  rintro _ ⟨φ, hφ, rfl⟩
+  suffices ∀ f : ℕ → 𝔐.N, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
+      ∀ x, φ.Eval ![x] f by
+    simpa [FirstOrder.models_iff, Semiformula.eval_univCl, succInd,
+      Matrix.constant_eq_singleton, Semiformula.eval_substs]
+  intro f hzero hsucc
+  refine RCA₀.sigma01_induction (fun x ↦ φ.Eval ![x] f) ?_ hzero hsucc
+  refine ⟨(Rew.rewriteMap f ▹ φ).toSecondOrder 𝔐.sets 0,
+    Model.isArithHier_toSecondOrder (hφ.hierarchy.rew _), fun v ↦ ?_⟩
+  rw [Model.realize_toSecondOrder, Semiformula.eval_rewriteMap, Matrix.fun_eq_vec_one v]
+  rfl
 
 end ReverseMath

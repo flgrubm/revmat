@@ -1,6 +1,6 @@
 module
 
-public import ReverseMath.RCA0.Basic
+public import ReverseMath.Model.Definable
 public import Foundation.FirstOrder.Arithmetic.Schemata
 public import Foundation.FirstOrder.Arithmetic.Definability
 public import Foundation.FirstOrder.Arithmetic.HFS
@@ -20,13 +20,14 @@ first-order arithmetic (pairing, sequences, exponentiation, …) be used inside 
   first-order part (for instance with its `definability` tactic, for all the functions of its
   `𝗜𝚺₁` library) is definable in the model at the same level. This is how Foundation's coding
   machinery feeds comprehension and induction.
-* `RCA₀.models_ISigma1`: the first-order part of a model of `RCA₀` is a model of `𝗜𝚺₁`, so all
-  of Foundation's `𝗜𝚺₁` library is available in `𝔐.N`.
+* `Model.models_toSecondOrder`: a model satisfies the second-order translation of a first-order
+  theory iff its first-order part satisfies the theory.
 
 ## See also
 
 * [`Model.Definable`](##ReverseMath.Model.Definable): definability with parameters.
-* [`RCA0.Basic`](##ReverseMath.RCA0.Basic): the toolkit for proofs in `RCA₀`.
+* [`RCA0.Basic`](##ReverseMath.RCA0.Basic): the first-order part of a model of `RCA₀` satisfies
+  `𝗜𝚺₁`, so all of Foundation's `𝗜𝚺₁` library is available in `𝔐.N`.
 -/
 
 @[expose] public section
@@ -145,22 +146,22 @@ lemma Definable.of_firstOrder {Γ : Polarity} {s k : ℕ} {P : (Fin k → 𝔐.N
   exact ⟨φ.val.toSecondOrder 𝔐.sets 0, isArithHier_toSecondOrder φ.polarity_prop,
     fun v ↦ by rw [realize_toSecondOrder]; exact (hφ.df v).symm⟩
 
-end Model
 
-/-- The first-order part of a model of `RCA₀` satisfies `𝗜𝚺₁`. -/
-instance RCA₀.models_ISigma1 (𝔐 : Model.{u}) [RCA₀ 𝔐] : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ := by
-  simp only [ISigma, InductionOnPrenexHierarchy, Semantics.ModelsSet.union_iff, InductionScheme]
-  refine ⟨RCA₀.basic, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
-  rintro _ ⟨φ, hφ, rfl⟩
-  suffices ∀ f : ℕ → 𝔐.N, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
-      ∀ x, φ.Eval ![x] f by
-    simpa [FirstOrder.models_iff, Semiformula.eval_univCl, succInd,
-      Matrix.constant_eq_singleton, Semiformula.eval_substs]
-  intro f hzero hsucc
-  refine RCA₀.sigma01_induction (fun x ↦ φ.Eval ![x] f) ?_ hzero hsucc
-  refine ⟨(Rew.rewriteMap f ▹ φ).toSecondOrder 𝔐.sets 0,
-    Model.isArithHier_toSecondOrder (hφ.hierarchy.rew _), fun v ↦ ?_⟩
-  rw [Model.realize_toSecondOrder, Semiformula.eval_rewriteMap, Matrix.fun_eq_vec_one v]
-  rfl
+/-- `𝔐.toStruc` satisfies the second-order translation of a first-order theory iff the first-order
+part does. -/
+lemma models_toSecondOrder (𝔐 : Model.{0}) (T : FirstOrder.Theory ℒₒᵣ) :
+    𝔐.toStruc ⊧* (T : SecondOrder.Theory ℒₒᵣ) ↔ 𝔐.N↓[ℒₒᵣ] ⊧* T := by
+  simp only [Semantics.modelsSet_iff]
+  constructor
+  · intro h τ hτ
+    have := h (φ := τ.toSecondOrder Empty 0) ⟨τ, hτ, rfl⟩
+    rw [SecondOrder.models_def] at this
+    exact (eval_toSecondOrder 𝔐.sets _ _ _ _ _).1 this
+  · intro h φ hφ
+    obtain ⟨τ, hτ, rfl⟩ := hφ
+    rw [SecondOrder.models_def, eval_toSecondOrder]
+    exact h hτ
+
+end Model
 
 end ReverseMath

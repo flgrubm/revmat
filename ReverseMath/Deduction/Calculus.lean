@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Deduction.Faithful
+public import ReverseMath.RCA0.Basic
 public import Foundation.SecondOrder.Arithmetic.ACA0
 
 /-!

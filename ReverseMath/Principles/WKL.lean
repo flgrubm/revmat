@@ -1,5 +1,6 @@
 module
 
+public import ReverseMath.RCA0.Basic
 public import ReverseMath.Model.DefinableFn
 public import ReverseMath.Model.Seq
 public import ReverseMath.OmegaModel.Basic

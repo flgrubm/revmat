@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Model.FirstOrder
+public import ReverseMath.Theories.Basic
 public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 
 /-!

@@ -1,7 +1,7 @@
 module
 
 public import ReverseMath.OmegaModel.Basic
-public import ReverseMath.Model.FirstOrder
+public import ReverseMath.RCA0.Basic
 public import Mathlib.Computability.Halting
 public import Foundation.FirstOrder.Arithmetic.R0.Representation
 
