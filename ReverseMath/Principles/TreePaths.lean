@@ -6,6 +6,7 @@ public import ReverseMath.Principles.WKL
 # Paths through binary trees: sets versus functions
 
 Over `RCA₀`, paths through binary trees given as sets (`IsPath`, as in
+[`Principles.Trees`](##ReverseMath.Principles.Trees), used by
 [`Principles.WKL`](##ReverseMath.Principles.WKL)) and as functions `ℕ → {0, 1}` of the model
 (`IsFunPath`, Simpson's form, [Simpson2009], §I.10 and §IV.1) are interchangeable.
 

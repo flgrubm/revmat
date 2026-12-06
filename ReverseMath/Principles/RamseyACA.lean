@@ -102,7 +102,9 @@ private lemma isPreHom_seqCons_iff {c : 𝔐.N → 𝔐.N} {σ y : 𝔐.N} (hσ 
         exact h₄ i h
       · rw [h, hσ.znth_seqCons_lh]
 
-/-- In `ACA₀`, every good sequence has a good one-point extension. -/
+/-- In `ACA₀`, every good sequence has a good one-point extension. By the pigeonhole principle
+for the finitely many colors `c ⟪u, ·⟫`, `u` the last entry of `σ`, some pre-homogeneous extension
+`σ ⁀' x` has infinitely many larger pre-homogeneous extensions `σ ⁀' z` of the same color. -/
 private lemma exists_good_child [ACA₀ 𝔐] {c : 𝔐.N → 𝔐.N} (hc : c ∈ 𝔐.funs) {k : 𝔐.N}
     (hk : ∀ i j, i < j → c ⟪i, j⟫ < k) {σ : 𝔐.N} (hσ : Good c σ) : ∃ x, Good c (σ ⁀' x) := by
   obtain ⟨hseq, hph, hinf⟩ := hσ
@@ -151,12 +153,13 @@ namespace ACA₀
 
 variable {𝔐 : Model.{u}} [ACA₀ 𝔐]
 
-/-- **`ACA₀` proves Ramsey's theorem for pairs** ([Simpson2009], §III.7), for every number `k` of
-the model. A pre-homogeneous sequence `x₀ < x₁ < ⋯` is obtained as the leftmost path through the
-good sequences, and `RT¹` for `i ↦ c ⟪xᵢ, xᵢ₊₁⟫` gives an infinite set `G` of indices; then
-`{xᵢ | i ∈ G}` is homogeneous. -/
-theorem rt2 (k : 𝔐.N) : RT2 𝔐 k := by
-  intro c hc hck
+/-- In `ACA₀`, a coloring `c` below `k` has a pre-homogeneous sequence `x₀ < x₁ < ⋯`, given by a
+function `f` of the model, with `c ⟪xᵢ, xⱼ⟫ = c ⟪xᵢ, xᵢ₊₁⟫` for `i < j`. It is the leftmost path
+through the good sequences. -/
+private lemma exists_preHom_function {c : 𝔐.N → 𝔐.N} (hc : c ∈ 𝔐.funs) {k : 𝔐.N}
+    (hck : ∀ i j, i < j → c ⟪i, j⟫ < k) :
+    ∃ f ∈ 𝔐.funs, (∀ i j, i < j → f i < f j) ∧
+      ∀ i j, i < j → c ⟪f i, f j⟫ = c ⟪f i, f (i + 1)⟫ := by
   have hcd := Model.DefinableFn.of_mem_funs hc
   have hE : {σ | Good c σ} ∈ 𝔐.sets := by
     simp only [Good, IsPreHom]
@@ -169,18 +172,25 @@ theorem rt2 (k : 𝔐.N) : RT2 𝔐 k := by
       fun i hi ↦ absurd (lh_empty (V := 𝔐.N) ▸ hi) (not_neg _),
       fun i hi ↦ absurd (lh_empty (V := 𝔐.N) ▸ (lt_add_one i).trans hi) (not_neg _)⟩,
       lt_add_one m⟩⟩ fun σ hσ ↦ exists_good_child hc hck hσ
-  have hfd := Model.DefinableFn.of_mem_funs hf
-  have hinc : ∀ i j, i < j → f i < f j := by
-    intro i j hij
-    obtain ⟨s, ⟨-, ⟨h₁, -⟩, -⟩, hl, hz⟩ := hpath (j + 1)
+  refine ⟨f, hf, fun i j hij ↦ ?_, fun i j hij ↦ ?_⟩
+  · obtain ⟨s, ⟨-, ⟨h₁, -⟩, -⟩, hl, hz⟩ := hpath (j + 1)
     have := h₁ i j hij (hl ▸ lt_add_one j)
     rwa [hz i (hij.trans (lt_add_one j)), hz j (lt_add_one j)] at this
-  have hcol : ∀ i j, i < j → c ⟪f i, f j⟫ = c ⟪f i, f (i + 1)⟫ := by
-    intro i j hij
-    obtain ⟨s, ⟨-, ⟨-, h₂⟩, -⟩, hl, hz⟩ := hpath (j + 1)
+  · obtain ⟨s, ⟨-, ⟨-, h₂⟩, -⟩, hl, hz⟩ := hpath (j + 1)
     have := h₂ i j hij (hl ▸ lt_add_one j)
     rwa [hz i (hij.trans (lt_add_one j)), hz j (lt_add_one j),
       hz (i + 1) (lt_of_le_of_lt (succ_le_iff_lt.2 hij) (lt_add_one j))] at this
+
+/-- In `ACA₀`, a pre-homogeneous sequence `f` gives a homogeneous set: `RT¹` (`BΣ⁰₂` holds in
+`ACA₀`) for `i ↦ c ⟪f i, f (i + 1)⟫` gives an infinite set `G` of indices with one color, and
+`{f i | i ∈ G}` is homogeneous. -/
+private lemma exists_homogeneous_of_preHom {c : 𝔐.N → 𝔐.N} (hc : c ∈ 𝔐.funs) {k : 𝔐.N}
+    (hck : ∀ i j, i < j → c ⟪i, j⟫ < k) {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
+    (hinc : ∀ i j, i < j → f i < f j)
+    (hcol : ∀ i j, i < j → c ⟪f i, f j⟫ = c ⟪f i, f (i + 1)⟫) :
+    ∃ H ∈ 𝔐.sets, IsInfinite H ∧ Model.HomogeneousFor c H := by
+  have hcd := Model.DefinableFn.of_mem_funs hc
+  have hfd := Model.DefinableFn.of_mem_funs hf
   have hge (i : 𝔐.N) : i ≤ f i := by
     refine ACA₀.induction (P := fun i ↦ i ≤ f i) zero_le (fun i ih ↦ ?_) i
     exact succ_le_iff_lt.2 (lt_of_le_of_lt ih (hinc i (i + 1) (lt_add_one i)))
@@ -197,6 +207,15 @@ theorem rt2 (k : 𝔐.N) : RT2 𝔐 k := by
       · exact _root_.lt_irrefl _ huv
     rw [hcol i j hij]
     exact ha i hi
+
+/-- **`ACA₀` proves Ramsey's theorem for pairs** ([Simpson2009], §III.7), for every number `k` of
+the model. A pre-homogeneous sequence `x₀ < x₁ < ⋯` is obtained as the leftmost path through the
+good sequences, and `RT¹` for `i ↦ c ⟪xᵢ, xᵢ₊₁⟫` gives an infinite set `G` of indices; then
+`{xᵢ | i ∈ G}` is homogeneous. -/
+theorem rt2 (k : 𝔐.N) : RT2 𝔐 k := by
+  intro c hc hck
+  obtain ⟨f, hf, hinc, hcol⟩ := exists_preHom_function hc hck
+  exact exists_homogeneous_of_preHom hc hck hf hinc hcol
 
 /-- **`ACA₀` proves stable Ramsey's theorem for pairs**, for every number `k` of the model: `RT²_k`
 implies `SRT²_k` ([`RT2.srt2`](##ReverseMath.RT2.srt2)). -/

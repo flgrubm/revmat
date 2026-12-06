@@ -33,8 +33,8 @@ The schemes of `Σ¹ₖ` choice and dependent choice, the systems `Σ¹ₖ-AC₀
 * `Sigma1AC.mono`, `Sigma1DC.mono`, `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le`: `Σ¹ₖ'-AC` implies
   `Σ¹ₖ-AC` for `k ≤ k'`, likewise for `DC` and the systems.
 
-Not covered: `ATR₀` proves `Σ¹₁-AC₀` ([Simpson2009], §V.8), which needs the normal form
-theorem for `Σ¹₁` formulas and Kleene–Brouwer orderings of trees.
+That `ATR₀` proves `Σ¹₁-AC₀` ([Simpson2009], §V.8) is not formalized: the proof needs the normal
+form theorem for `Σ¹₁` formulas and Kleene–Brouwer orderings of trees.
 
 ## Implementation notes
 
@@ -121,14 +121,6 @@ class Sigma1AC₀ (𝔐 : Model.{u}) (k : ℕ) : Prop extends ACA₀ 𝔐 where
 class Sigma1DC₀ (𝔐 : Model.{u}) (k : ℕ) : Prop extends ACA₀ 𝔐 where
   /-- `Σ¹ₖ` dependent choice. -/
   sigma1_dc : Sigma1DC 𝔐 k
-
-/-- A model of `ACA₀` is a model of `Σ¹ₖ-AC₀` iff `Σ¹ₖ` choice holds in it. -/
-lemma sigma1AC₀_iff_of_aca₀ (𝔐 : Model.{u}) [ACA₀ 𝔐] (k : ℕ) : Sigma1AC₀ 𝔐 k ↔ Sigma1AC 𝔐 k :=
-  ⟨fun h ↦ h.sigma1_ac, fun h ↦ { sigma1_ac := h }⟩
-
-/-- A model of `ACA₀` is a model of `Σ¹ₖ-DC₀` iff `Σ¹ₖ` dependent choice holds in it. -/
-lemma sigma1DC₀_iff_of_aca₀ (𝔐 : Model.{u}) [ACA₀ 𝔐] (k : ℕ) : Sigma1DC₀ 𝔐 k ↔ Sigma1DC 𝔐 k :=
-  ⟨fun h ↦ h.sigma1_dc, fun h ↦ { sigma1_dc := h }⟩
 
 variable {𝔐}
 

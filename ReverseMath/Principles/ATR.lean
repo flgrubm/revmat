@@ -91,27 +91,9 @@ def IsHierarchy (Θ : Set 𝔐.N → 𝔐.N → Prop) (X Y : Set 𝔐.N) : Prop 
 def IsHierarchyBelow (Θ : Set 𝔐.N → 𝔐.N → Prop) (X : Set 𝔐.N) (j : 𝔐.N) (Y : Set 𝔐.N) : Prop :=
   ∀ i n, ⟪i, n⟫ ∈ Y ↔ OrdLT X i j ∧ Θ (colsBelow (OrdLT X) Y i) n
 
-namespace IsHierarchy
-
-variable {Θ : Set 𝔐.N → 𝔐.N → Prop}
-
-/-- The columns of a hierarchy, in the field. -/
-lemma column_eq (h : IsHierarchy Θ X Y) (hj : j ∈ field X) :
-    column Y j = {n | Θ (colsBelow (OrdLT X) Y j) n} := by
-  ext n
-  exact (h j n).trans (and_iff_right hj)
-
-/-- The columns of a hierarchy, outside the field. -/
-lemma column_eq_empty (h : IsHierarchy Θ X Y) (hj : j ∉ field X) : column Y j = ∅ := by
-  ext n
-  simp only [mem_column, h j n, Set.mem_empty_iff_false, iff_false, not_and]
-  exact fun h ↦ absurd h hj
-
-end IsHierarchy
-
 /-- Along a linear ordering, the part below `i` of the part below `j`, for `i ≤_X j`, is the part
 below `i`. -/
-lemma colsBelow_colsBelow (hlo : LO X) (hij : ⟪i, j⟫ ∈ X) :
+private lemma colsBelow_colsBelow (hlo : LO X) (hij : ⟪i, j⟫ ∈ X) :
     colsBelow (OrdLT X) (colsBelow (OrdLT X) Y j) i = colsBelow (OrdLT X) Y i := by
   ext p
   simp only [mem_colsBelow]
@@ -160,16 +142,12 @@ class ATR₀ (𝔐 : Model.{u}) : Prop extends ACA₀ 𝔐 where
   /-- The scheme of arithmetical transfinite recursion holds in `𝔐`. -/
   atr : ATR 𝔐
 
-/-- A model of `ACA₀` is a model of `ATR₀` iff arithmetical transfinite recursion holds in it. -/
-lemma atr₀_iff_of_aca₀ (𝔐 : Model.{u}) [ACA₀ 𝔐] : ATR₀ 𝔐 ↔ ATR 𝔐 :=
-  ⟨fun h ↦ h.atr, fun h ↦ { atr := h }⟩
-
 namespace RCA₀
 
 variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
 
 /-- The part of a set of the model below `j` is a set of the model. -/
-lemma colsBelow_mem {X Y : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) (j : 𝔐.N) :
+private lemma colsBelow_mem {X Y : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) (j : 𝔐.N) :
     colsBelow (OrdLT X) Y j ∈ 𝔐.sets :=
   setOf_mem (P := fun p ↦ OrdLT X (π₁ p) j ∧ p ∈ Y)
 
@@ -183,7 +161,7 @@ variable {𝔐 : Model.{u}} [ACA₀ 𝔐] {X Y Y' : Set 𝔐.N} {Θ : Set 𝔐.N
 parts below along a well-founded `X` are equal. By arithmetical transfinite induction, their
 columns agree: if they agree below `j`, the parts below `j` are equal, and so are the columns
 `j`. -/
-theorem eq_of_mem_iff_colsBelow {R : 𝔐.N → Prop} (hX : X ∈ 𝔐.sets) (hwf : WF X)
+private theorem eq_of_mem_iff_colsBelow {R : 𝔐.N → Prop} (hX : X ∈ 𝔐.sets) (hwf : WF X)
     (hY : Y ∈ 𝔐.sets) (hY' : Y' ∈ 𝔐.sets)
     (h : ∀ j n, ⟪j, n⟫ ∈ Y ↔ R j ∧ Θ (colsBelow (OrdLT X) Y j) n)
     (h' : ∀ j n, ⟪j, n⟫ ∈ Y' ↔ R j ∧ Θ (colsBelow (OrdLT X) Y' j) n) : Y = Y' := by
@@ -202,7 +180,7 @@ theorem isHierarchy_unique (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.
   eq_of_mem_iff_colsBelow hX hwf hY hY' h h'
 
 /-- Uniqueness of hierarchies below `j`. -/
-theorem isHierarchyBelow_unique {j : 𝔐.N} (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
+private theorem isHierarchyBelow_unique {j : 𝔐.N} (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
     (hY' : Y' ∈ 𝔐.sets) (h : IsHierarchyBelow Θ X j Y) (h' : IsHierarchyBelow Θ X j Y') :
     Y = Y' :=
   eq_of_mem_iff_colsBelow hX hwf hY hY' h h'
