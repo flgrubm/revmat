@@ -557,6 +557,13 @@ lemma Increasing.mono (hx : x.Increasing) (n i : 𝔐.N) : (x.row n).LeAdd (x.ro
     rw [_root_.add_zero] at h2
     rwa [← _root_.add_assoc]
 
+/-- The distance of the `n`-th real of `x.comp g hg` to a real is that of `x_(g n)`. -/
+lemma distLe_row_comp (x : RealSeq 𝔐) (g : 𝔐.N → 𝔐.N) (hg : g ∈ 𝔐.funs) (n : 𝔐.N)
+    (L : ModelReal 𝔐) (ε : QCode 𝔐.N) :
+    ((x.comp g hg).row n).DistLe L ε ↔ (x.row (g n)).DistLe L ε := by
+  unfold ModelReal.DistLe
+  simp only [row_val, val_comp]
+
 end RealSeq
 
 end Reals

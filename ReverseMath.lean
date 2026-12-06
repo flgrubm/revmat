@@ -34,6 +34,11 @@ public import ReverseMath.Principles.TreePaths
 public import ReverseMath.Principles.ACA
 public import ReverseMath.Principles.KL
 public import ReverseMath.Principles.SigmaSep
+public import ReverseMath.Principles.RangeSeries
+public import ReverseMath.Principles.Levels
+public import ReverseMath.Principles.CauchyComplete
+public import ReverseMath.Principles.Supremum
+public import ReverseMath.Principles.BolzanoWeierstrass
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.ATR
@@ -344,7 +349,12 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.ACA`](##ReverseMath.Principles.ACA): arithmetical comprehension; `ACA₀` proves `IΣ⁰ₙ` and `BΣ⁰ₙ`.
 * [`Principles.KL`](##ReverseMath.Principles.KL): König's lemma.
 * [`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep): `Σ⁰₁` separation.
-* [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence and Cauchy completeness are equivalent to `ACA`.
+* [`Principles.RangeSeries`](##ReverseMath.Principles.RangeSeries): the range of an injection from partial sums of `2^(-f i)`.
+* [`Principles.Levels`](##ReverseMath.Principles.Levels): dyadic levels of a sequence of reals.
+* [`Principles.CauchyComplete`](##ReverseMath.Principles.CauchyComplete): `ACA` proves sequential completeness.
+* [`Principles.Supremum`](##ReverseMath.Principles.Supremum): `ACA` proves least upper bounds and monotone convergence.
+* [`Principles.BolzanoWeierstrass`](##ReverseMath.Principles.BolzanoWeierstrass): `ACA` proves the Bolzano–Weierstrass theorem.
+* [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence, Cauchy completeness, least upper bounds and Bolzano–Weierstrass are each equivalent to `ACA`.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
 * [`Principles.Comparability`](##ReverseMath.Principles.Comparability): `ATR₀` proves the comparability of countable well-orderings.

@@ -26,6 +26,9 @@ set-coded function in Simpson's sense is `graph f` for exactly one such `f`.
   ([Simpson2009], §II.3: `Δ⁰₁` comprehension for graphs).
 * `RCA₀.exists_seq`: the values of a definable function below `l` form a finite sequence.
 * `RCA₀.primrec`: definition by primitive recursion ([Simpson2009], Theorem II.3.4).
+* `RCA₀.exists_rec₂`: primitive recursion on the second coordinate of a pair, with a parameter.
+* `RCA₀.exists_strictMono_mem`: a strictly increasing function whose graph runs through a set
+  that has infinitely many elements in each row.
 
 ## See also
 
@@ -211,6 +214,105 @@ theorem primrec (a : 𝔐.N) {g : 𝔐.N → 𝔐.N → 𝔐.N}
     rw [(hs (n + 1)).znth_succ n (lt_add_one n),
       (hs (n + 1)).znth_eq (hs n) (lt_add_one n).le le_rfl]
   exact ⟨fun n ↦ znth (s n) n, fun_mem hgraph, (hs 0).znth_zero, hsucc⟩
+
+/-- Subtraction of definable functions (truncated at `0`) is definable. -/
+private lemma definableFn_sub {k : ℕ} {f g : (Fin k → 𝔐.N) → 𝔐.N} (hf : Model.DefinableFn f)
+    (hg : Model.DefinableFn g) : Model.DefinableFn fun v ↦ f v - g v :=
+  Model.DefinableFn.comp₂ (g := fun a b ↦ a - b) (Model.DefinableFn.of_firstOrder inferInstance)
+    hf hg
+
+attribute [local rm_definability] definableFn_sub
+
+/-- **Recursion on the second coordinate with a parameter**: the function `S ⟪n, k⟫` with
+`S ⟪n, 0⟫ = a n` and `S ⟪n, k + 1⟫ = g n k (S ⟪n, k⟫)` for `g` with a definable graph. It is
+obtained from primitive recursion on the pair `⟪n, k⟫` with the sequence of earlier values as the
+state. -/
+theorem exists_rec₂ (a : 𝔐.N → 𝔐.N) {g : 𝔐.N → 𝔐.N → 𝔐.N → 𝔐.N}
+    (ha : Model.DefinableFn (k := 1) fun v ↦ a (v 0) := by rm_definability)
+    (hg : Model.DefinableFn (k := 3) fun v ↦ g (v 0) (v 1) (v 2) := by rm_definability) :
+    ∃ S ∈ 𝔐.funs, (∀ n, S ⟪n, 0⟫ = a n) ∧ ∀ n k, S ⟪n, k + 1⟫ = g n k (S ⟪n, k⟫) := by
+  classical
+  -- the table of the values below `p`
+  obtain ⟨t, ht, ht0, htS⟩ := RCA₀.primrec (∅ : 𝔐.N)
+    (g := fun p s ↦ s ⁀' (if π₂ p = 0 then a (π₁ p)
+      else g (π₁ p) (π₂ p - 1) (znth s ⟪π₁ p, π₂ p - 1⟫)))
+  have htE (n : 𝔐.N) : Seq (t n) ∧ lh (t n) = n := by
+    refine RCA₀.induction (P := fun n ↦ Seq (t n) ∧ lh (t n) = n) ?_ (fun n ⟨h₁, h₂⟩ ↦ ?_) n
+    · rw [ht0]
+      exact ⟨seq_empty, lh_empty⟩
+    · rw [htS]
+      exact ⟨h₁.seqCons _, by rw [h₁.lh_seqCons, h₂]⟩
+  have htstable (n : 𝔐.N) : ∀ i < n, znth (t n) i = znth (t (i + 1)) i := by
+    refine RCA₀.induction (P := fun n ↦ ∀ i < n, znth (t n) i = znth (t (i + 1)) i)
+      (fun i hi ↦ absurd hi (not_neg i)) (fun n ih i hi ↦ ?_) n
+    rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
+    · rw [← ih i hi, htS, (htE n).1.znth_seqCons_of_lt (by rwa [(htE n).2])]
+    · rfl
+  have hval (p : 𝔐.N) : znth (t (p + 1)) p = if π₂ p = 0 then a (π₁ p)
+      else g (π₁ p) (π₂ p - 1) (znth (t p) ⟪π₁ p, π₂ p - 1⟫) := by
+    have h := (htE p).1.znth_seqCons_lh
+      (x := if π₂ p = 0 then a (π₁ p) else g (π₁ p) (π₂ p - 1) (znth (t p) ⟪π₁ p, π₂ p - 1⟫))
+    rw [(htE p).2] at h
+    rw [htS]
+    exact h
+  refine ⟨fun p ↦ znth (t (p + 1)) p, RCA₀.fun_mem, fun n ↦ ?_, fun n k ↦ ?_⟩
+  · change znth (t (⟪n, 0⟫ + 1)) ⟪n, 0⟫ = a n
+    simp only [hval, pi₁_pair, pi₂_pair, ite_true]
+  · have hk : ¬(k + 1 = 0) := by simp
+    change znth (t (⟪n, k + 1⟫ + 1)) ⟪n, k + 1⟫ = g n k (znth (t (⟪n, k⟫ + 1)) ⟪n, k⟫)
+    rw [hval ⟪n, k + 1⟫, pi₁_pair, pi₂_pair]
+    simp only [hk, ↓reduceIte, add_sub_self]
+    rw [htstable ⟪n, k + 1⟫ ⟪n, k⟫ (pair_lt_pair_right n (lt_add_one k))]
+
+/-- A function of the model with `f n < f (n + 1)` for all `n` is strictly increasing, by induction
+on the distance. -/
+theorem strictMono_of_lt_succ {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (h : ∀ n, f n < f (n + 1)) :
+    StrictMono f := by
+  have hP (n i : 𝔐.N) : f n < f (n + i + 1) := by
+    refine induction (P := fun i ↦ f n < f (n + i + 1)) ?_ (fun i ih ↦ ?_) i
+    · simpa using h n
+    · calc f n < f (n + i + 1) := ih
+        _ < f (n + i + 1 + 1) := h _
+        _ = f (n + (i + 1) + 1) := by rw [_root_.add_assoc n i 1]
+  intro n m hnm
+  obtain ⟨i, rfl⟩ := le_iff_exists_add.1 hnm.le
+  have hi : 0 < i := by simpa using hnm
+  obtain ⟨j, rfl⟩ := eq_succ_of_pos hi
+  rw [← _root_.add_assoc]
+  exact hP n j
+
+/-- A strictly increasing function of the model satisfies `n ≤ f n`, by induction on `n`. -/
+theorem le_apply_of_strictMono {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (h : StrictMono f)
+    (n : 𝔐.N) : n ≤ f n := by
+  refine induction (P := fun n ↦ n ≤ f n) zero_le (fun n ih ↦ ?_) n
+  exact succ_le_iff_lt.2 (ih.trans_lt (h (lt_add_one n)))
+
+/-- **An increasing sequence through a set**: let `W` be a set of the model such that for all
+`k, s` some `n > s` has `⟪k, n⟫ ∈ W`. Then a strictly increasing function `f` of the model has
+`⟪k, f k⟫ ∈ W` for all `k`. The values are chosen by primitive recursion:
+`f 0` is the least `n > 0` with `⟪0, n⟫ ∈ W`, and `f (k + 1)` the least `n > f k` with
+`⟪k + 1, n⟫ ∈ W`. -/
+theorem exists_strictMono_mem {W : Set 𝔐.N} (hW : W ∈ 𝔐.sets)
+    (hex : ∀ k s, ∃ n, s < n ∧ ⟪k, n⟫ ∈ W) :
+    ∃ f ∈ 𝔐.funs, StrictMono f ∧ ∀ k, ⟪k, f k⟫ ∈ W := by
+  have hleast (p : 𝔐.N) : ∃ n, (π₂ p < n ∧ ⟪π₁ p, n⟫ ∈ W) ∧
+      ∀ n' < n, ¬(π₂ p < n' ∧ ⟪π₁ p, n'⟫ ∈ W) := by
+    obtain ⟨n, hn⟩ := hex (π₁ p) (π₂ p)
+    exact least_number (P := fun n ↦ π₂ p < n ∧ ⟪π₁ p, n⟫ ∈ W) hn
+  choose μ hμ hμmin using hleast
+  have := hW
+  have hμfun : μ ∈ 𝔐.funs := fun_mem (hf := definableFn_of_least
+    (P := fun p n ↦ π₂ p < n ∧ ⟪π₁ p, n⟫ ∈ W) hμ hμmin)
+  obtain ⟨f, hf, hf0, hfs⟩ := primrec (μ ⟪0, 0⟫) (g := fun k s ↦ μ ⟪k + 1, s⟫)
+  have hfW (k : 𝔐.N) : ⟪k, f k⟫ ∈ W := by
+    refine induction (P := fun k ↦ ⟪k, f k⟫ ∈ W) ?_ (fun k _ ↦ ?_) k
+    · rw [hf0]
+      simpa using (hμ ⟪0, 0⟫).2
+    · rw [hfs]
+      simpa using (hμ ⟪k + 1, f k⟫).2
+  refine ⟨f, hf, strictMono_of_lt_succ hf fun k ↦ ?_, hfW⟩
+  rw [hfs]
+  simpa using (hμ ⟪k + 1, f k⟫).1
 
 end RCA₀
 
