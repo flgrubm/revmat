@@ -28,7 +28,9 @@ example (X : Set 𝔐) (hX : X ∈ 𝔐.sets) (a : 𝔐) :
 The closure lemmas cover the arithmetical classes: atomic formulas, connectives, number
 quantifiers (bounded at every level, unbounded at the matching level), and substitution of
 term functions. For the analytical classes only atomic formulas and the inclusion of the
-arithmetical formulas are provided.
+arithmetical formulas are provided here; the set quantifiers are in
+[`Model.Uniform`](##ReverseMath.Model.Uniform) (`Definable.all_sets`, `exs_sets`) and the closure
+under connectives in [`Principles.Choice`](##ReverseMath.Principles.Choice).
 
 ## Main results
 
@@ -36,6 +38,8 @@ arithmetical formulas are provided.
   (`not_sigma`, `not_pi`, `imp_sigma`, …).
 * `Model.Definable.ball`, `bexs`, `exs`, `all`: bounded and unbounded number quantifiers.
 * `Model.Definable.comp`: substitution of term functions.
+* `Definability.exs_comm`, `Definability.all_comm`: a number quantifier commutes with a quantifier
+  over a collection of sets (used by `rm_definability` for `Σ¹ₛ`, `Π¹ₛ`).
 
 ## See also
 
@@ -707,6 +711,17 @@ theorem forall_vecCons {α : Type u} {p : α → Prop} {n : ℕ} {a : α} {f : F
 /-- Every entry of the empty vector has every property. -/
 theorem forall_vecEmpty {α : Type u} {p : α → Prop} : ∀ i, p (Matrix.vecEmpty i : α) :=
   fun i ↦ i.elim0
+
+/-- An existential number quantifier commutes with an existential quantifier over a collection
+`S`. -/
+theorem exs_comm {α β : Type*} (S : Set β) (P : α → β → Prop) :
+    (∃ x, ∃ Y ∈ S, P x Y) ↔ ∃ Y ∈ S, ∃ x, P x Y :=
+  ⟨fun ⟨x, Y, hY, h⟩ ↦ ⟨Y, hY, x, h⟩, fun ⟨Y, hY, x, h⟩ ↦ ⟨x, Y, hY, h⟩⟩
+
+/-- A universal number quantifier commutes with a universal quantifier over a collection `S`. -/
+theorem all_comm {α β : Type*} (S : Set β) (P : α → β → Prop) :
+    (∀ x, ∀ Y ∈ S, P x Y) ↔ ∀ Y ∈ S, ∀ x, P x Y :=
+  ⟨fun h Y hY x ↦ h x Y hY, fun h x Y hY ↦ h Y hY x⟩
 
 end Definability
 

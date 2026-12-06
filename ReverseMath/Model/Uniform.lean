@@ -19,10 +19,11 @@ example (A : Set 𝔐.N) (hA : A ∈ 𝔐.sets) :
   rm_definability
 ```
 
-`rm_definability` proves such goals with the closure lemmas of this file. A subformula that does
-not mention the set variable is shown definable with the lemmas of `Model.Definable` and lifted
-(`UDefinable.of_definable`); the new atom is membership `t ∈ X` in the set variable
-(`UDefinable.memVar`, `memVar_fn`).
+`rm_definability` proves such goals with the closure lemmas of this file (and, for the analytical
+classes `𝚺¹ s`, `𝚷¹ s`, those of [`Principles.Choice`](##ReverseMath.Principles.Choice)). A
+subformula that does not mention the set variable is shown definable with the lemmas of
+`Model.Definable` and lifted (`UDefinable.of_definable`); the new atom is membership `t ∈ X` in
+the set variable (`UDefinable.memVar`, `memVar_fn`).
 
 The agreement `Θ X v ↔ φ(X, v)` is required for *every* set `X`, not only for the sets of the
 model. For a formula `φ` this is no restriction (its family `fun X v ↦ φ(X, v)` qualifies), and

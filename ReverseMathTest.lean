@@ -137,7 +137,7 @@ section Dispatch
 are about ten times what the goals take; under the earlier Aesop search they took a hundred times
 as much. -/
 
-variable {𝔐 : Model} [RCA₀ 𝔐] {X Y T : Set 𝔐.N} {f : 𝔐.N → 𝔐.N}
+variable {𝔐 : Model} [RCA₀ 𝔐] {X Y T A : Set 𝔐.N} {f : 𝔐.N → 𝔐.N}
 
 set_option maxHeartbeats 5000 in
 -- a guard on the cost of `rm_definability` (see above)
@@ -192,6 +192,65 @@ example {Γ : Polarity} {s : ℕ} {P Q : 𝔐.N → Prop} (hP : 𝔐.DefinablePr
 
 /-- An analytical class: the body is arithmetical. -/
 example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚷¹ 1) fun x ↦ ∀ y, ∃ z, x + y < z ∧ z ∉ X := by
+  rm_definability
+
+/-- Set quantifiers inside `∧` and `∨`: `Σ¹ₛ` and `Π¹ₛ` are closed under them in a model with a set
+(`Model.Definable.sigma1_and`, …), here found from `RCA₀ 𝔐`. -/
+example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚺¹ 1) fun n ↦
+    (∃ Z ∈ 𝔐.sets, n ∈ Z ∧ ∀ k, k ∈ Z → k ∈ X) ∧
+      (n ∈ X ∨ ∃ W ∈ 𝔐.sets, ∀ k, k ∉ W ∨ n + k ∈ X) := by
+  rm_definability
+
+/-- The dual case, in `Π¹ₛ`, with an implication from a `Σ¹ₛ` hypothesis. -/
+example {P : 𝔐.N → Prop} (hP : 𝔐.DefinablePred (𝚺¹ 1) P) (hX : X ∈ 𝔐.sets) :
+    𝔐.DefinablePred (𝚷¹ 1) fun n ↦
+      (P n → ∀ Z ∈ 𝔐.sets, n ∉ Z ∨ ∃ k, k ∈ Z ∧ k ∈ X) ∧ ∀ W ∈ 𝔐.sets, n ∈ X ∨ n ∉ W := by
+  rm_definability
+
+/-- Negation flips `Σ¹ₛ` and `Π¹ₛ`; hypotheses about analytical classes are used as atoms. -/
+example {P : 𝔐.N → Prop} (hP : 𝔐.DefinablePred (𝚷¹ 1) P) :
+    𝔐.DefinablePred (𝚺¹ 1) fun n ↦ ¬P n ∨ ∃ Z ∈ 𝔐.sets, n ∈ Z := by
+  rm_definability
+
+/-- Number quantifiers of the polarity of the class move behind the set quantifier. -/
+example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚺¹ 1) fun n ↦
+    ∃ a, ∃ b, ∃ Z ∈ 𝔐.sets, a + b ∈ Z ∧ n ∈ X := by
+  rm_definability
+
+example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚷¹ 1) fun n ↦
+    ∀ a, ∀ Z ∈ 𝔐.sets, a + n ∈ Z → n ∈ X := by
+  rm_definability
+
+set_option maxHeartbeats 5000 in
+-- a guard on the cost of `rm_definability` (see above)
+/-- The cost is linear in the formula: about 90 heartbeats for each conjunct with a set
+quantifier. -/
+example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚺¹ 1) fun n ↦
+    (∃ Z₀ ∈ 𝔐.sets, ∀ k < n + 1, k ∈ Z₀ → k ∈ X) ∧ (∃ Z₁ ∈ 𝔐.sets, ∀ k < n + 1, k ∈ Z₁ → k ∈ X) ∧
+    (∃ Z₂ ∈ 𝔐.sets, ∀ k < n + 1, k ∈ Z₂ → k ∈ X) ∧ (∃ Z₃ ∈ 𝔐.sets, ∀ k < n + 1, k ∈ Z₃ → k ∈ X) ∧
+    (∃ Z₄ ∈ 𝔐.sets, ∀ k < n + 1, k ∈ Z₄ → k ∈ X) ∧ (∃ Z₅ ∈ 𝔐.sets, ∀ k < n + 1, k ∈ Z₅ → k ∈ X) ∧
+    (∃ Z₆ ∈ 𝔐.sets, ∀ k < n + 1, k ∈ Z₆ → k ∈ X) ∧
+    (∃ Z₇ ∈ 𝔐.sets, ∀ k < n + 1, k ∈ Z₇ → k ∈ X) := by
+  rm_definability
+
+/-- A `Σ¹ₛ` family at the set variable and at a set of the model, with `Z ↦ column Z 1`
+substituted (`Model.UDefinable.analHier_comp_set`). -/
+example {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinablePred (𝚺¹ 1) Θ) (hA : A ∈ 𝔐.sets) :
+    𝔐.UDefinablePred (𝚺¹ 1) fun Z n ↦ Θ (Model.column Z 1) n ∧ (0 ∈ Z ∨ Θ A (n + 1)) := by
+  rm_definability
+
+/-- A `Σ¹ₛ` family at a set of the model is a `Σ¹ₛ` predicate. -/
+example {Θ : Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.UDefinablePred (𝚺¹ 1) Θ) (hA : A ∈ 𝔐.sets) :
+    𝔐.DefinablePred (𝚺¹ 1) fun n ↦ Θ A (n + 1) ∧ ∃ Z ∈ 𝔐.sets, n ∈ Z := by
+  rm_definability
+
+/-- error: rm_definability failed to prove
+  𝔐.DefinablePred (𝚺¹ 1) fun n ↦ ∀ (a : 𝔐.N), ∃ Z ∈ 𝔐.sets, a + n ∈ Z
+a number quantifier ∀ in front of a set quantifier is not handled in a 𝚺¹ formula:
+only ∃ before ∃ (𝚺¹) and ∀ before ∀ (𝚷¹); the other order needs choice -/
+#guard_msgs in
+/-- A number quantifier in front of a set quantifier of the other polarity needs choice. -/
+example : 𝔐.DefinablePred (𝚺¹ 1) fun n ↦ ∀ a, ∃ Z ∈ 𝔐.sets, a + n ∈ Z := by
   rm_definability
 
 /-- error: rm_definability failed to prove

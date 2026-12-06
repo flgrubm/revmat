@@ -24,6 +24,10 @@ The tactic tries the rules for a head symbol in the order in which they were dec
 proves their hypotheses recursively. Lean requires the attribute to be declared in a module of
 its own, before the modules that use it.
 
+Set quantifiers of analytical classes are not atoms: the tactic reads them itself, with the
+closure lemmas of [`Principles.Choice`](##ReverseMath.Principles.Choice) (`Definable.sigma1_and`
+and others), which it finds by name and which are therefore not tagged.
+
 ## Main definitions
 
 * `Rule`, `RuleKind`: a tagged lemma, and whether it is about an atomic formula or a function term.
