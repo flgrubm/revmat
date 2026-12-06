@@ -52,7 +52,7 @@ conditions of comprehension and induction ([Simpson2009], §I.2) are proved this
   in a `Π¹ₛ` goal (`∃` in `Σ¹ₛ`) with `φ` uniformly arithmetical (`Definable.all_sets`,
   `exs_sets`); above it, `∧` and `∨` (`sigma1_and`, `sigma1_or`, `pi1_and`, `pi1_or`), `¬` (the
   class flips: `not_pi1`, `not_sigma1`) and `→` (`sigma1_imp`, `pi1_imp`) of
-  [`Principles.Choice`](##ReverseMath.Principles.Choice), whose side condition `𝔐.sets.Nonempty` is
+  [`Model.Analytical`](##ReverseMath.Model.Analytical), whose side condition `𝔐.sets.Nonempty` is
   closed by a hypothesis or by an instance `RCA₀ 𝔐`; number quantifiers `∃x₁ … ∃xₘ` in front of
   `∃ Y ∈ 𝔐.sets` (`∀` in front of `∀`) with arithmetical matrix move behind the set quantifier
   (`Definability.exs_comm`, `all_comm`). A hypothesis `Θ : 𝔐.UDefinablePred (𝚺¹ s)` gives atoms
@@ -623,7 +623,7 @@ private partial def proveBody (cls : Cls) (k v body : Expr) (fuel : Nat := 8) : 
 /-- A connective in a `Σ¹ₛ`/`Π¹ₛ` formula that has a set quantifier or an analytical hypothesis
 below it: `∧`, `∨` (`Σ¹ₛ`, `Π¹ₛ` are closed under them in models with a set), `¬`, `→` (flipping
 the polarity of the first argument). The closure lemmas are in
-[`Principles.Choice`](##ReverseMath.Principles.Choice). -/
+[`Model.Analytical`](##ReverseMath.Model.Analytical). -/
 private partial def proveAnal (Γ v : Expr) (conn : Connective) (goal : Expr) : M Expr := do
   let lam (e : Expr) := lamVars #[v] e
   let (and_, or_, not_, imp_) ← match ← parsePol Γ with
@@ -635,7 +635,7 @@ private partial def proveAnal (Γ v : Expr) (conn : Connective) (goal : Expr) : 
     let n ← lemName base
     unless (← getEnv).contains n do
       throwFail m!"{n} is not available: a connective over set quantifiers needs the module \
-        `ReverseMath.Principles.Choice`"
+        `ReverseMath.Model.Analytical`"
     return n
   match conn with
   | .and a b => applyLemma (← lem and_) #[(`P, ← lam a), (`Q, ← lam b)] goal
@@ -1212,7 +1212,7 @@ predicate or function, closure lemma by closure lemma, without search.
 
 In `𝚺¹ s` and `𝚷¹ s` it also handles set quantifiers `∃ Y ∈ 𝔐.sets`, `∀ Y ∈ 𝔐.sets` below `∧`, `∨`,
 `¬`, `→` and number quantifiers of the polarity of the class (the closure lemmas of
-`ReverseMath.Principles.Choice`, which must be imported).
+`ReverseMath.Model.Analytical`, which must be imported).
 
 Hypotheses `X ∈ 𝔐.sets` and `f ∈ 𝔐.funs` make `X` and `f` available in formulas; definability
 hypotheses (`hθ : 𝔐.DefinableRel c θ`, `hg : Model.DefinableFn fun v ↦ g (v 0)`, also quantified)

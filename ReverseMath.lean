@@ -11,6 +11,8 @@ public import ReverseMath.Model.FirstOrder
 public import ReverseMath.Model.DefinableFn
 public import ReverseMath.Model.Seq
 public import ReverseMath.Model.Uniform
+public import ReverseMath.Model.Analytical
+public import ReverseMath.Model.Column
 public import ReverseMath.Theories.Basic
 public import ReverseMath.Theories.Induction
 public import ReverseMath.Theories.Collection
@@ -155,16 +157,21 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 ### Syntax
 
 * [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy): the classes `Σ⁰ₙ`, `Π⁰ₙ`, `Σ¹ₙ`, `Π¹ₙ` of formulas of `L₂`.
+* [`Syntax.Rewriting`](##ReverseMath.Syntax.Rewriting): rewriting and substitution preserve these classes.
+* [`Syntax.FormulaClass`](##ReverseMath.Syntax.FormulaClass): the classes as a parameter of the schemes.
 * [`Syntax.Countable`](##ReverseMath.Syntax.Countable): countability of formulas.
 
 ### Models and definability
 
 * [`Model.Basic`](##ReverseMath.Model.Basic): `Model` and the evaluation of formulas.
+* [`Model.Substitution`](##ReverseMath.Model.Substitution): semantics of rewriting and of substituting formulas for set variables.
 * [`Model.Definable`](##ReverseMath.Model.Definable): definability with parameters and its closure lemmas.
-* [`Model.FirstOrder`](##ReverseMath.Model.FirstOrder): the first-order part; models of `RCA₀` are models of `𝗜𝚺₁`.
+* [`Model.FirstOrder`](##ReverseMath.Model.FirstOrder): the first-order part inside `L₂`.
 * [`Model.Seq`](##ReverseMath.Model.Seq): facts about finite sequences.
 * [`Model.DefinableFn`](##ReverseMath.Model.DefinableFn): definable functions and tuple coding.
 * [`Model.Uniform`](##ReverseMath.Model.Uniform): uniform definability (operators on sets).
+* [`Model.Analytical`](##ReverseMath.Model.Analytical): closure of `Σ¹ₙ` and `Π¹ₙ` definability under connectives and substitution.
+* [`Model.Column`](##ReverseMath.Model.Column): the columns `Yⱼ` and parts `Yʲ` of a set.
 
 ### Tactic
 
@@ -234,7 +241,6 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 
 ### Deduction
 
-* [`Model.Substitution`](##ReverseMath.Model.Substitution): semantics of second-order substitution.
 * [`Deduction.Soundness`](##ReverseMath.Deduction.Soundness): soundness of second-order LK with restricted comprehension.
 * [`Deduction.Axioms`](##ReverseMath.Deduction.Axioms): the axiom systems as sets of sentences.
 * [`Deduction.Faithful`](##ReverseMath.Deduction.Faithful): the sentence versions have the same models.

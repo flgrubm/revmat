@@ -31,7 +31,7 @@ quantifiers (bounded at every level, unbounded at the matching level), and subst
 term functions. For the analytical classes only atomic formulas and the inclusion of the
 arithmetical formulas are provided here; the set quantifiers are in
 [`Model.Uniform`](##ReverseMath.Model.Uniform) (`Definable.all_sets`, `exs_sets`) and the closure
-under connectives in [`Principles.Choice`](##ReverseMath.Principles.Choice).
+under connectives in [`Model.Analytical`](##ReverseMath.Model.Analytical).
 
 ## Main results
 

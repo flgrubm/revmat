@@ -439,7 +439,7 @@ end Orderings
 existence of the iteration of
 an arithmetical operator `θ(n, Z)` along any well-ordering `X`. The hierarchy `Y` has as its
 column `j`, for `j` in the field of `X`, the set `{n | θ(n, Yʲ)}`, where
-`Yʲ = Model.colsBelow X Y j` is the part of `Y` made of the columns `i <_X j`. This is
+`Yʲ = Model.colsBelow (OrdLT X) Y j` is the part of `Y` made of the columns `i <_X j`. This is
 `Model.IsHierarchy Θ X Y`, Simpson's `H_θ(X, Y)`.
 
 The operator is a Lean function `Θ : Set 𝔐.N → 𝔐.N → Prop`. "`Θ` is arithmetical with
@@ -470,7 +470,8 @@ satisfies the hierarchy condition is arithmetical. -/
 theorem definable_hierarchy_condition [ACA₀ 𝔐] {Θ : Set 𝔐.N → 𝔐.N → Prop}
     (hΘ : 𝔐.UDefinablePred .arith Θ) {Y : Set 𝔐.N}
     (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) :
-    𝔐.DefinablePred .arith fun j ↦ ∀ n, ⟪j, n⟫ ∈ Y ↔ j ∈ field X ∧ Θ (colsBelow X Y j) n := by
+    𝔐.DefinablePred .arith fun j ↦
+      ∀ n, ⟪j, n⟫ ∈ Y ↔ j ∈ field X ∧ Θ (colsBelow (OrdLT X) Y j) n := by
   rm_definability
 
 /-- The hierarchy is unique. Uniqueness already holds in `ACA₀` (`ACA₀.isHierarchy_unique`), by

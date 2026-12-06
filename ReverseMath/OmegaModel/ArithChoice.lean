@@ -162,7 +162,8 @@ theorem exists_not_arithSets_of_sigma1AC {𝓢 : Set (Set ℕ)} [ACA₀ (omega �
     simp [column]
   have hH : IsHierarchy (𝔐 := omega 𝓢) satOp leSet {p | ⟪π₁ p + 1, p⟫ ∈ Y} := by
     intro j m
-    have hbelow : colsBelow leSet {p | ⟪π₁ p + 1, p⟫ ∈ Y} j = colsLT (column Y (j + 1)) j := by
+    have hbelow :
+        colsBelow (OrdLT leSet) {p | ⟪π₁ p + 1, p⟫ ∈ Y} j = colsLT (column Y (j + 1)) j := by
       ext p
       rw [← pair_unpair p, pair_mem_colsBelow, pair_mem_colsLT, ordLT_leSet (𝓢 := 𝓢)]
       refine and_congr_right fun hij ↦ ?_

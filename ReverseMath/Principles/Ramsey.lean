@@ -1,6 +1,7 @@
 module
 
-public import ReverseMath.Principles.ATR
+public import ReverseMath.Principles.Ordering
+public import ReverseMath.Model.Column
 public import ReverseMath.Principles.WKL
 public import ReverseMath.Theories.Collection
 

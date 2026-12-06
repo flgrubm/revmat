@@ -228,12 +228,12 @@ python3 -m http.server -d .lake/build/doc
 
 | module | contents |
 |---|---|
-| `Syntax/Hierarchy`, `Syntax/Countable` | arithmetical and analytical hierarchies on Foundation's `L₂` formulas; countability of formulas |
-| `Model/Basic` | `Model`, evaluation of formulas |
+| `Syntax/Hierarchy`, `Rewriting`, `FormulaClass`, `Countable` | arithmetical and analytical hierarchies on Foundation's `L₂` formulas, closure under rewriting, the classes as a parameter; countability of formulas |
+| `Model/Basic`, `Substitution` | `Model`, evaluation of formulas; semantics of rewriting and substitution |
 | `Model/Definable` | `Definable` and its closure lemmas |
-| `Model/FirstOrder`, `Model/Seq` | Foundation's first-order formulas inside `L₂` (models of `RCA₀` are models of `𝗜𝚺₁`); facts about its finite sequences |
+| `Model/FirstOrder`, `Model/Seq` | Foundation's first-order formulas inside `L₂`; facts about its finite sequences |
 | `Model/DefinableFn` | definable functions (`Σ⁰₁` graphs), tuple coding |
-| `Model/Uniform` | uniformly definable families of predicates (formulas with a set variable), set quantifiers |
+| `Model/Uniform`, `Analytical`, `Column` | uniformly definable families of predicates (formulas with a set variable), set quantifiers; closure of `Σ¹ₖ`/`Π¹ₖ` definability; columns of a set |
 | `Meta/Rules`, `Meta/Definability` | the `rm_definability` tactic |
 | `Theories/Basic` | the schemes, `RCA₀`, `ACA₀`, `Π¹₁-CA₀`, `Z₂`, `⊨ₛ` |
 | `Theories/Induction`, `Collection`, `ACAFragments` | `IΣ⁰ₙ`, `BΣ⁰ₙ` and their relations; `ACA₀` proves them |
@@ -246,7 +246,7 @@ python3 -m http.server -d .lake/build/doc
 | `OmegaModel/DeltaClosure`, `ConeAvoidance`, `ScottIdeal` | relative computability as `Δ⁰₁` definability; the cone-avoidance basis theorem; `WKL₀ ⊬ ACA₀` |
 | `OmegaModel/Arith` | `ARITH`; `ACA₀ ⊬ ATR₀` |
 | `NonstandardModel/Basic`, `Incompleteness`, `Peano` | models of `RCA₀` and `ACA₀` from first-order models; `Con(𝗜𝚺₁)`, `Con(𝗣𝗔)` |
-| `Deduction/Substitution`, `Soundness`, `Axioms`, `Faithful`, `Calculus`, `NonDerivability` | the proof-calculus link |
+| `Deduction/Soundness`, `Axioms`, `Faithful`, `Calculus`, `NonDerivability` | the proof-calculus link |
 | `Examples/Tutorial` | guided tour |
 
 ## Dependencies and toolchain

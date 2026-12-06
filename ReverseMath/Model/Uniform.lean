@@ -20,7 +20,7 @@ example (A : Set 𝔐.N) (hA : A ∈ 𝔐.sets) :
 ```
 
 `rm_definability` proves such goals with the closure lemmas of this file (and, for the analytical
-classes `𝚺¹ s`, `𝚷¹ s`, those of [`Principles.Choice`](##ReverseMath.Principles.Choice)). A
+classes `𝚺¹ s`, `𝚷¹ s`, those of [`Model.Analytical`](##ReverseMath.Model.Analytical)). A
 subformula that does not mention the set variable is shown definable with the lemmas of
 `Model.Definable` and lifted (`UDefinable.of_definable`); the new atom is membership `t ∈ X` in
 the set variable (`UDefinable.memVar`, `memVar_fn`).

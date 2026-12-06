@@ -2,6 +2,7 @@ module
 
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Model.Uniform
+public import ReverseMath.Model.Column
 public import ReverseMath.OmegaModel.Basic
 
 /-!
@@ -14,7 +15,6 @@ well-ordering ([Simpson2009], §V.2). This file defines the scheme `ATR` and the
 
 ## Main definitions
 
-* `Model.column`, `Model.colsBelow`: the column `Yⱼ` and the part `Yʲ` of `Y` below `j`.
 * `Model.IsHierarchy`: Simpson's `H_θ(X, Y)`; `Model.IsHierarchyBelow`: the same below `j`.
 * `ATR`: the scheme of arithmetical transfinite recursion.
 * `ATR₀`: the system `ATR₀`, as a class on models.
@@ -60,6 +60,8 @@ hierarchies `W` at their head.
 ## See also
 
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): well-orderings, used to state `ATR`.
+* [`Model.Column`](##ReverseMath.Model.Column): the columns `Yⱼ` and the parts `Yʲ`, with
+  `colsBelow (OrdLT X) Y j` for the part below `j` along `X`.
 * [`Theories.Basic`](##ReverseMath.Theories.Basic): the theories `ACA₀` and `Π¹₁-CA₀`.
 
 ## References
@@ -79,40 +81,15 @@ namespace Model
 
 variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {X Y Y' : Set 𝔐.N} {i j n p : 𝔐.N}
 
-/-- The column `Yⱼ = {n | ⟪j, n⟫ ∈ Y}` of `Y`. -/
-def column (Y : Set 𝔐.N) (j : 𝔐.N) : Set 𝔐.N := {n | ⟪j, n⟫ ∈ Y}
-
-/-- Simpson's `Yʲ`: the part of `Y` below `j` along `X`, made of the columns `Yᵢ` with
-`i <_X j`. -/
-def colsBelow (X Y : Set 𝔐.N) (j : 𝔐.N) : Set 𝔐.N := {p | OrdLT X (π₁ p) j ∧ p ∈ Y}
-
 /-- Simpson's `H_θ(X, Y)`: `Y` is the hierarchy obtained by iterating `Θ` along `X`. Its column
 `j` is `{n | Θ Yʲ n}` for `j` in the field of `X`, and empty otherwise. -/
 def IsHierarchy (Θ : Set 𝔐.N → 𝔐.N → Prop) (X Y : Set 𝔐.N) : Prop :=
-  ∀ j n, ⟪j, n⟫ ∈ Y ↔ j ∈ field X ∧ Θ (colsBelow X Y j) n
+  ∀ j n, ⟪j, n⟫ ∈ Y ↔ j ∈ field X ∧ Θ (colsBelow (OrdLT X) Y j) n
 
 /-- `Y` is the hierarchy obtained by iterating `Θ` along `X` below `j`: Simpson's
 `H_θ(X↾j, Y)`, whose columns are indexed by the `i <_X j`. -/
 def IsHierarchyBelow (Θ : Set 𝔐.N → 𝔐.N → Prop) (X : Set 𝔐.N) (j : 𝔐.N) (Y : Set 𝔐.N) : Prop :=
-  ∀ i n, ⟪i, n⟫ ∈ Y ↔ OrdLT X i j ∧ Θ (colsBelow X Y i) n
-
-/-- Membership in the column: `n ∈ Yⱼ` iff `⟪j, n⟫ ∈ Y`. -/
-@[simp] lemma mem_column : n ∈ column Y j ↔ ⟪j, n⟫ ∈ Y := Iff.rfl
-
-/-- Membership in the part below `j`: `p ∈ Yʲ` iff the first coordinate of `p` is `<_X j` and `p ∈
-Y`. -/
-lemma mem_colsBelow : p ∈ colsBelow X Y j ↔ OrdLT X (π₁ p) j ∧ p ∈ Y := Iff.rfl
-
-/-- A pair `⟪i, n⟫` lies in `Yʲ` iff `i <_X j` and `⟪i, n⟫ ∈ Y`. -/
-@[simp] lemma pair_mem_colsBelow : ⟪i, n⟫ ∈ colsBelow X Y j ↔ OrdLT X i j ∧ ⟪i, n⟫ ∈ Y := by
-  simp [mem_colsBelow]
-
-/-- The part below `j` depends only on the columns below `j`. -/
-lemma colsBelow_congr (h : ∀ i, OrdLT X i j → ∀ n, ⟪i, n⟫ ∈ Y ↔ ⟪i, n⟫ ∈ Y') :
-    colsBelow X Y j = colsBelow X Y' j := by
-  ext p
-  rw [← pair_unpair p, pair_mem_colsBelow, pair_mem_colsBelow]
-  exact and_congr_right fun hp ↦ h _ hp _
+  ∀ i n, ⟪i, n⟫ ∈ Y ↔ OrdLT X i j ∧ Θ (colsBelow (OrdLT X) Y i) n
 
 namespace IsHierarchy
 
@@ -120,7 +97,7 @@ variable {Θ : Set 𝔐.N → 𝔐.N → Prop}
 
 /-- The columns of a hierarchy, in the field. -/
 lemma column_eq (h : IsHierarchy Θ X Y) (hj : j ∈ field X) :
-    column Y j = {n | Θ (colsBelow X Y j) n} := by
+    column Y j = {n | Θ (colsBelow (OrdLT X) Y j) n} := by
   ext n
   exact (h j n).trans (and_iff_right hj)
 
@@ -135,7 +112,7 @@ end IsHierarchy
 /-- Along a linear ordering, the part below `i` of the part below `j`, for `i ≤_X j`, is the part
 below `i`. -/
 lemma colsBelow_colsBelow (hlo : LO X) (hij : ⟪i, j⟫ ∈ X) :
-    colsBelow X (colsBelow X Y j) i = colsBelow X Y i := by
+    colsBelow (OrdLT X) (colsBelow (OrdLT X) Y j) i = colsBelow (OrdLT X) Y i := by
   ext p
   simp only [mem_colsBelow]
   exact and_congr_right fun hp ↦ and_iff_right (hlo.ordLT_of_ordLT_of_mem hp hij)
@@ -143,7 +120,7 @@ lemma colsBelow_colsBelow (hlo : LO X) (hij : ⟪i, j⟫ ∈ X) :
 /-- The part below `i ≤_X j` of a hierarchy below `j` is the hierarchy below `i`. -/
 lemma IsHierarchyBelow.colsBelow {Θ : Set 𝔐.N → 𝔐.N → Prop} (hlo : LO X)
     (h : IsHierarchyBelow Θ X j Y) (hij : ⟪i, j⟫ ∈ X) :
-    IsHierarchyBelow Θ X i (colsBelow X Y i) := by
+    IsHierarchyBelow Θ X i (colsBelow (OrdLT X) Y i) := by
   intro i' n
   rw [pair_mem_colsBelow, h]
   exact and_congr_right fun hlt ↦ by
@@ -156,7 +133,7 @@ theorem exists_isHierarchy_of_wellFounded (Θ : Set 𝔐.N → 𝔐.N → Prop)
   let col : 𝔐.N → Set 𝔐.N := hwf.fix fun j col ↦
     {n | j ∈ field X ∧ Θ {p | ∃ h : OrdLT X (π₁ p) j, π₂ p ∈ col (π₁ p) h} n}
   refine ⟨{p | π₂ p ∈ col (π₁ p)}, fun j n ↦ ?_⟩
-  have hbelow : colsBelow X {p | π₂ p ∈ col (π₁ p)} j =
+  have hbelow : colsBelow (OrdLT X) {p | π₂ p ∈ col (π₁ p)} j =
       {p | ∃ _ : OrdLT X (π₁ p) j, π₂ p ∈ col (π₁ p)} := by
     ext p
     simp [mem_colsBelow]
@@ -193,7 +170,7 @@ variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
 
 /-- The part of a set of the model below `j` is a set of the model. -/
 lemma colsBelow_mem {X Y : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) (j : 𝔐.N) :
-    colsBelow X Y j ∈ 𝔐.sets :=
+    colsBelow (OrdLT X) Y j ∈ 𝔐.sets :=
   setOf_mem (P := fun p ↦ OrdLT X (π₁ p) j ∧ p ∈ Y)
 
 end RCA₀
@@ -207,8 +184,9 @@ parts below along a well-founded `X` are equal. By arithmetical transfinite indu
 columns agree: if they agree below `j`, the parts below `j` are equal, and so are the columns
 `j`. -/
 theorem eq_of_mem_iff_colsBelow {R : 𝔐.N → Prop} (hX : X ∈ 𝔐.sets) (hwf : WF X)
-    (hY : Y ∈ 𝔐.sets) (hY' : Y' ∈ 𝔐.sets) (h : ∀ j n, ⟪j, n⟫ ∈ Y ↔ R j ∧ Θ (colsBelow X Y j) n)
-    (h' : ∀ j n, ⟪j, n⟫ ∈ Y' ↔ R j ∧ Θ (colsBelow X Y' j) n) : Y = Y' := by
+    (hY : Y ∈ 𝔐.sets) (hY' : Y' ∈ 𝔐.sets)
+    (h : ∀ j n, ⟪j, n⟫ ∈ Y ↔ R j ∧ Θ (colsBelow (OrdLT X) Y j) n)
+    (h' : ∀ j n, ⟪j, n⟫ ∈ Y' ↔ R j ∧ Θ (colsBelow (OrdLT X) Y' j) n) : Y = Y' := by
   have key (j : 𝔐.N) : ∀ n, ⟪j, n⟫ ∈ Y ↔ ⟪j, n⟫ ∈ Y' := by
     refine transfinite_induction hX hwf (P := fun j ↦ ∀ n, ⟪j, n⟫ ∈ Y ↔ ⟪j, n⟫ ∈ Y')
       (fun j ih n ↦ ?_) j
@@ -264,7 +242,7 @@ private lemma exists_hierarchyOn (hlo : LO X) (hX : X ∈ 𝔐.sets) (hwf : WF X
     (hΘ : 𝔐.UDefinablePred .arith Θ) {R : 𝔐.N → Prop} (hR : 𝔐.DefinablePred .arith R)
     (hdown : ∀ i i', R i → OrdLT X i' i → R i')
     (hE : ∀ i, R i → ∃ W ∈ 𝔐.sets, IsHierarchyBelow Θ X i W) :
-    ∃ Z ∈ 𝔐.sets, ∀ i n, ⟪i, n⟫ ∈ Z ↔ R i ∧ Θ (colsBelow X Z i) n := by
+    ∃ Z ∈ 𝔐.sets, ∀ i n, ⟪i, n⟫ ∈ Z ↔ R i ∧ Θ (colsBelow (OrdLT X) Z i) n := by
   let S : Set 𝔐.N :=
     {p | ∀ W ∈ 𝔐.sets, ¬(R (π₁ p) ∧ IsHierarchyBelow Θ X (π₁ p) W ∧ Θ W (π₂ p))}
   have hS : S ∈ 𝔐.sets := Pi11CA₀.pi11_comprehension _ (by rm_definability)
@@ -273,7 +251,7 @@ private lemma exists_hierarchyOn (hlo : LO X) (hX : X ∈ 𝔐.sets) (hwf : WF X
     simp [S]
   -- the part of `Sᶜ` below `i` is the hierarchy below `i`
   have hbelow {i : 𝔐.N} (hi : R i) {W : Set 𝔐.N} (hW : W ∈ 𝔐.sets)
-      (h : IsHierarchyBelow Θ X i W) : colsBelow X Sᶜ i = W := by
+      (h : IsHierarchyBelow Θ X i W) : colsBelow (OrdLT X) Sᶜ i = W := by
     ext p
     rw [← pair_unpair p, pair_mem_colsBelow, hmem, h]
     refine and_congr_right fun hlt ↦ ⟨fun ⟨W', hW', _, h', hΘW'⟩ ↦ ?_, fun hΘW ↦ ?_⟩
