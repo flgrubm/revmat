@@ -103,6 +103,8 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | induction, least number, bounding fragments `IΣ⁰ₙ`, `IΠ⁰ₙ`, `LΣ⁰ₙ`, `LΠ⁰ₙ`, `BΣ⁰ₙ`, `BΠ⁰ₙ`; equivalences and `BΣ⁰ₙ₊₁ ↔ BΠ⁰ₙ`, `BΣ⁰ₙ₊₁ → IΣ⁰ₙ`, `IΣ⁰ₙ → BΣ⁰ₙ` | `ISigma0`, `BSigma0`, `iSigma0_iff_iPi0`, `bSigma0_succ_iff_bPi0`, `ISigma0.of_bSigma0_succ`, `ISigma0.bSigma0` | Hájek–Pudlák, Ch. I |
 | `RCA₀` proves `IΣ⁰₁`, `BΣ⁰₁`; `ACA₀` proves `IΣ⁰ₙ`, `BΣ⁰ₙ` for all `n` | `iSigma0_one`, `bSigma0_one`, `aca₀_entails_iSigma0` | — |
 | `RCA₀*` (`Σ⁰₀` induction, exponentiation, `Δ⁰₁` comprehension); `RCA₀ ↔ RCA₀* + IΣ⁰₁` | `RCA₀Star`, `rca₀_iff_rca₀Star` | X.4 |
+| integers and rationals as codes, forming an ordered ring and an ordered field (Mathlib instances); `rm_definability` understands their operations | `ZCode`, `QCode`, `qAdd`, `qLt`, … | II.4 |
+| real numbers as Cauchy sequences of rationals: `=ℝ`, `Σ⁰₁` order, arithmetic in `RCA₀`, ordered field laws up to `=ℝ`, Archimedean property | `ModelReal`, `ModelReal.REq`, `ModelReal.mul_inv_cancel`, `ModelReal.exists_lt_ofV` | II.4 |
 
 ### Reversals over `RCA₀`
 
@@ -112,6 +114,7 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | König's lemma `↔ ACA` | `RCA₀.kl_iff_aca` | Theorem III.7.2 |
 | `WKL ↔ Σ⁰₁` separation | `RCA₀.wkl_iff_sigma01Sep` | Lemma IV.4.4 |
 | `ACA₀ ⊢ WKL` | `ACA₀.wkl` | III.7 |
+| `WKL` with paths as sets `↔` with Simpson's paths as functions; infinite binary trees have nodes of every length | `wkl_iff_wklFun`, `IsBinaryTree.isInfinite_iff` | I.10, IV.1 |
 
 ### Implications between systems
 
@@ -124,6 +127,7 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | `Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA` and `Σ¹ₖ-CA`; so `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`, hence `ATR₀` | `Sigma1AC₀.pi1_comprehension`, `Sigma1AC₀.sigma1_comprehension`, `Sigma1AC₀.toPi11CA₀` | VII.6 |
 | `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | `comprehension_pi_iff_sigma`, `Pi11CA₀.of_sigma11_comprehension` | I.5 |
 | `Σ¹ₖ'-AC₀ ⊢ Σ¹ₖ-AC₀` and likewise for `DC` when `k ≤ k'` | `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le` | VII.6 |
+| Ramsey-type principles `RT¹`, `RT²`, `SRT²`, `COH`, `ADS`, `CAC`; `RCA₀ ⊢ RT¹ₖ` for each `k`, `BΣ⁰₂ ⊢ RT¹<∞`, `RT²ₖ → RT¹ₖ, SRT²ₖ`, `CAC → ADS` | `RCA₀.rt1_nat`, `BSigma0.rt1`, `RT2.rt1`, `RT2.srt2`, `CAC.ads` | III.7; Hirst 1987, Hirschfeldt 2014 |
 | countable orderings: `WF(X)` iff every nonempty set has a minimal element (in `RCA₀` for linear `X`, in `ACA₀` for all `X`), `WO(X)` iff least elements; transfinite induction (`Δ⁰₁` in `RCA₀`, arithmetical in `ACA₀`) | `RCA₀.wf_iff_exists_minimal`, `RCA₀.wo_iff_exists_least`, `ACA₀.wf_iff_exists_minimal`, `ACA₀.transfinite_induction` | V.1 |
 
 ### Separations
@@ -138,6 +142,10 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | `RCA₀ ⊬ Con(𝗜𝚺₁)` | `not_rca₀_entails_con_isigma1` | nonstandard model, by Gödel's second theorem |
 | `ACA₀ ⊬ Con(𝗣𝗔)` | `not_aca₀_entails_con_peano` | nonstandard model, by Gödel's second theorem |
 | `𝗥𝗖𝗔₀ ⊬ Σ⁰₁` comprehension for the halting set | `Deduction.rca₀_not_proves_haltingComprehension` | `REC` and soundness of the calculus |
+
+The **low basis theorem** (Jockusch–Soare) is proved relativized to a set `A`: every infinite
+binary tree computable in `A` has a path `P` low over `A`, that is, every `Σ⁰₁(A, P)` set is
+`Δ⁰₂(A)` (`Model.exists_isPath_low_of_mem_deltaClosure`).
 
 `Theories.Zoo` derives the remaining combinations, such as `RCA₀ ⊬ Z₂` and
 `WKL₀ ⊬ Σ¹ₖ-DC₀`, and lists all implications and separations in two tables.
@@ -169,11 +177,18 @@ The full model `Model.full` satisfies `Z₂`, `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀
   `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies. The reversals of `ATR₀` and `Π¹₁-CA₀` are also missing.
 - **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `RCA₀* ⊬ IΣ⁰₁`): it needs further
   nonstandard models.
-- **`rm_definability` for analytical formulas** beyond a set quantifier at the head of a `Σ¹ₛ`
-  or `Π¹ₛ` goal. The `Σ¹ₖ` side goals with `k ≥ 1` of the choice schemes are not closed by the
-  tactic; they use closure lemmas applied by hand (`sigma1_and`, `sigma1_or`, `sigma1_comp_set`, `sigma1_exs_unique`).
-- **Codings** of integers, rationals, reals and countable structures, and the reversals that
-  need them (Heine–Borel, Bolzano–Weierstraß, …).
+- **`rm_definability` for some analytical formulas**: it handles set quantifiers under `∧`, `∨`,
+  `→` and number quantifiers of the same polarity, but not `↔`, a `∀` number quantifier before an
+  `∃` set quantifier (which needs choice), or substitution of set families that depend on number
+  variables.
+- **Countable structures and the analysis reversals** (Heine–Borel, Bolzano–Weierstraß, …):
+  the integers, rationals and reals are coded, but continuous functions, complete separable
+  metric spaces and countable algebraic structures are not.
+- **The low ω-model of `WKL₀`** (every set low): the low basis theorem is proved, but iterating
+  it needs lowness over finitely many parameters and its composition along stages.
+- **Ramsey-type principles beyond definitions**: `RT¹` is proved in `RCA₀`; `RT¹<∞ → BΣ⁰₂`
+  (Hirst), `ACA₀ ⊢ RT²₂` and the separations between `RT²₂`, `SRT²₂`, `COH`, `ADS`, `CAC` are
+  not formalized.
 
 ## Usage
 

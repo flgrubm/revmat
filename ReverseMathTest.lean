@@ -1,6 +1,9 @@
 import ReverseMath
 import ReverseMath.Examples.Tutorial
 import Batteries.Tactic.Lint
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Tests
@@ -438,6 +441,94 @@ example : ¬(ACA₀ ⊨ₛ ATR₀) := not_aca₀_entails_atr₀
 
 /-- The headline separation. -/
 example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
+
+section TreePaths
+
+open FFL.FirstOrder FFL.SecondOrder
+
+/-- For binary trees, "infinite" (unbounded) means "elements of every length". -/
+example {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : Set V} (hT : IsBinaryTree T)
+    (h : IsInfinite T) (n : V) : ∃ s ∈ T, lh s = n :=
+  hT.isInfinite_iff.1 h n
+
+/-- `WKL` with paths as sets is `WKL` with paths as functions, as in Simpson. -/
+example (𝔐 : Model) [RCA₀ 𝔐] : WKL 𝔐 ↔ WKLFun 𝔐 := wkl_iff_wklFun
+
+end TreePaths
+
+section Ramsey
+
+/-! Ramsey-type principles. -/
+
+example (𝔐 : Model) [RCA₀ 𝔐] : RT1 𝔐 3 := RCA₀.rt1_nat 3
+example (𝔐 : Model) [RCA₀ 𝔐] (h : BSigma0 2 𝔐) (k : 𝔐.N) : RT1 𝔐 k := BSigma0.rt1 h k
+example (𝔐 : Model) [RCA₀ 𝔐] (h : RT2 𝔐 5) : RT1 𝔐 5 ∧ SRT2 𝔐 5 ∧ RT2 𝔐 2 :=
+  ⟨h.rt1, h.srt2, h.mono (by exact_mod_cast (by decide : 2 ≤ 5))⟩
+example (𝔐 : Model) [RCA₀ 𝔐] (h : CAC 𝔐) : ADS 𝔐 := h.ads
+example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT1 𝔐 2 := rca₀_entails_rt1 2
+
+end Ramsey
+
+section Numbers
+
+open scoped FFL.FirstOrder.Arithmetic.PeanoMinus
+
+variable (𝔐 : Model) [RCA₀ 𝔐] (f : 𝔐.N → 𝔐.N) (a b : 𝔐.N)
+
+/-- `Δ⁰₁` comprehension over a predicate of rationals, side conditions by `rm_definability`. -/
+example : {x | qValid x ∧ qLt (qAdd x a) b} ∈ 𝔐.sets := RCA₀.setOf_mem
+
+/-- The Cauchy condition with modulus `2⁻ᵐ` is `Π⁰₁` in `f`. -/
+example (hf : f ∈ 𝔐.funs) : 𝔐.DefinablePred (𝚷⁰ 1) fun m ↦ ∀ i j, m ≤ i → m ≤ j →
+    qLe (qAbs (qAdd (f i) (qNeg (f j)))) (qInvPow2 m) := by
+  rm_definability
+
+/-- The rationals of a model form an ordered field, so Mathlib's tactics apply. -/
+example {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (q r : QCode V) :
+    |q + r| ≤ |q| + |r| := abs_add_le q r
+example {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (q r : QCode V) :
+    (q + r) ^ 2 = q ^ 2 + 2 * q * r + r ^ 2 := by ring
+example {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (q r s : QCode V) (h₁ : q < r)
+    (h₂ : r ≤ s) : q < s := by linarith
+
+end Numbers
+
+section Reals
+
+open ModelReal
+
+variable {𝔐 : Model} [RCA₀ 𝔐]
+
+/-- Real numbers: arithmetic respects `=ℝ`, the order is `Σ⁰₁` and trichotomous, and the
+field laws hold up to `=ℝ`. -/
+example (x y x' y' : ModelReal 𝔐) (hx : REq x x') (hy : REq y y') :
+    REq (x * y + -x) (x' * y' + -x') := (hx.mul hy).add hx.neg
+example (x y : ModelReal 𝔐) : (x * y).seq ∈ 𝔐.funs := (x * y).mem_funs
+example (x y : ModelReal 𝔐) : x < y ∨ REq x y ∨ y < x := lt_trichotomy x y
+example (x y : ModelReal 𝔐) : 𝔐.Definable (𝚺⁰ 1) fun _ : Fin 0 → 𝔐.N ↦ x < y :=
+  lt_definable x y
+example (x y z : ModelReal 𝔐) : REq (x * (y + z)) (x * y + x * z) := mul_add x y z
+example (x : ModelReal 𝔐) (hx : ¬REq x 0) : REq (x * x⁻¹) 1 := mul_inv_cancel hx
+example (x : ModelReal 𝔐) : ∃ n : 𝔐.N, x < ofQ (QCode.ofV n) := exists_lt_ofV x
+
+end Reals
+
+section LowBasis
+
+open Model FFL.FirstOrder FFL.SecondOrder
+
+/-- The low basis theorem, relativized to a set `A`. -/
+example (A : Set ℕ) {T : Set ℕ} (hT : (omega {A}).DefinablePred (𝚷⁰ 1) (· ∈ T))
+    (hBT : IsBinaryTree T) (hlen : ∀ L : ℕ, ∃ s ∈ T, lh s = L) :
+    ∃ P, IsPath T P ∧ Low {A} P :=
+  exists_isPath_low A hT hBT hlen
+
+/-- Every infinite computable binary tree has a low path. -/
+example {T : Set ℕ} (hT : ComputablePred (· ∈ T)) (hBT : IsBinaryTree T)
+    (hinf : IsInfinite T) : ∃ P, IsPath T P ∧ Low {∅} P :=
+  exists_isPath_low_of_computablePred hT hBT hinf
+
+end LowBasis
 
 /-! Every theorem and lemma of the library has a docstring. (`lake lint` checks definitions.) -/
 #lint only docBlameThm in ReverseMath

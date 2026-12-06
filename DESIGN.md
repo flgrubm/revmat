@@ -230,14 +230,20 @@ Humans should check the statements: the definitions in `Theories/`, `Principles/
 
 ## 8. Status
 
-Everything listed in `README.md` is proved (about 14k lines in `ReverseMath/`):
+Everything listed in `README.md` is proved (about 18k lines in `ReverseMath/`):
 
-- the semantic core, the tactic, the `RCA₀` and `ACA₀` toolkits (with bounded `Σ⁰₁`
-  comprehension), the induction and bounding fragments, `RCA₀*`;
-- the reversals of Simpson III.1.3, III.7.2 and IV.4.4, and `ACA₀ ⊢ WKL`;
+- the semantic core, the tactic (including set quantifiers inside connectives of `Σ¹ₛ`/`Π¹ₛ`
+  formulas), the `RCA₀` and `ACA₀` toolkits (with bounded `Σ⁰₁` comprehension), the induction
+  and bounding fragments, `RCA₀*`;
+- the integers, rationals and reals of Simpson §II.4;
+- the reversals of Simpson III.1.3, III.7.2 and IV.4.4, and `ACA₀ ⊢ WKL`; `WKL` with Simpson's
+  function paths;
+- the Ramsey-type principles `RT¹`, `RT²`, `SRT²`, `COH`, `ADS`, `CAC`, with `RCA₀ ⊢ RT¹ₖ` and
+  `BΣ⁰₂ ⊢ RT¹<∞`;
 - countable orderings, `ATR₀`, `Π¹₁-CA₀ ⊢ ATR₀`, the choice schemes and their relations
   (`Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA`), `Π¹ₖ-CA ↔ Σ¹ₖ-CA`;
-- `REC` and `ARITH` as the minimum ω-models of `RCA₀` and `ACA₀`;
+- `REC` and `ARITH` as the minimum ω-models of `RCA₀` and `ACA₀`; the cone-avoidance and low
+  basis theorems;
 - the separations `RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀ ⊬ ATR₀`, `ACA₀ ⊬ Σ¹ₖ-AC₀`,
   `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)`, and the separations they imply (`Theories.Zoo`);
 - faithful deep axiom systems and soundness of the calculus, with a concrete non-derivability
@@ -254,16 +260,17 @@ What is not done:
    orderings), comparability of countable well-orderings, `Σ¹₁` separation and the other
    equivalences of Simpson's Chapter V.
 3. **Separations above `ACA₀`**: `Π¹₁-CA₀` versus `ATR₀` and the hyperarithmetic ω-models,
-   strictness of the `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies. The low basis theorem
-   is also missing; `WKL₀ ⊬ ACA₀` is proved by cone avoidance instead.
+   strictness of the `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies; the ω-model of `WKL₀`
+   whose sets are all low (the low basis theorem itself is proved).
 4. **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `BΣ⁰ₙ₊₁ ⊬ IΣ⁰ₙ₊₁`, `RCA₀* ⊬ IΣ⁰₁`)
    by nonstandard models.
-5. **Codings**: integers, rationals, reals, countable structures; equivalence of the tree and path coding with
-   Simpson's (`IsPath T X ↔ ∀ n, X ↾ n ∈ T`).
+5. **Codings**: continuous functions, complete separable metric spaces, countable algebraic
+   structures (the integers, rationals and reals are done).
 6. **More equivalences**: `WKL ↔` Heine–Borel and the other Chapter IV results once reals
    exist.
-7. **Analytical automation**: `rm_definability` for set quantifiers inside connectives of
-   `Σ¹ₛ`/`Π¹ₛ` goals (so that the closure lemmas of `Principles/Choice.lean` are no longer applied
-   by hand), and a `#rm_level`-style command reporting the classes a proof used.
-8. **Problems and reductions** (computable, Weihrauch) for the Ramsey-type catalogue (`RT²₂`,
-   `SRT²₂`, `COH`, `ADS`, `CAC`, …).
+7. **Analytical automation**: `rm_definability` for `↔` over set quantifiers and for
+   substitution of set families depending on number variables, and a `#rm_level`-style command
+   reporting the classes a proof used.
+8. **Ramsey-type principles**: the statements and `RCA₀ ⊢ RT¹ₖ`, `BΣ⁰₂ ⊢ RT¹<∞` are done;
+   missing are Hirst's `RT¹<∞ → BΣ⁰₂`, `ACA₀ ⊢ RT²₂`, the separations, and problems with
+   computable and Weihrauch reductions.
