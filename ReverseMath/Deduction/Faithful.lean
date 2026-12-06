@@ -14,8 +14,8 @@ classes agree.
 
 ## Main results
 
-* `RCA₀.iff_models_rca₀`: `RCA₀ 𝔐 ↔ 𝔐.toStruc ⊧* rca₀`.
-* `ACA₀.iff_models_aca₀`: `ACA₀ 𝔐 ↔ 𝔐.toStruc ⊧* aca₀`.
+* `rca₀_iff_models_rca₀`: `RCA₀ 𝔐 ↔ 𝔐.toStruc ⊧* rca₀`.
+* `aca₀_iff_models_aca₀`: `ACA₀ 𝔐 ↔ 𝔐.toStruc ⊧* aca₀`.
 
 ## Implementation notes
 
@@ -352,7 +352,7 @@ theorem RCA₀.of_models_rca₀ (𝔐 : Model.{0}) (h : 𝔐.toStruc ⊧* rca₀
 
 /-- Faithfulness of the deep axiomatization of `RCA₀`: the models of `RCA₀` are exactly the
 structures satisfying the sentences of `rca₀`. -/
-theorem RCA₀.iff_models_rca₀ (𝔐 : Model.{0}) : RCA₀ 𝔐 ↔ 𝔐.toStruc ⊧* rca₀ :=
+theorem rca₀_iff_models_rca₀ (𝔐 : Model.{0}) : RCA₀ 𝔐 ↔ 𝔐.toStruc ⊧* rca₀ :=
   ⟨fun _ ↦ RCA₀.models_rca₀ 𝔐, RCA₀.of_models_rca₀ 𝔐⟩
 
 /-- Every model of `ACA₀` satisfies the sentences of `aca₀`. -/
@@ -368,7 +368,7 @@ theorem ACA₀.models_aca₀ (𝔐 : Model.{0}) [h : ACA₀ 𝔐] : 𝔐.toStruc
     exact ⟨_, h.arith_comprehension _ (Model.definablePred_eval hc hφ E hE w), fun z ↦ Iff.rfl⟩
 
 /-- Faithfulness of the deep axiomatization of `ACA₀`. -/
-theorem ACA₀.iff_models_aca₀ (𝔐 : Model.{0}) : ACA₀ 𝔐 ↔ 𝔐.toStruc ⊧* aca₀ := by
+theorem aca₀_iff_models_aca₀ (𝔐 : Model.{0}) : ACA₀ 𝔐 ↔ 𝔐.toStruc ⊧* aca₀ := by
   refine ⟨fun _ ↦ ACA₀.models_aca₀ 𝔐, fun h ↦ ?_⟩
   have hc := FormulaClass.notAnalHier_arith
   refine (aca₀_iff 𝔐).2 ⟨RCA₀.of_models_rca₀ 𝔐 (Semantics.modelsSet_iff.2 fun σ hσ ↦
