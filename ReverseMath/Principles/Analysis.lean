@@ -34,8 +34,10 @@ reals are the objects of [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq).
 
 ## Implementation notes
 
-* Forward directions: with `ACA` the least moduli of convergence exist as a function. For `MCT`
-  the sequence is first replaced by the least levels `a + j · 2⁻ᵏ` it attains.
+* `CauchyComplete` from `ACA`: the least moduli of Cauchy convergence form a function, which
+  speeds `x` up to a fast Cauchy sequence; its limit is `RealSeq.fastLim`.
+* `MCT` from `ACA`: the levels `a + j · 2⁻ᵏ` that the sequence reaches form a set; the first level
+  `jₖ` it misses gives the rationals `a + jₖ · 2⁻ᵏ`, which form the limit.
 * Reversals follow [Simpson2009], §III.2: for an injection `f` the partial sums
   `c_n = ∑_{i < n} 2^(-f i)` are increasing, bounded by `2` and Cauchy. With limit `L`, a value
   `j` is in the range iff it is `f i` for some `i < n`, for the (any) `n` with `L < c_n + 2⁻ʲ`.
@@ -82,39 +84,46 @@ variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
 
 /-! ### Arithmetical comprehension proves sequential completeness -/
 
-/-- `ACA` proves that Cauchy sequences converge: the least moduli of Cauchy convergence exist by
-arithmetical comprehension and speed `x` up to a fast Cauchy sequence. -/
+/-- `N` is a modulus of Cauchy convergence of `x` for `2⁻ᵏ`: `|x_n - x_n'| ≤ 2⁻ᵏ` for
+`n, n' ≥ N`. -/
+private def CauchyMod (x : RealSeq 𝔐) (k N : 𝔐.N) : Prop :=
+  ∀ n n', N ≤ n → N ≤ n' → (x.row n).DistLe (x.row n') (QCode.twoInvPow k)
+
+/-- `CauchyMod` at the level of codes, which makes it arithmetical in `x`. -/
+private lemma cauchyMod_iff_code (x : RealSeq 𝔐) (k N : 𝔐.N) : CauchyMod x k N ↔
+    ∀ n n', N ≤ n → N ≤ n' → ∀ m, qLe (qAbs (qSub (x.seq ⟪n, m⟫) (x.seq ⟪n', m⟫)))
+      (qAdd (qInvPow2 k) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) :=
+  forall_congr' fun _ ↦ forall_congr' fun _ ↦ imp_congr_right fun _ ↦ imp_congr_right fun _ ↦
+    ModelReal.distLe_iff_code (qValid_qInvPow2 k)
+
+/-- **Least moduli**: with `ACA`, a Cauchy sequence has moduli `g k` of convergence for `2⁻ᵏ` that
+form an increasing function `g` of the model. The set of pairs `⟪k, N⟫` with `CauchyMod x k N`
+exists by arithmetical comprehension, and `g k` is the least `N` in it. -/
+private lemma exists_leastModulus (hA : ACA 𝔐) {x : RealSeq 𝔐} (hx : x.Cauchy) :
+    ∃ g ∈ 𝔐.funs, (∀ k, CauchyMod x k (g k)) ∧ ∀ k i, g k ≤ g (k + i) := by
+  have := x.mem_funs
+  obtain ⟨Z, hZ, hZmem⟩ : ∃ Z ∈ 𝔐.sets, ∀ k N, ⟪k, N⟫ ∈ Z ↔ CauchyMod x k N := by
+    refine ⟨{p | CauchyMod x (π₁ p) (π₂ p)}, hA _ ?_, fun k N ↦ by simp⟩
+    simp only [cauchyMod_iff_code]
+    rm_definability
+  have hleast (k : 𝔐.N) : ∃ N, ⟪k, N⟫ ∈ Z ∧ ∀ N' < N, ⟪k, N'⟫ ∉ Z := by
+    obtain ⟨N, hN⟩ := hx k
+    exact RCA₀.least_number (P := fun N ↦ ⟪k, N⟫ ∈ Z) ((hZmem k N).2 hN)
+  choose g hg hgmin using hleast
+  have hgMod (k : 𝔐.N) : CauchyMod x k (g k) := (hZmem k (g k)).1 (hg k)
+  refine ⟨g, RCA₀.fun_mem (hf := RCA₀.definableFn_of_least
+    (P := fun k N ↦ ⟪k, N⟫ ∈ Z) hg hgmin), hgMod, fun k i ↦ ?_⟩
+  by_contra h
+  push Not at h
+  refine hgmin k _ h ((hZmem _ _).2 fun n n' hn hn' ↦ ?_)
+  exact ((hgMod (k + i)) n n' hn hn').mono (QCode.twoInvPow_antitone (by simp))
+
+/-- `ACA` proves that Cauchy sequences converge: the moduli `g k` of `exists_leastModulus` speed
+`x` up to the fast Cauchy sequence `n ↦ x_(g n)`, whose limit `fastLim` ([Simpson2009], §II.4) is
+the limit of `x`. -/
 theorem cauchyComplete_of_aca (hA : ACA 𝔐) : CauchyComplete 𝔐 := by
   intro x hx
-  have := x.mem_funs
-  -- `Mod k N`: `N` is a modulus of Cauchy convergence for `2⁻ᵏ`
-  let Mod (k N : 𝔐.N) : Prop :=
-    ∀ n n', N ≤ n → N ≤ n' → (x.row n).DistLe (x.row n') (QCode.twoInvPow k)
-  have hMod (k N : 𝔐.N) : Mod k N ↔ ∀ n n', N ≤ n → N ≤ n' → ∀ m,
-      qLe (qAbs (qSub (x.seq ⟪n, m⟫) (x.seq ⟪n', m⟫)))
-        (qAdd (qInvPow2 k) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
-    refine forall_congr' fun n ↦ forall_congr' fun n' ↦ imp_congr_right fun _ ↦
-      imp_congr_right fun _ ↦ ?_
-    exact ModelReal.distLe_iff_code (qValid_qInvPow2 k)
-  obtain ⟨Z, hZ, hZmem⟩ : ∃ Z ∈ 𝔐.sets, ∀ k N, ⟪k, N⟫ ∈ Z ↔ Mod k N := by
-    refine ⟨{p | Mod (π₁ p) (π₂ p)}, hA _ ?_, fun k N ↦ by simp⟩
-    simp only [hMod]
-    rm_definability
-  have hex (k : 𝔐.N) : ∃ N, ⟪k, N⟫ ∈ Z := by
-    obtain ⟨N, hN⟩ := hx k
-    exact ⟨N, (hZmem k N).2 hN⟩
-  have hleast (k : 𝔐.N) : ∃ N, ⟪k, N⟫ ∈ Z ∧ ∀ N' < N, ⟪k, N'⟫ ∉ Z := by
-    obtain ⟨N, hN⟩ := hex k
-    exact RCA₀.least_number (P := fun N ↦ ⟪k, N⟫ ∈ Z) hN
-  choose g hg hgmin using hleast
-  have hgfn : g ∈ 𝔐.funs := RCA₀.fun_mem (hf := RCA₀.definableFn_of_least
-    (P := fun k N ↦ ⟪k, N⟫ ∈ Z) hg hgmin)
-  have hgMod (k : 𝔐.N) : Mod k (g k) := (hZmem k (g k)).1 (hg k)
-  have hgmono (k i : 𝔐.N) : g k ≤ g (k + i) := by
-    by_contra h
-    push Not at h
-    refine hgmin k _ h ((hZmem _ _).2 fun n n' hn hn' ↦ ?_)
-    exact ((hgMod (k + i)) n n' hn hn').mono (QCode.twoInvPow_antitone (by simp))
+  obtain ⟨g, hgfn, hgMod, hgmono⟩ := exists_leastModulus hA hx
   set y := x.comp g hgfn with hy
   have hyrow (n : 𝔐.N) (L : ModelReal 𝔐) (ε : QCode 𝔐.N) :
       (y.row n).DistLe L ε ↔ (x.row (g n)).DistLe L ε := by
@@ -130,130 +139,153 @@ theorem cauchyComplete_of_aca (hA : ACA 𝔐) : CauchyComplete 𝔐 := by
   rw [QCode.twoInvPow_succ]
   ring
 
-/-- The class of the code of `a + j · 2⁻ᵏ` with the anchor `a = q₀ - 1` of a sequence of reals,
-used to define the set of attained levels in the proof of `mct_of_aca`. -/
-private lemma mk_anchor (x : RealSeq 𝔐) (j k : 𝔐.N) :
+/-! ### Arithmetical comprehension proves the monotone convergence theorem
+
+For a bounded increasing sequence `x`, let `a = q₀ - 1` be a rational below `x₀`. The levels
+`a + j · 2⁻ᵏ` that some `x_n` reaches form a set `Z` by arithmetical comprehension. For each `k`
+the first level `jₖ` outside `Z` exists since `x` is bounded; the rationals `a + jₖ · 2⁻ᵏ` bound the
+sequence from above and lie within `2⁻ᵏ` of some `x_n`, so they form a real, the limit. -/
+
+/-- The level `a + j · 2⁻ᵏ` above the anchor `a = q₀ - 1` of a sequence of reals. -/
+private noncomputable def level (x : RealSeq 𝔐) (j k : 𝔐.N) : QCode 𝔐.N :=
+  x.val 0 0 - 1 + QCode.ofV j * QCode.twoInvPow k
+
+/-- The level `a + j · 2⁻ᵏ` is attained: `ofQ (a + j · 2⁻ᵏ) ≤ x_n` for some `n`. -/
+private def Attained (x : RealSeq 𝔐) (j k : 𝔐.N) : Prop :=
+  ∃ n, ModelReal.ofQ (level x j k) ≤ x.row n
+
+/-- The class of the code of `a + j · 2⁻ᵏ`. -/
+private lemma mk_level (x : RealSeq 𝔐) (j k : 𝔐.N) :
     QCode.mk (qAdd (qSub (x.seq ⟪0, 0⟫) (qOfZ (zNat 1))) (qMul (qOfZ (zNat j)) (qInvPow2 k)))
       (qValid_qAdd (qValid_qSub (x.valid 0 0) (qValid_qOfZ _))
-        (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k))) =
-      x.val 0 0 - 1 + QCode.ofV j * QCode.twoInvPow k := by
+        (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k))) = level x j k := by
   rw [QCode.mk_qAdd (qValid_qSub (x.valid 0 0) (qValid_qOfZ _))
       (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k)),
     QCode.mk_qSub (x.valid 0 0) (qValid_qOfZ _), QCode.mk_qMul (qValid_qOfZ _) (qValid_qInvPow2 k),
     QCode.mk_qOfZ_zNat (1 : 𝔐.N), QCode.mk_qOfZ_zNat j, map_one]
   rfl
 
-/-- `ACA` proves the monotone convergence theorem. For a bounded increasing sequence the set of
-`⟪j, k⟫` with `a + j · 2⁻ᵏ ≤ x_n` for some `n` exists by arithmetical comprehension (`a` is a
-rational below `x₀`). Its first gap `jₖ` gives rationals `a + jₖ · 2⁻ᵏ` that bound the sequence
-from above, with `a + (jₖ - 1) · 2⁻ᵏ` below some `x_n`; they form a real, the limit. -/
-theorem mct_of_aca (hA : ACA 𝔐) : MCT 𝔐 := by
-  rintro x ⟨b, hb⟩ hinc
+/-- `Attained` at the level of codes, which makes it arithmetical in `x`. -/
+private lemma attained_iff_code (x : RealSeq 𝔐) (j k : 𝔐.N) : Attained x j k ↔ ∃ n, ∀ m, qLe
+    (qAdd (qSub (x.seq ⟪0, 0⟫) (qOfZ (zNat 1))) (qMul (qOfZ (zNat j)) (qInvPow2 k)))
+    (qAdd (x.seq ⟪n, m⟫) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) :=
+  exists_congr fun _ ↦ by rw [← mk_level x j k]; exact ModelReal.ofQ_mk_le_iff_code _
+
+/-- With `ACA`, the attained levels form a set. -/
+private lemma exists_attainedSet (hA : ACA 𝔐) (x : RealSeq 𝔐) :
+    ∃ Z ∈ 𝔐.sets, ∀ j k, ⟪j, k⟫ ∈ Z ↔ Attained x j k := by
   have := x.mem_funs
-  -- `U j k`: the level `a + j · 2⁻ᵏ` is attained, `ofQ (a + j · 2⁻ᵏ) ≤ x_n` for some `n`
-  let U (j k : 𝔐.N) : Prop :=
-    ∃ n, ModelReal.ofQ (x.val 0 0 - 1 + QCode.ofV j * QCode.twoInvPow k) ≤ x.row n
-  have hU (j k : 𝔐.N) : U j k ↔ ∃ n, ∀ m, qLe
-      (qAdd (qSub (x.seq ⟪0, 0⟫) (qOfZ (zNat 1))) (qMul (qOfZ (zNat j)) (qInvPow2 k)))
-      (qAdd (x.seq ⟪n, m⟫) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
-    refine exists_congr fun n ↦ ?_
-    rw [← mk_anchor x j k]
-    exact ModelReal.ofQ_mk_le_iff_code _
-  obtain ⟨Z, hZ, hZmem⟩ : ∃ Z ∈ 𝔐.sets, ∀ j k, ⟪j, k⟫ ∈ Z ↔ U j k := by
-    refine ⟨{p | U (π₁ p) (π₂ p)}, hA _ ?_, fun j k ↦ by simp⟩
-    simp only [hU]
-    rm_definability
-  -- the level `0` is attained
-  have hU0 (k : 𝔐.N) : U 0 k := by
-    refine ⟨0, ?_⟩
-    rw [ModelReal.ofQ_le_iff]
-    intro m
-    have h := x.abs_sub_le 0 (k := 0) (m := m) zero_le
-    rw [QCode.twoInvPow_zero] at h
-    have := QCode.twoInvPow_pos m
-    have h1 := (abs_le.1 h).2
-    rw [map_zero, zero_mul, add_zero, RealSeq.row_val]
-    linarith
-  -- some level is not attained, since `x` is bounded
-  have hfail (k : 𝔐.N) : ∃ j, ⟪j, k⟫ ∉ Z := by
-    obtain ⟨j, hj⟩ := QCode.exists_ofV_lt
-      ((QCode.ofV b - (x.val 0 0 - 1)) * QCode.ofV (Exp.exp k))
-    refine ⟨j, fun hmem ↦ ?_⟩
-    obtain ⟨n, hn⟩ := (hZmem _ _).1 hmem
-    have hle := ModelReal.le_trans hn (ModelReal.le_iff_leAdd.2 (hb n))
-    rw [ModelReal.ofQ_le_ofQ] at hle
-    have hE : 0 < QCode.ofV (Exp.exp k) := by
-      have := QCode.twoInvPow_pos k
-      rw [QCode.twoInvPow_eq_inv] at this
-      exact inv_pos.1 this
-    have ht : QCode.ofV (Exp.exp k) * QCode.twoInvPow k = 1 := by
-      rw [QCode.twoInvPow_eq_inv]
-      exact mul_inv_cancel₀ hE.ne'
-    have h2 := mul_lt_mul_of_pos_right hj (QCode.twoInvPow_pos k)
-    have h3 : (QCode.ofV b - (x.val 0 0 - 1)) * QCode.ofV (Exp.exp k) * QCode.twoInvPow k =
-        QCode.ofV b - (x.val 0 0 - 1) := by rw [mul_assoc, ht, mul_one]
-    linarith
-  -- `jₖ` is the first level that is not attained
+  refine ⟨{p | Attained x (π₁ p) (π₂ p)}, hA _ ?_, fun j k ↦ by simp⟩
+  simp only [attained_iff_code]
+  rm_definability
+
+/-- The level `a` (`j = 0`) is attained by `x₀`, since `a = q₀ - 1 < x₀`. -/
+private lemma attained_zero (x : RealSeq 𝔐) (k : 𝔐.N) : Attained x 0 k := by
+  refine ⟨0, ?_⟩
+  rw [ModelReal.ofQ_le_iff]
+  intro m
+  have h := x.abs_sub_le 0 (k := 0) (m := m) zero_le
+  rw [QCode.twoInvPow_zero] at h
+  have := QCode.twoInvPow_pos m
+  have h1 := (abs_le.1 h).2
+  simp only [level, map_zero, zero_mul, add_zero, RealSeq.row_val]
+  linarith
+
+/-- Some level is not attained, since `x` is bounded: a level `j` with `j · 2⁻ᵏ` above the bound
+`b - a`. -/
+private lemma exists_not_attained {x : RealSeq 𝔐} (hb : x.Bounded) (k : 𝔐.N) :
+    ∃ j, ¬Attained x j k := by
+  obtain ⟨b, hb⟩ := hb
+  obtain ⟨j, hj⟩ := QCode.exists_ofV_lt ((QCode.ofV b - (x.val 0 0 - 1)) * QCode.ofV (Exp.exp k))
+  refine ⟨j, fun ⟨n, hn⟩ ↦ ?_⟩
+  have hle := ModelReal.le_trans hn (ModelReal.le_iff_leAdd.2 (hb n))
+  rw [ModelReal.ofQ_le_ofQ] at hle
+  have hE : 0 < QCode.ofV (Exp.exp k) := by
+    have := QCode.twoInvPow_pos k
+    rw [QCode.twoInvPow_eq_inv] at this
+    exact inv_pos.1 this
+  have ht : QCode.ofV (Exp.exp k) * QCode.twoInvPow k = 1 := by
+    rw [QCode.twoInvPow_eq_inv]
+    exact mul_inv_cancel₀ hE.ne'
+  have h2 := mul_lt_mul_of_pos_right hj (QCode.twoInvPow_pos k)
+  have h3 : (QCode.ofV b - (x.val 0 0 - 1)) * QCode.ofV (Exp.exp k) * QCode.twoInvPow k =
+      QCode.ofV b - (x.val 0 0 - 1) := by rw [mul_assoc, ht, mul_one]
+  simp only [level] at hle
+  linarith
+
+/-- **First unattained levels**: the numbers `jₖ` such that `⟪jₖ, k⟫` is the first pair outside
+`Z` form a function of the model. At the levels `a + jₖ · 2⁻ᵏ` every `x_n` is below, and `x` comes
+within `2⁻ᵏ` of the level from below. -/
+private lemma exists_levels (hA : ACA 𝔐) {x : RealSeq 𝔐} (hb : x.Bounded) :
+    ∃ js ∈ 𝔐.funs, (∀ k n, x.row n < ModelReal.ofQ (level x (js k) k)) ∧
+      ∀ k, ∃ n, ModelReal.ofQ (level x (js k) k - QCode.twoInvPow k) ≤ x.row n := by
+  obtain ⟨Z, hZ, hZmem⟩ := exists_attainedSet hA x
   have hleast (k : 𝔐.N) : ∃ j, ⟪j, k⟫ ∉ Z ∧ ∀ j' < j, ¬⟪j', k⟫ ∉ Z := by
-    obtain ⟨j, hj⟩ := hfail k
-    exact RCA₀.least_number (P := fun j ↦ ⟪j, k⟫ ∉ Z) hj
+    obtain ⟨j, hj⟩ := exists_not_attained hb k
+    exact RCA₀.least_number (P := fun j ↦ ⟪j, k⟫ ∉ Z) (fun h ↦ hj ((hZmem _ _).1 h))
   choose js hjs hjsmin using hleast
   have hjsfn : js ∈ 𝔐.funs := RCA₀.fun_mem (hf := RCA₀.definableFn_of_least
     (P := fun k j ↦ ⟪j, k⟫ ∉ Z) hjs hjsmin)
-  have hpred (k : 𝔐.N) : ∃ j, js k = j + 1 ∧ U j k := by
-    have h0 : js k ≠ 0 := fun h ↦ hjs k (by rw [h]; exact (hZmem _ _).2 (hU0 k))
-    obtain ⟨j, hj⟩ := eq_succ_of_pos (pos_iff_ne_zero.2 h0)
-    refine ⟨j, hj, (hZmem _ _).1 ?_⟩
-    have := hjsmin k j (by rw [hj]; exact lt_add_one j)
-    exact not_not.1 this
-  -- the rationals `q k = a + jₖ · 2⁻ᵏ`
-  obtain ⟨q, hq⟩ : ∃ q : 𝔐.N → QCode 𝔐.N, ∀ k,
-      q k = x.val 0 0 - 1 + QCode.ofV (js k) * QCode.twoInvPow k := ⟨_, fun _ ↦ rfl⟩
-  -- `x_n < q k` for all `n`
-  have F1 (k n : 𝔐.N) : x.row n < ModelReal.ofQ (q k) := by
+  refine ⟨js, hjsfn, fun k n ↦ ?_, fun k ↦ ?_⟩
+  · -- a level that `x_n` reaches would be in `Z`
     by_contra hc
-    exact hjs k ((hZmem _ _).2 ⟨n, by rw [← hq]; exact hc⟩)
-  -- `q k - 2⁻ᵏ ≤ x_n` for some `n`
-  have F2 (k : 𝔐.N) : ∃ n, ModelReal.ofQ (q k - QCode.twoInvPow k) ≤ x.row n := by
-    obtain ⟨j, hj, n, hn⟩ := hpred k
+    exact hjs k ((hZmem _ _).2 ⟨n, hc⟩)
+  · -- `jₖ = j + 1` for an attained level `j`, and `a + (j + 1) · 2⁻ᵏ - 2⁻ᵏ = a + j · 2⁻ᵏ`
+    have h0 : js k ≠ 0 := fun h ↦ hjs k (by rw [h]; exact (hZmem _ _).2 (attained_zero x k))
+    obtain ⟨j, hj⟩ := eq_succ_of_pos (pos_iff_ne_zero.2 h0)
+    obtain ⟨n, hn⟩ : Attained x j k :=
+      (hZmem _ _).1 (not_not.1 (hjsmin k j (by rw [hj]; exact lt_add_one j)))
     refine ⟨n, ?_⟩
-    rwa [hq, hj, map_add, map_one, show x.val 0 0 - 1 + (QCode.ofV j + 1) * QCode.twoInvPow k -
-      QCode.twoInvPow k = x.val 0 0 - 1 + QCode.ofV j * QCode.twoInvPow k by ring]
-  -- the rationals form a Cauchy sequence
-  have hcau (k i : 𝔐.N) : |q k - q (k + i)| ≤ QCode.twoInvPow k := by
-    obtain ⟨n₁, h₁⟩ := F2 k
-    obtain ⟨n₂, h₂⟩ := F2 (k + i)
-    have a1 := ModelReal.lt_of_le_of_lt h₁ (F1 (k + i) n₁)
-    have a2 := ModelReal.lt_of_le_of_lt h₂ (F1 k n₂)
+    rwa [hj, level, map_add, map_one, show x.val 0 0 - 1 + (QCode.ofV j + 1) * QCode.twoInvPow k -
+      QCode.twoInvPow k = level x j k by unfold level; ring]
+
+/-- **The levels form a real**: if the levels `a + jₖ · 2⁻ᵏ` of a function `js` of the model bound
+the sequence from above and come within `2⁻ᵏ` of some `x_n`, they are the rationals of a real:
+`|q_k - q_(k+i)| ≤ 2⁻ᵏ` since `q_k - 2⁻ᵏ ≤ x_n < q_(k+i)` and vice versa. -/
+private lemma exists_levelReal {x : RealSeq 𝔐} {js : 𝔐.N → 𝔐.N} (hjs : js ∈ 𝔐.funs)
+    (hup : ∀ k n, x.row n < ModelReal.ofQ (level x (js k) k))
+    (hlow : ∀ k, ∃ n, ModelReal.ofQ (level x (js k) k - QCode.twoInvPow k) ≤ x.row n) :
+    ∃ L : ModelReal 𝔐, ∀ k, L.val k = level x (js k) k := by
+  have hcau (k i : 𝔐.N) : |level x (js k) k - level x (js (k + i)) (k + i)| ≤
+      QCode.twoInvPow k := by
+    obtain ⟨n₁, h₁⟩ := hlow k
+    obtain ⟨n₂, h₂⟩ := hlow (k + i)
+    have a1 := ModelReal.lt_of_le_of_lt h₁ (hup (k + i) n₁)
+    have a2 := ModelReal.lt_of_le_of_lt h₂ (hup k n₂)
     rw [ModelReal.ofQ_lt_ofQ] at a1 a2
     have := QCode.twoInvPow_antitone (show k ≤ k + i by simp)
     rw [abs_le]
     constructor <;> linarith
-  obtain ⟨L, hL⟩ : ∃ L : ModelReal 𝔐, ∀ k, L.val k = q k := by
-    refine ⟨⟨fun k ↦ qAdd (qSub (x.seq ⟪0, 0⟫) (qOfZ (zNat 1)))
-        (qMul (qOfZ (zNat (js k))) (qInvPow2 k)),
-      fun k ↦ qValid_qAdd (qValid_qSub (x.valid 0 0) (qValid_qOfZ _))
-        (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k)),
-      by
-        have := hjsfn
-        exact RCA₀.fun_mem,
-      fun k i ↦ ?_⟩, fun k ↦ ?_⟩
-    · rw [mk_anchor x (js k) k, mk_anchor x (js (k + i)) (k + i), ← hq, ← hq]
-      exact hcau k i
-    · rw [hq]
-      exact mk_anchor x (js k) k
-  -- convergence
+  refine ⟨⟨fun k ↦ qAdd (qSub (x.seq ⟪0, 0⟫) (qOfZ (zNat 1)))
+      (qMul (qOfZ (zNat (js k))) (qInvPow2 k)),
+    fun k ↦ qValid_qAdd (qValid_qSub (x.valid 0 0) (qValid_qOfZ _))
+      (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k)),
+    by
+      have := hjs
+      exact RCA₀.fun_mem,
+    fun k i ↦ ?_⟩, fun k ↦ mk_level x (js k) k⟩
+  rw [mk_level x (js k) k, mk_level x (js (k + i)) (k + i)]
+  exact hcau k i
+
+/-- `ACA` proves the monotone convergence theorem: the real `L` of the levels `a + jₖ · 2⁻ᵏ` is
+the limit. For `n ≥ N`, where `x_N` is within `2⁻⁽ᵏ⁺¹⁾` of the level `q_(k+1)`, `x_n` lies in
+`[q_(k+1) - 2⁻⁽ᵏ⁺¹⁾, q_(k+1)]` since `x` is increasing, so `|x_n - L| ≤ 2 · 2⁻⁽ᵏ⁺¹⁾ = 2⁻ᵏ`. -/
+theorem mct_of_aca (hA : ACA 𝔐) : MCT 𝔐 := by
+  intro x hb hinc
+  obtain ⟨js, hjs, hup, hlow⟩ := exists_levels hA hb
+  obtain ⟨L, hL⟩ := exists_levelReal hjs hup hlow
   refine ⟨L, fun k ↦ ?_⟩
-  obtain ⟨N, hN⟩ := F2 (k + 1)
+  obtain ⟨N, hN⟩ := hlow (k + 1)
   refine ⟨N, fun n hn ↦ ?_⟩
   obtain ⟨i, rfl⟩ := le_iff_exists_add.1 hn
-  have hlow := ModelReal.le_trans hN (ModelReal.le_iff_leAdd.2 (hinc.mono N i))
-  have hup := ModelReal.le_of_lt (F1 (k + 1) (N + i))
+  have hlow' := ModelReal.le_trans hN (ModelReal.le_iff_leAdd.2 (hinc.mono N i))
+  have hup' := ModelReal.le_of_lt (hup (k + 1) (N + i))
   have ht := QCode.twoInvPow_pos (k + 1)
-  have hd : (x.row (N + i)).DistLe (ModelReal.ofQ (q (k + 1))) (QCode.twoInvPow (k + 1)) :=
-    ModelReal.distLe_ofQ_iff.2 ⟨hlow,
-      ModelReal.le_trans hup (ModelReal.ofQ_le_ofQ.2 (by linarith))⟩
-  have hL' : (ModelReal.ofQ (q (k + 1))).DistLe L (QCode.twoInvPow (k + 1)) := by
+  have hd : (x.row (N + i)).DistLe (ModelReal.ofQ (level x (js (k + 1)) (k + 1)))
+      (QCode.twoInvPow (k + 1)) :=
+    ModelReal.distLe_ofQ_iff.2 ⟨hlow',
+      ModelReal.le_trans hup' (ModelReal.ofQ_le_ofQ.2 (by linarith))⟩
+  have hL' : (ModelReal.ofQ (level x (js (k + 1)) (k + 1))).DistLe L (QCode.twoInvPow (k + 1)) := by
     have := (ModelReal.distLe_ofQ_val L (k + 1)).symm
     rwa [hL] at this
   refine (hd.trans hL').mono (le_of_eq ?_)
@@ -311,13 +343,89 @@ theorem exists_rec₂ (a : 𝔐.N → 𝔐.N) {g : 𝔐.N → 𝔐.N → 𝔐.N 
     simp only [hk, ↓reduceIte, add_sub_self]
     rw [htstable ⟪n, k + 1⟫ ⟪n, k⟫ (pair_lt_pair_right n (lt_add_one k))]
 
-/-! ### The range of a function from a limit of partial sums -/
+/-! ### The range of a function from a limit of partial sums
+
+Let `c n = ∑_{i < n} 2^(-f i)` and `c n → L`. A number `j` is in the range of `f` iff it is among
+`f 0, …, f (n - 1)` for the (any) `n` with `L < c n + 2⁻ʲ`, since a later value `j` would add `2⁻ʲ`
+to the sum. "Some `n`" gives a `Σ⁰₁` and "every `n`" a `Π⁰₁` definition of the range. -/
+
+/-- `L < c n + 2⁻ʲ`. -/
+private def Below (c : 𝔐.N → QCode 𝔐.N) (L : ModelReal 𝔐) (n j : 𝔐.N) : Prop :=
+  ∃ m, L.val m + 2 * QCode.twoInvPow m < c n + QCode.twoInvPow j
+
+/-- The partial sums increase, by induction on `i`. -/
+private lemma mono_of_step {f cf : 𝔐.N → 𝔐.N} (hcf : cf ∈ 𝔐.funs) (hv : ∀ n, qValid (cf n))
+    (hstep : ∀ n, QCode.mk (cf (n + 1)) (hv _) = QCode.mk (cf n) (hv n) + QCode.twoInvPow (f n))
+    (n i : 𝔐.N) : QCode.mk (cf n) (hv n) ≤ QCode.mk (cf (n + i)) (hv (n + i)) := by
+  set c : 𝔐.N → QCode 𝔐.N := fun n ↦ QCode.mk (cf n) (hv n) with hc
+  have h0 : qLe (cf n) (cf (n + 0)) := by
+    rw [_root_.add_zero]
+    exact (QCode.mk_le_mk (hx := hv n) (hy := hv n)).1 le_rfl
+  have hs (i : 𝔐.N) (hi : qLe (cf n) (cf (n + i))) : qLe (cf n) (cf (n + (i + 1))) := by
+    have h1 : c n ≤ c (n + i) := (QCode.mk_le_mk (hx := hv n) (hy := hv (n + i))).2 hi
+    have h2 : c (n + i + 1) = c (n + i) + QCode.twoInvPow (f (n + i)) := hstep (n + i)
+    have h3 := QCode.twoInvPow_pos (f (n + i))
+    rw [← _root_.add_assoc]
+    exact (QCode.mk_le_mk (hx := hv n) (hy := hv (n + i + 1))).1 (show c n ≤ c (n + i + 1) by
+      linarith)
+  exact (QCode.mk_le_mk (hx := hv n) (hy := hv (n + i))).2
+    (RCA₀.induction (P := fun i ↦ qLe (cf n) (cf (n + i))) h0 hs i)
+
+/-- Some `n` has `L < c n + 2⁻ʲ`: take `n` with `|c n - L| ≤ 2⁻⁽ʲ⁺²⁾`. -/
+private lemma exists_below {c : 𝔐.N → QCode 𝔐.N} {L : ModelReal 𝔐}
+    (hLc : ∀ k, ∃ N, ∀ n, N ≤ n → ∀ m,
+      |c n - L.val m| ≤ QCode.twoInvPow k + 2 * QCode.twoInvPow m) (j : 𝔐.N) :
+    ∃ n, Below c L n j := by
+  obtain ⟨N, hN⟩ := hLc (j + 1 + 1)
+  refine ⟨N, j + 1 + 1 + 1 + 1, ?_⟩
+  have h := (abs_le.1 (hN N le_rfl (j + 1 + 1 + 1 + 1))).1
+  have e1 : QCode.twoInvPow (j + 1 + 1) = QCode.twoInvPow j / 4 := by
+    simp only [QCode.twoInvPow_succ]; ring
+  have e2 : QCode.twoInvPow (j + 1 + 1 + 1 + 1) = QCode.twoInvPow j / 16 := by
+    simp only [QCode.twoInvPow_succ]; ring
+  have := QCode.twoInvPow_pos j
+  rw [e1, e2] at h
+  rw [e2]
+  linarith
+
+/-- A value `j = f i` with `i ≥ n` contradicts `L < c n + 2⁻ʲ`: the sums from `n` on would reach
+`c n + 2⁻ʲ`, which is at most `L`. -/
+private lemma lt_of_below {f : 𝔐.N → 𝔐.N} {c : 𝔐.N → QCode 𝔐.N} {L : ModelReal 𝔐}
+    (hmono : ∀ n i, c n ≤ c (n + i))
+    (hstep : ∀ n, c (n + 1) = c n + QCode.twoInvPow (f n))
+    (hLc : ∀ k, ∃ N, ∀ n, N ≤ n → ∀ m,
+      |c n - L.val m| ≤ QCode.twoInvPow k + 2 * QCode.twoInvPow m)
+    {n j : 𝔐.N} (hn : Below c L n j) {i : 𝔐.N} (hi : f i = j) : i < n := by
+  by_contra hni
+  push Not at hni
+  obtain ⟨m, hm⟩ := hn
+  obtain ⟨i', rfl⟩ := le_iff_exists_add.1 hni
+  have h1 := hmono n i'
+  have h2 : c (n + i' + 1) = c (n + i') + QCode.twoInvPow j := by
+    rw [← hi]; exact hstep _
+  have h4 : c (n + i' + 1) ≤ L.val m + 2 * QCode.twoInvPow m := by
+    refine QCode.le_of_forall_mul_twoInvPow (c := 1) zero_le_one 0 fun k _ ↦ ?_
+    obtain ⟨N, hN⟩ := hLc k
+    have h5 := hmono (n + i' + 1) N
+    have h6 := (abs_le.1 (hN (n + i' + 1 + N) (by simp) m)).2
+    linarith
+  linarith
+
+/-- `Below` at the level of codes, which makes it arithmetical. -/
+private lemma below_iff_code {cf : 𝔐.N → 𝔐.N} (hv : ∀ n, qValid (cf n)) (L : ModelReal 𝔐)
+    (n j : 𝔐.N) : Below (fun n ↦ QCode.mk (cf n) (hv n)) L n j ↔ ∃ m, qLt
+      (qAdd (L.seq m) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) (qAdd (cf n) (qInvPow2 j)) := by
+  refine exists_congr fun m ↦ ?_
+  have h2 := qValid_qAdd (L.valid m) (qValid_qMul (qValid_qOfZ (zNat (2 : 𝔐.N)))
+    (qValid_qInvPow2 m))
+  rw [← QCode.mk_lt_mk (hx := h2) (hy := qValid_qAdd (hv n) (qValid_qInvPow2 j)),
+    QCode.mk_add_two_mul_twoInvPow (L.valid m), QCode.mk_qAdd (hv n) (qValid_qInvPow2 j)]
+  rfl
 
 /-- **The reversal step**: let `cf` be a function of the model with valid rational codes
 `c n` and `c (n + 1) = c n + 2⁻ᶠ⁽ⁿ⁾`, so that `c n` is the partial sum `∑_{i < n} 2^(-f i)`. If
-`c n → L`, the range of `f` is a set of the model. A number `j` is in the range iff it is among
-`f 0, …, f (n - 1)` for the (any) `n` with `L < c n + 2⁻ʲ`, because a later value `j` would add
-`2⁻ʲ` to the sum. "Some `n`" gives a `Σ⁰₁` and "every `n`" a `Π⁰₁` definition. -/
+`c n → L`, the range of `f` is a set of the model: `j` is in the range iff `j = f i` for some
+`i < n`, for some `n` with `L < c n + 2⁻ʲ` (`Σ⁰₁`) iff for every such `n` (`Π⁰₁`). -/
 theorem range_mem_of_converges {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) {cf : 𝔐.N → 𝔐.N}
     (hcf : cf ∈ 𝔐.funs) (hv : ∀ n, qValid (cf n))
     (hstep : ∀ n, QCode.mk (cf (n + 1)) (hv _) = QCode.mk (cf n) (hv n) + QCode.twoInvPow (f n))
@@ -325,71 +433,16 @@ theorem range_mem_of_converges {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) {c
     {j | ∃ i, f i = j} ∈ 𝔐.sets := by
   have := L.mem_funs
   set c : 𝔐.N → QCode 𝔐.N := fun n ↦ QCode.mk (cf n) (hv n) with hc
-  -- the partial sums increase
-  have hmono (n i : 𝔐.N) : c n ≤ c (n + i) := by
-    have h0 : qLe (cf n) (cf (n + 0)) := by
-      rw [_root_.add_zero]
-      exact (QCode.mk_le_mk (hx := hv n) (hy := hv n)).1 le_rfl
-    have hs (i : 𝔐.N) (hi : qLe (cf n) (cf (n + i))) : qLe (cf n) (cf (n + (i + 1))) := by
-      have h1 := (QCode.mk_le_mk (hx := hv n) (hy := hv (n + i))).2 hi
-      have h2 := hstep (n + i)
-      have h3 := QCode.twoInvPow_pos (f (n + i))
-      rw [← _root_.add_assoc]
-      exact (QCode.mk_le_mk (hx := hv n) (hy := hv (n + i + 1))).1 (by
-        change c n ≤ c (n + i + 1)
-        change c n ≤ c (n + i) at h1
-        have h4 : c (n + i + 1) = c (n + i) + QCode.twoInvPow (f (n + i)) := h2
-        linarith)
-    have := RCA₀.induction (P := fun i ↦ qLe (cf n) (cf (n + i))) h0 hs i
-    exact (QCode.mk_le_mk (hx := hv n) (hy := hv (n + i))).2 this
-  -- convergence in terms of the rationals
+  have hmono := mono_of_step hcf hv hstep
   have hLc (k : 𝔐.N) : ∃ N, ∀ n, N ≤ n → ∀ m,
       |c n - L.val m| ≤ QCode.twoInvPow k + 2 * QCode.twoInvPow m := by
     obtain ⟨N, hN⟩ := hL k
     refine ⟨N, fun n hn m ↦ ?_⟩
     have h := hN n hn m
     rwa [RealSeq.row_val, RealSeq.val_ofRat] at h
-  -- `Sg n j`: `L < c n + 2⁻ʲ`
-  let Sg (n j : 𝔐.N) : Prop := ∃ m, L.val m + 2 * QCode.twoInvPow m < c n + QCode.twoInvPow j
-  -- some `n` has `L < c n + 2⁻ʲ`
-  have hE (j : 𝔐.N) : ∃ n, Sg n j := by
-    obtain ⟨N, hN⟩ := hLc (j + 1 + 1)
-    refine ⟨N, j + 1 + 1 + 1 + 1, ?_⟩
-    have h := (abs_le.1 (hN N le_rfl (j + 1 + 1 + 1 + 1))).1
-    have e1 : QCode.twoInvPow (j + 1 + 1) = QCode.twoInvPow j / 4 := by
-      simp only [QCode.twoInvPow_succ]; ring
-    have e2 : QCode.twoInvPow (j + 1 + 1 + 1 + 1) = QCode.twoInvPow j / 16 := by
-      simp only [QCode.twoInvPow_succ]; ring
-    have := QCode.twoInvPow_pos j
-    rw [e1, e2] at h
-    rw [e2]
-    linarith
-  -- a value `j = f i` with `i ≥ n` contradicts `L < c n + 2⁻ʲ`
-  have hS {n j : 𝔐.N} (hn : Sg n j) {i : 𝔐.N} (hi : f i = j) : i < n := by
-    by_contra hni
-    push Not at hni
-    obtain ⟨m, hm⟩ := hn
-    obtain ⟨i', rfl⟩ := le_iff_exists_add.1 hni
-    have h1 := hmono n i'
-    have h2 : c (n + i' + 1) = c (n + i') + QCode.twoInvPow j := by
-      rw [← hi]; exact hstep _
-    have h4 : c (n + i' + 1) ≤ L.val m + 2 * QCode.twoInvPow m := by
-      refine QCode.le_of_forall_mul_twoInvPow (c := 1) zero_le_one 0 fun k _ ↦ ?_
-      obtain ⟨N, hN⟩ := hLc k
-      have h5 := hmono (n + i' + 1) N
-      have h6 := (abs_le.1 (hN (n + i' + 1 + N) (by simp) m)).2
-      linarith
-    linarith
-  -- code-level form of `Sg`
-  have hSg (n j : 𝔐.N) : Sg n j ↔ ∃ m, qLt (qAdd (L.seq m) (qMul (qOfZ (zNat 2)) (qInvPow2 m)))
-      (qAdd (cf n) (qInvPow2 j)) := by
-    refine exists_congr fun m ↦ ?_
-    have h2 := qValid_qAdd (L.valid m) (qValid_qMul (qValid_qOfZ (zNat (2 : 𝔐.N)))
-      (qValid_qInvPow2 m))
-    rw [← QCode.mk_lt_mk (hx := h2) (hy := qValid_qAdd (hv n) (qValid_qInvPow2 j)),
-      QCode.mk_qAdd (L.valid m) (qValid_qMul (qValid_qOfZ (zNat (2 : 𝔐.N))) (qValid_qInvPow2 m)),
-      QCode.mk_qAdd (hv n) (qValid_qInvPow2 j), QCode.mk_two_mul_twoInvPow]
-    rfl
+  have hE := exists_below hLc
+  have hS {n j : 𝔐.N} (hn : Below c L n j) {i : 𝔐.N} (hi : f i = j) : i < n :=
+    lt_of_below hmono hstep hLc hn hi
   have hσ : 𝔐.DefinablePred (𝚺⁰ 1) fun j ↦ ∃ n, (∃ m, qLt
       (qAdd (L.seq m) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) (qAdd (cf n) (qInvPow2 j))) ∧
       ∃ i < n, f i = j := by
@@ -402,15 +455,15 @@ theorem range_mem_of_converges {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) {c
     (hπ.of_iff fun v ↦ Iff.symm ?_)
   · refine ⟨fun ⟨i, hi⟩ ↦ ?_, fun ⟨n, _, i, _, hi⟩ ↦ ⟨i, hi⟩⟩
     obtain ⟨n, hn⟩ := hE (v 0)
-    exact ⟨n, (hSg _ _).1 hn, i, hS hn hi, hi⟩
+    exact ⟨n, (below_iff_code hv L _ _).1 hn, i, hS hn hi, hi⟩
   · refine ⟨fun ⟨i, hi⟩ n ↦ ?_, fun h ↦ ?_⟩
     · by_cases hn : ∃ m, qLt (qAdd (L.seq m) (qMul (qOfZ (zNat 2)) (qInvPow2 m)))
           (qAdd (cf n) (qInvPow2 (v 0)))
-      · exact .inr ⟨i, hS ((hSg _ _).2 hn) hi, hi⟩
+      · exact .inr ⟨i, hS ((below_iff_code hv L _ _).2 hn) hi, hi⟩
       · exact .inl (not_exists.1 hn)
     · obtain ⟨n, hn⟩ := hE (v 0)
       rcases h n with h | ⟨i, _, hi⟩
-      · exact absurd ((hSg _ _).1 hn) (by simpa using h)
+      · exact absurd ((below_iff_code hv L _ _).1 hn) (by simpa using h)
       · exact ⟨i, hi⟩
 
 /-! ### Partial sums of `2⁻ᶠ⁽ⁱ⁾` for an injective function -/

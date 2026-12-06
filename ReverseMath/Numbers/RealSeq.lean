@@ -393,7 +393,9 @@ def Increasing (x : RealSeq 𝔐) : Prop :=
 /-! ### Fast Cauchy sequences converge in `RCA₀` -/
 
 /-- The limit of a fast Cauchy sequence, read off the diagonal: the `k`-th rational is the
-`(k+2)`-th rational of `x_(k+2)`. -/
+`(k+2)`-th rational of `x_(k+2)`. With `a = k + 2`, the Cauchy condition is
+`|x_a(a) - x_(a+i)(a+i)| ≤ |x_a(a) - x_a(a+i)| + |x_a(a+i) - x_(a+i)(a+i)| ≤ 2⁻ᵃ + 2⁻ᵃ ≤ 2⁻ᵏ`:
+the first term is the Cauchy condition of the real `x_a`, the second is `FastCauchy`. -/
 noncomputable def fastLim (x : RealSeq 𝔐) (hx : x.FastCauchy) : ModelReal 𝔐 where
   seq k := x.seq ⟪k + 1 + 1, k + 1 + 1⟫
   valid k := x.valid _ _
@@ -423,7 +425,10 @@ lemma fastLim_val (hx : x.FastCauchy) (k : 𝔐.N) :
     (fastLim x hx).val k = x.val (k + 1 + 1) (k + 1 + 1) := rfl
 
 /-- In `RCA₀`, the `n`-th term of a fast Cauchy sequence is within `2⁻ⁿ` of its limit
-`fastLim x`. -/
+`fastLim x`. For `j ≥ n` and `a = j + 2 = n + i`,
+`|x_n(j) - x_a(a)| ≤ |x_n(j) - x_a(j)| + |x_a(j) - x_a(a)| ≤ 2⁻ⁿ + 3 · 2⁻ʲ`
+by `FastCauchy` and the Cauchy condition of `x_a`; the slack `3 · 2⁻ʲ` vanishes by
+`ModelReal.DistLe.of_eventually`. -/
 theorem distLe_fastLim (hx : x.FastCauchy) (n : 𝔐.N) :
     (x.row n).DistLe (fastLim x hx) (QCode.twoInvPow n) := by
   refine ModelReal.DistLe.of_eventually (c := 3) (by norm_num) n fun j hj ↦ ?_

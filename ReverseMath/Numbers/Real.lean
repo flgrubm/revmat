@@ -289,7 +289,9 @@ lemma mulIdx_spec (x y : ModelReal 𝔐) :
     (|x.val 0| + |y.val 0| + 2) * QCode.twoInvPow (mulIdx x y) ≤ 1 :=
   Classical.choose_spec (exists_mul_index x y)
 
-/-- The product of two reals: `q_(n+k) · q'_(n+k)` for `n = mulIdx x y`. -/
+/-- The product of two reals: `q_(n+k) · q'_(n+k)` for `n = mulIdx x y`. The Cauchy condition
+follows from `q q' - r r' = q (q' - r') + r' (q - r)`, with `|q|, |r'| ≤ |q₀| + 1` and
+`|q' - r'|, |q - r| ≤ 2⁻ⁿ 2⁻ᵏ`, so the difference is at most `(|q₀| + |q'₀| + 2) 2⁻ⁿ 2⁻ᵏ ≤ 2⁻ᵏ`. -/
 noncomputable def mul (x y : ModelReal 𝔐) : ModelReal 𝔐 where
   seq k := qMul (x.seq (mulIdx x y + k)) (y.seq (mulIdx x y + k))
   valid k := qValid_qMul (x.valid _) (y.valid _)
@@ -781,7 +783,9 @@ lemma exists_apart {x : ModelReal 𝔐} (hx : ¬REq x 0) :
     exact lt_of_lt_of_le (b := x.val m) (by linarith [this.1, this.2])
       (le_abs_self (x.val m))
 
-/-- The inverse of a real that stays away from `0` from index `k` on: `1 / q_(m+2k)`. -/
+/-- The inverse of a real that stays away from `0` from index `k` on: `1 / q_(m+2k)`. The Cauchy
+condition follows from `|1/a - 1/b| = |a - b| / (|a| |b|)` with `|a|, |b| > 2⁻ᵏ` and
+`|a - b| ≤ 2⁻ᵐ 2⁻ᵏ 2⁻ᵏ`. -/
 noncomputable def invAux (x : ModelReal 𝔐) (k : 𝔐.N)
     (hk : ∀ m, k ≤ m → QCode.twoInvPow k < |x.val m|) : ModelReal 𝔐 where
   seq m := qInv (x.seq (m + k + k))
