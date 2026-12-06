@@ -18,7 +18,12 @@ ergonomic:
   without help, and reports failures with the offending subformula;
 * the toolkits for `RCA₀`, `ACA₀`, well-orderings and `ATR₀` apply with their side conditions
   found automatically;
-* `Examples/Tutorial.lean` compiles.
+* the tutorial compiles, and the examples of `README.md` elaborate;
+* the headline results of the landing page `ReverseMath` use only Lean's standard axioms
+  (`#print axioms`).
+
+The file is not a `module`: as one, the docstring linter would also check the equation lemmas
+that Lean generates for definitions.
 -/
 
 open ReverseMath FFL FFL.FirstOrder.Arithmetic
@@ -619,6 +624,377 @@ example : ∃ 𝓢 : Set (Set ℕ), WKL₀ (omega 𝓢) ∧ ¬ACA₀ (omega 𝓢
   ⟨lowSets, wkl₀_lowSets, not_aca₀_lowSets⟩
 
 end LowBasis
+
+/-! The examples of `README.md`, without the comments. -/
+
+section README
+
+variable {𝔐 : Model} [RCA₀ 𝔐] {X Y : Set 𝔐.N}
+
+example (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : {x | x ∈ X ∧ x + 1 ∉ Y} ∈ 𝔐.sets :=
+  RCA₀.setOf_mem
+
+example (hX : X ∈ 𝔐.sets) (hne : ∃ a, a ∈ X) : ∃ x ∈ X, ∀ y < x, y ∉ X := by
+  obtain ⟨a, ha⟩ := hne
+  exact RCA₀.least_number (P := (· ∈ X)) ha
+
+example : ∃ f ∈ 𝔐.funs, f 0 = 1 ∧ ∀ n, f (n + 1) = (n + 1) * f n :=
+  RCA₀.primrec 1 (g := fun n y ↦ (n + 1) * y)
+
+example : KL 𝔐 ↔ ACA 𝔐 := RCA₀.kl_iff_aca
+
+example : ¬(RCA₀ ⊨ₛ ACA) := not_rca₀_entails_aca
+example : ¬(WKL₀ ⊨ₛ ACA) := not_wkl₀_entails_aca
+
+end README
+
+/-! ## Axioms
+
+Each headline result of the landing page depends only on Lean's standard axioms `propext`,
+`Classical.choice` and `Quot.sound`: no `sorryAx`, no project-specific axiom. -/
+
+/--
+info: 'ReverseMath.RCA₀.setOf_mem' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.setOf_mem
+
+/--
+info: 'ReverseMath.RCA₀.induction' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.induction
+
+/--
+info: 'ReverseMath.RCA₀.primrec' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.primrec
+
+/--
+info: 'ReverseMath.RCA₀.bounded_sigma01_comprehension' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.bounded_sigma01_comprehension
+
+/--
+info: 'ReverseMath.QCode.instField' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.QCode.instField
+
+/--
+info: 'ReverseMath.RealQuot.instField' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RealQuot.instField
+
+/--
+info: 'ReverseMath.RCA₀.aca_iff_sigma01CA' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.aca_iff_sigma01CA
+
+/--
+info: 'ReverseMath.RCA₀.aca_iff_rangeInj' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.aca_iff_rangeInj
+
+/--
+info: 'ReverseMath.RCA₀.mct_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.mct_iff_aca
+
+/--
+info: 'ReverseMath.RCA₀.cauchyComplete_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.cauchyComplete_iff_aca
+
+/--
+info: 'ReverseMath.RCA₀.kl_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.kl_iff_aca
+
+/--
+info: 'ReverseMath.ACA₀.wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.wkl
+
+/--
+info: 'ReverseMath.RCA₀.wkl_iff_sigma01Sep' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.wkl_iff_sigma01Sep
+
+/--
+info: 'ReverseMath.RCA₀.wkl_iff_wklFun' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.wkl_iff_wklFun
+
+/--
+info: 'ReverseMath.RCA₀.wf_iff_exists_minimal' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.wf_iff_exists_minimal
+
+/--
+info: 'ReverseMath.RCA₀.wo_iff_exists_least' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.wo_iff_exists_least
+
+/--
+info: 'ReverseMath.ACA₀.transfinite_induction' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.transfinite_induction
+
+/--
+info: 'ReverseMath.ACA₀.isHierarchy_unique' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.isHierarchy_unique
+
+/--
+info: 'ReverseMath.Pi11CA₀.toATR₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Pi11CA₀.toATR₀
+
+/--
+info: 'ReverseMath.RCA₀.comprehension_pi_iff_sigma' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.comprehension_pi_iff_sigma
+
+/--
+info: 'ReverseMath.Sigma1DC₀.toSigma1AC₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Sigma1DC₀.toSigma1AC₀
+
+/--
+info: 'ReverseMath.Sigma1AC₀.delta1CA' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Sigma1AC₀.delta1CA
+
+/--
+info: 'ReverseMath.Sigma1AC₀.pi1_comprehension' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Sigma1AC₀.pi1_comprehension
+
+/--
+info: 'ReverseMath.Sigma1AC₀.toPi11CA₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Sigma1AC₀.toPi11CA₀
+
+/--
+info: 'ReverseMath.Model.recSets_subset_of_rca₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.recSets_subset_of_rca₀
+
+/--
+info: 'ReverseMath.Model.arithSets_subset_of_aca₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.arithSets_subset_of_aca₀
+
+/--
+info: 'ReverseMath.not_rca₀_entails_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_rca₀_entails_aca
+
+/--
+info: 'ReverseMath.not_rca₀_entails_wkl₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_rca₀_entails_wkl₀
+
+/--
+info: 'ReverseMath.not_wkl₀_entails_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_wkl₀_entails_aca
+
+/--
+info: 'ReverseMath.Model.exists_isPath_low_of_mem_deltaClosure' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.exists_isPath_low_of_mem_deltaClosure
+
+/--
+info: 'ReverseMath.Model.exists_wkl₀_low' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.exists_wkl₀_low
+
+/--
+info: 'ReverseMath.Model.not_aca₀_lowSets' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.not_aca₀_lowSets
+
+/--
+info: 'ReverseMath.not_aca₀_entails_atr₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_aca₀_entails_atr₀
+
+/--
+info: 'ReverseMath.not_aca₀_entails_sigma1AC₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_aca₀_entails_sigma1AC₀
+
+/--
+info: 'ReverseMath.Model.sigma1AC_full' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.sigma1AC_full
+
+/--
+info: 'ReverseMath.Model.sigma1DC_full' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.sigma1DC_full
+
+/--
+info: 'ReverseMath.not_rca₀_entails_con_isigma1' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_rca₀_entails_con_isigma1
+
+/--
+info: 'ReverseMath.not_aca₀_entails_con_peano' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_aca₀_entails_con_peano
+
+/--
+info: 'ReverseMath.rca₀_iff_rca₀Star' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.rca₀_iff_rca₀Star
+
+/--
+info: 'ReverseMath.RCA₀.rt1_nat' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.rt1_nat
+
+/--
+info: 'ReverseMath.RCA₀.rt1_all_iff_bSigma0_two' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.rt1_all_iff_bSigma0_two
+
+/--
+info: 'ReverseMath.ACA₀.rt2' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.rt2
+
+/--
+info: 'ReverseMath.ACA₀.srt2' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.srt2
+
+/--
+info: 'ReverseMath.RCA₀.ads_iff_adsFun' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.ads_iff_adsFun
+
+/--
+info: 'ReverseMath.rca₀_iff_models_rca₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.rca₀_iff_models_rca₀
+
+/--
+info: 'ReverseMath.aca₀_iff_models_aca₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.aca₀_iff_models_aca₀
+
+/--
+info: 'ReverseMath.Deduction.rca₀_sound' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Deduction.rca₀_sound
+
+/--
+info: 'ReverseMath.Deduction.aca₀_sound' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Deduction.aca₀_sound
+
+/--
+info: 'ReverseMath.Deduction.rca₀_not_proves_haltingComprehension' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Deduction.rca₀_not_proves_haltingComprehension
 
 /-! Every theorem and lemma of the library has a docstring. (`lake lint` checks definitions.) -/
 #lint only docBlameThm in ReverseMath
