@@ -1,6 +1,7 @@
 module
 
-public import ReverseMath.Principles.Choice
+public import ReverseMath.Model.Analytical
+public import ReverseMath.RCA0.Basic
 
 /-!
 # `Π¹ₛ` and `Σ¹ₛ` comprehension
@@ -30,22 +31,25 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder
 
+/-- Comprehension for a class `c` follows from comprehension for a class `c'` of negations: the set
+defined by `P` is the complement of the set defined by `¬P`, and `RCA₀` sets are closed under
+complement. -/
+private lemma comprehensionScheme_of_not (𝔐 : Model.{u}) [RCA₀ 𝔐] {c c' : FormulaClass}
+    (hdual : ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred c P → 𝔐.DefinablePred c' fun x ↦ ¬P x)
+    (h : 𝔐.ComprehensionScheme c') : 𝔐.ComprehensionScheme c := by
+  intro P hP
+  have hc := h (fun x ↦ ¬P x) (hdual P hP)
+  have : {x | P x} = {x | ¬P x}ᶜ := by ext; simp
+  rw [this]
+  exact RCA₀.compl_mem hc
+
 /-- **`Π¹ₛ` comprehension is equivalent to `Σ¹ₛ` comprehension** over `RCA₀`
 ([Simpson2009], §I.5). A set defined by a `Σ¹ₛ` formula `φ` is the complement of the set
 defined by the `Π¹ₛ` formula `¬φ`, and conversely. -/
 theorem comprehension_pi_iff_sigma (𝔐 : Model.{u}) [RCA₀ 𝔐] (s : ℕ) :
-    𝔐.ComprehensionScheme (𝚷¹ s) ↔ 𝔐.ComprehensionScheme (𝚺¹ s) := by
-  constructor
-  · intro h P hP
-    have hc := h (fun x ↦ ¬P x) (Model.Definable.not_sigma1 hP)
-    have : {x | P x} = {x | ¬P x}ᶜ := by ext; simp
-    rw [this]
-    exact RCA₀.compl_mem hc
-  · intro h P hP
-    have hc := h (fun x ↦ ¬P x) (Model.Definable.not_pi1 hP)
-    have : {x | P x} = {x | ¬P x}ᶜ := by ext; simp
-    rw [this]
-    exact RCA₀.compl_mem hc
+    𝔐.ComprehensionScheme (𝚷¹ s) ↔ 𝔐.ComprehensionScheme (𝚺¹ s) :=
+  ⟨comprehensionScheme_of_not 𝔐 fun _ hP ↦ Model.Definable.not_sigma1 hP,
+    comprehensionScheme_of_not 𝔐 fun _ hP ↦ Model.Definable.not_pi1 hP⟩
 
 /-- **`Π¹₁` comprehension is equivalent to `Σ¹₁` comprehension** over `RCA₀`
 ([Simpson2009], §I.5). -/

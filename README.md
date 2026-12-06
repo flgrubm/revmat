@@ -236,12 +236,12 @@ python3 -m http.server -d .lake/build/doc
 | `Model/Uniform`, `Analytical`, `Column` | uniformly definable families of predicates (formulas with a set variable), set quantifiers; closure of `Σ¹ₖ`/`Π¹ₖ` definability; columns of a set |
 | `Meta/Rules`, `Meta/Definability` | the `rm_definability` tactic |
 | `Theories/Basic` | the schemes, `RCA₀`, `ACA₀`, `Π¹₁-CA₀`, `Z₂`, `⊨ₛ` |
-| `Theories/Induction`, `Collection`, `ACAFragments` | `IΣ⁰ₙ`, `BΣ⁰ₙ` and their relations; `ACA₀` proves them |
+| `Theories/Induction`, `Collection` | `IΣ⁰ₙ`, `BΣ⁰ₙ` and their relations |
 | `Theories/RCA0Star` | `RCA₀*` |
 | `RCA0/Basic`, `Functions`, `NormalForm` | the `RCA₀` toolkit; functions and primitive recursion; the `Σ⁰₁` normal form |
-| `Principles/WKL`, `ACA`, `KL`, `SigmaSep` | `WKL₀` and the classical reversals |
+| `Principles/WKL`, `ACA`, `KL`, `SigmaSep` | `WKL₀` and the classical reversals; `ACA₀` proves `IΣ⁰ₙ`, `BΣ⁰ₙ` |
 | `Principles/Ordering`, `ATR` | countable orderings; `ATR₀` |
-| `Principles/Choice` | `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`, `Δ¹ₖ-CA` |
+| `Principles/Choice`, `Analytic` | `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`, `Δ¹ₖ-CA`; `Π¹ₖ-CA ↔ Σ¹ₖ-CA` |
 | `OmegaModel/Basic`, `Computable`, `Separation` | ω-models; `REC`; `RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀` |
 | `OmegaModel/DeltaClosure`, `ConeAvoidance`, `ScottIdeal` | relative computability as `Δ⁰₁` definability; the cone-avoidance basis theorem; `WKL₀ ⊬ ACA₀` |
 | `OmegaModel/Arith` | `ARITH`; `ACA₀ ⊬ ATR₀` |

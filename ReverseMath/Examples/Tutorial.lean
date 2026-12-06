@@ -218,7 +218,8 @@ end RCA₀
 `T ⊨ₛ P` is `∀ 𝔐, T 𝔐 → P 𝔐`, for models in `Type` (countable models suffice, by the
 Löwenheim–Skolem theorem). `T` and `P` are properties of models: `RCA₀`, `ACA₀`, … are such
 properties, and so are principles such as `ACA` (arithmetical comprehension) and `Sigma01CA`
-(`Σ⁰₁` comprehension). `Entails.trans` chains consequences. `not_entails_of_model` is the
+(`Σ⁰₁` comprehension). `Entails.trans` chains consequences, and `Entails.mono` adds a consequence
+that holds in every model of `T`. `not_entails_of_model` is the
 countermodel rule: a model of `T` in which `P` fails shows `T ⊭ P`.
 
 ### A positive entailment
@@ -229,9 +230,9 @@ theorem aca₀_entails_aca : ACA₀ ⊨ₛ ACA :=
   fun _ h ↦ h.arith_comprehension
 
 /-- `ACA₀` proves `Σ⁰₁` comprehension, because a `Σ⁰₁` formula is arithmetical. The proof
-chains `aca₀_entails_aca` with `Entails.trans`. -/
+chains `aca₀_entails_aca` with `Entails.mono`. -/
 theorem aca₀_entails_sigma01CA : ACA₀ ⊨ₛ Sigma01CA :=
-  aca₀_entails_aca.trans fun _ _ hACA P hP ↦ hACA P (Model.Definable.arith_of_arithHier hP)
+  aca₀_entails_aca.mono fun _ _ hACA P hP ↦ hACA P (Model.Definable.arith_of_arithHier hP)
 
 /-! Over `RCA₀` the converse holds: `RCA₀.aca_iff_sigma01CA` ([Simpson2009], Lemma III.1.3), proved
 in
@@ -275,7 +276,7 @@ theorem rca₀_not_proves_aca_explicit : ¬(RCA₀ ⊨ₛ ACA) :=
 does not prove `P`. -/
 theorem not_rca₀_entails_of_implies_aca (P : Model → Prop) (h : ∀ 𝔐, RCA₀ 𝔐 → P 𝔐 → ACA 𝔐) :
     ¬(RCA₀ ⊨ₛ P) :=
-  fun hP ↦ not_rca₀_entails_aca (hP.trans h)
+  fun hP ↦ not_rca₀_entails_aca (hP.mono h)
 
 /-! ## 5. Functions, recursion and reversals
 
@@ -403,7 +404,7 @@ theorem wkl₀_not_proves_aca_explicit : ¬(WKL₀ ⊨ₛ ACA) := by
 /-- `WKL₀` does not prove `ACA₀`. Since `ACA₀` proves `WKL₀`, the system `WKL₀` is strictly
 weaker. -/
 theorem wkl₀_not_proves_aca₀ : ¬(WKL₀ ⊨ₛ ACA₀) := fun h ↦
-  not_wkl₀_entails_aca (h.trans fun _ _ h ↦ h.arith_comprehension)
+  not_wkl₀_entails_aca (h.mono fun _ _ h ↦ h.arith_comprehension)
 
 /-! ## 6. Well-orderings and arithmetical transfinite recursion
 

@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Model.Definable
+public import ReverseMath.Meta.Definability
 
 /-!
 # Subsystems of second-order arithmetic
@@ -15,16 +16,31 @@ parameters ([Simpson2009], §I.2, §I.7), and the subsystems as typeclasses on m
 | [`Pi11CA₀ 𝔐`](##ReverseMath.Pi11CA₀) | `ACA₀` + `Π¹₁` comprehension |
 | [`Z₂ 𝔐`](##ReverseMath.Z₂) | `ACA₀` + comprehension for all formulas |
 
+`RCA₀`, [`RCA₀*`](##ReverseMath.RCA₀Star) and Simpson's strict
+[`StrictRCA₀`](##ReverseMath.StrictRCA₀) have the same basic axioms `𝗣𝗔⁻` by design: the classes
+differ only in the induction scheme they add.
+
 `WKL₀` and `ATR₀` need codings of trees and well-orderings and are defined with them, in
 [`Principles.WKL`](##ReverseMath.Principles.WKL) and
 [`Principles.ATR`](##ReverseMath.Principles.ATR).
 
 ## Main definitions
 
-* `Model.InductionScheme c`, `Model.ComprehensionScheme c`, `Model.DeltaComprehensionScheme s`:
-  the schemes for a class `c` of formulas, with parameters.
+* `Model.InductionScheme c`, `Model.BoundingScheme c`, `Model.LeastNumberScheme c`,
+  `Model.ComprehensionScheme c`, `Model.DeltaComprehensionScheme s`: the schemes for a class `c`
+  of formulas, with parameters.
 * `RCA₀`, `ACA₀`, `Pi11CA₀`, `Z₂`: the subsystems.
+* `ACA`, `Sigma01CA`: arithmetical and `Σ⁰₁` comprehension as principles (properties of models).
+  `ACA 𝔐` is the scheme `𝔐.ComprehensionScheme .arith`, the axiom of `ACA₀` over `RCA₀`
+  (`aca₀_iff`).
 * `Entails T P` (notation `T ⊨ₛ P`): every model of `T` has the property `P`.
+
+## Main results
+
+* `Model.DeltaComprehensionScheme.setOf_mem` and the closure of `𝔐.sets` under `∅`, complement,
+  `∩`, `∪`, `\`, initial segments and singletons, from `Δ⁰₁` comprehension.
+* `Entails.trans`, `Entails.mono`, `not_entails_of_entails`, `not_entails_of_model`: reasoning
+  with `⊨ₛ`.
 
 ## Semantic consequence
 
@@ -47,7 +63,8 @@ countable models suffice. Countermodels need none of this: `¬(T ⊨ₛ P)` exhi
 
 ## See also
 
-* [`Theories.Induction`](##ReverseMath.Theories.Induction): fragments of induction and bounding.
+* [`Theories.Induction`](##ReverseMath.Theories.Induction): fragments of induction and bounding,
+  and the relations between the schemes.
 * [`RCA0.Basic`](##ReverseMath.RCA0.Basic): working inside a model of `RCA₀`.
 * [`Model.Definable`](##ReverseMath.Model.Definable): the side condition of every scheme.
 
@@ -74,6 +91,16 @@ variable (𝔐 : Model.{u})
 def InductionScheme (c : FormulaClass) : Prop :=
   ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred c P → P 0 → (∀ x, P x → P (x + 1)) → ∀ x, P x
 
+/-- Bounding (collection) for all relations of class `c`, with parameters: if `R` is total on
+`[0, a)`, the witnesses are bounded. -/
+def BoundingScheme (c : FormulaClass) : Prop :=
+  ∀ R : 𝔐.N → 𝔐.N → Prop, 𝔐.DefinableRel c R →
+    ∀ a, (∀ x < a, ∃ y, R x y) → ∃ b, ∀ x < a, ∃ y < b, R x y
+
+/-- The least number principle for all formulas of class `c`, with parameters. -/
+def LeastNumberScheme (c : FormulaClass) : Prop :=
+  ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred c P → (∃ x, P x) → ∃ x, P x ∧ ∀ y < x, ¬P y
+
 /-- Comprehension for all formulas of class `c`, with parameters: every set they define is in
 the model. -/
 def ComprehensionScheme (c : FormulaClass) : Prop :=
@@ -83,6 +110,75 @@ def ComprehensionScheme (c : FormulaClass) : Prop :=
 in the model. -/
 def DeltaComprehensionScheme (s : ℕ) : Prop :=
   ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred (𝚺⁰ s) P → 𝔐.DefinablePred (𝚷⁰ s) P → {x | P x} ∈ 𝔐.sets
+
+namespace DeltaComprehensionScheme
+
+variable {𝔐}
+
+/-- `Δ⁰₁` comprehension with the side conditions found by
+[`rm_definability`](##ReverseMath.Meta.Definability). -/
+theorem setOf_mem (h : 𝔐.DeltaComprehensionScheme 1) {P : 𝔐.N → Prop}
+    (hσ : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability)
+    (hπ : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) : {x | P x} ∈ 𝔐.sets :=
+  h P hσ hπ
+
+/-- `Δ⁰₁` comprehension, as an existence statement. -/
+theorem exists_set (h : 𝔐.DeltaComprehensionScheme 1) {P : 𝔐.N → Prop}
+    (hσ : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability)
+    (hπ : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) :
+    ∃ X ∈ 𝔐.sets, ∀ x, x ∈ X ↔ P x :=
+  ⟨{x | P x}, h.setOf_mem hσ hπ, fun _ ↦ Iff.rfl⟩
+
+section Closure
+
+variable (h : 𝔐.DeltaComprehensionScheme 1) {X Y : Set 𝔐.N}
+
+include h
+
+/-- `∅` is a set of the model. -/
+lemma empty_mem : (∅ : Set 𝔐.N) ∈ 𝔐.sets := by
+  have : (∅ : Set 𝔐.N) = {_x | False} := by ext; simp
+  rw [this]; exact h.setOf_mem
+
+/-- The universe `ℕ` of the model is a set of the model. -/
+lemma univ_mem : (Set.univ : Set 𝔐.N) ∈ 𝔐.sets := by
+  have : (Set.univ : Set 𝔐.N) = {_x | True} := by ext; simp
+  rw [this]; exact h.setOf_mem
+
+/-- Sets of the model are closed under complement. -/
+lemma compl_mem (hX : X ∈ 𝔐.sets) : Xᶜ ∈ 𝔐.sets := by
+  have : Xᶜ = {x | x ∉ X} := rfl
+  rw [this]; exact h.setOf_mem
+
+/-- Sets of the model are closed under intersection. -/
+lemma inter_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X ∩ Y ∈ 𝔐.sets := by
+  have : X ∩ Y = {x | x ∈ X ∧ x ∈ Y} := rfl
+  rw [this]; exact h.setOf_mem
+
+/-- Sets of the model are closed under union. -/
+lemma union_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X ∪ Y ∈ 𝔐.sets := by
+  have : X ∪ Y = {x | x ∈ X ∨ x ∈ Y} := rfl
+  rw [this]; exact h.setOf_mem
+
+/-- Sets of the model are closed under difference. -/
+lemma diff_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X \ Y ∈ 𝔐.sets := by
+  have : X \ Y = {x | x ∈ X ∧ x ∉ Y} := rfl
+  rw [this]; exact h.setOf_mem
+
+variable [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] in
+/-- Every initial segment `{x | x < a}` is a set of the model. -/
+lemma Iio_mem (a : 𝔐.N) : Set.Iio a ∈ 𝔐.sets := by
+  have : Set.Iio a = {x | x < a} := rfl
+  rw [this]; exact h.setOf_mem
+
+/-- Every singleton `{a}` is a set of the model. -/
+lemma singleton_mem (a : 𝔐.N) : ({a} : Set 𝔐.N) ∈ 𝔐.sets := by
+  have : ({a} : Set 𝔐.N) = {x | x = a} := rfl
+  rw [this]; exact h.setOf_mem
+
+end Closure
+
+end DeltaComprehensionScheme
 
 end Model
 
@@ -136,9 +232,19 @@ def Entails (T P : Model.{0} → Prop) : Prop := ∀ 𝔐, T 𝔐 → P 𝔐
 
 @[inherit_doc] infix:40 " ⊨ₛ " => Entails
 
+/-- Transitivity of `⊨ₛ`: if `T` proves `P` and `P` proves `Q`, then `T` proves `Q`. -/
+lemma Entails.trans {T P Q : Model.{0} → Prop} (h₁ : T ⊨ₛ P) (h₂ : P ⊨ₛ Q) : T ⊨ₛ Q :=
+  fun 𝔐 h ↦ h₂ 𝔐 (h₁ 𝔐 h)
+
 /-- If `T` proves `P` and `P` implies `Q` in every model of `T`, then `T` proves `Q`. -/
-lemma Entails.trans {T P Q : Model.{0} → Prop} (h₁ : T ⊨ₛ P) (h₂ : ∀ 𝔐, T 𝔐 → P 𝔐 → Q 𝔐) :
+lemma Entails.mono {T P Q : Model.{0} → Prop} (h₁ : T ⊨ₛ P) (h₂ : ∀ 𝔐, T 𝔐 → P 𝔐 → Q 𝔐) :
     T ⊨ₛ Q := fun 𝔐 h ↦ h₂ 𝔐 h (h₁ 𝔐 h)
+
+/-- **Transfer of non-provability.** If `T` does not prove `P`, `T` proves `T'`, and `Q` proves
+`P`, then `T'` does not prove `Q`: otherwise `T` would prove `T'`, hence `Q`, hence `P`. -/
+lemma not_entails_of_entails {T T' P Q : Model.{0} → Prop} (hn : ¬(T ⊨ₛ P)) (hT : T ⊨ₛ T')
+    (hQ : Q ⊨ₛ P) : ¬(T' ⊨ₛ Q) :=
+  fun h ↦ hn ((hT.trans h).trans hQ)
 
 /-- A countermodel refutes semantic consequence. -/
 lemma not_entails_of_model {T P : Model.{0} → Prop} (𝔐 : Model.{0}) (hT : T 𝔐) (hP : ¬P 𝔐) :

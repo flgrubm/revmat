@@ -433,7 +433,7 @@ example : ¬(RCA₀ ⊨ₛ Z₂) := Zoo.not_rca₀_entails_z₂
 example : ¬(WKL₀ ⊨ₛ ATR₀) := Zoo.not_wkl₀_entails_atr₀
 example : ¬(ACA₀ ⊨ₛ Pi11CA₀) := Zoo.not_aca₀_entails_pi11CA₀
 example : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 2) ⊨ₛ ATR₀ := Zoo.sigma1AC₀_two_entails_atr₀
-example : Z₂ ⊨ₛ WKL₀ := Zoo.z₂_entails_atr₀.comp Zoo.atr₀_entails_wkl₀
+example : Z₂ ⊨ₛ WKL₀ := Zoo.z₂_entails_atr₀.trans Zoo.atr₀_entails_wkl₀
 
 end Zoo
 

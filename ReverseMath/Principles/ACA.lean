@@ -1,9 +1,10 @@
 module
 
+public import ReverseMath.RCA0.Functions
 public import ReverseMath.RCA0.NormalForm
 
 /-!
-# Arithmetical comprehension
+# Arithmetical comprehension and the `ACA₀` toolkit
 
 Over [`RCA₀`](##ReverseMath.RCA₀), arithmetical comprehension is equivalent to `Σ⁰₁` comprehension
 and to the existence of the range of every injective function ([Simpson2009], Lemma III.1.3). This
@@ -25,6 +26,11 @@ mathematics that implies "the range of every injection exists" implies
 * `ACA₀.induction`, `ACA₀.least_number`, `ACA₀.bounding`, `ACA₀.setOf_mem`: in `ACA₀` every
   arithmetical predicate is `Δ⁰₁` with parameters, so the `RCA₀` toolkit applies to arithmetical
   predicates.
+* `ACA₀.inductionScheme`, `ACA₀.leastNumberScheme`, `ACA₀.boundingScheme`: the schemes for all
+  arithmetical formulas ([Simpson2009], §III.1).
+* `iSigma0_of_aca₀`, `iPi0_of_aca₀`, `bSigma0_of_aca₀`, `aca₀_entails_iSigma0`,
+  `aca₀_entails_bSigma0`: `ACA₀` proves `IΣ⁰ₙ`, `IΠ⁰ₙ` and `BΣ⁰ₙ` for every `n`, in the
+  generalized classes of [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy).
 
 ## Implementation notes
 
@@ -40,6 +46,7 @@ mathematics that implies "the range of every injection exists" implies
 
 ## See also
 
+* [`Theories.Induction`](##ReverseMath.Theories.Induction): the schemes `ISigma0`, `BSigma0`, ….
 * [`Principles.KL`](##ReverseMath.Principles.KL): König's lemma, also equivalent to `ACA`.
 * [`Principles.WKL`](##ReverseMath.Principles.WKL): weak König's lemma, strictly weaker than `ACA₀`.
 
@@ -254,5 +261,51 @@ theorem bounding {R : 𝔐.N → 𝔐.N → Prop} {a : 𝔐.N} (h : ∀ x < a, �
   RCA₀.bounding h (deltaDefinable hR).1
 
 end ACA₀
+
+/-! ### Schemes for all arithmetical formulas -/
+
+namespace ACA₀
+
+variable {𝔐 : Model.{u}} [ACA₀ 𝔐]
+
+/-- Induction for all arithmetical formulas with parameters. -/
+theorem inductionScheme : 𝔐.InductionScheme .arith :=
+  fun _ hP zero succ x ↦ induction zero succ x hP
+
+/-- The least number principle for all arithmetical formulas with parameters. -/
+theorem leastNumberScheme : 𝔐.LeastNumberScheme .arith :=
+  fun _ hP ⟨_, ha⟩ ↦ least_number ha hP
+
+/-- Bounding for all arithmetical relations with parameters. -/
+theorem boundingScheme : 𝔐.BoundingScheme .arith :=
+  fun _ hR _ h ↦ bounding h hR
+
+end ACA₀
+
+/-! ### The fragments of the arithmetical hierarchy
+
+The classes `Σ⁰ₙ`, `Π⁰ₙ` are contained in the arithmetical formulas, so the schemes above give
+the fragments `IΣ⁰ₙ`, `IΠ⁰ₙ`, `BΣ⁰ₙ` of [`Theories.Induction`](##ReverseMath.Theories.Induction)
+(and `LΣ⁰ₙ`, `LΠ⁰ₙ`, `BΠ⁰ₙ`, by the equivalences there). -/
+
+variable (𝔐 : Model.{u}) [ACA₀ 𝔐] (n : ℕ)
+
+/-- `ACA₀` proves `IΣ⁰ₙ`. -/
+theorem iSigma0_of_aca₀ : ISigma0 n 𝔐 :=
+  fun P hP ↦ ACA₀.inductionScheme P hP.arith_of_arithHier
+
+/-- `ACA₀` proves `IΠ⁰ₙ`. -/
+theorem iPi0_of_aca₀ : IPi0 n 𝔐 :=
+  fun P hP ↦ ACA₀.inductionScheme P hP.arith_of_arithHier
+
+/-- `ACA₀` proves `BΣ⁰ₙ`. -/
+theorem bSigma0_of_aca₀ : BSigma0 n 𝔐 :=
+  fun R hR ↦ ACA₀.boundingScheme R hR.arith_of_arithHier
+
+/-- `ACA₀ ⊨ IΣ⁰ₙ`. -/
+theorem aca₀_entails_iSigma0 : ACA₀ ⊨ₛ ISigma0 n := fun _ _ ↦ iSigma0_of_aca₀ _ n
+
+/-- `ACA₀ ⊨ BΣ⁰ₙ`. -/
+theorem aca₀_entails_bSigma0 : ACA₀ ⊨ₛ BSigma0 n := fun _ _ ↦ bSigma0_of_aca₀ _ n
 
 end ReverseMath

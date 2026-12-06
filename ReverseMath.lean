@@ -16,7 +16,6 @@ public import ReverseMath.Model.Column
 public import ReverseMath.Theories.Basic
 public import ReverseMath.Theories.Induction
 public import ReverseMath.Theories.Collection
-public import ReverseMath.Theories.ACAFragments
 public import ReverseMath.Theories.RCA0Star
 public import ReverseMath.RCA0.Basic
 public import ReverseMath.RCA0.Functions
@@ -49,7 +48,7 @@ public import ReverseMath.Principles.RamseyACA
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.Analysis
-public import ReverseMath.Theories.Analytic
+public import ReverseMath.Principles.Analytic
 public import ReverseMath.Deduction.Soundness
 public import ReverseMath.Deduction.Axioms
 public import ReverseMath.Deduction.Faithful
@@ -183,9 +182,7 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 * [`Theories.Basic`](##ReverseMath.Theories.Basic): the schemes, the systems `RCA₀`, `ACA₀`, `Π¹₁-CA₀`, `Z₂`, and `⊨ₛ`.
 * [`Theories.Induction`](##ReverseMath.Theories.Induction): schemes `IΣ⁰ₙ`, `LΣ⁰ₙ`, `BΣ⁰ₙ` and their duals.
 * [`Theories.Collection`](##ReverseMath.Theories.Collection): bounding and the induction hierarchy.
-* [`Theories.ACAFragments`](##ReverseMath.Theories.ACAFragments): `ACA₀` proves all arithmetical induction and bounding.
 * [`Theories.RCA0Star`](##ReverseMath.Theories.RCA0Star): `RCA₀*`.
-* [`Theories.Analytic`](##ReverseMath.Theories.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
 * [`Theories.Zoo`](##ReverseMath.Theories.Zoo): all implications and separations between the systems.
 
 ### Toolkit for `RCA₀`
@@ -207,7 +204,7 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 
 * [`Principles.WKL`](##ReverseMath.Principles.WKL): weak König's lemma and `WKL₀`.
 * [`Principles.TreePaths`](##ReverseMath.Principles.TreePaths): Simpson's paths as functions; `WKL` with either kind of path.
-* [`Principles.ACA`](##ReverseMath.Principles.ACA): arithmetical comprehension.
+* [`Principles.ACA`](##ReverseMath.Principles.ACA): arithmetical comprehension; `ACA₀` proves `IΣ⁰ₙ` and `BΣ⁰ₙ`.
 * [`Principles.KL`](##ReverseMath.Principles.KL): König's lemma.
 * [`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep): `Σ⁰₁` separation.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
@@ -215,6 +212,7 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 * [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`; `ADS` with functions.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
+* [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
 * [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence and Cauchy completeness are equivalent to `ACA`.
 * [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`; they prove `Δ¹ₖ-CA` and `Π¹ₖ₋₁-CA`.
 

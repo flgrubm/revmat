@@ -2,7 +2,6 @@ module
 
 public import ReverseMath.Principles.Ramsey
 public import ReverseMath.Principles.KL
-public import ReverseMath.Theories.ACAFragments
 
 /-!
 # Ramsey's theorem for pairs in `ACA₀`

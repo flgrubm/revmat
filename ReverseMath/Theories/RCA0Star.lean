@@ -1,8 +1,6 @@
 module
 
-public import ReverseMath.Theories.Collection
-public import ReverseMath.Model.FirstOrder
-public import ReverseMath.Meta.Definability
+public import ReverseMath.Theories.Induction
 
 /-!
 # `RCA₀*`
@@ -20,8 +18,10 @@ of `RCA₀*` are the setting of the "finitistic" reverse mathematics of [Simpson
 * `RCA₀.toRCA₀Star`, `rca₀_iff_rca₀Star`: `RCA₀` proves exponentiation, so `RCA₀ → RCA₀*`;
   conversely `RCA₀* + IΣ⁰₁` is `RCA₀`.
 * `RCA₀Star.induction`, `strong_induction`, `least_number`: bounded induction toolkit.
-* `RCA₀Star.setOf_mem`, `exists_set`, and the closure of `𝔐.sets` under Boolean operations:
-  the `Δ⁰₁` comprehension toolkit.
+* `RCA₀Star.setOf_mem`: `Δ⁰₁` comprehension. The closure of `𝔐.sets` under Boolean operations is
+  `Model.DeltaComprehensionScheme.empty_mem`
+  ([`Theories.Basic`](##ReverseMath.Theories.Basic)) and its companions, applied to
+  `RCA₀Star.delta01_comprehension`.
 
 ## Implementation notes
 
@@ -42,7 +42,8 @@ That `RCA₀*` does not prove `IΣ⁰₁` or `BΣ⁰₁` needs nonstandard model
 ## See also
 
 * [`Theories.Basic`](##ReverseMath.Theories.Basic): `RCA₀` and the other subsystems.
-* [`RCA0.Basic`](##ReverseMath.RCA0.Basic): the corresponding toolkit for `RCA₀`.
+* [`RCA0.Basic`](##ReverseMath.RCA0.Basic): the corresponding toolkit for `RCA₀`. Both systems
+  share their basic axioms `𝗣𝗔⁻` and `Δ⁰₁` comprehension with it, by design.
 
 ## References
 
@@ -75,20 +76,8 @@ instance (𝔐 : Model.{u}) [RCA₀Star.Base 𝔐] : 𝔐.N↓[ℒₒᵣ] ⊧* �
 
 /-- The first-order part of a model of `RCA₀Star.Base` satisfies `𝗜𝚺₀`. -/
 instance RCA₀Star.Base.models_ISigma0 (𝔐 : Model.{u}) [RCA₀Star.Base 𝔐] :
-    𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ := by
-  simp only [ISigma, InductionOnPrenexHierarchy, Semantics.ModelsSet.union_iff, InductionScheme]
-  refine ⟨RCA₀Star.Base.basic, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
-  rintro _ ⟨φ, hφ, rfl⟩
-  suffices ∀ f : ℕ → 𝔐.N, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
-      ∀ x, φ.Eval ![x] f by
-    simpa [FirstOrder.models_iff, Semiformula.eval_univCl, succInd,
-      Matrix.constant_eq_singleton, Semiformula.eval_substs]
-  intro f hzero hsucc
-  refine RCA₀Star.Base.sigma00_induction (fun x ↦ φ.Eval ![x] f) ?_ hzero hsucc
-  refine ⟨(Rew.rewriteMap f ▹ φ).toSecondOrder 𝔐.sets 0,
-    Model.isArithHier_toSecondOrder (hφ.hierarchy.rew _), fun v ↦ ?_⟩
-  rw [Model.realize_toSecondOrder, Semiformula.eval_rewriteMap, Matrix.fun_eq_vec_one v]
-  rfl
+    𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
+  ISigma0.models_ISigma (n := 0) RCA₀Star.Base.sigma00_induction
 
 /-- `𝔐` is a model of `RCA₀*` ([Simpson2009], §X.4): basic axioms, `Σ⁰₀` induction, totality of
 exponentiation (`Exponential x y` is Foundation's bounded formula for `y = 2ˣ`), and `Δ⁰₁`
@@ -122,11 +111,6 @@ namespace RCA₀Star
 
 variable {𝔐 : Model.{u}} [RCA₀Star 𝔐]
 
-/-- Totality and functionality of `Exponential`: `2ˣ` exists and is unique. -/
-theorem exponential_existsUnique (x : 𝔐.N) : ∃! y, Exponential x y :=
-  let ⟨y, hy⟩ := RCA₀Star.exp_total x
-  ⟨y, hy, fun _ h ↦ Exponential.uniq h hy⟩
-
 /-- `Σ⁰₀` (bounded) induction. -/
 theorem induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x + 1)) (x : 𝔐.N)
     (hP : 𝔐.DefinablePred (𝚺⁰ 0) P := by rm_definability) : P x :=
@@ -138,18 +122,8 @@ theorem iSigma0_zero : ISigma0 0 𝔐 := RCA₀Star.Base.sigma00_induction
 
 /-- Strong (course-of-values) bounded induction. -/
 theorem strong_induction {P : 𝔐.N → Prop} (ind : ∀ x, (∀ y < x, P y) → P x) (x : 𝔐.N)
-    (hP : 𝔐.DefinablePred (𝚺⁰ 0) P := by rm_definability) : P x := by
-  have hQ : 𝔐.DefinablePred (𝚺⁰ 0) fun x ↦ ∀ y < x, P y :=
-    Model.Definable.ball (P' := fun y v ↦ P y) (f := fun v ↦ v 0) (Model.TermFn.var 0)
-      (hP.comp_var fun _ ↦ 0)
-  have : ∀ x, ∀ y < x, P y := by
-    intro x
-    refine induction (P := fun x ↦ ∀ y < x, P y) (by simp) ?_ x hQ
-    intro x hx y hy
-    rcases (lt_succ_iff_le.mp hy).lt_or_eq with h | rfl
-    · exact hx y h
-    · exact ind y hx
-  exact ind x (this x)
+    (hP : 𝔐.DefinablePred (𝚺⁰ 0) P := by rm_definability) : P x :=
+  Model.InductionScheme.strong (Γ := 𝚺) (n := 0) RCA₀Star.Base.sigma00_induction hP ind x
 
 /-- The bounded least number principle (`LΣ⁰₀`, from `iSigma0_iff_lSigma0`). -/
 theorem least_number {P : 𝔐.N → Prop} {a : 𝔐.N} (ha : P a)
@@ -161,54 +135,6 @@ in the model. -/
 theorem setOf_mem {P : 𝔐.N → Prop} (hσ : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability)
     (hπ : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) : {x | P x} ∈ 𝔐.sets :=
   RCA₀Star.delta01_comprehension P hσ hπ
-
-/-- `Δ⁰₁` comprehension, as an existence statement. -/
-theorem exists_set {P : 𝔐.N → Prop} (hσ : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability)
-    (hπ : 𝔐.DefinablePred (𝚷⁰ 1) P := by rm_definability) :
-    ∃ X ∈ 𝔐.sets, ∀ x, x ∈ X ↔ P x :=
-  ⟨{x | P x}, setOf_mem hσ hπ, fun _ ↦ Iff.rfl⟩
-
-/-- The empty set exists (`Δ⁰₁` comprehension). -/
-lemma empty_mem : (∅ : Set 𝔐.N) ∈ 𝔐.sets := by
-  have : (∅ : Set 𝔐.N) = {_x | False} := by ext; simp
-  rw [this]; exact setOf_mem
-
-/-- The set of all numbers exists (`Δ⁰₁` comprehension). -/
-lemma univ_mem : (Set.univ : Set 𝔐.N) ∈ 𝔐.sets := by
-  have : (Set.univ : Set 𝔐.N) = {_x | True} := by ext; simp
-  rw [this]; exact setOf_mem
-
-variable {X Y : Set 𝔐.N}
-
-/-- Sets are closed under complement (`Δ⁰₁` comprehension). -/
-lemma compl_mem (hX : X ∈ 𝔐.sets) : Xᶜ ∈ 𝔐.sets := by
-  have : Xᶜ = {x | x ∉ X} := rfl
-  rw [this]; exact setOf_mem
-
-/-- Sets are closed under intersection (`Δ⁰₁` comprehension). -/
-lemma inter_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X ∩ Y ∈ 𝔐.sets := by
-  have : X ∩ Y = {x | x ∈ X ∧ x ∈ Y} := rfl
-  rw [this]; exact setOf_mem
-
-/-- Sets are closed under union (`Δ⁰₁` comprehension). -/
-lemma union_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X ∪ Y ∈ 𝔐.sets := by
-  have : X ∪ Y = {x | x ∈ X ∨ x ∈ Y} := rfl
-  rw [this]; exact setOf_mem
-
-/-- Sets are closed under difference (`Δ⁰₁` comprehension). -/
-lemma diff_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : X \ Y ∈ 𝔐.sets := by
-  have : X \ Y = {x | x ∈ X ∧ x ∉ Y} := rfl
-  rw [this]; exact setOf_mem
-
-/-- The initial segment `{x | x < a}` is a set (`Δ⁰₁` comprehension). -/
-lemma Iio_mem (a : 𝔐.N) : Set.Iio a ∈ 𝔐.sets := by
-  have : Set.Iio a = {x | x < a} := rfl
-  rw [this]; exact setOf_mem
-
-/-- The singleton `{a}` is a set (`Δ⁰₁` comprehension). -/
-lemma singleton_mem (a : 𝔐.N) : ({a} : Set 𝔐.N) ∈ 𝔐.sets := by
-  have : ({a} : Set 𝔐.N) = {x | x = a} := rfl
-  rw [this]; exact setOf_mem
 
 end RCA₀Star
 

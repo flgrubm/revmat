@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Principles.WKL
+public import ReverseMath.RCA0.Functions
 public import ReverseMath.RCA0.NormalForm
 
 /-!

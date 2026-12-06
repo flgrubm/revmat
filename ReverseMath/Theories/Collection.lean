@@ -22,16 +22,18 @@ treated here.
 The classes are the generalized ones (see
 [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy)). The key tool is a normal form: with `BΠ⁰ₛ`,
 every generalized `Σ⁰ₛ₊₁` predicate is `∃ m, θ` for a generalized `Π⁰ₛ` predicate `θ`
-(`Model.SigmaNormalForm.of_definable`). The proof is the one of
-[`RCA₀.sigma01_normalForm`](##ReverseMath.RCA₀.sigma01_normalForm), an induction on the formula
-where bounding moves a bounded universal quantifier past the unbounded existential one. So
+(`Model.SigmaNormalForm.of_definable`). The proof is an induction on the formula where bounding
+moves a bounded universal quantifier past the unbounded existential one. The case `s = 0` is the
+`Σ⁰₁` normal form of Simpson's strict hierarchy
+([`RCA₀.sigma01_normalForm`](##ReverseMath.RCA₀.sigma01_normalForm)). So
 over `BΠ⁰ₛ` (equivalently `BΣ⁰ₛ₊₁`) the generalized `Σ⁰ₛ₊₁` formulas are, up to equivalence, the
 strict ones, which is the sense in which the two conventions agree in the presence of bounding.
 
 ## See also
 
 * [`Theories.Induction`](##ReverseMath.Theories.Induction): the schemes and `IΣ⁰ₙ → BΣ⁰ₙ`.
-* [`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm): the normal form at level `1`.
+* [`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm): the normal form at level `1`, and Simpson's
+  strict `RCA₀`.
 
 ## References
 
@@ -64,6 +66,13 @@ private lemma of_iff (h : 𝔐.SigmaNormalForm s P) (e : ∀ v, P v ↔ Q v) :
     𝔐.SigmaNormalForm s Q := by
   obtain ⟨θ, hθ, hP⟩ := h
   exact ⟨θ, hθ, fun v ↦ (e v).symm.trans (hP v)⟩
+
+/-- A predicate in normal form is `Σ⁰ₛ₊₁`. -/
+lemma definable (h : 𝔐.SigmaNormalForm s P) : 𝔐.Definable (𝚺⁰ (s + 1)) P := by
+  obtain ⟨θ, hθ, hP⟩ := h
+  refine (Definable.exs (P' := fun m v ↦ θ (m :> v)) (Nat.succ_pos s) ?_).of_iff
+    fun v ↦ (hP v).symm
+  exact hθ.arithHier_succ.of_iff fun w ↦ by simp
 
 /-- `Π⁰ₛ` predicates are in normal form, with a dummy witness. -/
 private lemma of_pi (h : 𝔐.Definable (𝚷⁰ s) P) : 𝔐.SigmaNormalForm s P :=
@@ -234,9 +243,5 @@ theorem ISigma0.of_bSigma0_succ [RCA₀ 𝔐] : ∀ n : ℕ, BSigma0 (n + 1) �
   | n + 2, hB =>
     iSigma0_succ_of_iPi0 (s := n + 1)
       (iSigma0_iff_iPi0.1 (ISigma0.of_bSigma0_succ (n + 1) (BSigma0.mono (by omega) hB))) hB
-
-/-- Over `RCA₀`, `IΣ⁰ₙ₊₁ → BΣ⁰ₙ₊₁ → IΣ⁰ₙ`. -/
-theorem ISigma0.succ_of_bSigma0_succ [RCA₀ 𝔐] (h : ISigma0 (n + 1) 𝔐) : ISigma0 n 𝔐 :=
-  ISigma0.of_bSigma0_succ n (h.bSigma0 n.succ_pos)
 
 end ReverseMath

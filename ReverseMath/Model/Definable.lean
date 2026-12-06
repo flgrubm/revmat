@@ -133,6 +133,12 @@ lemma arithHier_mono (h : 𝔐.Definable (.arithHier Γ s) P) (hs : s ≤ s') :
     exact ⟨φ, IsArithHier.mono hφ hs, hP⟩
   · exact h
 
+/-- Inclusion of classes of different levels: `Γ s ⊆ Γ' s'` for `s < s'`. -/
+lemma arithHier_of_lt (h : s < s') (hP : 𝔐.Definable (.arithHier Γ s) P) :
+    𝔐.Definable (.arithHier Γ' s') P := by
+  obtain ⟨t, rfl⟩ : ∃ t, s' = t + 1 := ⟨s' - 1, by omega⟩
+  exact (hP.arithHier_mono (Nat.lt_succ_iff.mp h)).arithHier_succ
+
 /-- `Σ⁰₀ = Π⁰₀`: the bounded formulas. -/
 lemma arithHier_zero (h : 𝔐.Definable (.arithHier Γ 0) P) :
     𝔐.Definable (.arithHier Γ' s) P := by

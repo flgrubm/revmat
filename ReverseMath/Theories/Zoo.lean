@@ -17,10 +17,8 @@ every model of `T` satisfies `P`; `¬(T ⊨ₛ P)` says that some model of `T` f
 
 ## Implications
 
-Each row is a theorem `T ⊨ₛ P` from an existing instance or theorem. Chaining with `Entails.comp`
-gives the others, such as `Z₂ ⇒ ATR₀` (`z₂_entails_atr₀`), `ATR₀ ⇒ WKL₀` (`atr₀_entails_wkl₀`),
-`Σ¹ₖ-DC₀ ⇒ ACA₀` (`sigma1DC₀_entails_aca₀`) and `Σ¹₂-AC₀ ⇒ ATR₀`
-(`sigma1AC₀_two_entails_atr₀`).
+Each row is a theorem `T ⊨ₛ P`. Most are `inferInstance`: the class of `P` is a parent of the
+class of `T`. The exception of substance is `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀` ([Simpson2009], §VII.6).
 
 | `T` | `P` | theorem |
 |---|---|---|
@@ -33,8 +31,18 @@ gives the others, such as `Z₂ ⇒ ATR₀` (`z₂_entails_atr₀`), `ATR₀ ⇒
 | `Σ¹ₖ-AC₀` | `ACA₀` | `sigma1AC₀_entails_aca₀` |
 | `Σ¹ₖ'-AC₀` | `Σ¹ₖ-AC₀` (`k ≤ k'`) | `sigma1AC₀_entails_of_le` |
 | `Σ¹ₖ-DC₀` | `Σ¹ₖ-AC₀` | `sigma1DC₀_entails_sigma1AC₀` |
+| `Σ¹ₖ-DC₀` | `ACA₀` | `sigma1DC₀_entails_aca₀` |
 | `Σ¹ₖ'-DC₀` | `Σ¹ₖ-DC₀` (`k ≤ k'`) | `sigma1DC₀_entails_of_le` |
-| `Σ¹₂-AC₀` | `Π¹₁-CA₀` ([Simpson2009], §VII.6) | `sigma1AC₀_two_entails_pi11CA₀` |
+| `Σ¹₂-AC₀` | `Π¹₁-CA₀` | `sigma1AC₀_two_entails_pi11CA₀` |
+
+Chaining with `Entails.trans` gives the others:
+
+| `T` | `P` | theorem |
+|---|---|---|
+| `ATR₀` | `WKL₀` | `atr₀_entails_wkl₀` |
+| `Z₂` | `ATR₀` | `z₂_entails_atr₀` |
+| `Σ¹₂-AC₀` | `ATR₀` | `sigma1AC₀_two_entails_atr₀` |
+| `Σ¹ₖ-AC₀` (`k ≥ 2`) | `ATR₀` | `sigma1AC₀_entails_atr₀` |
 
 ## Separations
 
@@ -47,10 +55,11 @@ Each countermodel is an ω-model (the set variables range over a family of subse
 * `ARITH`, the arithmetical sets ([`Model.ARITH`](##ReverseMath.Model.ARITH)): a model of `ACA₀`
   without `ATR₀` ([`Model.not_atr₀_arith`](##ReverseMath.Model.not_atr₀_arith)).
 
-The first three rows are the base cases. The others follow with `not_entails_of_entails`, from
-the base case and an implication of the table above.
-
-Each row is a theorem `¬(T ⊨ₛ P)`.
+Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base
+cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀` and `ACA₀ ⊭ ATR₀`, and the `Σ¹ₖ` rows, which use `ARITH`
+directly. The other rows follow with
+[`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
+implication of the tables above.
 
 | `T` | `P` | theorem | countermodel |
 |---|---|---|---|
@@ -84,14 +93,14 @@ Not covered: `¬(RCA₀* ⊨ₛ RCA₀)` (it needs nonstandard models of `RCA₀
 
 ## Main results
 
-* `Entails.comp`: transitivity of `⊨ₛ`.
-* `Zoo.not_entails_of_entails`: from `¬(T ⊨ₛ P)`, `T ⊨ₛ T'` and `Q ⊨ₛ P`, `¬(T' ⊨ₛ Q)`.
-* The implications and separations of the tables.
+* The implications and separations of the tables. They use `Entails.trans` and
+  `not_entails_of_entails` of [`Theories.Basic`](##ReverseMath.Theories.Basic).
 
 ## See also
 
 * [`Theories.Basic`](##ReverseMath.Theories.Basic): `⊨ₛ` and the subsystems.
-* [`Theories.Analytic`](##ReverseMath.Theories.Analytic): `Π¹₁-CA₀` and `Σ¹₁-CA₀` are equivalent.
+* [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹₁-CA₀` and `Σ¹₁-CA₀`
+  are equivalent.
 
 ## References
 
@@ -102,21 +111,9 @@ Not covered: `¬(RCA₀* ⊨ₛ RCA₀)` (it needs nonstandard models of `RCA₀
 
 namespace ReverseMath
 
-/-- Transitivity of `⊨ₛ`: if `T` proves `P` and `P` proves `Q`, then `T` proves `Q`. -/
-lemma Entails.comp {T P Q : Model.{0} → Prop} (h₁ : T ⊨ₛ P) (h₂ : P ⊨ₛ Q) : T ⊨ₛ Q :=
-  fun 𝔐 h ↦ h₂ 𝔐 (h₁ 𝔐 h)
-
 namespace Zoo
 
 open FFL FFL.FirstOrder FFL.SecondOrder
-
-/-! ## General lemmas -/
-
-/-- **Transfer of non-provability.** If `T` does not prove `P`, `T` proves `T'`, and `Q` proves
-`P`, then `T'` does not prove `Q`: otherwise `T` would prove `T'`, hence `Q`, hence `P`. -/
-lemma not_entails_of_entails {T T' P Q : Model.{0} → Prop} (hn : ¬(T ⊨ₛ P)) (hT : T ⊨ₛ T')
-    (hQ : Q ⊨ₛ P) : ¬(T' ⊨ₛ Q) :=
-  fun h ↦ hn ((hT.comp h).comp hQ)
 
 /-! ## Implications -/
 
@@ -160,14 +157,14 @@ theorem sigma1AC₀_two_entails_pi11CA₀ : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 2) �
   fun _ (h : Sigma1AC₀ _ 2) ↦ have := h; Sigma1AC₀.toPi11CA₀
 
 /-- `ATR₀` proves `WKL₀`. -/
-theorem atr₀_entails_wkl₀ : ATR₀ ⊨ₛ WKL₀ := atr₀_entails_aca₀.comp aca₀_entails_wkl₀
+theorem atr₀_entails_wkl₀ : ATR₀ ⊨ₛ WKL₀ := atr₀_entails_aca₀.trans aca₀_entails_wkl₀
 
 /-- `Z₂` proves `ATR₀`. -/
-theorem z₂_entails_atr₀ : Z₂ ⊨ₛ ATR₀ := z₂_entails_pi11CA₀.comp pi11CA₀_entails_atr₀
+theorem z₂_entails_atr₀ : Z₂ ⊨ₛ ATR₀ := z₂_entails_pi11CA₀.trans pi11CA₀_entails_atr₀
 
 /-- `Σ¹₂-AC₀` proves `ATR₀`. -/
 theorem sigma1AC₀_two_entails_atr₀ : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 2) ⊨ₛ ATR₀ :=
-  sigma1AC₀_two_entails_pi11CA₀.comp pi11CA₀_entails_atr₀
+  sigma1AC₀_two_entails_pi11CA₀.trans pi11CA₀_entails_atr₀
 
 /-- `Σ¹ₖ-DC₀` proves `ACA₀`. -/
 theorem sigma1DC₀_entails_aca₀ (k : ℕ) : (fun 𝔐 ↦ Sigma1DC₀ 𝔐 k) ⊨ₛ ACA₀ :=
@@ -218,7 +215,7 @@ theorem not_rca₀_entails_z₂ : ¬(RCA₀ ⊨ₛ Z₂) :=
 
 /-- For `k ≥ 2`, `Σ¹ₖ-AC₀` proves `ATR₀` (through `Σ¹₂-AC₀`). -/
 theorem sigma1AC₀_entails_atr₀ {k : ℕ} (hk : 2 ≤ k) : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 k) ⊨ₛ ATR₀ :=
-  (sigma1AC₀_entails_of_le hk).comp sigma1AC₀_two_entails_atr₀
+  (sigma1AC₀_entails_of_le hk).trans sigma1AC₀_two_entails_atr₀
 
 /-- `WKL₀` does not prove `Σ¹ₖ-AC₀`, for every `k`: `ACA₀` proves `WKL₀`. -/
 theorem not_wkl₀_entails_sigma1AC₀ (k : ℕ) : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ Sigma1AC₀ 𝔐 k) :=

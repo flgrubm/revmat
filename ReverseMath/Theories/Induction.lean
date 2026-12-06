@@ -1,6 +1,7 @@
 module
 
-public import ReverseMath.RCA0.Basic
+public import ReverseMath.Theories.Basic
+public import ReverseMath.Model.FirstOrder
 
 /-!
 # Induction, least number and bounding schemes
@@ -16,16 +17,23 @@ of the arithmetical hierarchy, as properties of a model `𝔐` ([HajekPudlak1993
 | `BSigma0 n`, `BPi0 n` | bounding for `Σ⁰ₙ`, `Π⁰ₙ` relations (`BΣ⁰ₙ`, `BΠ⁰ₙ`) |
 
 The model is the last argument, as for `ACA`, so that `ISigma0 1` is a property of models and
-`RCA₀ ⊨ₛ ISigma0 1` makes sense.
+`RCA₀ ⊨ₛ ISigma0 1` makes sense. The schemes `Model.InductionScheme`, `Model.LeastNumberScheme` and
+`Model.BoundingScheme` for an arbitrary class are in
+[`Theories.Basic`](##ReverseMath.Theories.Basic).
 
 ## Main results
 
 * `iSigma0_iff_iPi0`, `iSigma0_iff_lPi0`, `iPi0_iff_lSigma0`, `iSigma0_iff_lSigma0`: over `𝗣𝗔⁻`
   and for every `n` (also `n = 0`),
   `IΣ⁰ₙ ↔ IΠ⁰ₙ ↔ LΣ⁰ₙ ↔ LΠ⁰ₙ` ([HajekPudlak1993], Ch. I.2).
-* `ISigma0.bSigma0`: `IΣ⁰ₙ → BΣ⁰ₙ` for `n ≥ 1`.
-* `ISigma0.mono`, `BSigma0.mono`, `BPi0.mono`, `BSigma0.bPi0_pred`: monotonicity in `n`.
+* `Model.InductionScheme.strong`: strong (course-of-values) induction for the same class.
+* `ISigma0.bSigma0`: `IΣ⁰ₙ → BΣ⁰ₙ` for `n ≥ 1`. The core, `Model.bounding_of_induction`, is
+  reused for Simpson's strict `Σ⁰₁` induction
+  ([`StrictRCA₀`](##ReverseMath.StrictRCA₀)).
+* `ISigma0.mono`, `IPi0.mono`, `BSigma0.mono`, `BPi0.mono`, `BSigma0.bPi0_pred`: monotonicity
+  in `n`.
 * `iSigma0_one`, `bSigma0_one`: `RCA₀` proves `IΣ⁰₁` and `BΣ⁰₁`.
+* `ISigma0.models_ISigma`: the first-order part of a model of `IΣ⁰ₙ` satisfies Foundation's `𝗜𝚺ₙ`.
 
 ## Implementation notes
 
@@ -41,8 +49,7 @@ properties; they do not use any other axiom, which is why the equivalences hold 
 
 * [`Theories.Collection`](##ReverseMath.Theories.Collection): the converse implications and the
   relations between `BΣ⁰ₙ₊₁`, `BΠ⁰ₙ` and `IΣ⁰ₙ`.
-* [`Theories.ACAFragments`](##ReverseMath.Theories.ACAFragments): `ACA₀` proves all of these
-  schemes.
+* [`Principles.ACA`](##ReverseMath.Principles.ACA): `ACA₀` proves all of these schemes.
 * [`Theories.Basic`](##ReverseMath.Theories.Basic): the schemes `InductionScheme`, … and `RCA₀`.
 
 ## References
@@ -58,22 +65,6 @@ universe u
 namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
-
-namespace Model
-
-variable (𝔐 : Model.{u})
-
-/-- Bounding (collection) for all relations of class `c`, with parameters: if `R` is total on
-`[0, a)`, the witnesses are bounded. -/
-def BoundingScheme (c : FormulaClass) : Prop :=
-  ∀ R : 𝔐.N → 𝔐.N → Prop, 𝔐.DefinableRel c R →
-    ∀ a, (∀ x < a, ∃ y, R x y) → ∃ b, ∀ x < a, ∃ y < b, R x y
-
-/-- The least number principle for all formulas of class `c`, with parameters. -/
-def LeastNumberScheme (c : FormulaClass) : Prop :=
-  ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred c P → (∃ x, P x) → ∃ x, P x ∧ ∀ y < x, ¬P y
-
-end Model
 
 /-- `IΣ⁰ₙ`: induction for `Σ⁰ₙ` formulas with parameters. -/
 def ISigma0 (n : ℕ) (𝔐 : Model.{u}) : Prop := 𝔐.InductionScheme (𝚺⁰ n)
@@ -153,6 +144,60 @@ lemma InductionScheme.of_leastNumberScheme_alt (h : 𝔐.LeastNumberScheme (.ari
   · obtain ⟨w, rfl⟩ := eq_succ_of_pos (pos_iff_ne_zero.mpr hx0)
     exact hx (succ w (by simpa using hmin w (lt_add_one w)))
 
+/-- **Strong (course-of-values) induction** for a class from induction for the same class:
+induct on `∀ y < x, P y`, which is in the class because it is closed under bounded
+quantifiers. -/
+lemma InductionScheme.strong (h : 𝔐.InductionScheme (.arithHier Γ n)) {P : 𝔐.N → Prop}
+    (hP : 𝔐.DefinablePred (.arithHier Γ n) P) (ind : ∀ x, (∀ y < x, P y) → P x) (x : 𝔐.N) :
+    P x := by
+  have hQ : 𝔐.DefinablePred (.arithHier Γ n) fun x ↦ ∀ y < x, P y :=
+    Definable.ball (P' := fun y v ↦ P y) (f := fun v ↦ v 0) (TermFn.var 0)
+      (hP.comp_var fun _ ↦ 0)
+  have key : ∀ x, ∀ y < x, P y := by
+    intro x
+    refine h _ hQ (by simp) ?_ x
+    intro x hx y hy
+    rcases (lt_succ_iff_le.mp hy).lt_or_eq with h | rfl
+    · exact hx y h
+    · exact ind y hx
+  exact ind x (key x)
+
+/-- **The core of `IΣ⁰ₙ → BΣ⁰ₙ`.** If `R` is total on `[0, a)` and induction holds for
+`Q c := ∃ b, c ≤ a → ∀ x < c, ∃ y < b, R x y`, then the witnesses of `R` below `a` are bounded.
+Induction on `c` ([HajekPudlak1993], Ch. I.2): given a bound `b` for `x < c`, a witness `y` of
+`R c ·` gives the bound `b + (y + 1)` for `x < c + 1`.
+
+The statement takes induction for `Q` only, so that it applies to the generalized classes
+(`ISigma0.bSigma0`) and to the strict classes of Simpson (`StrictRCA₀`). -/
+lemma bounding_of_induction {R : 𝔐.N → 𝔐.N → Prop} {a : 𝔐.N} (h : ∀ x < a, ∃ y, R x y)
+    (hind : ∀ Q : 𝔐.N → Prop, (∀ c, Q c ↔ ∃ b, c ≤ a → ∀ x < c, ∃ y < b, R x y) →
+      Q 0 → (∀ c, Q c → Q (c + 1)) → ∀ c, Q c) :
+    ∃ b, ∀ x < a, ∃ y < b, R x y := by
+  have key := hind (fun c ↦ ∃ b, c ≤ a → ∀ x < c, ∃ y < b, R x y) (fun _ ↦ Iff.rfl)
+    ⟨0, fun _ x hx ↦ absurd hx (by simp)⟩ ?_ a
+  · obtain ⟨b, hb⟩ := key
+    exact ⟨b, hb le_rfl⟩
+  · rintro c ⟨b, hb⟩
+    by_cases hca : c < a
+    · obtain ⟨y, hy⟩ := h c hca
+      refine ⟨b + (y + 1), fun _ x hx ↦ ?_⟩
+      rcases (lt_succ_iff_le.mp hx).lt_or_eq with hx | rfl
+      · obtain ⟨z, hz, hRz⟩ := hb hca.le x hx
+        exact ⟨z, hz.trans_le le_self_add, hRz⟩
+      · exact ⟨y, (lt_add_one y).trans_le le_add_self, hy⟩
+    · exact ⟨0, fun hc ↦ absurd (succ_le_iff_lt.mp hc) hca⟩
+
+omit [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] in
+/-- If `R` is `Γ⁰ₛ` definable, so is `∀ x < c, ∃ y < b, R x y` as a predicate of `(b, c)`. -/
+lemma DefinableRel.ball_bexs {Γ : Polarity} {s : ℕ} {R : 𝔐.N → 𝔐.N → Prop}
+    (hR : 𝔐.DefinableRel (.arithHier Γ s) R) :
+    𝔐.Definable (.arithHier Γ s) fun w : Fin 2 → 𝔐.N ↦ ∀ x < w 1, ∃ y < w 0, R x y := by
+  have h1 : 𝔐.Definable (.arithHier Γ s) fun w : Fin 4 → 𝔐.N ↦ R (w 1) (w 0) :=
+    hR.comp_var ![1, 0]
+  have h2 : 𝔐.Definable (.arithHier Γ s) fun w : Fin 3 → 𝔐.N ↦ ∃ y < w 1, R (w 0) y :=
+    Definable.bexs (P' := fun y w ↦ R (w 0) y) (f := fun w ↦ w 1) (TermFn.var 1) h1
+  exact Definable.ball (P' := fun x w ↦ ∃ y < w 0, R x y) (f := fun w ↦ w 1) (TermFn.var 1) h2
+
 end Model
 
 open Model
@@ -160,13 +205,6 @@ open Model
 variable {𝔐 : Model.{u}} {n : ℕ}
 
 /-! ### Monotonicity -/
-
-/-- Inclusion of classes of different levels: `Γ s ⊆ Γ' s'` for `s < s'`. -/
-lemma Model.Definable.arithHier_of_lt {Γ Γ' : Polarity} {s s' k : ℕ}
-    {P : (Fin k → 𝔐.N) → Prop} (h : s < s') (hP : 𝔐.Definable (.arithHier Γ s) P) :
-    𝔐.Definable (.arithHier Γ' s') P := by
-  obtain ⟨t, rfl⟩ : ∃ t, s' = t + 1 := ⟨s' - 1, by omega⟩
-  exact (hP.arithHier_mono (Nat.lt_succ_iff.mp h)).arithHier_succ
 
 /-- `IΣ⁰ₘ → IΣ⁰ₙ` for `n ≤ m`. -/
 theorem ISigma0.mono {m : ℕ} (h : n ≤ m) : ISigma0 m 𝔐 → ISigma0 n 𝔐 :=
@@ -186,10 +224,6 @@ theorem BPi0.mono {m : ℕ} (h : n ≤ m) : BPi0 m 𝔐 → BPi0 n 𝔐 :=
 
 /-- `BΣ⁰ₙ₊₁ → BΠ⁰ₙ`: a `Π⁰ₙ` relation is `Σ⁰ₙ₊₁`. -/
 theorem BSigma0.bPi0_pred : BSigma0 (n + 1) 𝔐 → BPi0 n 𝔐 :=
-  fun hB R hR ↦ hB R (hR.arithHier_of_lt n.lt_succ_self)
-
-/-- `BΠ⁰ₙ₊₁ → BΣ⁰ₙ`: a `Σ⁰ₙ` relation is `Π⁰ₙ₊₁`. -/
-theorem BPi0.bSigma0_pred : BPi0 (n + 1) 𝔐 → BSigma0 n 𝔐 :=
   fun hB R hR ↦ hB R (hR.arithHier_of_lt n.lt_succ_self)
 
 variable [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
@@ -214,54 +248,51 @@ theorem iSigma0_iff_lPi0 : ISigma0 n 𝔐 ↔ LPi0 n 𝔐 :=
 theorem iSigma0_iff_lSigma0 : ISigma0 n 𝔐 ↔ LSigma0 n 𝔐 :=
   iSigma0_iff_iPi0.trans iPi0_iff_lSigma0
 
-/-- `LΣ⁰ₙ ↔ LΠ⁰ₙ`, over `𝗣𝗔⁻`. -/
-theorem lSigma0_iff_lPi0 : LSigma0 n 𝔐 ↔ LPi0 n 𝔐 :=
-  iSigma0_iff_lSigma0.symm.trans iSigma0_iff_lPi0
-
 /-! ### `IΣ⁰ₙ → BΣ⁰ₙ` -/
 
 /-- **`IΣ⁰ₙ → BΣ⁰ₙ`** for `n ≥ 1` ([HajekPudlak1993], Ch. I.2): induction on `c ≤ a` for the
-`Σ⁰ₙ` formula `∃ b, ∀ x < c, ∃ y < b, R x y`. -/
+`Σ⁰ₙ` formula `∃ b, c ≤ a → ∀ x < c, ∃ y < b, R x y`, see `Model.bounding_of_induction`. -/
 theorem ISigma0.bSigma0 (hn : 0 < n) (hI : ISigma0 n 𝔐) : BSigma0 n 𝔐 := by
   intro R hR a h
-  have h1 : 𝔐.Definable (𝚺⁰ n) fun w : Fin 4 → 𝔐.N ↦ R (w 1) (w 0) := hR.comp_var ![1, 0]
-  have h2 : 𝔐.Definable (𝚺⁰ n) fun w : Fin 3 → 𝔐.N ↦ ∃ y < w 1, R (w 0) y :=
-    Definable.bexs (P' := fun y w ↦ R (w 0) y) (f := fun w ↦ w 1) (TermFn.var 1) h1
-  have h3 : 𝔐.Definable (𝚺⁰ n) fun w : Fin 2 → 𝔐.N ↦ ∀ x < w 1, ∃ y < w 0, R x y :=
-    Definable.ball (P' := fun x w ↦ ∃ y < w 0, R x y) (f := fun w ↦ w 1) (TermFn.var 1) h2
-  have h4 : 𝔐.Definable (𝚺⁰ n) fun w : Fin 1 → 𝔐.N ↦ ∃ b, ∀ x < w 0, ∃ y < b, R x y :=
-    Definable.exs (P' := fun b w ↦ ∀ x < w 0, ∃ y < b, R x y) hn h3
-  have hQ : 𝔐.DefinablePred (𝚺⁰ n) fun c ↦ c ≤ a → ∃ b, ∀ x < c, ∃ y < b, R x y :=
-    Definable.imp (Γ := 𝚺) (P := fun w : Fin 1 → 𝔐.N ↦ w 0 ≤ a)
-      (Definable.le (TermFn.var 0) (TermFn.const a)) h4
-  have key : ∀ c, c ≤ a → ∃ b, ∀ x < c, ∃ y < b, R x y := by
-    intro c
-    refine hI _ hQ ?_ ?_ c
-    · exact fun _ ↦ ⟨0, fun x hx ↦ absurd hx (by simp)⟩
-    · intro c ih hc
-      have hca : c < a := lt_of_lt_of_le (lt_add_one c) (by simpa using hc)
-      obtain ⟨b, hb⟩ := ih (le_of_lt hca)
-      obtain ⟨y, hy⟩ := h c hca
-      refine ⟨b + (y + 1), fun x hx ↦ ?_⟩
-      rcases (lt_succ_iff_le.mp hx).lt_or_eq with hx' | rfl
-      · obtain ⟨z, hz, hRz⟩ := hb x hx'
-        exact ⟨z, lt_of_lt_of_le hz (le_self_add), hRz⟩
-      · exact ⟨y, lt_of_lt_of_le (lt_add_one y) (le_add_self), hy⟩
-  exact ⟨(key a le_rfl).choose, (key a le_rfl).choose_spec⟩
+  have h3 := hR.ball_bexs
+  have h4 : 𝔐.Definable (𝚺⁰ n) fun w : Fin 2 → 𝔐.N ↦
+      w 1 ≤ a → ∀ x < w 1, ∃ y < w 0, R x y :=
+    Definable.imp (Γ := 𝚺) (Definable.le (TermFn.var 1) (TermFn.const a)) h3
+  have hQ : 𝔐.DefinablePred (𝚺⁰ n) fun c ↦ ∃ b, c ≤ a → ∀ x < c, ∃ y < b, R x y :=
+    Definable.exs (P' := fun b w ↦ w 0 ≤ a → ∀ x < w 0, ∃ y < b, R x y) hn h4
+  exact bounding_of_induction h fun Q hQiff ↦ hI Q (hQ.of_iff fun v ↦ (hQiff (v 0)).symm)
 
 /-! ### `RCA₀` -/
 
 /-- `RCA₀` proves `IΣ⁰₁`. -/
 theorem iSigma0_one (𝔐 : Model.{u}) [RCA₀ 𝔐] : ISigma0 1 𝔐 := RCA₀.sigma01_induction
 
-/-- `RCA₀` proves `BΣ⁰₁` (`RCA₀.bounding`). -/
+/-- `RCA₀` proves `BΣ⁰₁`. -/
 theorem bSigma0_one (𝔐 : Model.{u}) [RCA₀ 𝔐] : BSigma0 1 𝔐 :=
-  fun _ hR _ h ↦ RCA₀.bounding h hR
+  (iSigma0_one 𝔐).bSigma0 one_pos
 
-/-- `RCA₀ ⊨ IΣ⁰₁`. -/
-theorem rca₀_entails_iSigma0_one : RCA₀ ⊨ₛ ISigma0 1 := fun _ _ ↦ iSigma0_one _
+/-! ### The first-order part -/
 
-/-- `RCA₀ ⊨ BΣ⁰₁`. -/
-theorem rca₀_entails_bSigma0_one : RCA₀ ⊨ₛ BSigma0 1 := fun _ _ ↦ bSigma0_one _
+/-- **`IΣ⁰ₙ` in a model gives Foundation's `𝗜𝚺ₙ` in its first-order part.** A first-order
+`Σₙ` formula with parameters is a `Σ⁰ₙ` predicate of `𝔐`. -/
+theorem ISigma0.models_ISigma (hI : ISigma0 n 𝔐) : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺 n := by
+  simp only [ISigma, InductionOnPrenexHierarchy, Semantics.ModelsSet.union_iff,
+    FirstOrder.Arithmetic.InductionScheme]
+  refine ⟨inferInstance, Semantics.ModelsSet.setOf_iff.mpr ?_⟩
+  rintro _ ⟨φ, hφ, rfl⟩
+  suffices ∀ f : ℕ → 𝔐.N, φ.Eval ![0] f → (∀ x, φ.Eval ![x] f → φ.Eval ![x + 1] f) →
+      ∀ x, φ.Eval ![x] f by
+    simpa [FirstOrder.models_iff, Semiformula.eval_univCl, succInd,
+      Matrix.constant_eq_singleton, Semiformula.eval_substs]
+  intro f hzero hsucc
+  refine hI (fun x ↦ φ.Eval ![x] f) ?_ hzero hsucc
+  refine ⟨(Rew.rewriteMap f ▹ φ).toSecondOrder 𝔐.sets 0,
+    Model.isArithHier_toSecondOrder (hφ.hierarchy.rew _), fun v ↦ ?_⟩
+  rw [Model.realize_toSecondOrder, Semiformula.eval_rewriteMap, Matrix.fun_eq_vec_one v]
+  rfl
+
+/-- The first-order part of a model of `RCA₀` satisfies `𝗜𝚺₁`. -/
+instance RCA₀.models_ISigma1 (𝔐 : Model.{u}) [RCA₀ 𝔐] : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁ :=
+  (iSigma0_one 𝔐).models_ISigma
 
 end ReverseMath
