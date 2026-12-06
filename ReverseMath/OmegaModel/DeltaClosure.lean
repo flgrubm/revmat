@@ -21,7 +21,7 @@ through oracle machines. It is the least ω-model of [`RCA₀`](##ReverseMath.RC
 
 ## Main results
 
-* `Model.rca₀_deltaClosure`: `deltaClosure 𝓐` is an ω-model of `RCA₀`.
+* `Model.deltaClosure_rca₀`: `deltaClosure 𝓐` is an ω-model of `RCA₀`.
 * `Model.deltaClosure_subset`: `𝓐 ⊆ deltaClosure 𝓑 → deltaClosure 𝓐 ⊆ deltaClosure 𝓑`.
 * `Model.deltaClosure_iUnion`: the `Δ⁰₁` closure of an increasing union is the union of the
   closures, since a formula mentions finitely many parameters.
@@ -578,7 +578,7 @@ lemma deltaClosure_mono (h : 𝓐 ⊆ 𝓑) : deltaClosure 𝓐 ⊆ deltaClosure
   (deltaClosure_subset subset_rfl).antisymm subset_deltaClosure
 
 /-- The `Δ⁰₁` closure of any family is an ω-model of `RCA₀`. -/
-instance rca₀_deltaClosure (𝓐 : Set (Set ℕ)) : RCA₀ (omega (deltaClosure 𝓐)) :=
+instance deltaClosure_rca₀ (𝓐 : Set (Set ℕ)) : RCA₀ (omega (deltaClosure 𝓐)) :=
   (rca₀_omega_iff _).2 fun _ hS hP ↦
     deltaClosure_subset subset_rfl ⟨hS.of_iff fun _ ↦ Iff.rfl, hP.of_iff fun _ ↦ Iff.rfl⟩
 

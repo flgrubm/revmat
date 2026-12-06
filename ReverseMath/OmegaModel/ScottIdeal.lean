@@ -160,7 +160,7 @@ private lemma not_mem_deltaClosure_stageSets (hC : C ∉ deltaClosure ∅) (j : 
 def wklSets (C : Set ℕ) : Set (Set ℕ) := deltaClosure (⋃ j, stageSets C j)
 
 /-- The ω-model `wklSets C` satisfies `RCA₀`, being a `Δ⁰₁` closure. -/
-instance rca₀_wklSets (C : Set ℕ) : RCA₀ (omega (wklSets C)) := rca₀_deltaClosure _
+instance wklSets_rca₀ (C : Set ℕ) : RCA₀ (omega (wklSets C)) := deltaClosure_rca₀ _
 
 /-- `wklSets C` omits `C`: a set `Δ⁰₁` in all the chosen paths is `Δ⁰₁` in those of one stage
 (`deltaClosure_iUnion`). -/

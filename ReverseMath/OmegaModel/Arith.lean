@@ -234,7 +234,7 @@ theorem exists_not_arithSets_of_atr {𝓢 : Set (Set ℕ)} [ACA₀ (omega 𝓢)]
   exact not_definable_of_isHierarchy_sat t h
     (Bounding.HierarchySymbol.Definable.of_lt hYt (by simp))
 
-/-- **`ARITH` is not a model of `ATR₀`**: its hierarchy along `(ℕ, ≤)` would be arithmetical. -/
+/-- **`ARITH` does not satisfy `ATR`**: its hierarchy along `(ℕ, ≤)` would be arithmetical. -/
 theorem not_atr_arith : ¬ATR ARITH := fun h ↦
   let ⟨_, hY, hYn⟩ := exists_not_arithSets_of_atr (𝓢 := arithSets ℕ) h
   hYn hY

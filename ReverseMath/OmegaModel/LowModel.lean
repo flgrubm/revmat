@@ -174,9 +174,9 @@ private lemma lowSets_eq : lowSets = deltaClosure (⋃ j, deltaClosure {lowSet j
   simp [lowSets]
 
 /-- `lowSets` satisfies `RCA₀`, being a `Δ⁰₁` closure. -/
-instance rca₀_lowSets : RCA₀ (omega lowSets) := by
+instance lowSets_rca₀ : RCA₀ (omega lowSets) := by
   rw [lowSets_eq]
-  exact rca₀_deltaClosure _
+  exact deltaClosure_rca₀ _
 
 /-- Every set of `lowSets` is low. -/
 private theorem low_of_mem_lowSets {X : Set ℕ} (hX : X ∈ lowSets) : Low ∅ X := by

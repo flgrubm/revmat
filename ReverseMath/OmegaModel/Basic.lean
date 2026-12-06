@@ -50,8 +50,8 @@ abbrev omega (𝓢 : Set (Set ℕ)) : Model.{0} := ⟨ℕ, 𝓢⟩
 variable (𝓢 : Set (Set ℕ))
 
 /-- The first-order part of an ω-model satisfies the basic axioms `𝗣𝗔⁻`, being `ℕ`. -/
-lemma omega_basic : (omega 𝓢).N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ := by
-  exact inferInstanceAs (ℕ↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻)
+lemma omega_basic : (omega 𝓢).N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻ :=
+  inferInstanceAs (ℕ↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻)
 
 /-- Induction holds in an ω-model for every formula. -/
 lemma omega_inductionScheme (c : FormulaClass) : (omega 𝓢).InductionScheme c :=

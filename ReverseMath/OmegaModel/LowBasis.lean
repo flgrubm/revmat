@@ -25,6 +25,8 @@ needed. The jump `(A ⊕ P)′` is itself a `Σ⁰₁` set with parameters `A` a
   every length.
 * `Model.exists_isPath_low_of_mem_deltaClosure`: the same for an infinite binary tree that is
   `Δ⁰₁` in `A`.
+* `Model.exists_isPath_low_of_computablePred`: the same for an infinite computable binary tree,
+  with parameter `∅`.
 * `Model.LowBasis.exists_isPath_deltaDefinable`: the construction for an abstract forcing
   relation: a path through the tree for which the set of true requirements is `Δ⁰₂`.
 * `Model.Low.of_mem_deltaClosure`: a set computable from `𝓐` is low over `𝓐`.
@@ -65,25 +67,18 @@ parameters is not needed: the staged construction of an ω-model of `WKL₀` all
 low codes the paths chosen so far as one set
 ([`OmegaModel.LowModel`](##ReverseMath.OmegaModel.LowModel)).
 
-### Consequences
-
-* A substitution lemma at level 2
-  ([`OmegaModel.LowCompose`](##ReverseMath.OmegaModel.LowCompose)) removes the parameter `∅` of
-  the computable case and composes lowness along stages: every infinite computable binary tree
-  has a path `P` with `Low ∅ P`, in particular a `Δ⁰₂` path (the Kreisel basis theorem).
-* An ω-model of `WKL₀` all of whose sets are low is built in stages, as the ω-model of
-  [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal) omitting a given set
-  ([`OmegaModel.LowModel`](##ReverseMath.OmegaModel.LowModel); [Simpson2009], §VIII.2).
-
 ## See also
 
 * [`OmegaModel.UniversalSigma`](##ReverseMath.OmegaModel.UniversalSigma): the uniform forcing
   relation.
 * [`OmegaModel.ConeAvoidance`](##ReverseMath.OmegaModel.ConeAvoidance): the cone-avoidance basis
   theorem, the same construction with fixed requirements.
-* [`OmegaModel.LowCompose`](##ReverseMath.OmegaModel.LowCompose): substitution at level 2, lowness
-  without parameters, the Kreisel basis theorem.
-* [`OmegaModel.LowModel`](##ReverseMath.OmegaModel.LowModel): an ω-model of `WKL₀` of low sets.
+* [`OmegaModel.LowCompose`](##ReverseMath.OmegaModel.LowCompose): substitution at level 2, which
+  removes the parameter `∅` and composes lowness along stages; lowness without parameters, the
+  Kreisel basis theorem.
+* [`OmegaModel.LowModel`](##ReverseMath.OmegaModel.LowModel): an ω-model of `WKL₀` of low sets,
+  built in stages as the ω-model of [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal)
+  omitting a given set ([Simpson2009], §VIII.2).
 
 ## References
 
