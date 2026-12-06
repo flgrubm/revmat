@@ -61,9 +61,9 @@ Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel b
 cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀` and `ACA₀ ⊭ ATR₀`, and the `Σ¹ₖ` rows, which use `ARITH`
 directly. The other rows follow with
 [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
-implication of the tables above. The last two rows follow from the equivalences of
-[`Principles.Analysis`](##ReverseMath.Principles.Analysis) with `ACA` over `RCA₀` and
-`RCA₀ ⊬ ACA`.
+implication of the tables above. The rows for monotone convergence and Cauchy completeness
+follow from the equivalences of [`Principles.Analysis`](##ReverseMath.Principles.Analysis) with
+`ACA` over `RCA₀` and from `RCA₀ ⊬ ACA`.
 
 | `T` | `P` | theorem | countermodel |
 |---|---|---|---|
@@ -95,7 +95,12 @@ implication of the tables above. The last two rows follow from the equivalences 
 rows. For `k ≥ 2` they also follow from `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀ ⇒ ATR₀`
 ([Simpson2009], §VII.6).
 
-Not covered: `¬(RCA₀* ⊨ₛ RCA₀)` (it needs nonstandard models of `RCA₀*`).
+Not covered:
+
+* `¬(RCA₀* ⊨ₛ RCA₀)`: it needs nonstandard models of `RCA₀*`.
+* `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)` and `¬(Π¹₁-CA₀ ⊨ₛ Z₂)`: they need models built from hyperarithmetic
+  sets ([Simpson2009], Chapter VIII).
+* Strictness of the `Σ¹ₖ-AC₀` hierarchy: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)`.
 
 ## Main results
 
