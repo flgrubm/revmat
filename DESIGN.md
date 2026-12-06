@@ -274,23 +274,32 @@ What is not formalized, with what each item needs. Everything else is on the lan
 1. **Completeness** of second-order LK with restricted comprehension for Henkin semantics (the
    Henkin construction, or Foundation's first-order completeness through a one-sorted
    translation). It would turn `⊨ₛ` into `⊢` and likely needs a change to Foundation (§4).
-2. **`ATR₀` theory**: `ATR₀ ⊢ Σ¹₁-AC₀` (needs the `Σ¹₁` normal form and Kleene–Brouwer
-   orderings), comparability of countable well-orderings, `Σ¹₁` separation, and the other
-   equivalences of Simpson's Chapter V. Only the hierarchies `H_θ(X, Y)`, their uniqueness in
-   `ACA₀` and `Π¹₁-CA₀ ⊢ ATR₀` are done.
+2. **`ATR₀` theory**: `ATR₀ ⊢ Σ¹₁-AC₀` (needs the `Σ¹₁` normal form), the reversal from
+   comparability of countable well-orderings to `ATR₀` (needs pseudo-hierarchies), `Σ¹₁`
+   separation, and the other equivalences of Simpson's Chapter V. Done: the hierarchies
+   `H_θ(X, Y)` and their uniqueness in `ACA₀`, `Π¹₁-CA₀ ⊢ ATR₀`, `ATR₀` ⊢ comparability, and the
+   Kleene–Brouwer ordering.
 3. **Separations above `ACA₀`**: `ATR₀` versus `Π¹₁-CA₀` and the hyperarithmetic ω-models;
    strictness of the `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies.
 4. **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `BΣ⁰ₙ₊₁ ⊬ IΣ⁰ₙ₊₁`,
    `RCA₀* ⊬ IΣ⁰₁`): each needs a further family of nonstandard models.
 5. **Codings**: continuous functions, complete separable metric spaces, countable algebraic
-   structures. The integers, rationals, reals and sequences of reals are done, with monotone
-   convergence and Cauchy completeness.
-6. **More equivalences**: `WKL ↔` Heine–Borel, `ACA ↔` Bolzano–Weierstraß and the other
-   analysis reversals; they need item 5.
+   structures. The integers, rationals, reals and sequences of reals are done, with the analysis
+   of sequences (monotone convergence, Cauchy completeness, least upper bounds,
+   Bolzano–Weierstrass) and Heine–Borel for coverings of `[0, 1]` by sequences of rational
+   intervals.
+6. **More equivalences**: the reversals about continuous functions (boundedness and attained
+   maxima on `[0, 1]` `↔ WKL`, …), about metric spaces, and the algebraic ones of Chapters III
+   and IV (bases of vector spaces, maximal and prime ideals); they need item 5.
 7. **Analytical automation**: `rm_definability` for `↔` over set quantifiers, for a `∀` number
    quantifier before an `∃` set quantifier (which needs choice) and for substitution of set
    families that depend on number variables; a `#rm_level`-style command reporting the classes
    a proof used.
-8. **Ramsey-type principles**: `RT²₂ → COH` and `RT²₂ → ADS`; the separations among `RT²₂`,
-   `SRT²₂`, `COH`, `ADS` and `CAC`; computable and Weihrauch reductions. These need
-   computability-theoretic constructions beyond the low basis theorem.
+8. **Ramsey-type principles**: `RT²₂ → COH`; the separations among `RT²₂`, `SRT²₂`, `COH`,
+   `ADS` and `CAC`; computable and Weihrauch reductions. These need computability-theoretic
+   constructions beyond the low basis theorem. `RTⁿₖ` for every standard `n` would follow the
+   construction of `RT³ₖ` (pre-homogeneous paths, `Principles.PreHomogeneous`).
+9. **The Turing jump in arbitrary models**: a universal `Σ⁰₁` formula with a set parameter
+   inside the model (from Foundation's coded `Σ₁` truth, extended by a membership atom); the
+   library has one for ω-models only. It gives `ACA₀⁺`, with `ATR₀ ⊢ ACA₀⁺` and
+   `ACA₀ ⊬ ACA₀⁺`.

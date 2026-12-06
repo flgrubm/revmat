@@ -191,8 +191,10 @@ separations between the systems, with their countermodels, are on the
 | `ACA ↔ Σ⁰₁` comprehension over `RCA₀` | [`RCA₀.aca_iff_sigma01CA`](##ReverseMath.RCA₀.aca_iff_sigma01CA) | Lemma III.1.3 |
 | `ACA ↔` the range of every injection exists | [`RCA₀.aca_iff_rangeInj`](##ReverseMath.RCA₀.aca_iff_rangeInj) | Lemma III.1.3 |
 | Monotone convergence `↔ ACA` and Cauchy completeness `↔ ACA` | [`RCA₀.mct_iff_aca`](##ReverseMath.RCA₀.mct_iff_aca), [`RCA₀.cauchyComplete_iff_aca`](##ReverseMath.RCA₀.cauchyComplete_iff_aca) | §III.2 |
+| Least upper bounds of bounded sequences `↔ ACA`; Bolzano–Weierstrass `↔ ACA` | [`RCA₀.seqSup_iff_aca`](##ReverseMath.RCA₀.seqSup_iff_aca), [`RCA₀.bolzanoWeierstrass_iff_aca`](##ReverseMath.RCA₀.bolzanoWeierstrass_iff_aca) | §III.2 |
 | König's lemma `KL ↔ ACA` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
 | `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | §III.7 |
+| Ramsey's theorem for triples: `RT³₂ ↔ ACA`, and `ACA₀ ⊢ RT³ₖ` for every `k` of the model | [`RCA₀.rt3_iff_aca`](##ReverseMath.RCA₀.rt3_iff_aca), [`ACA₀.rt3`](##ReverseMath.ACA₀.rt3) | §III.7 |
 
 ### Chapter IV: `WKL₀`
 
@@ -200,6 +202,8 @@ separations between the systems, with their countermodels, are on the
 |---|---|---|
 | `WKL ↔ Σ⁰₁` separation over `RCA₀` | [`RCA₀.wkl_iff_sigma01Sep`](##ReverseMath.RCA₀.wkl_iff_sigma01Sep) | Lemma IV.4.4 |
 | `WKL` with paths as sets `↔` with Simpson's paths as functions | [`RCA₀.wkl_iff_wklFun`](##ReverseMath.RCA₀.wkl_iff_wklFun) | §IV.1 |
+| Heine–Borel: every covering of `[0, 1]` by a sequence of open intervals has a finite subcovering, `↔ WKL` | [`RCA₀.heineBorel_iff_wkl`](##ReverseMath.RCA₀.heineBorel_iff_wkl) | §IV.1 |
+| Bounded König's lemma `↔ WKL` | [`RCA₀.boundedKL_iff_wkl`](##ReverseMath.RCA₀.boundedKL_iff_wkl) | §IV.1 |
 
 ### Chapter V: `ATR₀`
 
@@ -207,8 +211,10 @@ separations between the systems, with their countermodels, are on the
 |---|---|---|
 | `WF(X)` iff every nonempty set has a minimal element, `WO(X)` iff it has a least element | [`RCA₀.wf_iff_exists_minimal`](##ReverseMath.RCA₀.wf_iff_exists_minimal), [`RCA₀.wo_iff_exists_least`](##ReverseMath.RCA₀.wo_iff_exists_least) | §V.1 |
 | Arithmetical transfinite induction along a well-founded `X` in `ACA₀` | [`ACA₀.transfinite_induction`](##ReverseMath.ACA₀.transfinite_induction) | §V.1 |
+| The Kleene–Brouwer ordering of a tree is linear; in `ACA₀` it is a well-ordering iff the tree has no path | [`Model.lo_kleeneBrouwer`](##ReverseMath.Model.lo_kleeneBrouwer), [`ACA₀.wo_kleeneBrouwer_iff`](##ReverseMath.ACA₀.wo_kleeneBrouwer_iff) | §V.1 |
 | The hierarchy `H_θ(X, Y)` is unique in `ACA₀` | [`ACA₀.isHierarchy_unique`](##ReverseMath.ACA₀.isHierarchy_unique) | §V.2 |
 | `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §V.2 |
+| `ATR₀` proves the comparability of countable well-orderings | [`ATR₀.cwo`](##ReverseMath.ATR₀.cwo) | §V.6 |
 
 ### Chapters I and VII: analytical comprehension and choice
 
@@ -227,6 +233,7 @@ separations between the systems, with their countermodels, are on the
 | `RCA₀ ⊬ ACA₀` (the computable sets) | [`not_rca₀_entails_aca`](##ReverseMath.not_rca₀_entails_aca) | §VIII.1 |
 | `RCA₀ ⊬ WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | §VIII.1, Lemma IV.4.4 |
 | `WKL₀ ⊬ ACA₀` (cone avoidance) | [`not_wkl₀_entails_aca`](##ReverseMath.not_wkl₀_entails_aca) | §VIII.2, [JockuschSoare1972] |
+| A set is computable iff it is in every ω-model of `WKL₀`; `WKL₀` has no minimum ω-model | [`Model.recSets_eq_sInter_wkl₀`](##ReverseMath.Model.recSets_eq_sInter_wkl₀), [`Model.not_exists_minimum_wkl₀`](##ReverseMath.Model.not_exists_minimum_wkl₀) | §VIII.2 |
 | Low basis theorem: every infinite binary tree computable in `A` has a path low over `A` | [`Model.exists_isPath_low_of_mem_deltaClosure`](##ReverseMath.Model.exists_isPath_low_of_mem_deltaClosure) | §VIII.2, [JockuschSoare1972] |
 | An ω-model of `WKL₀` all of whose sets are low; it fails `ACA₀` | [`Model.exists_wkl₀_low`](##ReverseMath.Model.exists_wkl₀_low), [`Model.not_aca₀_lowSets`](##ReverseMath.Model.not_aca₀_lowSets) | §VIII.2, [JockuschSoare1972] |
 | `ACA₀ ⊬ ATR₀` (the arithmetical sets) | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | §VIII.1 |
@@ -253,6 +260,7 @@ separations between the systems, with their countermodels, are on the
 | `RCA₀ ⊢ RT¹ₖ` for each standard `k` | [`RCA₀.rt1_nat`](##ReverseMath.RCA₀.rt1_nat) | [Hirschfeldt2014] |
 | Hirst's theorem: `RT¹<∞ ↔ BΣ⁰₂` over `RCA₀` | [`RCA₀.rt1_all_iff_bSigma0_two`](##ReverseMath.RCA₀.rt1_all_iff_bSigma0_two) | [Hirst1987] |
 | `ACA₀ ⊢ RT²ₖ` and `SRT²ₖ` for every `k` of the model | [`ACA₀.rt2`](##ReverseMath.ACA₀.rt2), [`ACA₀.srt2`](##ReverseMath.ACA₀.srt2) | [Hirschfeldt2014] |
+| `RT²₂ → CAC → ADS` over `RCA₀` | [`RT2.cac`](##ReverseMath.RT2.cac), [`RT2.ads`](##ReverseMath.RT2.ads) | [Hirschfeldt2014] |
 | `ADS` with sequences as sets `↔` as functions | [`RCA₀.ads_iff_adsFun`](##ReverseMath.RCA₀.ads_iff_adsFun) | [Hirschfeldt2014] |
 
 ### Deduction

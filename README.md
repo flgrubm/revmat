@@ -78,16 +78,20 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
 - **`RCA₀`:** the toolkit (comprehension, induction, least number, bounding, primitive
   recursion), `RCA₀*`, and the integers, rationals and reals as ordered rings and fields
   (Simpson, Chapter II).
-- **Reversals over `RCA₀`:** `ACA` ↔ `Σ⁰₁` comprehension ↔ ranges of injections; König's lemma
-  ↔ `ACA`; monotone convergence ↔ `ACA`; Cauchy completeness ↔ `ACA`; `WKL` ↔ `Σ⁰₁` separation
-  (Chapters III and IV).
-- **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀`; the `Σ¹ₖ` choice schemes and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`;
-  `Π¹ₖ-CA ↔ Σ¹ₖ-CA`.
+- **Reversals over `RCA₀`:** `ACA` ↔ `Σ⁰₁` comprehension ↔ ranges of injections ↔ König's
+  lemma ↔ monotone convergence ↔ Cauchy completeness ↔ least upper bounds ↔ Bolzano–Weierstrass
+  ↔ Ramsey's theorem for triples; `WKL` ↔ `Σ⁰₁` separation ↔ the Heine–Borel covering lemma for
+  `[0, 1]` ↔ bounded König's lemma (Chapters III and IV).
+- **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀`; `ATR₀` proves that countable well-orderings are
+  comparable; the `Σ¹ₖ` choice schemes and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`; `Π¹ₖ-CA ↔ Σ¹ₖ-CA`; in `ACA₀`, a
+  tree has no path iff its Kleene–Brouwer ordering is a well-ordering.
 - **Separations:** `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀ ⊬ ATR₀`, `ACA₀ ⊬ Σ¹ₖ-AC₀`, with the
   computable sets, an ω-model omitting the halting set (cone avoidance), and the arithmetical
-  sets as countermodels; the low basis theorem and an ω-model of `WKL₀` of low sets.
+  sets as countermodels; the low basis theorem and an ω-model of `WKL₀` of low sets; a set is
+  computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no minimum ω-model.
 - **Nonstandard models:** `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`, which no ω-model can show.
-- **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RT²ₖ`.
+- **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RT²ₖ`
+  and `RT³ₖ`, `RT³₂ ↔ ACA`, `RT²₂ → CAC → ADS`.
 - **Deduction:** the axiom systems as sets of sentences, soundness of a proof calculus for
   them, and `𝗥𝗖𝗔₀ ⊬` `Σ⁰₁` comprehension for the halting set.
 
@@ -110,10 +114,11 @@ complete tables of implications and separations.
 ## Not yet
 
 - Completeness of the second-order proof calculus, so that `⊨ₛ` coincides with `⊢`.
-- The theory of `ATR₀` (comparability of well-orderings, `Σ¹₁` separation) and the separations
-  above `ACA₀` (`ATR₀` versus `Π¹₁-CA₀`).
-- Coding of continuous functions and metric spaces, hence Heine–Borel and the other reversals
-  of Chapters IV and V on analysis.
+- The reversals to `ATR₀` (comparability of well-orderings implies `ATR₀`, `Σ¹₁` separation) and
+  the separations above `ACA₀` (`ATR₀` versus `Π¹₁-CA₀`).
+- The Turing jump in arbitrary models, hence `ACA₀⁺`.
+- Coding of continuous functions and metric spaces, hence the reversals of Chapters IV and V
+  about continuous functions, such as boundedness on `[0, 1]` ↔ `WKL`.
 
 The roadmap in [DESIGN.md](DESIGN.md) has the complete list.
 
