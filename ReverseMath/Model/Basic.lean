@@ -224,6 +224,26 @@ lemma exists_positive (hf : TermFn f) :
   obtain ⟨t, ht⟩ := hf
   exact ⟨Rew.bShift t, by simp, fun x v ↦ by simp [ht]⟩
 
+/-- A term function read at the tail of the variables: it does not mind a new first variable. -/
+lemma tail (hf : TermFn f) : TermFn fun w : Fin (k + 1) → 𝔐.N ↦ f fun i ↦ w i.succ := by
+  obtain ⟨t, ht⟩ := hf
+  exact ⟨Rew.bShift t, fun w ↦ by simp [ht, Semiterm.val_bShift']⟩
+
+/-- A term function in front of a vector of term functions. -/
+lemma cons {m : ℕ} {g : Fin m → (Fin k → 𝔐.N) → 𝔐.N} (hf : TermFn f) (hg : ∀ i, TermFn (g i)) :
+    ∀ i, TermFn fun v ↦ (f v :> fun j ↦ g j v) i :=
+  Fin.cases hf hg
+
+/-- A term of `L₂` evaluated at term functions is a term function. -/
+lemma semitermVal {n : ℕ} (t : Semiterm ℒₒᵣ 𝔐.N n) {e : (Fin k → 𝔐.N) → Fin n → 𝔐.N}
+    (he : ∀ i, TermFn fun v ↦ e v i) : TermFn fun v ↦ t.val (e v) id := by
+  choose w hw using he
+  refine ⟨FirstOrder.Rew.subst w t, fun v ↦ ?_⟩
+  simp only [termVal, Semiterm.val_substs]
+  congr 1
+  funext i
+  exact hw i v
+
 end TermFn
 
 end Model

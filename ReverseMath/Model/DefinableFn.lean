@@ -79,7 +79,7 @@ lemma of_delta01 (hc : c.ContainsDelta01) (hσ : 𝔐.Definable (𝚺⁰ 1) P)
 end Definable
 
 /-- Renaming the variables of a definable function. -/
-private lemma DefinableFn.comp_var {n : ℕ} {f : (Fin k → 𝔐.N) → 𝔐.N} (hf : DefinableFn f)
+lemma DefinableFn.comp_var {n : ℕ} {f : (Fin k → 𝔐.N) → 𝔐.N} (hf : DefinableFn f)
     (e : Fin k → Fin n) : DefinableFn fun v : Fin n → 𝔐.N ↦ f fun i ↦ v (e i) :=
   (Definable.comp_var hf (Fin.cases 0 fun i ↦ (e i).succ)).of_iff fun w ↦ by simp
 

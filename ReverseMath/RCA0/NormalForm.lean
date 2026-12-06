@@ -71,17 +71,6 @@ private def BoundedCollection : Prop :=
 
 variable {𝔐} {c : FormulaClass} {k m : ℕ}
 
-/-- A term function in front of a vector of term functions. -/
-private lemma TermFn.cons {f : (Fin k → 𝔐.N) → 𝔐.N} {g : Fin m → (Fin k → 𝔐.N) → 𝔐.N}
-    (hf : TermFn f) (hg : ∀ i, TermFn (g i)) : ∀ i, TermFn fun v ↦ (f v :> fun j ↦ g j v) i :=
-  Fin.cases hf hg
-
-/-- A term function read at the tail of the variables. -/
-private lemma TermFn.tail {f : (Fin k → 𝔐.N) → 𝔐.N} (hf : TermFn f) :
-    TermFn fun w : Fin (k + 1) → 𝔐.N ↦ f fun i ↦ w i.succ := by
-  obtain ⟨t, ht⟩ := hf
-  exact ⟨Rew.bShift t, fun w ↦ by simp [ht, Semiterm.val_bShift']⟩
-
 /-- A definable relation read at two term functions. -/
 private lemma DefinableRel.comp_termFn {R : 𝔐.N → 𝔐.N → Prop} (hR : 𝔐.DefinableRel c R)
     {f g : (Fin k → 𝔐.N) → 𝔐.N} (hf : TermFn f) (hg : TermFn g) :

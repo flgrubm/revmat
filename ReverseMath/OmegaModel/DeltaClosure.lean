@@ -323,16 +323,6 @@ namespace Model
 
 variable {𝓑 : Set (Set ℕ)} {Ξ : Type*} {P N : Ξ → ℕ → ℕ → Prop}
 
-/-- A term evaluated at term functions is a term function. -/
-lemma TermFn.val {k m : ℕ} (t : Semiterm ℒₒᵣ ℕ m) {g : Fin m → (Fin k → ℕ) → ℕ}
-    (hg : ∀ i, (omega 𝓑).TermFn (g i)) : (omega 𝓑).TermFn fun u ↦ t.val (fun i ↦ g i u) id := by
-  choose w hw using hg
-  refine ⟨Rew.subst w t, fun u ↦ ?_⟩
-  simp only [termVal, Semiterm.val_substs]
-  congr 1
-  funext i
-  exact hw i u
-
 /-- The relation that `φ` defines when its set atoms are read through `P` and `N` at
 `σ = u (Fin.last n)`, at the other variables of `u`. -/
 private abbrev SubstRel (P N : Ξ → ℕ → ℕ → Prop) {n : ℕ} (φ : SecondOrder.Semiformula ℒₒᵣ Ξ ℕ 0 n)
@@ -369,7 +359,7 @@ omit hN in
 private lemma definable_substRel_fvar {n : ℕ} (X : Ξ) (t : Semiterm ℒₒᵣ ℕ n) :
     (omega 𝓑).Definable (𝚺⁰ 1) (SubstRel P N (.fvar X t)) := by
   have ht : (omega 𝓑).TermFn fun u : Fin (n + 1) → ℕ ↦ t.val (Fin.init u) id :=
-    TermFn.val t fun i ↦ .var _
+    Model.TermFn.semitermVal (𝔐 := omega 𝓑) t (e := fun u ↦ Fin.init u) fun i ↦ .var i.castSucc
   exact ((hP X).comp (t := ![fun u ↦ u (Fin.last n), fun u ↦ t.val (Fin.init u) id])
     fun | 0 => .var _ | 1 => ht).of_iff fun u ↦ Iff.rfl
 
@@ -377,7 +367,7 @@ omit hP in
 private lemma definable_substRel_nfvar {n : ℕ} (X : Ξ) (t : Semiterm ℒₒᵣ ℕ n) :
     (omega 𝓑).Definable (𝚺⁰ 1) (SubstRel P N (.nfvar X t)) := by
   have ht : (omega 𝓑).TermFn fun u : Fin (n + 1) → ℕ ↦ t.val (Fin.init u) id :=
-    TermFn.val t fun i ↦ .var _
+    Model.TermFn.semitermVal (𝔐 := omega 𝓑) t (e := fun u ↦ Fin.init u) fun i ↦ .var i.castSucc
   exact ((hN X).comp (t := ![fun u ↦ u (Fin.last n), fun u ↦ t.val (Fin.init u) id])
     fun | 0 => .var _ | 1 => ht).of_iff fun u ↦ Iff.rfl
 
@@ -407,7 +397,7 @@ private lemma definable_substRel_ball {n : ℕ} {φ : SecondOrder.Semiformula �
     (ih : (omega 𝓑).Definable (𝚺⁰ 1) (SubstRel P N φ)) :
     (omega 𝓑).Definable (𝚺⁰ 1) (SubstRel P N (∀¹[ltFormula #0 t] φ)) := by
   obtain ⟨t, rfl⟩ := Rew.positive_iff.1 ht
-  refine (Definable.ball (TermFn.val t fun i ↦ .var i.castSucc)
+  refine (Definable.ball (Model.TermFn.semitermVal t fun i ↦ .var i.castSucc)
     (P' := fun x u ↦ EvalPN (fun X ↦ P X (u (Fin.last n))) (fun X ↦ N X (u (Fin.last n))) id φ
       (x :> Fin.init u)) (ih.of_iff fun w ↦ (substRel_cons φ w).symm)).of_iff fun u ↦ ?_
   simp only [SubstRel, evalPN_ball, Semiterm.val_bShift]
@@ -419,7 +409,7 @@ private lemma definable_substRel_bexs {n : ℕ} {φ : SecondOrder.Semiformula �
     (ih : (omega 𝓑).Definable (𝚺⁰ 1) (SubstRel P N φ)) :
     (omega 𝓑).Definable (𝚺⁰ 1) (SubstRel P N (∃¹[ltFormula #0 t] φ)) := by
   obtain ⟨t, rfl⟩ := Rew.positive_iff.1 ht
-  refine (Definable.bexs (TermFn.val t fun i ↦ .var i.castSucc)
+  refine (Definable.bexs (Model.TermFn.semitermVal t fun i ↦ .var i.castSucc)
     (P' := fun x u ↦ EvalPN (fun X ↦ P X (u (Fin.last n))) (fun X ↦ N X (u (Fin.last n))) id φ
       (x :> Fin.init u)) (ih.of_iff fun w ↦ (substRel_cons φ w).symm)).of_iff fun u ↦ ?_
   simp only [SubstRel, evalPN_bexs, Semiterm.val_bShift]

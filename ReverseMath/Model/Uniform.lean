@@ -181,32 +181,6 @@ lemma urealize_bmap (φ : 𝔐.Formula k) :
 
 end URealize
 
-/-! ### Term functions -/
-
-namespace TermFn
-
-variable {k : ℕ} {f : (Fin k → 𝔐.N) → 𝔐.N}
-
-/-- A term function does not mind a new first variable. -/
-lemma comp_tail (hf : TermFn f) : TermFn fun w : Fin (k + 1) → 𝔐.N ↦ f fun i ↦ w i.succ := by
-  obtain ⟨t, -, ht⟩ := hf.exists_positive
-  refine ⟨t, fun w ↦ ?_⟩
-  change f (fun i ↦ w i.succ) = _
-  rw [ht (w 0)]
-  simp
-
-/-- A term of `L₂` evaluated at term functions is a term function. -/
-lemma semitermVal {n : ℕ} (t : Semiterm ℒₒᵣ 𝔐.N n) {e : (Fin k → 𝔐.N) → Fin n → 𝔐.N}
-    (he : ∀ i, TermFn fun v ↦ e v i) : TermFn fun v ↦ t.val (e v) id := by
-  choose w hw using he
-  refine ⟨FirstOrder.Rew.subst w t, fun v ↦ ?_⟩
-  simp only [termVal, Semiterm.val_substs]
-  congr 1
-  funext i
-  exact hw i v
-
-end TermFn
-
 variable (𝔐) in
 /-- `Θ` is uniformly definable in the class `c`: one formula `φ` of class `c`, with parameters
 from `𝔐`, a bound set variable and `k` number variables, defines `Θ X` for every set `X`. -/
@@ -556,7 +530,7 @@ private lemma compFn_aux
       cases i using Fin.cases <;> simp
     have := ih (R := fun X u y ↦ R X (fun j ↦ u j.succ) (u 0 :> y)) hR'
       (t := fun i u ↦ t i.succ fun j ↦ u j.succ) fun i ↦
-        DefinableFn.comp (ht i.succ) fun j ↦ DefinableFn.var j.succ
+        (ht i.succ).comp_var Fin.succ
     exact (hcons this (ht 0)).of_iff fun X v ↦
       iff_of_eq (congrArg (R X v) (Matrix.zero_cons_succ_eq_self fun i ↦ t i v))
 
@@ -673,15 +647,15 @@ private lemma eval_family {m : ℕ} {F : Set 𝔐.N → (Fin m → 𝔐.N) → S
   | all₁ _ _ ih =>
     intro K e g he hg
     have h := ih (K := K + 1) (e := fun w ↦ w 0 :> e fun i ↦ w i.succ)
-      (g := fun w ↦ g fun i ↦ w i.succ) (Fin.cases (.var 0) fun i ↦ (he i).comp_tail)
-      fun j ↦ (hg j).comp_tail
+      (g := fun w ↦ g fun i ↦ w i.succ) (Fin.cases (.var 0) fun i ↦ (he i).tail)
+      fun j ↦ (hg j).tail
     exact (arith_all (P' := fun Y x u ↦ 𝔐.URealize _ (F Y (g u)) (x :> e u)) h).of_iff
       fun _ _ ↦ urealize_all.symm
   | exs₁ _ _ ih =>
     intro K e g he hg
     have h := ih (K := K + 1) (e := fun w ↦ w 0 :> e fun i ↦ w i.succ)
-      (g := fun w ↦ g fun i ↦ w i.succ) (Fin.cases (.var 0) fun i ↦ (he i).comp_tail)
-      fun j ↦ (hg j).comp_tail
+      (g := fun w ↦ g fun i ↦ w i.succ) (Fin.cases (.var 0) fun i ↦ (he i).tail)
+      fun j ↦ (hg j).tail
     exact (arith_exs (P' := fun Y x u ↦ 𝔐.URealize _ (F Y (g u)) (x :> e u)) h).of_iff
       fun _ _ ↦ urealize_exs.symm
 
