@@ -208,6 +208,42 @@ lemma not_dyCovered_of_mem {c : IntervalSeq 𝔐} {n σ j : 𝔐.N} {x : ModelRe
   exact fun h ↦ hun ⟨ModelReal.lt_of_lt_of_le (ModelReal.ofQ_lt_ofQ.2 h.1) hl,
     ModelReal.lt_of_le_of_lt hr (ModelReal.ofQ_lt_ofQ.2 h.2)⟩
 
+/-- **Extending a node towards an uncovered point**: if `x` lies in none of the first `N`
+intervals and in the dyadic interval of a node `σ` with `lh σ < N`, then `σ ⁀ 0` or `σ ⁀ 1` is a
+node with `x` in its interval: the half of the interval of `σ` that contains `x` lies in no
+interval of index `≤ lh σ`, because `x` is in it. -/
+lemma exists_node_succ (c : IntervalSeq 𝔐) {x : ModelReal 𝔐} {N : 𝔐.N}
+    (hun : ∀ n < N, ¬c.Covers n x) {σ : 𝔐.N} (hσT : σ ∈ coverTree c) (hm : lh σ + 1 ≤ N)
+    (hσx : InDy 1 x (digitVal 1 σ (lh σ)) (lh σ)) :
+    ∃ σ' < Exp.exp ⟪lh σ + 1, 1⟫, σ' ∈ coverTree c ∧ lh σ' = lh σ + 1 ∧
+      InDy 1 x (digitVal 1 σ' (lh σ + 1)) (lh σ + 1) := by
+  have hs := hσT.1.1
+  rw [inDy_iff] at hσx
+  have hpi : pwInv 1 (lh σ + 1) = pwInv 1 (lh σ) / 2 := by
+    rw [pwInv_succ]; norm_num
+  have hnc (b : 𝔐.N) (hb : b = 0 ∨ b = 1)
+      (hlo : ModelReal.ofQ (dyad 1 (σ ⁀' b) (lh σ + 1)) ≤ x)
+      (hhi : x ≤ ModelReal.ofQ (dyad 1 (σ ⁀' b) (lh σ + 1) + pwInv 1 (lh σ + 1))) :
+      ∃ σ' < Exp.exp ⟪lh σ + 1, 1⟫, σ' ∈ coverTree c ∧ lh σ' = lh σ + 1 ∧
+        InDy 1 x (digitVal 1 σ' (lh σ + 1)) (lh σ + 1) := by
+    have hmem : σ ⁀' b ∈ coverTree c :=
+      seqCons_mem_coverTree hσT hb fun n hn ↦ not_dyCovered_of_mem (hun n (hn.trans_le hm))
+        hlo hhi
+    exact ⟨σ ⁀' b, hmem.1.lt_exp (hs.lh_seqCons b).le, hmem,
+      hs.lh_seqCons b, (inDy_iff 1 _ _ _).2 ⟨hlo, hhi⟩⟩
+  rcases ModelReal.le_total x (ModelReal.ofQ (dyad 1 σ (lh σ) + pwInv 1 (lh σ + 1))) with
+    hle | hge
+  · refine hnc 0 (.inl rfl) ?_ ?_ <;> rw [dyad_seqCons_of_zero hs rfl]
+    exacts [hσx.1, hle]
+  · refine hnc 1 (.inr rfl) ?_ ?_ <;> rw [dyad_seqCons_of_one hs rfl]
+    · simpa using hge
+    · have : dyad 1 σ (lh σ) + QCode.ofV 1 * pwInv 1 (lh σ + 1) + pwInv 1 (lh σ + 1) =
+          dyad 1 σ (lh σ) + pwInv 1 (lh σ) := by
+        rw [hpi, map_one]
+        ring
+      rw [this]
+      exact hσx.2
+
 /-- **Nodes from an uncovered point**: if the real `x ∈ [0, 1]` lies in none of the first `N`
 intervals, the tree has a node of every length `m ≤ N`, with `x` in its dyadic interval. By
 `Π⁰₁` induction on `m`: `x` is in the left or the right half of the interval of the node `σ` of
@@ -230,32 +266,7 @@ lemma exists_node_of_uncovered (c : IntervalSeq 𝔐) {x : ModelReal 𝔐} (hx�
     exact ⟨hx₀, hx₁⟩
   · obtain ⟨σ, hσlt, hσT, hσl, hσx⟩ := ih (le_self_add.trans hm)
     subst hσl
-    have hs := hσT.1.1
-    rw [inDy_iff] at hσx
-    have hpi : pwInv 1 (lh σ + 1) = pwInv 1 (lh σ) / 2 := by
-      rw [pwInv_succ]; norm_num
-    have hnc (b : 𝔐.N) (hb : b = 0 ∨ b = 1)
-        (hlo : ModelReal.ofQ (dyad 1 (σ ⁀' b) (lh σ + 1)) ≤ x)
-        (hhi : x ≤ ModelReal.ofQ (dyad 1 (σ ⁀' b) (lh σ + 1) + pwInv 1 (lh σ + 1))) :
-        ∃ σ' < Exp.exp ⟪lh σ + 1, 1⟫, σ' ∈ coverTree c ∧ lh σ' = lh σ + 1 ∧
-          InDy 1 x (digitVal 1 σ' (lh σ + 1)) (lh σ + 1) := by
-      have hmem : σ ⁀' b ∈ coverTree c :=
-        seqCons_mem_coverTree hσT hb fun n hn ↦ not_dyCovered_of_mem (hun n (hn.trans_le hm))
-          hlo hhi
-      exact ⟨σ ⁀' b, hmem.1.lt_exp (hs.lh_seqCons b).le, hmem,
-        hs.lh_seqCons b, (inDy_iff 1 _ _ _).2 ⟨hlo, hhi⟩⟩
-    rcases ModelReal.le_total x (ModelReal.ofQ (dyad 1 σ (lh σ) + pwInv 1 (lh σ + 1))) with
-      hle | hge
-    · refine hnc 0 (.inl rfl) ?_ ?_ <;> rw [dyad_seqCons_of_zero hs rfl]
-      exacts [hσx.1, hle]
-    · refine hnc 1 (.inr rfl) ?_ ?_ <;> rw [dyad_seqCons_of_one hs rfl]
-      · simpa using hge
-      · have : dyad 1 σ (lh σ) + QCode.ofV 1 * pwInv 1 (lh σ + 1) + pwInv 1 (lh σ + 1) =
-            dyad 1 σ (lh σ) + pwInv 1 (lh σ) := by
-          rw [hpi, map_one]
-          ring
-        rw [this]
-        exact hσx.2
+    exact exists_node_succ c hun hσT hm hσx
 
 /-- **`WKL` proves the Heine–Borel covering lemma for `[0, 1]`.** The tree of the cover has no
 path (`not_exists_isFunPath_coverTree`), so by `WKL` it is finite, with no node of some length
@@ -575,6 +586,34 @@ lemma pathBit_definableFn (x : ModelReal 𝔐)
       · exact Or.inr (hlt _ hs fun ha ↦ hc ⟨hs, ha⟩)
       · exact Or.inl hs
 
+/-- **One step of the path through `x`**: if `x` is in the Cantor interval `C_σ` of a binary
+sequence `σ` but not in its middle third, then `x` is in `C_(σ ⁀ b)` for `b = pathBit x σ`: the
+right third if `x` is above the left end of the middle third, the left third otherwise. -/
+lemma inDy_seqCons_pathBit (x : ModelReal 𝔐) {σ : 𝔐.N} (hbn : IsBinarySeq σ)
+    (hmid : ¬(AboveMid x σ ∧ BelowMid x σ)) (ih : InDy 2 x (digitVal 2 σ (lh σ)) (lh σ)) :
+    InDy 2 x (digitVal 2 (σ ⁀' pathBit x σ) (lh σ + 1)) (lh σ + 1) := by
+  have hs := hbn.1
+  rw [inDy_iff] at ih
+  rw [inDy_iff]
+  have hpi := pwInv_two_succ (lh σ)
+  have h2 : QCode.ofV (2 : 𝔐.N) = 2 := map_ofNat _ 2
+  by_cases hc : IsBinarySeq σ ∧ AboveMid x σ
+  · have hb : pathBit x σ = 1 := by simp [pathBit, hc]
+    rw [hb, dyad_seqCons_of_one hs rfl, hpi, h2]
+    have hbl : ¬BelowMid x σ := fun h ↦ hmid ⟨hc.2, h⟩
+    rw [belowMid_iff, ← ModelReal.le_def] at hbl
+    have e₁ : dyad 2 σ (lh σ) + 2 * (pwInv 2 (lh σ) / 3) =
+        dyad 2 σ (lh σ) + 2 * pwInv 2 (lh σ) / 3 := by ring
+    have e₂ : dyad 2 σ (lh σ) + 2 * pwInv 2 (lh σ) / 3 + pwInv 2 (lh σ) / 3 =
+        dyad 2 σ (lh σ) + pwInv 2 (lh σ) := by ring
+    rw [e₁, e₂]
+    exact ⟨hbl, ih.2⟩
+  · have hb : pathBit x σ = 0 := by simp [pathBit, hc]
+    rw [hb, dyad_seqCons_of_zero hs rfl, hpi]
+    have hnc : ¬AboveMid x σ := fun h ↦ hc ⟨hbn, h⟩
+    rw [aboveMid_iff, ← ModelReal.le_def] at hnc
+    exact ⟨ih.1, hnc⟩
+
 /-- **The path through a point outside the middle thirds**: the initial segments `p n` of the
 digits of `x` form a function of the model, built by primitive recursion from `pathBit x`, and `x`
 is in `C_(p n)` for every `n`. By `Π⁰₁` induction: if `x` is above the left end of the middle
@@ -601,28 +640,7 @@ lemma exists_path_of_not_mem_mid (x : ModelReal 𝔐) (hx₀ : 0 ≤ x) (hx₁ :
     rw [hpS]
     generalize p n = σ at *
     subst hl
-    have hs := hbn.1
-    have hmid := hx σ hbn
-    rw [inDy_iff] at ih
-    rw [inDy_iff]
-    have hpi := pwInv_two_succ (lh σ)
-    have h2 : QCode.ofV (2 : 𝔐.N) = 2 := map_ofNat _ 2
-    by_cases hc : IsBinarySeq σ ∧ AboveMid x σ
-    · have hb : pathBit x σ = 1 := by simp [pathBit, hc]
-      rw [hb, dyad_seqCons_of_one hs rfl, hpi, h2]
-      have hbl : ¬BelowMid x σ := fun h ↦ hmid ⟨hc.2, h⟩
-      rw [belowMid_iff, ← ModelReal.le_def] at hbl
-      have e₁ : dyad 2 σ (lh σ) + 2 * (pwInv 2 (lh σ) / 3) =
-          dyad 2 σ (lh σ) + 2 * pwInv 2 (lh σ) / 3 := by ring
-      have e₂ : dyad 2 σ (lh σ) + 2 * pwInv 2 (lh σ) / 3 + pwInv 2 (lh σ) / 3 =
-          dyad 2 σ (lh σ) + pwInv 2 (lh σ) := by ring
-      rw [e₁, e₂]
-      exact ⟨hbl, ih.2⟩
-    · have hb : pathBit x σ = 0 := by simp [pathBit, hc]
-      rw [hb, dyad_seqCons_of_zero hs rfl, hpi]
-      have hnc : ¬AboveMid x σ := fun h ↦ hc ⟨hbn, h⟩
-      rw [aboveMid_iff, ← ModelReal.le_def] at hnc
-      exact ⟨ih.1, hnc⟩
+    exact inDy_seqCons_pathBit x hbn (hx σ hbn) ih
 
 /-- **The cover covers `[0, 1]`** if `T` has no function path: a real `x ∈ [0, 1]` is in a middle
 third or, outside them all, in `C_(p n)` for the initial segments `p n` of a function `p` of the
