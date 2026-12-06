@@ -7,9 +7,9 @@ public import ReverseMath.Theories.Collection
 /-!
 # Ramsey-type principles
 
-Ramsey's theorem for colorings of numbers (`RT¹`) and of pairs (`RT²`), and the combinatorial
-principles around `RT²` studied in reverse mathematics: stable `RT²` (`SRT²`) and cohesiveness
-(`COH`). Each is a property of a model `𝔐` of second-order arithmetic, like
+Ramsey's theorem for colorings of numbers (`RT¹`), pairs (`RT²`) and triples (`RT³`), and the
+combinatorial principles around `RT²` studied in reverse mathematics: stable `RT²` (`SRT²`) and
+cohesiveness (`COH`). Each is a property of a model `𝔐` of second-order arithmetic, like
 [`WKL`](##ReverseMath.WKL). [Hirschfeldt2014] is the reference for the principles; for `RT` see
 also [Simpson2009], §III.7. The ordering principles `ADS` and `CAC` are in
 [`Principles.ADS`](##ReverseMath.Principles.ADS).
@@ -17,13 +17,14 @@ also [Simpson2009], §III.7. The ordering principles `ADS` and `CAC` are in
 ## Main definitions
 
 Colorings are functions of the model (`c ∈ 𝔐.funs`); a coloring of pairs is evaluated at the
-code `⟪i, j⟫` of the pair `i < j`. A set is infinite if it is unbounded
-([`IsInfinite`](##ReverseMath.IsInfinite)).
+code `⟪i, j⟫` of the pair `i < j`, a coloring of triples at `⟪⟪i, j⟫, l⟫` for `i < j < l`. A set
+is infinite if it is unbounded ([`IsInfinite`](##ReverseMath.IsInfinite)).
 
 * `RT1 𝔐 k`: every coloring `c : ℕ → k` has an infinite homogeneous set. Here `k` is a number of
   `𝔐`, so `∀ k, RT1 𝔐 k` is `RT¹_{<∞}`; a standard `k : ℕ` is written through the cast.
 * `RT2 𝔐 k`: every coloring of pairs with `k` colors has an infinite homogeneous set `H`, on
   whose pairs `i < j` the coloring is constant.
+* `RT3 𝔐 k`: every coloring of triples with `k` colors has an infinite homogeneous set.
 * `SRT2 𝔐 k`: `RT2` for stable colorings, those with `c ⟪i, j⟫` constant for large `j`, for each
   `i` (`Model.IsStable`).
 * `COH 𝔐`: every sequence of sets `R` (the columns `Rᵢ`, see
@@ -35,10 +36,11 @@ code `⟪i, j⟫` of the pair `i < j`. A set is infinite if it is unbounded
 * `RCA₀.rt1_nat`: `RCA₀` proves `RT¹_k` for every standard `k`, by induction on `k`.
 * `RT2.mono`, `RT2.rt1`, `RT2.srt2`: over `RCA₀`, `RT²_k` implies `RT²_j` for `j ≤ k`, `RT¹_k` and
   `SRT²_k`.
+* `RT3.mono`, `RT3.rt2`: `RT³_k` implies `RT³_j` for `j ≤ k`, and `RT²_k`.
 * `RCA₀.exists_image_set`: the image of an infinite set under a strictly increasing function is an
   infinite set of the model.
 * `rca₀_entails_rt1`, `rt2_entails_rt1`, `rt2_entails_srt2`,
-  `rt2_entails_rt2`: the same results as `⊨ₛ` statements.
+  `rt2_entails_rt2`, `rt3_entails_rt2`: the same results as `⊨ₛ` statements.
 
 ## Implementation notes
 
@@ -62,6 +64,7 @@ code `⟪i, j⟫` of the pair `i < j`. A set is infinite if it is unbounded
 * [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem
   `RT¹_{<∞} ↔ BΣ⁰₂`, both directions.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
+* [`Principles.RamseyTriples`](##ReverseMath.Principles.RamseyTriples): `RT³₂ ↔ ACA` over `RCA₀`.
 * [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `CAC`
   and `ADS`.
 
@@ -94,6 +97,11 @@ def ConstOn (c : 𝔐.N → 𝔐.N) (H : Set 𝔐.N) : Prop := ∃ a, ∀ n ∈ 
 def HomogeneousFor (c : 𝔐.N → 𝔐.N) (H : Set 𝔐.N) : Prop :=
   ∃ a, ∀ i ∈ H, ∀ j ∈ H, i < j → c ⟪i, j⟫ = a
 
+/-- `H` is homogeneous for the coloring `c` of triples: `c ⟪⟪i, j⟫, l⟫ = a` for a color `a` and all
+`i < j < l` in `H`. -/
+def HomogeneousFor3 (c : 𝔐.N → 𝔐.N) (H : Set 𝔐.N) : Prop :=
+  ∃ a, ∀ i ∈ H, ∀ j ∈ H, ∀ l ∈ H, i < j → j < l → c ⟪⟪i, j⟫, l⟫ = a
+
 /-- The coloring `c` of pairs is stable: for each `i` the color of `⟪i, j⟫` is constant for all
 `j` beyond some `s > i`. -/
 def IsStable (c : 𝔐.N → 𝔐.N) : Prop :=
@@ -121,6 +129,12 @@ def RT1 (k : 𝔐.N) : Prop :=
 def RT2 (k : 𝔐.N) : Prop :=
   ∀ c ∈ 𝔐.funs, (∀ i j, i < j → c ⟪i, j⟫ < k) →
     ∃ H ∈ 𝔐.sets, IsInfinite H ∧ Model.HomogeneousFor c H
+
+/-- `RT³_k` holds in `𝔐`: every coloring `c ∈ 𝔐.funs` of triples `⟪⟪i, j⟫, l⟫` (`i < j < l`) with
+values below `k` has an infinite homogeneous set in `𝔐`. -/
+def RT3 (k : 𝔐.N) : Prop :=
+  ∀ c ∈ 𝔐.funs, (∀ i j l, i < j → j < l → c ⟪⟪i, j⟫, l⟫ < k) →
+    ∃ H ∈ 𝔐.sets, IsInfinite H ∧ Model.HomogeneousFor3 c H
 
 /-- `SRT²_k` holds in `𝔐`: `RT²_k` for stable colorings. -/
 def SRT2 (k : 𝔐.N) : Prop :=
@@ -227,6 +241,21 @@ theorem RT2.rt1 [RCA₀ 𝔐] {k : 𝔐.N} (h : RT2 𝔐 k) : RT1 𝔐 k := by
   obtain ⟨m, hm, hnm⟩ := hinf n
   simpa using ha n hn m hm hnm
 
+/-- `RT³_k` implies `RT³_j` for `j ≤ k`. -/
+lemma RT3.mono {j k : 𝔐.N} (hjk : j ≤ k) (h : RT3 𝔐 k) : RT3 𝔐 j :=
+  fun c hc hcj ↦ h c hc fun i l m hil hlm ↦ (hcj i l m hil hlm).trans_le hjk
+
+/-- **`RT³_k` implies `RT²_k` over `RCA₀`**: color the triple `⟪⟪i, j⟫, l⟫` by `c ⟪i, j⟫`; a
+homogeneous set for this coloring is homogeneous for `c`, as every element of it has a larger
+one. -/
+theorem RT3.rt2 [RCA₀ 𝔐] {k : 𝔐.N} (h : RT3 𝔐 k) : RT2 𝔐 k := by
+  intro c hc hck
+  obtain ⟨H, hH, hinf, a, ha⟩ := h (fun n ↦ c (π₁ n)) (RCA₀.fun_mem (f := fun n ↦ c (π₁ n)))
+    (fun i j _ hij _ ↦ by simpa using hck i j hij)
+  refine ⟨H, hH, hinf, a, fun i hi j hj hij ↦ ?_⟩
+  obtain ⟨l, hl, hjl⟩ := hinf j
+  simpa using ha i hi j hj l hl hij hjl
+
 /-! ## Semantic consequence
 
 The same results as statements `T ⊨ₛ P` ([`Entails`](##ReverseMath.Entails)). The principles need
@@ -251,5 +280,10 @@ theorem rt2_entails_srt2 (k : ℕ) :
 theorem rt2_entails_rt2 {j k : ℕ} (hjk : j ≤ k) :
     (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 k) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 j :=
   fun _ ⟨h, hk⟩ ↦ ⟨h, hk.mono (by exact_mod_cast hjk)⟩
+
+/-- Over `RCA₀`, `RT³_k` implies `RT²_k` for every standard `k`. -/
+theorem rt3_entails_rt2 (k : ℕ) :
+    (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT3 𝔐 k) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 k :=
+  fun _ ⟨h, hk⟩ ↦ ⟨h, hk.rt2⟩
 
 end ReverseMath
