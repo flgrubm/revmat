@@ -117,7 +117,7 @@ instance (𝔐 : Model.{u}) [RCA₀ 𝔐] : 𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔�
 
 /-- `Z₂` implies `Π¹₁-CA₀`: `Π¹₁` formulas are among all formulas. -/
 instance (𝔐 : Model.{u}) [Z₂ 𝔐] : Pi11CA₀ 𝔐 where
-  pi11_comprehension P hP := Z₂.full_comprehension P (Model.Definable.all_of hP)
+  pi11_comprehension P hP := Z₂.full_comprehension P (Model.Definable.to_all_class hP)
 
 /-! ### Principles and semantic consequence -/
 

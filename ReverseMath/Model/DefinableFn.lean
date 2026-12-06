@@ -74,7 +74,7 @@ lemma of_delta01 (hc : c.ContainsDelta01) (hσ : 𝔐.Definable (𝚺⁰ 1) P)
     | pi => exact hπ.arithHier_mono hc
   | arith => exact arith_of_arithHier hσ
   | analHier Γ s => exact analHier_of_arith (arith_of_arithHier hσ)
-  | all => exact all_of hσ
+  | all => exact to_all_class hσ
 
 end Definable
 

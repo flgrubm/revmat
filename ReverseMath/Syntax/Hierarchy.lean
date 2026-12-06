@@ -20,7 +20,7 @@ These classes restrict the comprehension and induction schemes of the subsystems
 * `IsArith`: the arithmetical formulas (no set quantifiers): Foundation's
   `IsSecondOrderQuantifierFree`.
 * `IsAnalHier Γ s`: the `s`-th level `Σ¹ₛ` / `Π¹ₛ` of the analytical hierarchy.
-* `ltFormula t u`: the atomic formula `t < u`.
+* `ltFormula t u`, `eqFormula t u`: the atomic formulas `t < u`, `t = u`.
 
 ## Main results
 
@@ -81,6 +81,10 @@ variable {Ξ ξ : Type*} {N : ℕ}
 /-- The atomic formula `t < u` of `L₂`. -/
 abbrev ltFormula {n : ℕ} (t u : Semiterm ℒₒᵣ ξ n) : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n :=
   .rel Language.ORing.Rel.lt ![t, u]
+
+/-- The atomic formula `t = u` of `L₂`. -/
+abbrev eqFormula {n : ℕ} (t u : Semiterm ℒₒᵣ ξ n) : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n :=
+  .rel Language.ORing.Rel.eq ![t, u]
 
 /-- Bounded (`Σ⁰₀`) formulas: no set quantifiers, and every number quantifier is bounded,
 `∀¹[#0 < t] φ` or `∃¹[#0 < t] φ`, with `t` not mentioning the bound variable. Free and bound
@@ -268,6 +272,13 @@ lemma neg (h : IsArithHier Γ s φ) : IsArithHier Γ.alt s (∼φ) := by
   | dummy_sigma _ ih => exact .dummy_pi ih
   | dummy_pi _ ih => exact .dummy_sigma ih
 
+/-- A `Γ⁰ₛ` formula is `Γ'⁰ₛ₊₁` for both polarities `Γ'`, by induction on the derivation.
+Connectives and bounded quantifiers keep their rule at the higher level. For a formula `∃ φ` or
+`∀ φ` the target polarity decides: if the quantifier already matches it (`∃` for `Σ`, `∀` for
+`Π`), `φ` is raised one level, so that the same rule applies at the next level; otherwise the
+quantifier becomes a dummy block (`dummy_sigma`, `dummy_pi`) and `φ` keeps its level. The rules
+`sigma` and `pi`, whose matrix has the opposite polarity, first raise the matrix twice, to the
+polarity of the quantifier. -/
 private lemma succ_aux {Γ : Polarity} {s : ℕ} :
     ∀ {n : ℕ} {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n},
       IsArithHier Γ s φ → ∀ Γ', IsArithHier Γ' (s + 1) φ

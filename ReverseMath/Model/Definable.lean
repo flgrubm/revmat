@@ -150,7 +150,7 @@ lemma analHier_of_arith (h : 𝔐.Definable .arith P) : 𝔐.Definable (.analHie
   exact ⟨φ, .arith Γ s hφ, hP⟩
 
 /-- Every definable predicate is definable in the class of all formulas. -/
-lemma all_of (h : 𝔐.Definable c P) : 𝔐.Definable .all P := by
+lemma to_all_class (h : 𝔐.Definable c P) : 𝔐.Definable .all P := by
   obtain ⟨φ, -, hP⟩ := h
   exact ⟨φ, trivial, hP⟩
 
@@ -174,14 +174,14 @@ lemma const (p : Prop) : 𝔐.Definable c fun _ : Fin k → 𝔐.N ↦ p := by
 lemma eq (hf : TermFn f) (hg : TermFn g) : 𝔐.Definable c fun v ↦ f v = g v := by
   obtain ⟨t, ht⟩ := hf
   obtain ⟨u, hu⟩ := hg
-  exact ⟨.rel Language.ORing.Rel.eq ![t, u], FormulaClass.mem_of_isBounded (.rel _ _),
+  exact ⟨eqFormula t u, FormulaClass.mem_of_isBounded (.rel _ _),
     fun v ↦ by simp only [realize_eq, ht, hu]⟩
 
 /-- Inequality of term functions is definable in every class. -/
 lemma ne (hf : TermFn f) (hg : TermFn g) : 𝔐.Definable c fun v ↦ f v ≠ g v := by
   obtain ⟨t, ht⟩ := hf
   obtain ⟨u, hu⟩ := hg
-  exact ⟨∼(.rel Language.ORing.Rel.eq ![t, u]), FormulaClass.mem_of_isBounded (.nrel _ _),
+  exact ⟨∼(eqFormula t u), FormulaClass.mem_of_isBounded (.nrel _ _),
     fun v ↦ by simp only [realize_neg, realize_eq, ht, hu, ne_eq]⟩
 
 /-- `<` between term functions is definable in every class. -/

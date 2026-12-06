@@ -615,7 +615,7 @@ private partial def proveBody (cls : Cls) (k v body : Expr) (fuel : Nat := 8) : 
       applyLemma (← lemName "analHier_of_arith") #[(`h, h)] goal
   | .all =>
     let h ← proveBody .arith k v body fuel
-    applyLemma (← lemName "all_of") #[(`h, h)] goal
+    applyLemma (← lemName "to_all_class") #[(`h, h)] goal
   | .other c =>
     throwFail m!"the class{indentExpr c}\nis not known, so the connective in{indentExpr body}\n\
       cannot be handled"
@@ -890,7 +890,7 @@ private partial def proveAtom (cls : Cls) (k v body goal : Expr) (fuel : Nat) : 
     applyLemma (← lemName lem) #[(`h, h)] goal)
   match cls with
   | .anal .. => alts := alts.push (viaArith "analHier_of_arith")
-  | .all => alts := alts.push (viaArith "all_of")
+  | .all => alts := alts.push (viaArith "to_all_class")
   | _ => pure ()
   if alts.isEmpty then
     throwFail m!"{what}: no rule or hypothesis is about its head symbol {body.getAppFn}"
@@ -948,7 +948,7 @@ private partial def convertClass (uni : Bool) (pf : Expr) (c' c : Cls) (k R : Ex
     let pf ← convertClass uni pf c' .arith k R
     applyLemma (lemNameFor uni "analHier_of_arith") #[(`h, pf)] goal
   | .arith, .anal .. => applyLemma (lemNameFor uni "analHier_of_arith") #[(`h, pf)] goal
-  | _, .all => applyLemma (lemNameFor uni "all_of") #[(`h, pf)] goal
+  | _, .all => applyLemma (lemNameFor uni "to_all_class") #[(`h, pf)] goal
   | _, _ => throwFail m!"a hypothesis in {c'.toExpr} does not give {c.toExpr}"
 
 /-- Matches the formula or term `body` (in the variables `v`) against `hb`, the body of the

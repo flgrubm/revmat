@@ -112,15 +112,13 @@ variable {k : ℕ} {φ ψ : 𝔐.UFormula k} {X : Set 𝔐.N} {v : Fin k → �
 
 /-- `t < u` is evaluated with the order of `𝔐`. -/
 @[simp] lemma urealize_lt {t u : 𝔐.Term k} :
-    𝔐.URealize (ltFormula t u) X v ↔ termVal t v < termVal u v := by
-  simp only [URealize, ltFormula, SecondOrder.Semiformula.eval_rel]
-  exact Iff.rfl
+    𝔐.URealize (ltFormula t u) X v ↔ termVal t v < termVal u v :=
+  eval_ltFormula
 
 /-- `t = u` is evaluated as equality in `𝔐`. -/
 @[simp] lemma urealize_eq {t u : 𝔐.Term k} :
-    𝔐.URealize (.rel Language.ORing.Rel.eq ![t, u]) X v ↔ termVal t v = termVal u v := by
-  simp only [URealize, SecondOrder.Semiformula.eval_rel]
-  exact Iff.rfl
+    𝔐.URealize (eqFormula t u) X v ↔ termVal t v = termVal u v :=
+  eval_eqFormula
 
 /-- `t ∈ Z` holds iff the value of `t` belongs to the set `Z` of the model. -/
 @[simp] lemma urealize_mem {Z : 𝔐.sets} {t : 𝔐.Term k} :
@@ -145,20 +143,14 @@ variable {k : ℕ} {φ ψ : 𝔐.UFormula k} {X : Set 𝔐.N} {v : Fin k → �
 /-- A bounded universal quantifier `∀x < t` ranges over the numbers below the value of `t`. -/
 @[simp] lemma urealize_ball {φ : 𝔐.UFormula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.URealize (∀¹[ltFormula #0 t] φ) X v ↔
-      ∀ x, x < termVal t (x :> v) → 𝔐.URealize φ X (x :> v) := by
-  simp only [URealize, FirstOrder.ball, ltFormula, Semiformula.eval_fal₀, Nat.succ_eq_add_one,
-    LogicalConnective.HomClass.map_imply, SecondOrder.Semiformula.eval_rel, Matrix.comp₂,
-    Nat.reduceAdd, Semiterm.val_bvar, Matrix.cons_val_zero, LogicalConnective.Prop.arrow_eq]
-  exact Iff.rfl
+      ∀ x, x < termVal t (x :> v) → 𝔐.URealize φ X (x :> v) :=
+  eval_ball_lt
 
 /-- A bounded existential quantifier `∃x < t` ranges over the numbers below the value of `t`. -/
 @[simp] lemma urealize_bexs {φ : 𝔐.UFormula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.URealize (∃¹[ltFormula #0 t] φ) X v ↔
-      ∃ x, x < termVal t (x :> v) ∧ 𝔐.URealize φ X (x :> v) := by
-  simp only [URealize, FirstOrder.bexs, ltFormula, Semiformula.eval_exs₀, Nat.succ_eq_add_one,
-    LogicalConnective.HomClass.map_and, SecondOrder.Semiformula.eval_rel, Matrix.comp₂,
-    Nat.reduceAdd, Semiterm.val_bvar, Matrix.cons_val_zero, LogicalConnective.Prop.and_eq]
-  exact Iff.rfl
+      ∃ x, x < termVal t (x :> v) ∧ 𝔐.URealize φ X (x :> v) :=
+  eval_bexs_lt
 
 /-- Realizing a formula after substituting terms for its number variables. -/
 lemma urealize_subst {m : ℕ} (φ : 𝔐.UFormula m) (u : Fin m → 𝔐.Term k) :
@@ -251,7 +243,7 @@ lemma analHier_of_arith (h : 𝔐.UDefinable .arith P) : 𝔐.UDefinable (.analH
   exact ⟨φ, .arith Γ s hφ, hP⟩
 
 /-- Every uniformly definable family is uniformly definable in the class of all formulas. -/
-lemma all_of (h : 𝔐.UDefinable c P) : 𝔐.UDefinable .all P := by
+lemma to_all_class (h : 𝔐.UDefinable c P) : 𝔐.UDefinable .all P := by
   obtain ⟨φ, -, hP⟩ := h
   exact ⟨φ, trivial, hP⟩
 
@@ -265,7 +257,7 @@ lemma of_delta01 (hc : c.ContainsDelta01) (hσ : 𝔐.UDefinable (𝚺⁰ 1) P)
     | pi => exact hπ.arithHier_mono hc
   | arith => exact arith_of_arithHier hσ
   | analHier Γ s => exact analHier_of_arith (arith_of_arithHier hσ)
-  | all => exact all_of hσ
+  | all => exact to_all_class hσ
 
 /-! #### Atomic formulas -/
 
@@ -593,65 +585,87 @@ lemma bexs_le_fn [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hs : 0 < s) (hf : Defi
 
 /-! #### Substituting a family of sets for the set variable -/
 
-/-- An arithmetical formula, with its set variable read as the family `F Y (g u)` and its number
-variables as term functions `e u`, defines a family uniformly in `Y`. -/
+/-- An atomic formula that does not depend on its set variable, with its number variables read as
+term functions `e u`, defines a family uniformly in `Y`, whatever set `G Y u` is put in the set
+variable's place. -/
+private lemma eval_family_atom {n : ℕ} {χ : 𝔐.UFormula n} (hχ : IsArith χ)
+    (hind : ∀ Z Z' e, 𝔐.URealize χ Z e ↔ 𝔐.URealize χ Z' e) {K : ℕ}
+    {e : (Fin K → 𝔐.N) → Fin n → 𝔐.N} (he : ∀ i, TermFn fun u ↦ e u i)
+    (G : Set 𝔐.N → (Fin K → 𝔐.N) → Set 𝔐.N) :
+    𝔐.UDefinable .arith fun Y u ↦ 𝔐.URealize χ (G Y u) (e u) := by
+  choose w hw using he
+  refine ⟨FirstOrder.Rew.subst w ▹ χ, hχ.rew _, fun Y u ↦ ?_⟩
+  have he : e u = fun i ↦ termVal (w i) u := funext fun i ↦ hw i u
+  change 𝔐.URealize χ (G Y u) (e u) ↔ _
+  rw [urealize_subst, he]
+  exact hind _ _ _
+
+/-- The atom `t ∈ X` of the set variable, with `X` read as the family `F Y (g u)`: it holds iff
+`t.val (e u) ∈ F Y (g u)`, which the hypothesis `hF` on `F` makes uniformly arithmetical. -/
+private lemma eval_family_var {m : ℕ} {F : Set 𝔐.N → (Fin m → 𝔐.N) → Set 𝔐.N}
+    (hF : 𝔐.UDefinable .arith fun Y (u : Fin (m + 1) → 𝔐.N) ↦ u 0 ∈ F Y fun i ↦ u i.succ)
+    {n : ℕ} (t : Semiterm ℒₒᵣ 𝔐.N n) {K : ℕ} {e : (Fin K → 𝔐.N) → Fin n → 𝔐.N}
+    {g : (Fin K → 𝔐.N) → Fin m → 𝔐.N} (he : ∀ i, TermFn fun u ↦ e u i)
+    (hg : ∀ j, TermFn fun u ↦ g u j) :
+    𝔐.UDefinable .arith fun Y u ↦ t.val (e u) id ∈ F Y (g u) := by
+  have ht : ∀ i, TermFn (((fun u ↦ t.val (e u) id) :> fun j u ↦ g u j) i) :=
+    Fin.cases (TermFn.semitermVal t he) hg
+  exact (hF.comp ht).of_iff fun Y u ↦ by simp
+
+/-- Passing under a number quantifier in `eval_family`: the quantified variable becomes the first
+of the variables, and `e`, `g` are read at the others. -/
+private lemma eval_family_under {m n : ℕ} {F : Set 𝔐.N → (Fin m → 𝔐.N) → Set 𝔐.N}
+    {φ : 𝔐.UFormula (n + 1)}
+    (ih : ∀ {K : ℕ} {e : (Fin K → 𝔐.N) → Fin (n + 1) → 𝔐.N}
+      {g : (Fin K → 𝔐.N) → Fin m → 𝔐.N}, (∀ i, TermFn fun u ↦ e u i) →
+      (∀ j, TermFn fun u ↦ g u j) →
+      𝔐.UDefinable .arith fun Y u ↦ 𝔐.URealize φ (F Y (g u)) (e u))
+    {K : ℕ} {e : (Fin K → 𝔐.N) → Fin n → 𝔐.N} {g : (Fin K → 𝔐.N) → Fin m → 𝔐.N}
+    (he : ∀ i, TermFn fun u ↦ e u i) (hg : ∀ j, TermFn fun u ↦ g u j) :
+    𝔐.UDefinable .arith fun Y (w : Fin (K + 1) → 𝔐.N) ↦
+      𝔐.URealize φ (F Y (g fun i ↦ w i.succ)) (w 0 :> e fun i ↦ w i.succ) :=
+  ih (K := K + 1) (e := fun w ↦ w 0 :> e fun i ↦ w i.succ) (g := fun w ↦ g fun i ↦ w i.succ)
+    (Fin.cases (.var 0) fun i ↦ (he i).tail) fun j ↦ (hg j).tail
+
+/-- A formula `χ` without set quantifiers, with its set variable read as the family `F Y (g u)`
+and its number variables as term functions `e u`, defines a family uniformly in `Y`.
+
+By induction on `χ`. An atom that does not mention the set variable is its own rewriting
+(`eval_family_atom`). The atom `t ∈ X` becomes membership in `F Y (g u)`, which `hF` makes
+uniformly arithmetical (`eval_family_var`). Connectives and number quantifiers commute with the
+substitution (`eval_family_under`). -/
 private lemma eval_family {m : ℕ} {F : Set 𝔐.N → (Fin m → 𝔐.N) → Set 𝔐.N}
     (hF : 𝔐.UDefinable .arith fun Y (u : Fin (m + 1) → 𝔐.N) ↦ u 0 ∈ F Y fun i ↦ u i.succ)
     {n : ℕ} {χ : 𝔐.UFormula n} (hχ : IsArith χ) :
     ∀ {K : ℕ} {e : (Fin K → 𝔐.N) → Fin n → 𝔐.N} {g : (Fin K → 𝔐.N) → Fin m → 𝔐.N},
       (∀ i, TermFn fun u ↦ e u i) → (∀ j, TermFn fun u ↦ g u j) →
       𝔐.UDefinable .arith fun Y u ↦ 𝔐.URealize χ (F Y (g u)) (e u) := by
-  -- an atomic formula not mentioning the set variable is its own rewriting
-  have atom {n : ℕ} {χ : 𝔐.UFormula n} (hχ : IsArith χ)
-      (hind : ∀ Z Z' e, 𝔐.URealize χ Z e ↔ 𝔐.URealize χ Z' e) {K : ℕ}
-      {e : (Fin K → 𝔐.N) → Fin n → 𝔐.N} (he : ∀ i, TermFn fun u ↦ e u i)
-      (G : Set 𝔐.N → (Fin K → 𝔐.N) → Set 𝔐.N) :
-      𝔐.UDefinable .arith fun Y u ↦ 𝔐.URealize χ (G Y u) (e u) := by
-    choose w hw using he
-    refine ⟨FirstOrder.Rew.subst w ▹ χ, hχ.rew _, fun Y u ↦ ?_⟩
-    have he : e u = fun i ↦ termVal (w i) u := funext fun i ↦ hw i u
-    change 𝔐.URealize χ (G Y u) (e u) ↔ _
-    rw [urealize_subst, he]
-    exact hind _ _ _
-  -- the atom `t ∈ X` of the set variable
-  have var {n : ℕ} (t : Semiterm ℒₒᵣ 𝔐.N n) {K : ℕ} {e : (Fin K → 𝔐.N) → Fin n → 𝔐.N}
-      {g : (Fin K → 𝔐.N) → Fin m → 𝔐.N} (he : ∀ i, TermFn fun u ↦ e u i)
-      (hg : ∀ j, TermFn fun u ↦ g u j) :
-      𝔐.UDefinable .arith fun Y u ↦ t.val (e u) id ∈ F Y (g u) := by
-    have ht : ∀ i, TermFn (((fun u ↦ t.val (e u) id) :> fun j u ↦ g u j) i) :=
-      Fin.cases (TermFn.semitermVal t he) hg
-    exact (hF.comp ht).of_iff fun Y u ↦ by simp
   induction hχ with
-  | rel R v => exact fun he _ ↦ atom (.rel R v) (fun _ _ _ ↦ by simp [URealize]) he _
-  | nrel R v => exact fun he _ ↦ atom (.nrel R v) (fun _ _ _ ↦ by simp [URealize]) he _
-  | fvar => exact fun he _ ↦ atom .fvar (fun _ _ _ ↦ by simp) he _
-  | nfvar => exact fun he _ ↦ atom .nfvar (fun _ _ _ ↦ by simp) he _
+  | rel R v => exact fun he _ ↦ eval_family_atom (.rel R v) (fun _ _ _ ↦ by simp [URealize]) he _
+  | nrel R v => exact fun he _ ↦ eval_family_atom (.nrel R v) (fun _ _ _ ↦ by simp [URealize]) he _
+  | fvar => exact fun he _ ↦ eval_family_atom .fvar (fun _ _ _ ↦ by simp) he _
+  | nfvar => exact fun he _ ↦ eval_family_atom .nfvar (fun _ _ _ ↦ by simp) he _
   | verum => exact fun _ _ ↦ (const True).of_iff fun _ _ ↦ by simp
   | falsum => exact fun _ _ ↦ (const False).of_iff fun _ _ ↦ by simp
   | bvar =>
     rename_i t
-    exact fun he hg ↦ (var t he hg).of_iff fun Y u ↦ by simp [termVal]
+    exact fun he hg ↦ (eval_family_var hF t he hg).of_iff fun Y u ↦ by simp [termVal]
   | nbvar =>
     rename_i t
-    exact fun he hg ↦ (arith_not (var t he hg)).of_iff fun Y u ↦ by simp [termVal]
+    exact fun he hg ↦
+      (arith_not (eval_family_var hF t he hg)).of_iff fun Y u ↦ by simp [termVal]
   | and _ _ _ _ ih₁ ih₂ =>
     exact fun he hg ↦ (arith_and (ih₁ he hg) (ih₂ he hg)).of_iff fun _ _ ↦ urealize_and.symm
   | or _ _ _ _ ih₁ ih₂ =>
     exact fun he hg ↦ (arith_or (ih₁ he hg) (ih₂ he hg)).of_iff fun _ _ ↦ urealize_or.symm
   | all₁ _ _ ih =>
     intro K e g he hg
-    have h := ih (K := K + 1) (e := fun w ↦ w 0 :> e fun i ↦ w i.succ)
-      (g := fun w ↦ g fun i ↦ w i.succ) (Fin.cases (.var 0) fun i ↦ (he i).tail)
-      fun j ↦ (hg j).tail
-    exact (arith_all (P' := fun Y x u ↦ 𝔐.URealize _ (F Y (g u)) (x :> e u)) h).of_iff
-      fun _ _ ↦ urealize_all.symm
+    exact (arith_all (P' := fun Y x u ↦ 𝔐.URealize _ (F Y (g u)) (x :> e u))
+      (eval_family_under ih he hg)).of_iff fun _ _ ↦ urealize_all.symm
   | exs₁ _ _ ih =>
     intro K e g he hg
-    have h := ih (K := K + 1) (e := fun w ↦ w 0 :> e fun i ↦ w i.succ)
-      (g := fun w ↦ g fun i ↦ w i.succ) (Fin.cases (.var 0) fun i ↦ (he i).tail)
-      fun j ↦ (hg j).tail
-    exact (arith_exs (P' := fun Y x u ↦ 𝔐.URealize _ (F Y (g u)) (x :> e u)) h).of_iff
-      fun _ _ ↦ urealize_exs.symm
+    exact (arith_exs (P' := fun Y x u ↦ 𝔐.URealize _ (F Y (g u)) (x :> e u))
+      (eval_family_under ih he hg)).of_iff fun _ _ ↦ urealize_exs.symm
 
 /-- **Substituting a family of sets** for the set variable of an arithmetical family: if `Θ` is
 uniformly arithmetical and membership in `F Y v` is uniformly arithmetical in `Y` and `v`, then

@@ -65,6 +65,50 @@ structure Model : Type (u + 1) where
   /-- The second-order part: the sets of the model. -/
   sets : Set (Set N)
 
+/-! ## Evaluation of atoms and bounded quantifiers in any structure
+
+`𝔐.Realize`, `𝔐.URealize` and the evaluations in the other models of the library are special
+cases of these lemmas about Foundation's `Eval` for an arbitrary `ORingStructure`. -/
+
+section Eval
+
+variable {Ξ ξ M : Type*} [ORingStructure M] {𝓢 : Set (Set M)} {F : Ξ → Set M} {f : ξ → M}
+  {N n : ℕ} {E : Fin N → Set M} {e : Fin n → M}
+
+/-- `t < u` is evaluated with the order of the structure. -/
+lemma eval_ltFormula {t u : Semiterm ℒₒᵣ ξ n} :
+    (ltFormula t u : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n).Eval 𝓢 F f E e ↔
+      t.val e f < u.val e f := by
+  simp only [ltFormula, SecondOrder.Semiformula.eval_rel]
+  exact Iff.rfl
+
+/-- `t = u` is evaluated as equality in the structure. -/
+lemma eval_eqFormula {t u : Semiterm ℒₒᵣ ξ n} :
+    (eqFormula t u : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n).Eval 𝓢 F f E e ↔
+      t.val e f = u.val e f := by
+  simp only [eqFormula, SecondOrder.Semiformula.eval_rel]
+  exact Iff.rfl
+
+/-- A bounded universal quantifier `∀x < t` ranges over the elements below the value of `t`. -/
+lemma eval_ball_lt {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)} {t : Semiterm ℒₒᵣ ξ (n + 1)} :
+    (∀¹[ltFormula #0 t] φ).Eval 𝓢 F f E e ↔
+      ∀ x, x < t.val (x :> e) f → φ.Eval 𝓢 F f E (x :> e) := by
+  simp only [FirstOrder.ball, ltFormula, SecondOrder.Semiformula.eval_fal₀, Nat.succ_eq_add_one,
+    LogicalConnective.HomClass.map_imply, SecondOrder.Semiformula.eval_rel, Matrix.comp₂,
+    Nat.reduceAdd, Semiterm.val_bvar, Matrix.cons_val_zero, LogicalConnective.Prop.arrow_eq]
+  exact Iff.rfl
+
+/-- A bounded existential quantifier `∃x < t` ranges over the elements below the value of `t`. -/
+lemma eval_bexs_lt {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N (n + 1)} {t : Semiterm ℒₒᵣ ξ (n + 1)} :
+    (∃¹[ltFormula #0 t] φ).Eval 𝓢 F f E e ↔
+      ∃ x, x < t.val (x :> e) f ∧ φ.Eval 𝓢 F f E (x :> e) := by
+  simp only [FirstOrder.bexs, ltFormula, SecondOrder.Semiformula.eval_exs₀, Nat.succ_eq_add_one,
+    LogicalConnective.HomClass.map_and, SecondOrder.Semiformula.eval_rel, Matrix.comp₂,
+    Nat.reduceAdd, Semiterm.val_bvar, Matrix.cons_val_zero, LogicalConnective.Prop.and_eq]
+  exact Iff.rfl
+
+end Eval
+
 namespace Model
 
 attribute [instance] Model.instORing
@@ -141,15 +185,13 @@ variable {k : ℕ} {φ ψ : 𝔐.Formula k} {v : Fin k → 𝔐.N}
 
 /-- `t < u` is evaluated with the order of `𝔐`. -/
 @[simp] lemma realize_lt {t u : 𝔐.Term k} :
-    𝔐.Realize (ltFormula t u) v ↔ termVal t v < termVal u v := by
-  simp only [Realize, ltFormula, SecondOrder.Semiformula.eval_rel]
-  exact Iff.rfl
+    𝔐.Realize (ltFormula t u) v ↔ termVal t v < termVal u v :=
+  eval_ltFormula
 
 /-- `t = u` is evaluated as equality in `𝔐`. -/
 @[simp] lemma realize_eq {t u : 𝔐.Term k} :
-    𝔐.Realize (.rel Language.ORing.Rel.eq ![t, u]) v ↔ termVal t v = termVal u v := by
-  simp only [Realize, SecondOrder.Semiformula.eval_rel]
-  exact Iff.rfl
+    𝔐.Realize (eqFormula t u) v ↔ termVal t v = termVal u v :=
+  eval_eqFormula
 
 /-- `t ∈ X` holds iff the value of `t` belongs to the set `X`. -/
 @[simp] lemma realize_mem {X : 𝔐.sets} {t : 𝔐.Term k} :
@@ -164,20 +206,14 @@ variable {k : ℕ} {φ ψ : 𝔐.Formula k} {v : Fin k → 𝔐.N}
 /-- A bounded universal quantifier `∀x < t` ranges over the numbers below the value of `t`. -/
 @[simp] lemma realize_ball {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.Realize (∀¹[ltFormula #0 t] φ) v ↔
-      ∀ x, x < termVal t (x :> v) → 𝔐.Realize φ (x :> v) := by
-  simp only [Realize, FirstOrder.ball, ltFormula, Semiformula.eval_fal₀, Nat.succ_eq_add_one,
-    LogicalConnective.HomClass.map_imply, SecondOrder.Semiformula.eval_rel, Matrix.comp₂,
-    Nat.reduceAdd, Semiterm.val_bvar, Matrix.cons_val_zero, LogicalConnective.Prop.arrow_eq]
-  exact Iff.rfl
+      ∀ x, x < termVal t (x :> v) → 𝔐.Realize φ (x :> v) :=
+  eval_ball_lt
 
 /-- A bounded existential quantifier `∃x < t` ranges over the numbers below the value of `t`. -/
 @[simp] lemma realize_bexs {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.Realize (∃¹[ltFormula #0 t] φ) v ↔
-      ∃ x, x < termVal t (x :> v) ∧ 𝔐.Realize φ (x :> v) := by
-  simp only [Realize, FirstOrder.bexs, ltFormula, Semiformula.eval_exs₀, Nat.succ_eq_add_one,
-    LogicalConnective.HomClass.map_and, SecondOrder.Semiformula.eval_rel, Matrix.comp₂,
-    Nat.reduceAdd, Semiterm.val_bvar, Matrix.cons_val_zero, LogicalConnective.Prop.and_eq]
-  exact Iff.rfl
+      ∃ x, x < termVal t (x :> v) ∧ 𝔐.Realize φ (x :> v) :=
+  eval_bexs_lt
 
 end Realize
 
