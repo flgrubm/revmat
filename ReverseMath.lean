@@ -33,6 +33,7 @@ public import ReverseMath.Principles.WKL
 public import ReverseMath.Principles.TreePaths
 public import ReverseMath.Principles.ACA
 public import ReverseMath.Principles.KL
+public import ReverseMath.Principles.BoundedKL
 public import ReverseMath.Principles.SigmaSep
 public import ReverseMath.Principles.RangeSeries
 public import ReverseMath.Principles.Levels
@@ -349,6 +350,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.TreePaths`](##ReverseMath.Principles.TreePaths): Simpson's paths as functions; `WKL` with either kind of path.
 * [`Principles.ACA`](##ReverseMath.Principles.ACA): arithmetical comprehension; `ACA₀` proves `IΣ⁰ₙ` and `BΣ⁰ₙ`.
 * [`Principles.KL`](##ReverseMath.Principles.KL): König's lemma.
+* [`Principles.BoundedKL`](##ReverseMath.Principles.BoundedKL): bounded König's lemma is equivalent to `WKL` over `RCA₀`.
 * [`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep): `Σ⁰₁` separation.
 * [`Principles.RangeSeries`](##ReverseMath.Principles.RangeSeries): the range of an injection from partial sums of `2^(-f i)`.
 * [`Principles.Levels`](##ReverseMath.Principles.Levels): dyadic levels of a sequence of reals.
