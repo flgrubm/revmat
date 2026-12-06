@@ -193,46 +193,54 @@ private def TriAdmits (c : 𝔐.N → 𝔐.N) (σ y : 𝔐.N) : Prop :=
 Proof: the entries of `σ ⁀' y` are those of `σ` followed by `y`. The two conditions of
 pre-homogeneity for the longer sequence split into those for `σ` and those for the triples with
 `y` as last entry; the entry `(σ ⁀' y) (j + 1)` is `y` for the last `j`. -/
-private lemma isPreHom3_seqCons_iff {c : 𝔐.N → 𝔐.N} {σ y : 𝔐.N} (hσ : Seq σ) :
-    IsPreHom3 c (σ ⁀' y) ↔ IsPreHom3 c σ ∧ TriAdmits c σ y := by
+private lemma isPreHom3_seqCons_mp {c : 𝔐.N → 𝔐.N} {σ y : 𝔐.N} (hσ : Seq σ) :
+    IsPreHom3 c (σ ⁀' y) → IsPreHom3 c σ ∧ TriAdmits c σ y := by
   have hl : lh (σ ⁀' y) = lh σ + 1 := hσ.lh_seqCons y
   unfold TriAdmits
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    refine ⟨⟨fun i j hij hj ↦ ?_, fun i j m hij hjm hm ↦ ?_⟩, fun i hi ↦ ?_, fun i j hij hj ↦ ?_⟩
-    · have := h₁ i j hij (hl ▸ hj.trans (lt_add_one _))
-      rwa [hσ.znth_seqCons_of_lt (hij.trans hj), hσ.znth_seqCons_of_lt hj] at this
+  rintro ⟨h₁, h₂⟩
+  refine ⟨⟨fun i j hij hj ↦ ?_, fun i j m hij hjm hm ↦ ?_⟩, fun i hi ↦ ?_, fun i j hij hj ↦ ?_⟩
+  · have := h₁ i j hij (hl ▸ hj.trans (lt_add_one _))
+    rwa [hσ.znth_seqCons_of_lt (hij.trans hj), hσ.znth_seqCons_of_lt hj] at this
+  · have hj1 : j + 1 < lh σ := lt_of_le_of_lt (succ_le_iff_lt.2 hjm) hm
+    have := h₂ i j m hij hjm (hl ▸ hm.trans (lt_add_one _))
+    rwa [hσ.znth_seqCons_of_lt (hij.trans hjm |>.trans hm), hσ.znth_seqCons_of_lt (hjm.trans hm),
+      hσ.znth_seqCons_of_lt hm, hσ.znth_seqCons_of_lt hj1] at this
+  · have := h₁ i (lh σ) hi (hl ▸ lt_add_one _)
+    rwa [hσ.znth_seqCons_of_lt hi, hσ.znth_seqCons_lh] at this
+  · have hj' : j < lh σ := (lt_add_one j).trans hj
+    have := h₂ i j (lh σ) hij hj' (hl ▸ lt_add_one _)
+    rwa [hσ.znth_seqCons_of_lt (hij.trans hj'), hσ.znth_seqCons_of_lt hj',
+      hσ.znth_seqCons_lh, hσ.znth_seqCons_of_lt hj] at this
+
+private lemma isPreHom3_seqCons_mpr {c : 𝔐.N → 𝔐.N} {σ y : 𝔐.N} (hσ : Seq σ) :
+    IsPreHom3 c σ ∧ TriAdmits c σ y → IsPreHom3 c (σ ⁀' y) := by
+  have hl : lh (σ ⁀' y) = lh σ + 1 := hσ.lh_seqCons y
+  unfold TriAdmits
+  rintro ⟨⟨h₁, h₂⟩, h₃, h₄⟩
+  refine ⟨fun i j hij hj ↦ ?_, fun i j m hij hjm hm ↦ ?_⟩
+  · rw [hl, lt_succ_iff_le] at hj
+    rcases hj.lt_or_eq with hj | rfl
+    · rw [hσ.znth_seqCons_of_lt (hij.trans hj), hσ.znth_seqCons_of_lt hj]
+      exact h₁ i j hij hj
+    · rw [hσ.znth_seqCons_of_lt hij, hσ.znth_seqCons_lh]
+      exact h₃ i hij
+  · rw [hl, lt_succ_iff_le] at hm
+    rcases hm.lt_or_eq with hm | rfl
     · have hj1 : j + 1 < lh σ := lt_of_le_of_lt (succ_le_iff_lt.2 hjm) hm
-      have := h₂ i j m hij hjm (hl ▸ hm.trans (lt_add_one _))
-      rwa [hσ.znth_seqCons_of_lt (hij.trans hjm |>.trans hm), hσ.znth_seqCons_of_lt (hjm.trans hm),
-        hσ.znth_seqCons_of_lt hm, hσ.znth_seqCons_of_lt hj1] at this
-    · have := h₁ i (lh σ) hi (hl ▸ lt_add_one _)
-      rwa [hσ.znth_seqCons_of_lt hi, hσ.znth_seqCons_lh] at this
-    · have hj' : j < lh σ := (lt_add_one j).trans hj
-      have := h₂ i j (lh σ) hij hj' (hl ▸ lt_add_one _)
-      rwa [hσ.znth_seqCons_of_lt (hij.trans hj'), hσ.znth_seqCons_of_lt hj',
-        hσ.znth_seqCons_lh, hσ.znth_seqCons_of_lt hj] at this
-  · rintro ⟨⟨h₁, h₂⟩, h₃, h₄⟩
-    refine ⟨fun i j hij hj ↦ ?_, fun i j m hij hjm hm ↦ ?_⟩
-    · rw [hl, lt_succ_iff_le] at hj
-      rcases hj.lt_or_eq with hj | rfl
-      · rw [hσ.znth_seqCons_of_lt (hij.trans hj), hσ.znth_seqCons_of_lt hj]
-        exact h₁ i j hij hj
-      · rw [hσ.znth_seqCons_of_lt hij, hσ.znth_seqCons_lh]
-        exact h₃ i hij
-    · rw [hl, lt_succ_iff_le] at hm
-      rcases hm.lt_or_eq with hm | rfl
-      · have hj1 : j + 1 < lh σ := lt_of_le_of_lt (succ_le_iff_lt.2 hjm) hm
-        rw [hσ.znth_seqCons_of_lt (hij.trans hjm |>.trans hm),
-          hσ.znth_seqCons_of_lt (hjm.trans hm), hσ.znth_seqCons_of_lt hm,
-          hσ.znth_seqCons_of_lt hj1]
-        exact h₂ i j m hij hjm hm
-      · rw [hσ.znth_seqCons_of_lt (hij.trans hjm), hσ.znth_seqCons_of_lt hjm,
-          hσ.znth_seqCons_lh]
-        rcases (succ_le_iff_lt.2 hjm).lt_or_eq with h | h
-        · rw [hσ.znth_seqCons_of_lt h]
-          exact h₄ i j hij h
-        · rw [h, hσ.znth_seqCons_lh]
+      rw [hσ.znth_seqCons_of_lt (hij.trans hjm |>.trans hm),
+        hσ.znth_seqCons_of_lt (hjm.trans hm), hσ.znth_seqCons_of_lt hm,
+        hσ.znth_seqCons_of_lt hj1]
+      exact h₂ i j m hij hjm hm
+    · rw [hσ.znth_seqCons_of_lt (hij.trans hjm), hσ.znth_seqCons_of_lt hjm,
+        hσ.znth_seqCons_lh]
+      rcases (succ_le_iff_lt.2 hjm).lt_or_eq with h | h
+      · rw [hσ.znth_seqCons_of_lt h]
+        exact h₄ i j hij h
+      · rw [h, hσ.znth_seqCons_lh]
+
+private lemma isPreHom3_seqCons_iff {c : 𝔐.N → 𝔐.N} {σ y : 𝔐.N} (hσ : Seq σ) :
+    IsPreHom3 c (σ ⁀' y) ↔ IsPreHom3 c σ ∧ TriAdmits c σ y :=
+  ⟨isPreHom3_seqCons_mp hσ, isPreHom3_seqCons_mpr hσ⟩
 
 /-- Admissibility is inherited: if `x < z` are admissible for `σ` and
 `c ⟪⟪σ i, u⟫, z⟫ = c ⟪⟪σ i, u⟫, x⟫` for `i` below the last index of `σ`, with `u` the last entry,
