@@ -3,7 +3,6 @@ module
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Model.Uniform
 public import ReverseMath.Model.Column
-public import ReverseMath.OmegaModel.Basic
 
 /-!
 # Arithmetical transfinite recursion
@@ -25,7 +24,8 @@ well-ordering ([Simpson2009], §V.2). This file defines the scheme `ATR` and the
 * `ATR₀.exists_isHierarchy`: the hierarchy exists along every well-ordering.
 * `Pi11CA₀.atr`, `Pi11CA₀.toATR₀`: `Π¹₁-CA₀` proves `ATR₀`.
 * `Model.exists_isHierarchy_of_wellFounded`: along a (really) well-founded ordering, hierarchies
-  exist as sets of numbers; [`Model.full`](##ReverseMath.Model.full) is a model of `ATR₀`.
+  exist as sets of numbers. Hence the full ω-model is a model of `ATR₀`
+  ([`OmegaModel.Full`](##ReverseMath.OmegaModel.Full)).
 
 ## Implementation notes
 
@@ -48,7 +48,7 @@ example [ATR₀ 𝔐] {X A : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA
 Hierarchies are unique in `ACA₀`, by arithmetical transfinite induction on the index of the
 columns (`ACA₀.isHierarchy_unique`); this needs neither that `θ` be arithmetical nor that `X` be
 linear. In the full ω-model the hierarchy is built by well-founded recursion, so the full model
-satisfies `ATR₀`.
+satisfies `ATR₀` ([`OmegaModel.Full`](##ReverseMath.OmegaModel.Full)).
 
 `Π¹₁-CA₀` proves `ATR₀`. The hierarchies below the indices `j` exist, by transfinite induction
 for the `Σ¹₁` property "the hierarchy below `j` exists", whose counterexamples form a set by `Π¹₁`
@@ -290,20 +290,5 @@ instance (priority := 100) toATR₀ : ATR₀ 𝔐 where
   atr := atr
 
 end Pi11CA₀
-
-namespace Model
-
-/-- In the full ω-model, `WF(X)` is well-foundedness: every sequence is a function of the
-model. -/
-lemma wellFounded_of_wf_full {X : Set full.N} (hX : WF X) : WellFounded (OrdLT X) :=
-  wellFounded_iff_isEmpty_descending_chain.2 ⟨fun ⟨f, hf⟩ ↦ hX ⟨f, Set.mem_univ _, hf⟩⟩
-
-/-- The full ω-model satisfies `ATR₀`: hierarchies are built by well-founded recursion. -/
-instance : ATR₀ full where
-  atr Θ _ _ _ hX :=
-    let ⟨Y, hY⟩ := exists_isHierarchy_of_wellFounded Θ (wellFounded_of_wf_full hX.wf)
-    ⟨Y, Set.mem_univ _, hY⟩
-
-end Model
 
 end ReverseMath

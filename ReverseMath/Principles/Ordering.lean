@@ -73,7 +73,7 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 namespace Model
 
-variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {X Y : Set 𝔐.N} {i j k : 𝔐.N}
+variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {X : Set 𝔐.N} {i j k : 𝔐.N}
 
 /-- The field of the countable ordering `X`: the `i` with `i ≤_X i`, that is `⟪i, i⟫ ∈ X`. -/
 def field (X : Set 𝔐.N) : Set 𝔐.N := {i | ⟪i, i⟫ ∈ X}
@@ -84,23 +84,14 @@ def OrdLT (X : Set 𝔐.N) (i j : 𝔐.N) : Prop := ⟪i, j⟫ ∈ X ∧ i ≠ j
 /-- `i` is in the field of `X` iff `⟪i, i⟫ ∈ X`. -/
 @[simp] lemma mem_field : i ∈ field X ↔ ⟪i, i⟫ ∈ X := Iff.rfl
 
-/-- Unfolds `i <_X j` to `⟪i, j⟫ ∈ X ∧ i ≠ j`. -/
-lemma ordLT_iff : OrdLT X i j ↔ ⟪i, j⟫ ∈ X ∧ i ≠ j := Iff.rfl
-
 /-- If `i <_X j` then `i ≤_X j`. -/
 lemma OrdLT.mem (h : OrdLT X i j) : ⟪i, j⟫ ∈ X := h.1
 
 /-- If `i <_X j` then `i ≠ j`. -/
 lemma OrdLT.ne (h : OrdLT X i j) : i ≠ j := h.2
 
-/-- The relation `<_X` is irreflexive. -/
-lemma not_ordLT_self : ¬OrdLT X i i := fun h ↦ h.2 rfl
-
-/-- A suborder of `X` has fewer descending pairs. -/
-lemma OrdLT.mono (h : OrdLT X i j) (hXY : X ⊆ Y) : OrdLT Y i j := ⟨hXY h.1, h.2⟩
-
-/-- Simpson's `LO(X)`: `X` is a reflexive linear ordering of its field. -/
-structure LO (X : Set 𝔐.N) : Prop where
+/-- `PO X`: `X` is a reflexive partial ordering of its field. -/
+structure PO (X : Set 𝔐.N) : Prop where
   /-- If `i ≤_X j` then `i` is in the field of `X`. -/
   left_mem_field {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → i ∈ field X
   /-- If `i ≤_X j` then `j` is in the field of `X`. -/
@@ -109,6 +100,10 @@ structure LO (X : Set 𝔐.N) : Prop where
   antisymm {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → ⟪j, i⟫ ∈ X → i = j
   /-- Transitivity of `≤_X`. -/
   trans {i j k : 𝔐.N} : ⟪i, j⟫ ∈ X → ⟪j, k⟫ ∈ X → ⟪i, k⟫ ∈ X
+
+/-- Simpson's `LO(X)`: `X` is a reflexive linear ordering of its field, that is, a partial
+ordering in which any two elements of the field are comparable. -/
+structure LO (X : Set 𝔐.N) : Prop extends PO X where
   /-- Totality: any two elements of the field are comparable. -/
   total {i j : 𝔐.N} : i ∈ field X → j ∈ field X → ⟪i, j⟫ ∈ X ∨ ⟪j, i⟫ ∈ X
 
@@ -140,21 +135,11 @@ lemma ordLT_trans (hij : OrdLT X i j) (hjk : OrdLT X j k) : OrdLT X i k := by
   rw [hik]
   exact hjk.1
 
-/-- If `i ≤_X j` and `j <_X k` then `i <_X k`. -/
-lemma ordLT_of_mem_of_ordLT (hij : ⟪i, j⟫ ∈ X) (hjk : OrdLT X j k) : OrdLT X i k := by
-  refine ⟨hX.trans hij hjk.1, fun hik ↦ hjk.2 (hX.antisymm hjk.1 ?_)⟩
-  rw [← hik]
-  exact hij
-
 /-- If `i <_X j` and `j ≤_X k` then `i <_X k`. -/
 lemma ordLT_of_ordLT_of_mem (hij : OrdLT X i j) (hjk : ⟪j, k⟫ ∈ X) : OrdLT X i k := by
   refine ⟨hX.trans hij.1 hjk, fun hik ↦ hij.2 (hX.antisymm hij.1 ?_)⟩
   rw [hik]
   exact hjk
-
-/-- The relation `<_X` is asymmetric: `i <_X j` excludes `j <_X i`. -/
-lemma ordLT_asymm (hij : OrdLT X i j) : ¬OrdLT X j i := fun hji ↦
-  not_ordLT_self (hX.ordLT_trans hij hji)
 
 /-- `i ≤_X j` is the negation of `j <_X i`, on the field. -/
 lemma not_ordLT_iff (hi : i ∈ field X) (hj : j ∈ field X) : ¬OrdLT X j i ↔ ⟪i, j⟫ ∈ X := by
@@ -166,22 +151,101 @@ lemma not_ordLT_iff (hi : i ∈ field X) (hj : j ∈ field X) : ¬OrdLT X j i �
       exact hji
     · exact absurd ⟨hji, hji'⟩ h
 
-/-- Trichotomy on the field. -/
-lemma ordLT_trichotomy (hi : i ∈ field X) (hj : j ∈ field X) :
-    OrdLT X i j ∨ i = j ∨ OrdLT X j i := by
-  by_cases hij : i = j
-  · exact .inr (.inl hij)
-  rcases hX.total hi hj with h | h
-  · exact .inl ⟨h, hij⟩
-  · exact .inr (.inr ⟨h, Ne.symm hij⟩)
-
 end LO
 
-/-- A suborder of a well-founded ordering is well-founded. -/
-lemma WF.mono (hX : WF X) (hYX : Y ⊆ X) : WF Y :=
-  fun ⟨f, hf, hdesc⟩ ↦ hX ⟨f, hf, fun n ↦ (hdesc n).mono hYX⟩
+end Model
+
+/-! ## Reversed orderings -/
+
+namespace Model
+
+variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {X : Set 𝔐.N} {i j : 𝔐.N}
+
+/-- The reversed ordering: `⟪i, j⟫ ∈ revOrd X` iff `⟪j, i⟫ ∈ X`. -/
+def revOrd (X : Set 𝔐.N) : Set 𝔐.N := {p | ⟪π₂ p, π₁ p⟫ ∈ X}
+
+/-- Membership in the reversed ordering. -/
+lemma pair_mem_revOrd : ⟪i, j⟫ ∈ revOrd X ↔ ⟪j, i⟫ ∈ X := by simp [revOrd]
+
+/-- Reversing an ordering keeps its field. -/
+lemma field_revOrd : field (revOrd X) = field X := by
+  ext i
+  simp [field, pair_mem_revOrd]
+
+/-- `i <` in the reversed ordering is `>` in the original one. -/
+lemma ordLT_revOrd : OrdLT (revOrd X) i j ↔ OrdLT X j i := by
+  simp [OrdLT, pair_mem_revOrd, eq_comm]
+
+/-- The reverse of a linear ordering is a linear ordering. -/
+lemma LO.revOrd (hX : LO X) : LO (revOrd X) where
+  left_mem_field h := by rw [field_revOrd]; exact hX.right_mem_field (pair_mem_revOrd.1 h)
+  right_mem_field h := by rw [field_revOrd]; exact hX.left_mem_field (pair_mem_revOrd.1 h)
+  antisymm h h' := (hX.antisymm (pair_mem_revOrd.1 h) (pair_mem_revOrd.1 h')).symm
+  trans h h' := pair_mem_revOrd.2 (hX.trans (pair_mem_revOrd.1 h') (pair_mem_revOrd.1 h))
+  total hi hj := by
+    rw [field_revOrd] at hi hj
+    simpa only [pair_mem_revOrd, or_comm] using hX.total hi hj
 
 end Model
+
+/-- In `RCA₀`, the reverse of an ordering in the model is in the model. -/
+lemma RCA₀.revOrd_mem {𝔐 : Model.{u}} [RCA₀ 𝔐] {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) :
+    Model.revOrd X ∈ 𝔐.sets := by
+  unfold Model.revOrd
+  exact RCA₀.setOf_mem
+
+/-! ## The ordering `(ℕ, ≤)` -/
+
+section LeSet
+
+open Model
+
+/-- The set of pairs `⟪i, j⟫` with `i ≤ j`: the ordering `(ℕ, ≤)` as a countable ordering. -/
+def leSet : Set ℕ := {q | π₁ q < π₂ q ∨ π₁ q = π₂ q}
+
+/-- `⟪i, j⟫ ∈ leSet` iff `i ≤ j`. -/
+@[simp] lemma pair_mem_leSet {i j : ℕ} : ⟪i, j⟫ ∈ leSet ↔ i ≤ j := by
+  simp [leSet, le_iff_lt_or_eq]
+
+variable {𝓢 : Set (Set ℕ)}
+
+/-- In an ω-model (the model with numbers `ℕ` and sets `𝓢`), the strict order of `leSet` is `<`
+on `ℕ`. -/
+lemma ordLT_leSet {i j : ℕ} : OrdLT (𝔐 := ⟨ℕ, 𝓢⟩) leSet i j ↔ i < j := by
+  simp [OrdLT, lt_iff_le_and_ne]
+
+/-- In an ω-model, `(ℕ, ≤)` is a well-ordering: there is no descending sequence at all. -/
+lemma wo_leSet : WO (𝔐 := ⟨ℕ, 𝓢⟩) leSet where
+  lo :=
+    { left_mem_field := fun {i j} h ↦ by
+        have : i ≤ j := by simpa using h
+        change ⟪i, i⟫ ∈ leSet
+        simp
+      right_mem_field := fun {i j} h ↦ by
+        have : i ≤ j := by simpa using h
+        change ⟪j, j⟫ ∈ leSet
+        simp
+      antisymm := fun {i j} h h' ↦ le_antisymm (by simpa using h) (by simpa using h')
+      trans := fun {i j k} h h' ↦ by
+        simpa using (by simpa using h : i ≤ j).trans (by simpa using h')
+      total := fun {i j} _ _ ↦ by simpa using le_total i j }
+  wf := by
+    rintro ⟨f, -, hf⟩
+    let g : ℕ → ℕ := f
+    have hg : ∀ n : ℕ, g (n + 1) < g n := fun n ↦ ordLT_leSet.1 (hf n)
+    have h : ∀ n : ℕ, g n + n ≤ g 0 := by
+      intro n
+      induction n with
+      | zero => simp
+      | succ n ih => have := hg n; omega
+    have := h (g 0 + 1)
+    omega
+
+/-- `(ℕ, ≤)` is a set of every ω-model of `RCA₀`. -/
+lemma leSet_mem [RCA₀ (⟨ℕ, 𝓢⟩ : Model.{0})] : leSet ∈ 𝓢 :=
+  RCA₀.setOf_mem (𝔐 := ⟨ℕ, 𝓢⟩) (P := fun q ↦ π₁ q < π₂ q ∨ π₁ q = π₂ q)
+
+end LeSet
 
 /-! ## Least elements and transfinite induction in `RCA₀` -/
 
@@ -223,6 +287,38 @@ theorem exists_least (hX : X ∈ 𝔐.sets) (hwo : WO X) (hY : Y ∈ 𝔐.sets) 
   obtain ⟨i, hi, hmin⟩ := exists_minimal hX hwo.wf hY hne
   exact ⟨i, hi, fun j hj ↦ (hwo.lo.not_ordLT_iff (hYX hi) (hYX hj)).1 (hmin j hj)⟩
 
+/-- **Record values** in `RCA₀`: for a function `f` of the model with unbounded values, the
+record values of `f` (the `f n` above all earlier values) form a `Δ⁰₁` set `R`. There are records
+above every `b`, the first one reached after the values `≤ b`. The set `R` is `Δ⁰₁` because
+`i ∈ R` iff every `n` at which `f` first reaches `i` has `f n = i`, which is `Π⁰₁`, and the first
+index at which `f` reaches `i` exists by the least number principle. -/
+theorem exists_records {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (hb : ∀ b, ∃ n, b ≤ f n) :
+    ∃ R ∈ 𝔐.sets, (∀ i, i ∈ R ↔ ∃ n, f n = i ∧ ∀ m < n, f m < i) ∧
+      ∀ b, ∃ k, f k ∈ R ∧ b < f k ∧ ∀ m < k, f m ≤ b := by
+  -- the first index at which `f` reaches at least `i`
+  have hfirst (i : 𝔐.N) : ∃ n, i ≤ f n ∧ ∀ m < n, f m < i := by
+    obtain ⟨n, hn⟩ := hb i
+    obtain ⟨n, hn, hmin⟩ := least_number (P := fun n ↦ i ≤ f n) hn
+    exact ⟨n, hn, fun m hm ↦ not_le.1 (hmin m hm)⟩
+  let R (i : 𝔐.N) : Prop := ∃ n, f n = i ∧ ∀ m < n, f m < i
+  have hRiff (i : 𝔐.N) : R i ↔ ∀ n, i ≤ f n → (∀ m < n, f m < i) → f n = i := by
+    constructor
+    · rintro ⟨n₀, rfl, hn₀⟩ n hn hmin
+      rcases lt_trichotomy n n₀ with h | rfl | h
+      · exact absurd hn (not_le.2 (hn₀ n h))
+      · rfl
+      · exact absurd (hmin n₀ h) (_root_.lt_irrefl _)
+    · intro H
+      obtain ⟨n, hn, hmin⟩ := hfirst i
+      exact ⟨n, H n hn hmin, hmin⟩
+  have hRπ : 𝔐.DefinablePred (𝚷⁰ 1) R :=
+    (show 𝔐.DefinablePred (𝚷⁰ 1) fun i ↦ ∀ n, i ≤ f n → (∀ m < n, f m < i) → f n = i by
+      rm_definability).of_iff fun v ↦ (hRiff (v 0)).symm
+  refine ⟨{i | R i}, setOf_mem (P := R) (by rm_definability) hRπ, fun i ↦ Iff.rfl, fun b ↦ ?_⟩
+  obtain ⟨n, hn, hmin⟩ := hfirst (b + 1)
+  exact ⟨n, ⟨n, rfl, fun m hm ↦ lt_of_lt_of_le (hmin m hm) hn⟩,
+    lt_of_lt_of_le (lt_add_one b) hn, fun m hm ↦ lt_succ_iff_le.1 (hmin m hm)⟩
+
 /-- **Least elements give well-foundedness** in `RCA₀`, for a linear ordering `X`
 ([Simpson2009], §V.1): if every nonempty subset of the field in the model has an `X`-minimal
 element, then `X` has no descending sequence `f`. If `f` takes boundedly many values, its range
@@ -249,35 +345,19 @@ theorem wf_of_exists_minimal (hX : X ∈ 𝔐.sets) (hlo : LO X)
       rcases lt_or_eq_of_le (le_iff_lt_succ.2 h) with h | rfl
       · exact hlo.ordLT_trans (hdesc k) (ih h)
       · exact hdesc n
-    -- the first index at which `f` reaches at least `i`
-    have hfirst (i : 𝔐.N) : ∃ n, i ≤ f n ∧ ∀ m < n, f m < i := by
-      obtain ⟨n, hn⟩ := hb i
-      obtain ⟨n, hn, hmin⟩ := least_number (P := fun n ↦ i ≤ f n) hn
-      exact ⟨n, hn, fun m hm ↦ not_le.1 (hmin m hm)⟩
-    let R (i : 𝔐.N) : Prop := ∃ n, f n = i ∧ ∀ m < n, f m < i
-    have hRiff (i : 𝔐.N) : R i ↔ ∀ n, i ≤ f n → (∀ m < n, f m < i) → f n = i := by
-      constructor
-      · rintro ⟨n₀, rfl, hn₀⟩ n hn hmin
-        rcases lt_trichotomy n n₀ with h | rfl | h
-        · exact absurd hn (not_le.2 (hn₀ n h))
-        · rfl
-        · exact absurd (hmin n₀ h) (_root_.lt_irrefl _)
-      · intro H
-        obtain ⟨n, hn, hmin⟩ := hfirst i
-        exact ⟨n, H n hn hmin, hmin⟩
-    have hRπ : 𝔐.DefinablePred (𝚷⁰ 1) R :=
-      (show 𝔐.DefinablePred (𝚷⁰ 1) fun i ↦ ∀ n, i ≤ f n → (∀ m < n, f m < i) → f n = i by
-        rm_definability).of_iff fun v ↦ (hRiff (v 0)).symm
-    obtain ⟨_, ⟨n, rfl, hn⟩, hmin⟩ := h {i | R i} (setOf_mem (P := R) (by rm_definability) hRπ)
-      (fun _ ⟨n, hn, _⟩ ↦ hn ▸ hfield n) ⟨f 0, 0, rfl, fun m hm ↦ absurd hm (by simp)⟩
-    -- the next record value after `f n` is `X`-below `f n`
-    obtain ⟨k, hk, hkmin⟩ := hfirst (f n + 1)
+    obtain ⟨R, hRs, hR, hnext⟩ := exists_records hf hb
+    obtain ⟨_, hr, hmin⟩ := h R hRs
+      (fun i hi ↦ by obtain ⟨n, rfl, -⟩ := (hR i).1 hi; exact hfield n)
+      ⟨f 0, (hR _).2 ⟨0, rfl, fun m hm ↦ absurd hm (by simp)⟩⟩
+    obtain ⟨n, rfl, hn⟩ := (hR _).1 hr
+    -- the next record after `f n` is `X`-below `f n`
+    obtain ⟨k, hkR, hk, -⟩ := hnext (f n)
     have hnk : n < k := by
       rcases lt_trichotomy k n with h | rfl | h
-      · exact absurd (hn k h) (not_lt.2 (le_trans (le_add_right le_rfl) hk))
-      · exact absurd hk (not_le.2 (lt_add_one _))
+      · exact absurd (hn k h) (not_lt.2 hk.le)
+      · exact absurd hk (_root_.lt_irrefl _)
       · exact h
-    exact hmin (f k) ⟨k, rfl, fun m hm ↦ lt_of_lt_of_le (hkmin m hm) hk⟩ (hlt n k hnk)
+    exact hmin (f k) hkR (hlt n k hnk)
 
 /-- **Well-foundedness and least elements** in `RCA₀` ([Simpson2009], §V.1): a linear ordering
 `X` is well-founded iff every nonempty subset of its field in the model has an `X`-minimal

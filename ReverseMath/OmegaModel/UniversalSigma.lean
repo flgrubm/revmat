@@ -61,35 +61,6 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
-/-! ## Initial segments -/
-
-/-- Every set has an initial segment of each length: a binary sequence agreeing with it. -/
-lemma exists_binarySeq_agreesWith (X : Set ℕ) (m : ℕ) :
-    ∃ a, IsBinarySeq a ∧ lh a = m ∧ AgreesWith a X := by
-  induction m with
-  | zero => exact ⟨∅, ⟨seq_empty, fun i hi ↦ by simp at hi⟩, lh_empty, fun i hi ↦ by simp at hi⟩
-  | succ m ih =>
-    obtain ⟨a, ha, hl, hX⟩ := ih
-    classical
-    have hs := ha.1
-    refine ⟨a ⁀' (if m ∈ X then 1 else 0), ⟨hs.seqCons _, fun i hi ↦ ?_⟩, ?_, fun i hi ↦ ?_⟩
-    · rw [hs.lh_seqCons] at hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · rw [hs.znth_seqCons_of_lt hi]; exact ha.2 i hi
-      · rw [hs.znth_seqCons_lh]; split_ifs <;> simp
-    · rw [hs.lh_seqCons, hl]
-    · rw [hs.lh_seqCons, hl] at hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-      · rw [hs.znth_seqCons_of_lt (hl ▸ hi)]; exact hX i (hl ▸ hi)
-      · rw [← hl, hs.znth_seqCons_lh]; split_ifs with h <;> simp [h]
-
-/-- Binary sequences agreeing with the same set have the same entries. -/
-lemma AgreesWith.znth_eq {s t i : ℕ} {P : Set ℕ} (hs : IsBinarySeq s) (ht : IsBinarySeq t)
-    (hsP : AgreesWith s P) (htP : AgreesWith t P) (his : i < lh s) (hit : i < lh t) :
-    znth s i = znth t i := by
-  have key : znth s i = 1 ↔ znth t i = 1 := (hsP i his).trans (htP i hit).symm
-  rcases hs.2 i his with h | h <;> rcases ht.2 i hit with h' | h' <;> simp_all
-
 namespace Model
 
 /-! ## The universal r.e. relation -/

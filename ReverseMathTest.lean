@@ -440,7 +440,7 @@ example {𝔐 : Model} [Sigma1AC₀ 𝔐 2] : ATR₀ 𝔐 := inferInstance
 /-- `Π¹₁` and `Σ¹₁` comprehension are equivalent over `RCA₀`. -/
 example (𝔐 : Model) [RCA₀ 𝔐] :
     𝔐.ComprehensionScheme (𝚷¹ 1) ↔ 𝔐.ComprehensionScheme (𝚺¹ 1) :=
-  comprehension_pi11_iff_sigma11 𝔐
+  RCA₀.comprehension_pi11_iff_sigma11 𝔐
 example (𝔐 : Model) [Pi11CA₀ 𝔐] : 𝔐.ComprehensionScheme (𝚺¹ 1) :=
   Pi11CA₀.sigma11_comprehension 𝔐
 
@@ -499,7 +499,7 @@ example {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : S
   hT.isInfinite_iff.1 h n
 
 /-- `WKL` with paths as sets is `WKL` with paths as functions, as in Simpson. -/
-example (𝔐 : Model) [RCA₀ 𝔐] : WKL 𝔐 ↔ WKLFun 𝔐 := wkl_iff_wklFun
+example (𝔐 : Model) [RCA₀ 𝔐] : WKL 𝔐 ↔ WKLFun 𝔐 := RCA₀.wkl_iff_wklFun
 
 end TreePaths
 
@@ -515,8 +515,8 @@ example (𝔐 : Model) [RCA₀ 𝔐] (h : CAC 𝔐) : ADS 𝔐 := h.ads
 example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT1 𝔐 2 := rca₀_entails_rt1 2
 
 /-- Hirst's theorem, and `ADS` with sets or functions. -/
-example (𝔐 : Model) [RCA₀ 𝔐] : (∀ k, RT1 𝔐 k) ↔ BSigma0 2 𝔐 := rt1_all_iff_bSigma0_two
-example (𝔐 : Model) [RCA₀ 𝔐] : ADS 𝔐 ↔ ADSFun 𝔐 := ads_iff_adsFun
+example (𝔐 : Model) [RCA₀ 𝔐] : (∀ k, RT1 𝔐 k) ↔ BSigma0 2 𝔐 := RCA₀.rt1_all_iff_bSigma0_two
+example (𝔐 : Model) [RCA₀ 𝔐] : ADS 𝔐 ↔ ADSFun 𝔐 := RCA₀.ads_iff_adsFun
 
 /-- `ACA₀` proves `RT²ₖ` for every `k` of the model, including nonstandard ones. -/
 example (𝔐 : Model) [ACA₀ 𝔐] (k : 𝔐.N) : RT2 𝔐 k ∧ SRT2 𝔐 k := ⟨ACA₀.rt2 k, ACA₀.srt2 k⟩
@@ -581,7 +581,7 @@ example : MCT 𝔐 ↔ ACA 𝔐 := RCA₀.mct_iff_aca
 example : CauchyComplete 𝔐 ↔ ACA 𝔐 := RCA₀.cauchyComplete_iff_aca
 example (x : RealSeq 𝔐) (hx : x.FastCauchy) : x.Converges (RealSeq.fastLim x hx) :=
   RealSeq.converges_fastLim hx
-example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, MCT 𝔐) := not_rca₀_entails_mct
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, MCT 𝔐) := Zoo.not_rca₀_entails_mct
 
 /-- Mathlib's `Archimedean` holds in ω-models; every model has the version relative to `𝔐.N`. -/
 example (x : RealQuot 𝔐) : ∃ n : 𝔐.N, x < RealQuot.ofV n := RealQuot.exists_lt_ofV x

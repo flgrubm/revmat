@@ -2,6 +2,7 @@ module
 
 public import ReverseMath.RCA0.Functions
 public import ReverseMath.RCA0.NormalForm
+public import ReverseMath.Principles.Trees
 
 /-!
 # Arithmetical comprehension and the `ACA₀` toolkit
@@ -26,6 +27,7 @@ mathematics that implies "the range of every injection exists" implies
 * `ACA₀.induction`, `ACA₀.least_number`, `ACA₀.bounding`, `ACA₀.setOf_mem`: in `ACA₀` every
   arithmetical predicate is `Δ⁰₁` with parameters, so the `RCA₀` toolkit applies to arithmetical
   predicates.
+* `ACA₀.exists_infinite_color`: pigeonhole for an infinite set and finitely many colors.
 * `ACA₀.inductionScheme`, `ACA₀.leastNumberScheme`, `ACA₀.boundingScheme`: the schemes for all
   arithmetical formulas ([Simpson2009], §III.1).
 * `iSigma0_of_aca₀`, `iPi0_of_aca₀`, `bSigma0_of_aca₀`, `aca₀_entails_iSigma0`,
@@ -168,14 +170,6 @@ private lemma two_mul_add_one_ne_two_mul (a b : 𝔐.N) : 2 * a + 1 ≠ 2 * b :=
   · exact (two_mul_add_one_lt_two_mul_of_lt hab).ne h
   · exact (lt_of_le_of_lt (mul_le_mul_left hab) (lt_add_one _)).ne' h
 
-/-- A bounded relation `θ` is coded by a set: `θ n m ↔ ⟪n, m⟫ ∈ Θ`. -/
-private lemma exists_set_pair {θ : 𝔐.N → 𝔐.N → Prop} (hθ : 𝔐.DefinableRel (𝚺⁰ 0) θ) :
-    ∃ Θ ∈ 𝔐.sets, ∀ n m, θ n m ↔ ⟪n, m⟫ ∈ Θ := by
-  have hθ' (Γ : Polarity) : 𝔐.DefinablePred (.arithHier Γ 1) fun p ↦ θ (π₁ p) (π₂ p) :=
-    Model.Definable.compFn one_pos hθ.arithHier_zero (t := ![fun w ↦ π₁ (w 0), fun w ↦ π₂ (w 0)])
-      (Fin.forall_fin_two.2 ⟨.pi₁ (.var 0), .pi₂ (.var 0)⟩)
-  exact ⟨_, setOf_mem (hθ' 𝚺) (hθ' 𝚷), fun n m ↦ by simp⟩
-
 /-- The injection of the reversal `RangeInj → Σ⁰₁-CA`, for a set `Θ` coding a relation `θ`:
 `f ⟪n, m⟫ = 2n + 1` if `m` is the least witness of `θ n ·`, and `f p = 2p` otherwise. Then `n`
 has a witness iff `2n + 1` is in the range of `f`. -/
@@ -215,7 +209,7 @@ private lemma sigma01CA_of_rangeInj (h : RangeInj 𝔐) : Sigma01CA 𝔐 := by
   obtain ⟨f, hf, hinj, hfΘ⟩ := exists_inj_witness hΘ
   have key : {x | P x} = {n | 2 * n + 1 ∈ Set.range f} := by
     ext n
-    simp only [Set.mem_ofPred_eq, Set.mem_range, hPθ, hθΘ, hfΘ]
+    simp only [Set.mem_ofPred_eq, Set.mem_range, hPθ, ← hθΘ, hfΘ]
   have hR := h f hf hinj
   rw [key]
   exact setOf_mem
@@ -262,6 +256,30 @@ theorem least_number {P : 𝔐.N → Prop} {a : 𝔐.N} (ha : P a)
 theorem bounding {R : 𝔐.N → 𝔐.N → Prop} {a : 𝔐.N} (h : ∀ x < a, ∃ y, R x y)
     (hR : 𝔐.DefinableRel .arith R := by rm_definability) : ∃ b, ∀ x < a, ∃ y < b, R x y :=
   RCA₀.bounding h (deltaDefinable hR).1
+
+/-- Pigeonhole in `ACA₀`: if `g` takes values below `k` on the infinite set `Y`, some `x ∈ Y` has
+infinitely many larger `z ∈ Y` with `g z = g x`. Otherwise each of the finitely many values `a < k`
+is taken on a bounded part of `Y`, and arithmetical bounding bounds all of `Y`. -/
+theorem exists_infinite_color {Y : Set 𝔐.N} (hY : Y ∈ 𝔐.sets) (hinf : IsInfinite Y)
+    {g : 𝔐.N → 𝔐.N} (hg : g ∈ 𝔐.funs) {k : 𝔐.N} (hk : ∀ y ∈ Y, g y < k) :
+    ∃ x ∈ Y, IsInfinite {z | z ∈ Y ∧ x < z ∧ g z = g x} := by
+  by_contra! hne
+  have hfin : ∀ a < k, ∃ b, ∀ z ∈ Y, g z = a → z < b := by
+    intro a _
+    by_cases hx : ∃ x ∈ Y, g x = a
+    · obtain ⟨x, hxY, rfl⟩ := hx
+      have h := hne x hxY
+      simp only [IsInfinite, not_forall, not_exists, not_and, not_lt] at h
+      obtain ⟨b, hb⟩ := h
+      refine ⟨b + x + 1, fun z hz hgz ↦ lt_succ_iff_le.2 ?_⟩
+      rcases lt_or_ge x z with hxz | hzx
+      · exact (hb z ⟨hz, hxz, hgz⟩).trans le_self_add
+      · exact hzx.trans le_add_self
+    · exact ⟨0, fun z hz hgz ↦ absurd ⟨z, hz, hgz⟩ hx⟩
+  obtain ⟨B, hB⟩ := ACA₀.bounding hfin (R := fun a b ↦ ∀ z ∈ Y, g z = a → z < b)
+  obtain ⟨y, hyY, hBy⟩ := hinf B
+  obtain ⟨b, hbB, hb⟩ := hB (g y) (hk y hyY)
+  exact absurd ((hb y hyY rfl).trans hbB) (not_lt.2 hBy.le)
 
 end ACA₀
 

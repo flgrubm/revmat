@@ -197,7 +197,7 @@ search. Heartbeats (`#count_heartbeats`) on goals from the library, Aesop versio
 | the same with 8 more hypotheses in context | 136k | 1.3k |
 | `Σ⁰₁` nested bounds `∀ i < lh σ, ∀ j < lh σ` | 15.6k | 149 |
 | the leftmost path of `ACA₀.wkl` (arithmetical) | 18.5k | 1.0k |
-| primitive recursion step of `RCA₀.exists_isPathFn` | 32k | 179 |
+| primitive recursion step of `RCA₀.exists_primrecPath` | 32k | 179 |
 
 Hypotheses are read once and never rewritten, so they add a small constant each; `Σ` and `Π`
 cost the same.

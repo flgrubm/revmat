@@ -2,7 +2,6 @@ module
 
 public import ReverseMath.Numbers.RealSeq
 public import ReverseMath.Principles.ACA
-public import ReverseMath.OmegaModel.Computable
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -27,7 +26,6 @@ reals are the objects of [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq).
 * `RCA₀.mct_iff_aca`, `RCA₀.cauchyComplete_iff_aca`: over `RCA₀`, `MCT ↔ ACA` and
   `CauchyComplete ↔ ACA`.
 * `aca₀_iff_mct`, `aca₀_iff_cauchyComplete`: `ACA₀` is `RCA₀` plus either principle.
-* `not_rca₀_entails_mct`, `not_rca₀_entails_cauchyComplete`: `RCA₀` proves neither.
 * `RCA₀.exists_rec₂`: primitive recursion on the second coordinate of a pair, with a parameter.
 * `RCA₀.range_mem_of_converges`: if the partial sums `∑_{i < n} 2^(-f i)` of a function `f`
   converge, the range of `f` exists.
@@ -896,18 +894,5 @@ theorem aca₀_iff_cauchyComplete (𝔐 : Model.{u}) : ACA₀ 𝔐 ↔ ∃ _ : R
   rw [aca₀_iff]
   exact ⟨fun ⟨hRCA, h⟩ ↦ ⟨hRCA, RCA₀.cauchyComplete_iff_aca.2 h⟩,
     fun ⟨hRCA, h⟩ ↦ ⟨hRCA, RCA₀.cauchyComplete_iff_aca.1 h⟩⟩
-
-/-- `RCA₀` does not prove the monotone convergence theorem. -/
-theorem not_rca₀_entails_mct : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, MCT 𝔐) := fun h ↦
-  not_rca₀_entails_aca fun 𝔐 hR ↦ by
-    obtain ⟨hR', hm⟩ := h 𝔐 hR
-    exact RCA₀.mct_iff_aca.1 hm
-
-/-- `RCA₀` does not prove sequential completeness of the reals. -/
-theorem not_rca₀_entails_cauchyComplete :
-    ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CauchyComplete 𝔐) := fun h ↦
-  not_rca₀_entails_aca fun 𝔐 hR ↦ by
-    obtain ⟨hR', hm⟩ := h 𝔐 hR
-    exact RCA₀.cauchyComplete_iff_aca.1 hm
 
 end ReverseMath

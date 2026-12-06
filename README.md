@@ -116,7 +116,7 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | monotone convergence `↔ ACA`; Cauchy completeness `↔ ACA` | `RCA₀.mct_iff_aca`, `RCA₀.cauchyComplete_iff_aca` | III.2 |
 | `WKL ↔ Σ⁰₁` separation | `RCA₀.wkl_iff_sigma01Sep` | Lemma IV.4.4 |
 | `ACA₀ ⊢ WKL` | `ACA₀.wkl` | III.7 |
-| `WKL` with paths as sets `↔` with Simpson's paths as functions; infinite binary trees have nodes of every length | `wkl_iff_wklFun`, `IsBinaryTree.isInfinite_iff` | I.10, IV.1 |
+| `WKL` with paths as sets `↔` with Simpson's paths as functions; infinite binary trees have nodes of every length | `RCA₀.wkl_iff_wklFun`, `IsBinaryTree.isInfinite_iff` | I.10, IV.1 |
 
 ### Implications between systems
 
@@ -127,10 +127,10 @@ References are to Simpson's book. Names are in the namespace `ReverseMath`.
 | `Σ¹ₖ-DC₀ ⊢ Σ¹ₖ-AC₀` | `Sigma1DC₀.toSigma1AC₀` | VII.6 |
 | `Σ¹ₖ-AC₀ ⊢ Δ¹ₖ-CA` | `Sigma1AC₀.delta1CA` | VII.6 |
 | `Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA` and `Σ¹ₖ-CA`; so `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`, hence `ATR₀` | `Sigma1AC₀.pi1_comprehension`, `Sigma1AC₀.sigma1_comprehension`, `Sigma1AC₀.toPi11CA₀` | VII.6 |
-| `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | `comprehension_pi_iff_sigma`, `Pi11CA₀.of_sigma11_comprehension` | I.5 |
+| `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | `RCA₀.comprehension_pi_iff_sigma`, `Pi11CA₀.of_sigma11_comprehension` | I.5 |
 | `Σ¹ₖ'-AC₀ ⊢ Σ¹ₖ-AC₀` and likewise for `DC` when `k ≤ k'` | `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le` | VII.6 |
 | Ramsey-type principles `RT¹`, `RT²`, `SRT²`, `COH`, `ADS`, `CAC`; `RCA₀ ⊢ RT¹ₖ` for each standard `k`, `RT²ₖ → RT¹ₖ, SRT²ₖ`, `CAC → ADS` | `RCA₀.rt1_nat`, `RT2.rt1`, `RT2.srt2`, `CAC.ads` | Hirschfeldt 2014 |
-| Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂` over `RCA₀`; `ADS` with sequences as sets `↔` as functions | `rt1_all_iff_bSigma0_two`, `ads_iff_adsFun` | Hirst 1987, Hirschfeldt 2014 |
+| Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂` over `RCA₀`; `ADS` with sequences as sets `↔` as functions | `RCA₀.rt1_all_iff_bSigma0_two`, `RCA₀.ads_iff_adsFun` | Hirst 1987, Hirschfeldt 2014 |
 | `ACA₀ ⊢ RT²ₖ` and `SRT²ₖ` for every `k` of the model | `ACA₀.rt2`, `ACA₀.srt2` | III.7 |
 | countable orderings: `WF(X)` iff every nonempty set has a minimal element (in `RCA₀` for linear `X`, in `ACA₀` for all `X`), `WO(X)` iff least elements; transfinite induction (`Δ⁰₁` in `RCA₀`, arithmetical in `ACA₀`) | `RCA₀.wf_iff_exists_minimal`, `RCA₀.wo_iff_exists_least`, `ACA₀.wf_iff_exists_minimal`, `ACA₀.transfinite_induction` | V.1 |
 
@@ -239,10 +239,10 @@ python3 -m http.server -d .lake/build/doc
 | `Theories/Induction`, `Collection` | `IΣ⁰ₙ`, `BΣ⁰ₙ` and their relations |
 | `Theories/RCA0Star` | `RCA₀*` |
 | `RCA0/Basic`, `Functions`, `NormalForm` | the `RCA₀` toolkit; functions and primitive recursion; the `Σ⁰₁` normal form |
-| `Principles/WKL`, `ACA`, `KL`, `SigmaSep` | `WKL₀` and the classical reversals; `ACA₀` proves `IΣ⁰ₙ`, `BΣ⁰ₙ` |
-| `Principles/Ordering`, `ATR` | countable orderings; `ATR₀` |
+| `Principles/Trees`, `WKL`, `TreePaths`, `ACA`, `KL`, `SigmaSep` | trees and paths; `WKL₀` and the classical reversals; `ACA₀` proves `IΣ⁰ₙ`, `BΣ⁰ₙ` |
+| `Principles/Ordering`, `ADS`, `Ramsey`, `RamseyBounding`, `RamseyACA`, `ATR` | countable orderings; `ADS` and `CAC`; `RT¹`, `RT²`; Hirst's theorem; `ACA₀ ⊢ RT²`; `ATR₀` |
 | `Principles/Choice`, `Analytic` | `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`, `Δ¹ₖ-CA`; `Π¹ₖ-CA ↔ Σ¹ₖ-CA` |
-| `OmegaModel/Basic`, `Computable`, `Separation` | ω-models; `REC`; `RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀` |
+| `OmegaModel/Basic`, `Full`, `Computable`, `Separation` | ω-models; the full ω-model satisfies `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀`; `REC`; `RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀` |
 | `OmegaModel/DeltaClosure`, `ConeAvoidance`, `ScottIdeal` | relative computability as `Δ⁰₁` definability; the cone-avoidance basis theorem; `WKL₀ ⊬ ACA₀` |
 | `OmegaModel/Arith` | `ARITH`; `ACA₀ ⊬ ATR₀` |
 | `NonstandardModel/Basic`, `Incompleteness`, `Peano` | models of `RCA₀` and `ACA₀` from first-order models; `Con(𝗜𝚺₁)`, `Con(𝗣𝗔)` |

@@ -1,35 +1,31 @@
 module
 
 public import ReverseMath.Principles.Ramsey
+public import ReverseMath.RCA0.NormalForm
 
 /-!
-# Hirst's theorem and `ADS` with sequences as functions
+# Hirst's theorem
 
-Two completions of [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): the reversal
-`RT¹_{<∞} → BΣ⁰₂` (Hirst's theorem) and the equivalence of the set and the function formulations
-of `ADS`.
-
-## Main definitions
-
-* `ADSFun 𝔐`: `ADS` with sequences as functions. Every infinite linear ordering `X ∈ 𝔐.sets` has
-  a function `f ∈ 𝔐.funs` that is ascending (`f n <_X f (n + 1)` for all `n`) or descending
-  (`f (n + 1) <_X f n`).
-* `Model.revOrd X`: the reversed ordering `⟪i, j⟫ ∈ revOrd X ↔ ⟪j, i⟫ ∈ X`.
+Over `RCA₀`, Ramsey's theorem for colorings of numbers with any number `k` of colors of the model,
+`RT¹_{<∞}`, is equivalent to the bounding scheme `BΣ⁰₂` ([Hirst1987]; [Hirschfeldt2014]).
+Both directions are in this file.
 
 ## Main results
 
+* `BSigma0.rt1`: over `RCA₀`, `BΣ⁰₂` implies `RT¹_{<∞}`, the easy direction.
 * `RT1.bPi0_one`: over `RCA₀`, `RT¹_{<∞}` implies `BΠ⁰₁`.
-* `RT1.bSigma0_two`, `rt1_all_iff_bSigma0_two`: **Hirst's theorem** ([Hirst1987]; also
-  [Hirschfeldt2014]). Over `RCA₀`, `RT¹_{<∞}` is equivalent to `BΣ⁰₂`; the other direction is
-  [`BSigma0.rt1`](##ReverseMath.BSigma0.rt1).
-* `rt1_all_entails_bSigma0_two`: the same as a `⊨ₛ` statement, in the style of
-  [`bSigma0_two_entails_rt1`](##ReverseMath.bSigma0_two_entails_rt1).
-* `ADS.adsFun`, `ADSFun.ads`, `ads_iff_adsFun`: over `RCA₀`, `ADS` and `ADSFun` are equivalent.
-* `ads_entails_adsFun`, `adsFun_entails_ads`: the same as `⊨ₛ` statements.
+* `RT1.bSigma0_two`: over `RCA₀`, `RT¹_{<∞}` implies `BΣ⁰₂`, the hard direction.
+* `RCA₀.rt1_all_iff_bSigma0_two`: **Hirst's theorem**, `RT¹_{<∞} ↔ BΣ⁰₂` over `RCA₀`.
+* `bSigma0_two_entails_rt1`, `rt1_all_entails_bSigma0_two`: the two directions as `⊨ₛ`
+  statements, written with the model in the form `∃ _ : RCA₀ 𝔐, P 𝔐` as in
+  [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey).
 
 ## Implementation notes
 
-* **Hirst's theorem.** Let `R` be a `Π⁰₁` relation, `R i m ↔ ∀ t, Θ i m t` with `Θ` bounded,
+* **`BΣ⁰₂ → RT¹_{<∞}`.** If no color class were unbounded, each color `i < k` would have a bound
+  after which it does not occur. This relation is `Π⁰₁`, so by `BΠ⁰₁` (equivalent to `BΣ⁰₂`) the
+  bounds are bounded, which is absurd for the color of the bound itself.
+* **`RT¹_{<∞} → BΠ⁰₁`.** Let `R` be a `Π⁰₁` relation, `R i m ↔ ∀ t, Θ i m t` with `Θ` bounded,
   that is total on `[0, a)`. If its witnesses were not bounded, the following coloring with `a`
   colors has no infinite homogeneous set. At stage `s` let `μ s i` be the least `m ≤ s` such that
   `m = s` or `Θ i m t` holds for all `t < s`. It is nondecreasing in `s` and bounded by every
@@ -38,29 +34,19 @@ of `ADS`.
   stage `s`, `μ s j ≤ μ s' j ≤ μ s' i ≤ m` for a later stage `s'` of color `i` and a witness `m` of
   `R i`; so all `R j` have witnesses below `m + 1` by `Σ⁰₁` bounding, contrary to the assumption.
   The coloring is a function of the model because `μ` is defined by bounded search, so its graph
-  is `Δ⁰₁`. Only `RT¹_a` for the given `a` is used. The step `BΠ⁰₁ → BΣ⁰₂` is
-  [`bSigma0_succ_iff_bPi0`](##ReverseMath.bSigma0_succ_iff_bPi0).
-* **`ADS` with functions.** From an infinite ascending or descending set, primitive recursion
-  gives the increasing enumeration `f`, whose consecutive values are `X`-ordered. Conversely, if
-  `f` is `X`-ascending, either its range is bounded, which is impossible because a bounded range is
-  a finite linear ordering with a greatest element (`RCA₀.exists_max_of_bounded`), or the record
-  values of `f` (the `f n` above all earlier values) form an infinite `Δ⁰₁` set that is
-  `X`-ascending by transitivity (`RCA₀.exists_ascending_set`). The descending case is the ascending
-  case for `Model.revOrd X`. This is the argument of
-  [`RCA₀.wf_of_exists_minimal`](##ReverseMath.RCA₀.wf_of_exists_minimal).
+  is `Δ⁰₁`. Only `RT¹_a` for the given `a` is used.
+* **`BΠ⁰₁ → BΣ⁰₂`** is [`bSigma0_succ_iff_bPi0`](##ReverseMath.bSigma0_succ_iff_bPi0).
 
 ## See also
 
-* [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): the principles and the implication
-  `BΣ⁰₂ → RT¹_{<∞}`.
+* [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): the principles `RT¹`, `RT²` and
+  `RCA₀ ⊢ RT¹_k` for standard `k`.
 * [`Theories.Collection`](##ReverseMath.Theories.Collection): the bounding schemes.
-* [`Principles.Ordering`](##ReverseMath.Principles.Ordering): `LO`, `field` and `OrdLT`.
 
 ## References
 
-* [Simpson2009]
-* [Hirschfeldt2014]
 * [Hirst1987]
+* [Hirschfeldt2014]
 -/
 
 @[expose] public section
@@ -71,9 +57,31 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
-/-! ## Hirst's theorem -/
+/-! ## `BΣ⁰₂` implies `RT¹_{<∞}` -/
 
 variable {𝔐 : Model.{u}}
+
+/-- **`BΣ⁰₂` implies `RT¹_{<∞}` over `RCA₀`**, the easy direction of Hirst's theorem. If no color
+class `{n | c n = i}`, `i < k`, were unbounded, it would be homogeneous, so each `i < k` has a
+bound `m` with `c n ≠ i` for `n > m`. This relation is `Π⁰₁`, so by `BΠ⁰₁`, equivalent to `BΣ⁰₂`
+([`bSigma0_succ_iff_bPi0`](##ReverseMath.bSigma0_succ_iff_bPi0)), the bounds are bounded by some
+`b`; but `c b < k` has a bound below `b`, which is absurd. -/
+theorem BSigma0.rt1 [RCA₀ 𝔐] (hB : BSigma0 2 𝔐) (k : 𝔐.N) : RT1 𝔐 k := by
+  intro c hc hck
+  have hBPi : BPi0 1 𝔐 := bSigma0_succ_iff_bPi0.1 hB
+  by_contra hno
+  have hbd : ∀ i < k, ∃ m, ∀ n, m < n → c n ≠ i := by
+    intro i _
+    by_contra hne
+    push Not at hne
+    refine hno ⟨{n | c n = i}, RCA₀.setOf_mem, fun m ↦ ?_, i, fun n hn ↦ hn⟩
+    obtain ⟨n, hmn, hn⟩ := hne m
+    exact ⟨n, hn, hmn⟩
+  obtain ⟨b, hb⟩ := hBPi (fun i m ↦ ∀ n, m < n → c n ≠ i) (by rm_definability) k hbd
+  obtain ⟨m, hm, hmn⟩ := hb (c b) (hck b)
+  exact hmn b hm rfl
+
+/-! ## `RT¹_{<∞}` implies `BΣ⁰₂` -/
 
 /-- **`RT¹_{<∞}` implies `BΠ⁰₁` over `RCA₀`.** The proof uses a coloring of the stages `s` with `a`
 colors, where `a` bounds the totality of the relation: the color of `s` is the least `i < a`
@@ -211,210 +219,24 @@ theorem RT1.bPi0_one [RCA₀ 𝔐] (h : ∀ k, RT1 𝔐 k) : BPi0 1 𝔐 := by
 theorem RT1.bSigma0_two [RCA₀ 𝔐] (h : ∀ k, RT1 𝔐 k) : BSigma0 2 𝔐 :=
   bSigma0_succ_iff_bPi0.2 (RT1.bPi0_one h)
 
+namespace RCA₀
+
 /-- **Hirst's theorem, both directions** ([Hirst1987]; [Hirschfeldt2014]): over `RCA₀`,
 `RT¹_{<∞}` (`RT¹_k` for every `k` of the model) holds iff `BΣ⁰₂` does. -/
 theorem rt1_all_iff_bSigma0_two [RCA₀ 𝔐] : (∀ k, RT1 𝔐 k) ↔ BSigma0 2 𝔐 :=
   ⟨RT1.bSigma0_two, BSigma0.rt1⟩
+
+end RCA₀
+
+/-- `RCA₀ + BΣ⁰₂` proves `RT¹_k` for every `k` of the model, that is `RT¹_{<∞}`. -/
+theorem bSigma0_two_entails_rt1 :
+    (fun 𝔐 ↦ RCA₀ 𝔐 ∧ BSigma0 2 𝔐) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ∀ k, RT1 𝔐 k :=
+  fun _ ⟨h, hB⟩ ↦ ⟨h, BSigma0.rt1 hB⟩
 
 /-- `RCA₀ + RT¹_{<∞}` proves `BΣ⁰₂`, the converse of
 [`bSigma0_two_entails_rt1`](##ReverseMath.bSigma0_two_entails_rt1). -/
 theorem rt1_all_entails_bSigma0_two :
     (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ∀ k, RT1 𝔐 k) ⊨ₛ fun 𝔐 ↦ RCA₀ 𝔐 ∧ BSigma0 2 𝔐 :=
   fun _ ⟨h, hk⟩ ↦ ⟨h, RT1.bSigma0_two hk⟩
-
-/-! ## `ADS` with sequences as functions -/
-
-variable (𝔐) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-/-- `ADSFun` holds in `𝔐`: every infinite linear ordering `X ∈ 𝔐.sets` has a function `f ∈ 𝔐.funs`
-that is ascending (`f n <_X f (n + 1)`) or descending (`f (n + 1) <_X f n`). This is `ADS` with
-sequences as functions rather than sets ([`ADS`](##ReverseMath.ADS)). -/
-def ADSFun : Prop :=
-  ∀ X ∈ 𝔐.sets, Model.LO X → IsInfinite (Model.field X) →
-    ∃ f ∈ 𝔐.funs, (∀ n, Model.OrdLT X (f n) (f (n + 1))) ∨ (∀ n, Model.OrdLT X (f (n + 1)) (f n))
-
-variable {𝔐}
-
-namespace RCA₀
-
-open Model
-
-variable [RCA₀ 𝔐] {X R : Set 𝔐.N}
-
-/-- **A bounded nonempty set of the field of a linear ordering has a greatest element.** By
-induction on the bound `b`, over the bounded statement "if `R` has an element below `c`, it has an
-`X`-greatest one among its elements below `c`". -/
-theorem exists_max_of_bounded (hX : X ∈ 𝔐.sets) (hR : R ∈ 𝔐.sets) (hlo : LO X)
-    (hRX : R ⊆ field X) (b : 𝔐.N) (hb : ∃ x < b, x ∈ R) :
-    ∃ y < b, y ∈ R ∧ ∀ z < b, z ∈ R → ⟪z, y⟫ ∈ X := by
-  refine (induction (P := fun c ↦ (∃ x < c, x ∈ R) → ∃ y < c, y ∈ R ∧ ∀ z < c, z ∈ R → ⟪z, y⟫ ∈ X)
-    (fun ⟨x, hx, _⟩ ↦ absurd hx (by simp)) (fun c ih hex ↦ ?_) b) hb
-  have hcl : ∀ z < c + 1, z ≠ c → z < c := fun z hz hne ↦
-    ((lt_succ_iff_le.1 hz).lt_or_eq).resolve_right hne
-  by_cases hc : c ∈ R
-  · by_cases hex' : ∃ x < c, x ∈ R
-    · obtain ⟨y, hy, hyR, hy'⟩ := ih hex'
-      rcases hlo.total (hRX hyR) (hRX hc) with h | h
-      · refine ⟨c, lt_add_one c, hc, fun z hz hzR ↦ ?_⟩
-        by_cases hzc : z = c
-        · rw [hzc]; exact (show ⟪c, c⟫ ∈ X from hRX hc)
-        · exact hlo.trans (hy' z (hcl z hz hzc) hzR) h
-      · exact ⟨y, hy.trans (lt_add_one c), hyR, fun z hz hzR ↦ by
-          by_cases hzc : z = c
-          · exact hzc ▸ h
-          · exact hy' z (hcl z hz hzc) hzR⟩
-    · refine ⟨c, lt_add_one c, hc, fun z hz hzR ↦ ?_⟩
-      by_cases hzc : z = c
-      · rw [hzc]; exact (show ⟪c, c⟫ ∈ X from hRX hc)
-      · exact absurd ⟨z, hcl z hz hzc, hzR⟩ hex'
-  · obtain ⟨x, hx, hxR⟩ := hex
-    have hxc : x < c := hcl x hx (fun h ↦ hc (h ▸ hxR))
-    obtain ⟨y, hy, hyR, hy'⟩ := ih ⟨x, hxc, hxR⟩
-    exact ⟨y, hy.trans (lt_add_one c), hyR, fun z hz hzR ↦
-      hy' z (hcl z hz (fun h ↦ hc (h ▸ hzR))) hzR⟩
-
-
-/-- **An `X`-ascending function gives an `X`-ascending set** in `RCA₀`: if `f n <_X f (n + 1)` for
-all `n`, there is an infinite set `H ∈ 𝔐.sets` in the field of `X` with `i <_X j` for all `i < j`
-in `H`. A bounded range of `f` would be a finite set with a greatest element
-(`exists_max_of_bounded`), which is impossible. Otherwise `H` is the `Δ⁰₁` set of record values
-`f n`, larger than all `f m` with `m < n`. -/
-theorem exists_ascending_set (hX : X ∈ 𝔐.sets) (hlo : LO X) {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
-    (hasc : ∀ n, OrdLT X (f n) (f (n + 1))) :
-    ∃ H ∈ 𝔐.sets, IsInfinite H ∧ H ⊆ field X ∧ ∀ i ∈ H, ∀ j ∈ H, i < j → OrdLT X i j := by
-  have hfield (n : 𝔐.N) : f n ∈ field X := hlo.ordLT_left_mem_field (hasc n)
-  have hlt (n k : 𝔐.N) (hnk : n < k) : OrdLT X (f n) (f k) := by
-    refine (induction (P := fun k ↦ n < k → OrdLT X (f n) (f k)) (fun h ↦ absurd h (by simp))
-      (fun k ih h ↦ ?_) k) hnk
-    rcases lt_or_eq_of_le (le_iff_lt_succ.2 h) with h | rfl
-    · exact hlo.ordLT_trans (ih h) (hasc k)
-    · exact hasc n
-  by_cases hb : ∃ b, ∀ n, f n < b
-  · exfalso
-    obtain ⟨b, hb⟩ := hb
-    have hRs := bounded_sigma01_comprehension (φ := fun i ↦ ∃ n, f n = i) b
-    obtain ⟨y, -, ⟨-, n, rfl⟩, hmax⟩ := exists_max_of_bounded hX hRs hlo
-      (fun _ ⟨_, n, hn⟩ ↦ hn ▸ hfield n) b ⟨f 0, hb 0, hb 0, 0, rfl⟩
-    have h1 := hmax (f (n + 1)) (hb _) ⟨hb _, n + 1, rfl⟩
-    exact (hasc n).2 (hlo.antisymm (hasc n).1 h1)
-  · push Not at hb
-    have hfirst (i : 𝔐.N) : ∃ n, i ≤ f n ∧ ∀ m < n, f m < i := by
-      obtain ⟨n, hn⟩ := hb i
-      obtain ⟨n, hn, hmin⟩ := least_number (P := fun n ↦ i ≤ f n) hn
-      exact ⟨n, hn, fun m hm ↦ not_le.1 (hmin m hm)⟩
-    let R (i : 𝔐.N) : Prop := ∃ n, f n = i ∧ ∀ m < n, f m < i
-    have hRiff (i : 𝔐.N) : R i ↔ ∀ n, i ≤ f n → (∀ m < n, f m < i) → f n = i := by
-      constructor
-      · rintro ⟨n₀, rfl, hn₀⟩ n hn hmin
-        rcases lt_trichotomy n n₀ with h | rfl | h
-        · exact absurd hn (not_le.2 (hn₀ n h))
-        · rfl
-        · exact absurd (hmin n₀ h) (_root_.lt_irrefl _)
-      · intro H
-        obtain ⟨n, hn, hmin⟩ := hfirst i
-        exact ⟨n, H n hn hmin, hmin⟩
-    have hRπ : 𝔐.DefinablePred (𝚷⁰ 1) R :=
-      (show 𝔐.DefinablePred (𝚷⁰ 1) fun i ↦ ∀ n, i ≤ f n → (∀ m < n, f m < i) → f n = i by
-        rm_definability).of_iff fun v ↦ (hRiff (v 0)).symm
-    have hRs : {i | R i} ∈ 𝔐.sets := setOf_mem (P := R) (by rm_definability) hRπ
-    refine ⟨{i | R i}, hRs, fun b ↦ ?_, fun _ ⟨n, hn, _⟩ ↦ hn ▸ hfield n, ?_⟩
-    · obtain ⟨n, hn, hmin⟩ := hfirst (b + 1)
-      exact ⟨f n, ⟨n, rfl, fun m hm ↦ lt_of_lt_of_le (hmin m hm) hn⟩,
-        lt_of_lt_of_le (lt_add_one b) hn⟩
-    · rintro i ⟨n, rfl, hn⟩ j ⟨k, rfl, hk⟩ hij
-      refine hlt n k ?_
-      rcases lt_trichotomy n k with h | rfl | h
-      · exact h
-      · exact absurd hij (_root_.lt_irrefl _)
-      · exact absurd (hn k h) (not_lt.2 hij.le)
-
-end RCA₀
-
-namespace Model
-
-variable {X : Set 𝔐.N} {i j : 𝔐.N}
-
-/-- The reversed ordering: `⟪i, j⟫ ∈ revOrd X` iff `⟪j, i⟫ ∈ X`. -/
-def revOrd (X : Set 𝔐.N) : Set 𝔐.N := {p | ⟪π₂ p, π₁ p⟫ ∈ X}
-
-/-- Membership in the reversed ordering. -/
-lemma pair_mem_revOrd : ⟪i, j⟫ ∈ revOrd X ↔ ⟪j, i⟫ ∈ X := by simp [revOrd]
-
-/-- Reversing an ordering keeps its field. -/
-lemma field_revOrd : field (revOrd X) = field X := by
-  ext i
-  simp [field, pair_mem_revOrd]
-
-/-- `i <` in the reversed ordering is `>` in the original one. -/
-lemma ordLT_revOrd : OrdLT (revOrd X) i j ↔ OrdLT X j i := by
-  simp [OrdLT, pair_mem_revOrd, eq_comm]
-
-/-- The reverse of a linear ordering is a linear ordering. -/
-lemma LO.revOrd (hX : LO X) : LO (revOrd X) where
-  left_mem_field h := by rw [field_revOrd]; exact hX.right_mem_field (pair_mem_revOrd.1 h)
-  right_mem_field h := by rw [field_revOrd]; exact hX.left_mem_field (pair_mem_revOrd.1 h)
-  antisymm h h' := (hX.antisymm (pair_mem_revOrd.1 h) (pair_mem_revOrd.1 h')).symm
-  trans h h' := pair_mem_revOrd.2 (hX.trans (pair_mem_revOrd.1 h') (pair_mem_revOrd.1 h))
-  total hi hj := by
-    rw [field_revOrd] at hi hj
-    simpa only [pair_mem_revOrd, or_comm] using hX.total hi hj
-
-end Model
-
-/-- In `RCA₀`, the reverse of an ordering in the model is in the model. -/
-lemma RCA₀.revOrd_mem [RCA₀ 𝔐] {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) : Model.revOrd X ∈ 𝔐.sets := by
-  unfold Model.revOrd
-  exact RCA₀.setOf_mem
-
-/-- **`ADSFun` implies `ADS` over `RCA₀`**: an ascending function gives an ascending set
-(`RCA₀.exists_ascending_set`); a descending function is ascending for the reversed ordering. -/
-theorem ADSFun.ads [RCA₀ 𝔐] (h : ADSFun 𝔐) : ADS 𝔐 := by
-  intro X hX hlo hinf
-  obtain ⟨f, hf, hasc | hdesc⟩ := h X hX hlo hinf
-  · obtain ⟨H, hH, hHinf, hHf, hH'⟩ := RCA₀.exists_ascending_set hX hlo hf hasc
-    exact ⟨H, hH, hHinf, hHf, .inl hH'⟩
-  · have hX' := RCA₀.revOrd_mem hX
-    obtain ⟨H, hH, hHinf, hHf, hH'⟩ := RCA₀.exists_ascending_set hX' hlo.revOrd hf
-      (fun n ↦ Model.ordLT_revOrd.2 (hdesc n))
-    refine ⟨H, hH, hHinf, Model.field_revOrd (X := X) ▸ hHf, .inr fun i hi j hj hij ↦ ?_⟩
-    exact Model.ordLT_revOrd.1 (hH' i hi j hj hij)
-
-/-- **`ADS` implies `ADSFun` over `RCA₀`**: the increasing enumeration of an ascending or
-descending set `H`, by primitive recursion with `f (n + 1)` the least element of `H` above `f n`,
-is an ascending or descending function. -/
-theorem ADS.adsFun [RCA₀ 𝔐] (h : ADS 𝔐) : ADSFun 𝔐 := by
-  intro X hX hlo hinf
-  obtain ⟨H, hH, hHinf, hHf, hcase⟩ := h X hX hlo hinf
-  obtain ⟨a, ha, -⟩ := hHinf 0
-  obtain ⟨G, hG, hGmin⟩ : ∃ G : 𝔐.N → 𝔐.N, (∀ x, G x ∈ H ∧ x < G x) ∧
-      ∀ x, ∀ y < G x, ¬(y ∈ H ∧ x < y) := by
-    have hex (x : 𝔐.N) : ∃ y, (y ∈ H ∧ x < y) ∧ ∀ z < y, ¬(z ∈ H ∧ x < z) := by
-      obtain ⟨y, hy, hxy⟩ := hHinf x
-      exact RCA₀.least_number (P := fun y ↦ y ∈ H ∧ x < y) (a := y) ⟨hy, hxy⟩
-    choose G hG hGmin using hex
-    exact ⟨G, hG, hGmin⟩
-  have hGfn : Model.DefinableFn (k := 1) fun v ↦ G (v 0) :=
-    RCA₀.definableFn_of_least (P := fun x y ↦ y ∈ H ∧ x < y) hG hGmin
-  obtain ⟨f, hf, hf0, hfS⟩ := RCA₀.primrec a (g := fun _ x ↦ G x)
-  have hfH (n : 𝔐.N) : f n ∈ H :=
-    RCA₀.induction (P := fun n ↦ f n ∈ H) (hf0 ▸ ha) (fun n hn ↦ by rw [hfS]; exact (hG _).1) n
-  have hlt (n : 𝔐.N) : f n < f (n + 1) := by rw [hfS]; exact (hG _).2
-  refine ⟨f, hf, ?_⟩
-  rcases hcase with hasc | hdesc
-  · exact .inl fun n ↦ hasc _ (hfH n) _ (hfH _) (hlt n)
-  · exact .inr fun n ↦ hdesc _ (hfH n) _ (hfH _) (hlt n)
-
-/-- **`ADS` and `ADSFun` are equivalent over `RCA₀`.** -/
-theorem ads_iff_adsFun [RCA₀ 𝔐] : ADS 𝔐 ↔ ADSFun 𝔐 := ⟨ADS.adsFun, ADSFun.ads⟩
-
-/-- Over `RCA₀`, `ADS` implies `ADSFun`. -/
-theorem ads_entails_adsFun :
-    (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ADS 𝔐) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ADSFun 𝔐 :=
-  fun _ ⟨h, hc⟩ ↦ ⟨h, hc.adsFun⟩
-
-/-- Over `RCA₀`, `ADSFun` implies `ADS`. -/
-theorem adsFun_entails_ads :
-    (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ADSFun 𝔐) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ADS 𝔐 :=
-  fun _ ⟨h, hc⟩ ↦ ⟨h, hc.ads⟩
 
 end ReverseMath

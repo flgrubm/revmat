@@ -1,7 +1,6 @@
 module
 
 public import ReverseMath.Principles.WKL
-public import ReverseMath.RCA0.Functions
 public import ReverseMath.RCA0.NormalForm
 
 /-!
@@ -56,7 +55,7 @@ def Sigma01Sep (𝔐 : Model.{u}) : Prop :=
   ∀ P Q : 𝔐.N → Prop, 𝔐.DefinablePred (𝚺⁰ 1) P → 𝔐.DefinablePred (𝚺⁰ 1) Q →
     (∀ n, P n → ¬Q n) → ∃ X ∈ 𝔐.sets, (∀ n, P n → n ∈ X) ∧ ∀ n, Q n → n ∉ X
 
-/-! ### Sequences and binary trees -/
+/-! ### Binary trees -/
 
 section Trees
 
@@ -72,7 +71,7 @@ private def sepTree (A B : Set V) : Set V :=
     ∀ n < lh s, ∀ m < lh s, (⟪n, m⟫ ∈ A → znth s n = 1) ∧ (⟪n, m⟫ ∈ B → znth s n = 0)}
 
 private lemma isBinaryTree_sepTree (A B : Set V) : IsBinaryTree (sepTree A B) := by
-  refine ⟨fun s hs ↦ ⟨hs.1, hs.2.1⟩, fun s ⟨hs, hb, hAB⟩ t ht hts ↦ ?_⟩
+  refine ⟨⟨fun s hs ↦ hs.1, fun s ⟨hs, hb, hAB⟩ t ht hts ↦ ?_⟩, fun s hs ↦ ⟨hs.1, hs.2.1⟩⟩
   obtain ⟨hl, hz⟩ := (ht.subset_iff hs).1 hts
   refine ⟨ht, fun i hi ↦ hz i hi ▸ hb i (hi.trans_le hl), fun n hn m hm ↦ ?_⟩
   rw [hz n hn]
@@ -145,11 +144,6 @@ section Forward
 
 variable [RCA₀ 𝔐]
 
-/-- A bounded relation, coded as a set of pairs. -/
-private lemma exists_pairSet {θ : 𝔐.N → 𝔐.N → Prop} (hθ : 𝔐.DefinableRel (𝚺⁰ 0) θ) :
-    ∃ A ∈ 𝔐.sets, ∀ n m, ⟪n, m⟫ ∈ A ↔ θ n m := by
-  exact ⟨{p | θ (π₁ p) (π₂ p)}, RCA₀.setOf_mem, fun n m ↦ by simp⟩
-
 /-- `sepTree A B` has elements of every length, if no `n` has `⟪n, m⟫ ∈ A` and `⟪n, m'⟫ ∈ B`. -/
 private lemma exists_mem_sepTree {A B : Set 𝔐.N} (hA : A ∈ 𝔐.sets)
     (hAB : ∀ n m m', ⟪n, m⟫ ∈ A → ⟪n, m'⟫ ∉ B) (l : 𝔐.N) :
@@ -172,8 +166,8 @@ theorem WKL₀.sigma01Sep [WKL₀ 𝔐] : Sigma01Sep 𝔐 := by
   intro P Q hP hQ hPQ
   obtain ⟨θ, hθ, hPθ⟩ := RCA₀.sigma01_normalForm₁ hP
   obtain ⟨θ', hθ', hQθ'⟩ := RCA₀.sigma01_normalForm₁ hQ
-  obtain ⟨A, hA, hmemA⟩ := exists_pairSet hθ
-  obtain ⟨B, hB, hmemB⟩ := exists_pairSet hθ'
+  obtain ⟨A, hA, hmemA⟩ := RCA₀.exists_set_pair hθ
+  obtain ⟨B, hB, hmemB⟩ := RCA₀.exists_set_pair hθ'
   have hAB : ∀ n m m', ⟪n, m⟫ ∈ A → ⟪n, m'⟫ ∉ B := fun n m m' h h' ↦
     hPQ n ((hPθ n).2 ⟨m, (hmemA n m).1 h⟩) ((hQθ' n).2 ⟨m', (hmemB n m').1 h'⟩)
   have hinf : IsInfinite (sepTree A B) := fun n ↦ by
@@ -219,30 +213,15 @@ theorem RCA₀.wkl_of_sigma01Sep [RCA₀ 𝔐] (h : Sigma01Sep 𝔐) : WKL 𝔐 
   -- The path that follows `0` at the nodes in `X` and `1` elsewhere, as the function sending
   -- `n` to its initial segment of length `n`.
   classical
-  obtain ⟨f, hf, hf0, hfs⟩ :=
-    RCA₀.primrec (∅ : 𝔐.N) (g := fun _ s ↦ s ⁀' if s ∈ X then 0 else 1)
-  have hsl (n : 𝔐.N) : Seq (f n) ∧ lh (f n) = n := by
-    refine RCA₀.induction (P := fun n ↦ Seq (f n) ∧ lh (f n) = n) ?_ (fun n ⟨hs, hl⟩ ↦ ?_) n
-    · simp [hf0]
-    · rw [hfs]
-      exact ⟨hs.seqCons _, by rw [hs.lh_seqCons, hl]⟩
-  have hseq (n : 𝔐.N) :
-      Seq (f n) ∧ lh (f n) = n ∧ ∀ i < n, znth (f n) i = if f i ∈ X then 0 else 1 := by
-    refine ⟨(hsl n).1, (hsl n).2, ?_⟩
-    refine RCA₀.induction (P := fun n ↦ ∀ i < n, znth (f n) i = if f i ∈ X then 0 else 1)
-      (by simp) (fun n ih i hi ↦ ?_) n
-    obtain ⟨hs, hl⟩ := hsl n
-    rw [hfs]
-    rcases lt_or_eq_of_le (lt_succ_iff_le.1 hi) with hi | rfl
-    · rw [hs.znth_seqCons_of_lt (hi.trans_eq hl.symm), ih i hi]
-    · exact (congrArg (znth _) hl.symm).trans hs.znth_seqCons_lh
+  obtain ⟨f, hf, hf0, hfs, hsl, hseq⟩ :=
+    RCA₀.exists_primrecPath (𝔐 := 𝔐) fun s ↦ if s ∈ X then 0 else 1
   -- Every node on the path has extensions in `T` of every length, by `Π⁰₁` induction: a step
   -- onto a child without extensions of length `m` would put the node on the wrong side of `X`.
   have hext (n : 𝔐.N) : ∀ m, n ≤ m → HasExt T (f n) m := by
     refine RCA₀.pi01_induction (P := fun n ↦ ∀ m, n ≤ m → HasExt T (f n) m)
       (fun m _ ↦ hf0 ▸ hasExt_empty hBT hinf m) (fun n ih m hm ↦ ?_) n
       (by simp only [hasExt_iff hBT]; rm_definability)
-    obtain ⟨hs, hl, -⟩ := hseq n
+    obtain ⟨hs, hl⟩ := hsl n
     have hnm : n < m := (lt_add_one n).trans_le hm
     have hc := (ih m hnm.le).seqCons hBT (hl.trans_lt hnm)
     rw [hfs]
@@ -251,10 +230,10 @@ theorem RCA₀.wkl_of_sigma01Sep [RCA₀ 𝔐] (h : Sigma01Sep 𝔐) : WKL 𝔐 
       exact hB _ ⟨hs, m, hc.resolve_left hne, hne⟩ hnX
     · by_contra hne
       exact hnX (hA _ ⟨hs, m, hc.resolve_right hne, hne⟩)
-  refine ⟨{i | f i ∉ X}, RCA₀.setOf_mem, fun n ↦ ⟨f n, ?_, (hseq n).2.1, fun i hi ↦ ?_⟩⟩
+  refine ⟨{i | f i ∉ X}, RCA₀.setOf_mem, fun n ↦ ⟨f n, ?_, (hsl n).2, fun i hi ↦ ?_⟩⟩
   · obtain ⟨t, ht, hst, -⟩ := hext n n le_rfl
-    exact hBT.mem_of_subset ht (hseq n).1 hst
-  · rw [(hseq n).2.2 i hi]
+    exact hBT.mem_of_subset ht (hsl n).1 hst
+  · rw [hseq n i hi]
     by_cases hiX : f i ∈ X <;> simp [hiX]
 
 /-- **[Simpson2009], Lemma IV.4.4**: over `RCA₀`, weak König's lemma is equivalent to `Σ⁰₁`

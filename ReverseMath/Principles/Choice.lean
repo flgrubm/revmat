@@ -3,7 +3,6 @@ module
 public import ReverseMath.Model.Analytical
 public import ReverseMath.Model.Column
 public import ReverseMath.Principles.ACA
-public import ReverseMath.OmegaModel.Basic
 
 /-!
 # Choice schemes
@@ -33,8 +32,6 @@ The schemes of `Σ¹ₖ` choice and dependent choice, the systems `Σ¹ₖ-AC₀
 * `Sigma1DC₀.sigma1_ac`, `Sigma1DC₀.toSigma1AC₀`: `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀`.
 * `Sigma1AC.mono`, `Sigma1DC.mono`, `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le`: `Σ¹ₖ'-AC` implies
   `Σ¹ₖ-AC` for `k ≤ k'`, likewise for `DC` and the systems.
-* `Model.sigma1AC_full`, `Model.sigma1DC_full`: the full ω-model satisfies both schemes, for
-  every `k` (instances `Sigma1AC₀ full k`, `Sigma1DC₀ full k`).
 
 Not covered: `ATR₀` proves `Σ¹₁-AC₀` ([Simpson2009], §V.8), which needs the normal form
 theorem for `Σ¹₁` formulas and Kleene–Brouwer orderings of trees.
@@ -154,49 +151,6 @@ omit [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] in
 /-- `Σ¹ₖ'-DC₀` implies `Σ¹ₖ-DC₀` for `k ≤ k'`. -/
 lemma Sigma1DC₀.of_le {k k' : ℕ} (hk : k ≤ k') [h : Sigma1DC₀ 𝔐 k'] : Sigma1DC₀ 𝔐 k :=
   { h.toACA₀ with sigma1_dc := Sigma1DC.mono hk h.sigma1_dc }
-
-/-! ## The full ω-model -/
-
-namespace Model
-
-/-- In the full ω-model, every instance of `Σ¹ₖ` choice holds (and indeed every instance of
-choice for any `θ`): the sets `Y_n` are chosen in the metatheory. -/
-lemma sigma1AC_full (k : ℕ) : Sigma1AC full k := by
-  intro Θ _ h
-  choose g hg using h
-  refine ⟨{p | π₂ p ∈ g (π₁ p)}, Set.mem_univ _, fun n ↦ ?_⟩
-  have : column {p | π₂ p ∈ g (π₁ p)} n = g n := by
-    ext m; simp [column]
-  rw [this]
-  exact (hg n).2
-
-/-- In the full ω-model, every instance of `Σ¹ₖ` dependent choice holds: the columns are built by
-well-founded recursion on `n`. -/
-lemma sigma1DC_full (k : ℕ) : Sigma1DC full k := by
-  intro η _ h
-  choose g hg using fun n (X : Set full.N) ↦ h n X (Set.mem_univ _)
-  have hwf : WellFounded fun a b : full.N ↦ a < b := Nat.lt_wfRel.wf
-  let F : full.N → Set full.N := hwf.fix fun n ih ↦
-    g n {p | ∃ h : π₁ p < n, π₂ p ∈ ih (π₁ p) h}
-  refine ⟨{p | π₂ p ∈ F (π₁ p)}, Set.mem_univ _, fun n ↦ ?_⟩
-  have h1 : column {p | π₂ p ∈ F (π₁ p)} n = F n := by
-    ext m; simp [column]
-  have h2 : colsLT {p | π₂ p ∈ F (π₁ p)} n = {p | ∃ h : π₁ p < n, π₂ p ∈ F (π₁ p)} := by
-    ext p; simp [colsLT, colsBelow]
-  have h3 : F n = g n {p | ∃ h : π₁ p < n, π₂ p ∈ F (π₁ p)} :=
-    hwf.fix_eq _ n
-  rw [h1, h2, h3]
-  exact (hg _ _).2
-
-/-- The full ω-model is a model of `Σ¹ₖ-AC₀` for every `k`. -/
-instance (k : ℕ) : Sigma1AC₀ full k where
-  sigma1_ac := sigma1AC_full k
-
-/-- The full ω-model is a model of `Σ¹ₖ-DC₀` for every `k`. -/
-instance (k : ℕ) : Sigma1DC₀ full k where
-  sigma1_dc := sigma1DC_full k
-
-end Model
 
 /-! ## `Δ¹ₖ` comprehension -/
 

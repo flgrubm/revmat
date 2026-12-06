@@ -324,9 +324,9 @@ lemma stage_zero {σ : ℕ} : Stage F T 0 σ ↔ T σ :=
 lemma isBinaryTree_stage (hmono : ∀ i σ τ : ℕ, Seq σ → Seq τ → σ ⊆ τ → F i σ → F i τ)
     (hTb : ∀ σ, T σ → IsBinarySeq σ) (hTc : ∀ σ τ : ℕ, T σ → Seq τ → τ ⊆ σ → T τ) (k : ℕ) :
     IsBinaryTree {σ | Stage F T k σ} :=
-  ⟨fun σ hσ ↦ hTb σ hσ.1, fun σ hσ τ hτ hτσ ↦ ⟨hTc σ τ hσ.1 hτ hτσ, fun j' hj' ↦
+  ⟨⟨fun σ hσ ↦ (hTb σ hσ.1).1, fun σ hσ τ hτ hτσ ↦ ⟨hTc σ τ hσ.1 hτ hτσ, fun j' hj' ↦
     (hσ.2 j' hj').imp_right fun hnF hFτ ↦
-      hnF (hmono j' τ σ hτ (hTb σ hσ.1).1 hτσ hFτ)⟩⟩
+      hnF (hmono j' τ σ hτ (hTb σ hσ.1).1 hτσ hFτ)⟩⟩, fun σ hσ ↦ hTb σ hσ.1⟩
 
 /-- Each tree has nodes of every length: a live requirement leaves the nodes that do not force
 it, and otherwise the tree is not changed. -/
@@ -365,14 +365,9 @@ theorem exists_isPath_deltaDefinable
   have hanti : Antitone fun k ↦ {σ | Stage F T k σ} :=
     antitone_nat_of_succ_le fun k σ h ↦ Stage.succ h
   have hbin := isBinaryTree_stage hmono hTb hTc (F := F)
-  obtain ⟨P, hP⟩ := IsBinaryTree.exists_isPath (T := ⋂ k, {σ | Stage F T k σ})
-    ⟨fun s hs ↦ (hbin 0).isBinarySeq (Set.mem_iInter.1 hs 0),
-      fun s hs t ht hts ↦ Set.mem_iInter.2 fun k ↦
-        (hbin k).mem_of_subset (Set.mem_iInter.1 hs k) ht hts⟩
-    (exists_mem_iInter_of_antitone hanti hbin fun k L ↦ by
-      obtain ⟨σ, hσ, hl⟩ := stage_lengths hTl k L
-      exact ⟨σ, hσ, hl⟩)
-  have hPk (k : ℕ) : IsPath {σ | Stage F T k σ} P := hP.mono (Set.iInter_subset _ k)
+  obtain ⟨P, hPk⟩ := exists_isPath_of_antitone hanti hbin fun k L ↦ by
+    obtain ⟨σ, hσ, hl⟩ := stage_lengths hTl k L
+    exact ⟨σ, hσ, hl⟩
   have hholds (i : ℕ) : Holds i P ↔ ¬Live F T (dec F T i) i := by
     refine ⟨fun hS ↦ ?_, fun hE ↦ ?_⟩
     · intro hE

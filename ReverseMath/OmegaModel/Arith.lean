@@ -1,5 +1,6 @@
 module
 
+public import ReverseMath.OmegaModel.Basic
 public import ReverseMath.Principles.ATR
 public import ReverseMath.NonstandardModel.Peano
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
@@ -109,49 +110,7 @@ lemma satOp_udefinable : 𝔐.UDefinablePred .arith (satOp (𝔐 := 𝔐)) := by
 
 end SatOp
 
-/-- The set of pairs `⟪i, j⟫` with `i ≤ j`: the ordering `(ℕ, ≤)` as a countable ordering. -/
-def leSet : Set ℕ := {q | π₁ q < π₂ q ∨ π₁ q = π₂ q}
-
-/-- `⟪i, j⟫ ∈ leSet` iff `i ≤ j`. -/
-@[simp] lemma pair_mem_leSet {i j : ℕ} : ⟪i, j⟫ ∈ leSet ↔ i ≤ j := by
-  simp [leSet, le_iff_lt_or_eq]
-
 variable {𝓢 : Set (Set ℕ)}
-
-/-- In an ω-model, the strict order of `leSet` is `<` on `ℕ`. -/
-lemma ordLT_leSet {i j : ℕ} : OrdLT (𝔐 := omega 𝓢) leSet i j ↔ i < j := by
-  simp [OrdLT, lt_iff_le_and_ne]
-
-/-- In an ω-model, `(ℕ, ≤)` is a well-ordering: there is no descending sequence at all. -/
-lemma wo_leSet : WO (𝔐 := omega 𝓢) leSet where
-  lo :=
-    { left_mem_field := fun {i j} h ↦ by
-        have : i ≤ j := by simpa using h
-        change ⟪i, i⟫ ∈ leSet
-        simp
-      right_mem_field := fun {i j} h ↦ by
-        have : i ≤ j := by simpa using h
-        change ⟪j, j⟫ ∈ leSet
-        simp
-      antisymm := fun {i j} h h' ↦ le_antisymm (by simpa using h) (by simpa using h')
-      trans := fun {i j k} h h' ↦ by
-        simpa using (by simpa using h : i ≤ j).trans (by simpa using h')
-      total := fun {i j} _ _ ↦ by simpa using le_total i j }
-  wf := by
-    rintro ⟨f, -, hf⟩
-    let g : ℕ → ℕ := f
-    have hg : ∀ n : ℕ, g (n + 1) < g n := fun n ↦ ordLT_leSet.1 (hf n)
-    have h : ∀ n : ℕ, g n + n ≤ g 0 := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ n ih => have := hg n; omega
-    have := h (g 0 + 1)
-    omega
-
-/-- `(ℕ, ≤)` is a set of every ω-model of `RCA₀`. -/
-lemma leSet_mem [RCA₀ (omega 𝓢)] : leSet ∈ 𝓢 :=
-  RCA₀.setOf_mem (𝔐 := omega 𝓢) (P := fun q ↦ π₁ q < π₂ q ∨ π₁ q = π₂ q)
 
 /-- The hierarchy of `satOp` along `≤` is satisfaction: its row `s` holds `⟪s, b, e, p⟫` iff the
 prenex formula with matrix `p` and `s` quantifiers, starting with `Σ` if `b = 0` and with `Π`

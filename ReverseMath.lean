@@ -27,6 +27,7 @@ public import ReverseMath.Numbers.Real
 public import ReverseMath.Numbers.RealQuot
 public import ReverseMath.Numbers.RealSeq
 public import ReverseMath.OmegaModel.Basic
+public import ReverseMath.OmegaModel.Full
 public import ReverseMath.OmegaModel.Reals
 public import ReverseMath.OmegaModel.DeltaClosure
 public import ReverseMath.OmegaModel.Computable
@@ -37,12 +38,14 @@ public import ReverseMath.OmegaModel.UniversalSigma
 public import ReverseMath.OmegaModel.LowBasis
 public import ReverseMath.OmegaModel.LowCompose
 public import ReverseMath.OmegaModel.LowModel
+public import ReverseMath.Principles.Trees
 public import ReverseMath.Principles.WKL
 public import ReverseMath.Principles.TreePaths
 public import ReverseMath.Principles.ACA
 public import ReverseMath.Principles.KL
 public import ReverseMath.Principles.SigmaSep
 public import ReverseMath.Principles.Ordering
+public import ReverseMath.Principles.ADS
 public import ReverseMath.Principles.Ramsey
 public import ReverseMath.Principles.RamseyBounding
 public import ReverseMath.Principles.RamseyACA
@@ -126,16 +129,16 @@ between the systems, with their countermodels.
 | Monotone convergence `↔ ACA` and Cauchy completeness `↔ ACA` over `RCA₀` | [`RCA₀.mct_iff_aca`](##ReverseMath.RCA₀.mct_iff_aca), [`RCA₀.cauchyComplete_iff_aca`](##ReverseMath.RCA₀.cauchyComplete_iff_aca) | §III.2 |
 | `WKL ↔ Σ⁰₁` separation over `RCA₀` | [`RCA₀.wkl_iff_sigma01Sep`](##ReverseMath.RCA₀.wkl_iff_sigma01Sep) | Lemma IV.4.4 |
 | `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | §III.7 |
-| `WKL` with paths as sets `↔` with paths as functions | [`wkl_iff_wklFun`](##ReverseMath.wkl_iff_wklFun) | §I.10 |
-| `RCA₀ ⊢ RT¹ₖ` for each standard `k`; `RT¹<∞ ↔ BΣ⁰₂` over `RCA₀` (Hirst) | [`RCA₀.rt1_nat`](##ReverseMath.RCA₀.rt1_nat), [`rt1_all_iff_bSigma0_two`](##ReverseMath.rt1_all_iff_bSigma0_two) | [Hirst1987] |
+| `WKL` with paths as sets `↔` with paths as functions | [`RCA₀.wkl_iff_wklFun`](##ReverseMath.RCA₀.wkl_iff_wklFun) | §I.10 |
+| `RCA₀ ⊢ RT¹ₖ` for each standard `k`; `RT¹<∞ ↔ BΣ⁰₂` over `RCA₀` (Hirst) | [`RCA₀.rt1_nat`](##ReverseMath.RCA₀.rt1_nat), [`RCA₀.rt1_all_iff_bSigma0_two`](##ReverseMath.RCA₀.rt1_all_iff_bSigma0_two) | [Hirst1987] |
 | `ACA₀ ⊢ RT²ₖ` for every `k` of the model | [`ACA₀.rt2`](##ReverseMath.ACA₀.rt2) | §III.7 |
-| `ADS` with sequences as sets `↔` with sequences as functions | [`ads_iff_adsFun`](##ReverseMath.ads_iff_adsFun) | [Hirschfeldt2014] |
+| `ADS` with sequences as sets `↔` with sequences as functions | [`RCA₀.ads_iff_adsFun`](##ReverseMath.RCA₀.ads_iff_adsFun) | [Hirschfeldt2014] |
 | The rationals, and the reals modulo `=ℝ`, of a model of `RCA₀` form ordered fields | [`QCode.instField`](##ReverseMath.QCode.instField), [`RealQuot.instField`](##ReverseMath.RealQuot.instField) | §II.4 |
 | `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §V.2 |
 | `Σ¹ₖ-DC₀ ⊢ Σ¹ₖ-AC₀` | [`Sigma1DC₀.toSigma1AC₀`](##ReverseMath.Sigma1DC₀.toSigma1AC₀) | §VII.6 |
 | `Σ¹ₖ-AC₀ ⊢ Δ¹ₖ-CA` | [`Sigma1AC₀.delta1CA`](##ReverseMath.Sigma1AC₀.delta1CA) | §VII.6 |
 | `Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA`, so `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀` | [`Sigma1AC₀.pi1_comprehension`](##ReverseMath.Sigma1AC₀.pi1_comprehension), [`Sigma1AC₀.toPi11CA₀`](##ReverseMath.Sigma1AC₀.toPi11CA₀) | §VII.6 |
-| `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | [`comprehension_pi_iff_sigma`](##ReverseMath.comprehension_pi_iff_sigma) | §I.5 |
+| `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | [`RCA₀.comprehension_pi_iff_sigma`](##ReverseMath.RCA₀.comprehension_pi_iff_sigma) | §I.5 |
 | `RCA₀ ↔ RCA₀* + IΣ⁰₁` | [`rca₀_iff_rca₀Star`](##ReverseMath.rca₀_iff_rca₀Star) | §X.4, [SimpsonSmith1986] |
 | `REC` is the minimum ω-model of `RCA₀` | [`Model.recSets_subset_of_rca₀`](##ReverseMath.Model.recSets_subset_of_rca₀) | §VIII.1 |
 | `RCA₀ ⊬ ACA₀` (the computable sets) | [`not_rca₀_entails_aca`](##ReverseMath.not_rca₀_entails_aca) | §VIII.1 |
@@ -203,14 +206,16 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 
 ### Principles and reversals
 
+* [`Principles.Trees`](##ReverseMath.Principles.Trees): trees, paths, and the notation for finite sequences.
 * [`Principles.WKL`](##ReverseMath.Principles.WKL): weak König's lemma and `WKL₀`.
 * [`Principles.TreePaths`](##ReverseMath.Principles.TreePaths): Simpson's paths as functions; `WKL` with either kind of path.
 * [`Principles.ACA`](##ReverseMath.Principles.ACA): arithmetical comprehension; `ACA₀` proves `IΣ⁰ₙ` and `BΣ⁰ₙ`.
 * [`Principles.KL`](##ReverseMath.Principles.KL): König's lemma.
 * [`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep): `Σ⁰₁` separation.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
-* [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT¹`, `RT²`, `SRT²`, `COH`, `ADS`, `CAC`.
-* [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`; `ADS` with functions.
+* [`Principles.ADS`](##ReverseMath.Principles.ADS): `ADS` and `CAC`; `ADS` with sequences as sets or functions.
+* [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT¹`, `RT²`, `SRT²`, `COH`.
+* [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
 * [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
@@ -220,6 +225,7 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 ### ω-models and separations
 
 * [`OmegaModel.Basic`](##ReverseMath.OmegaModel.Basic): ω-models.
+* [`OmegaModel.Full`](##ReverseMath.OmegaModel.Full): the full ω-model satisfies `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀`.
 * [`OmegaModel.Reals`](##ReverseMath.OmegaModel.Reals): the reals of an ω-model are Archimedean.
 * [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC`, the minimum ω-model of `RCA₀`; `RCA₀ ⊬ ACA₀`.
 * [`OmegaModel.Separation`](##ReverseMath.OmegaModel.Separation): `RCA₀ ⊬ WKL₀`.

@@ -1,5 +1,6 @@
 module
 
+public import ReverseMath.Model.DefinableFn
 public import ReverseMath.Theories.Collection
 public import ReverseMath.RCA0.Basic
 
@@ -23,6 +24,7 @@ every `Σ⁰₁` predicate in the generalized sense is `∃ m, θ` for a bounded
 ## Main results
 
 * `RCA₀.sigma01_normalForm`, `RCA₀.pi01_normalForm`: the normal forms.
+* `RCA₀.exists_set_pair`: a bounded relation is coded by a set of pairs.
 * `rca₀_iff_strictRCA₀`: the two definitions of `RCA₀` have the same models.
 
 ## Implementation notes
@@ -119,6 +121,11 @@ theorem sigma01_normalForm₁ {P : 𝔐.N → Prop} (h : 𝔐.DefinablePred (�
   obtain ⟨θ, hθ, hP⟩ := sigma01_normalForm h
   refine ⟨fun n m ↦ θ ![m, n], ?_, fun n ↦ hP ![n]⟩
   exact hθ.comp (Model.TermFn.cons (.var 1) (Model.TermFn.cons (.var 0) nofun))
+
+/-- A bounded relation `θ` is coded by a set of pairs: `⟪n, m⟫ ∈ A ↔ θ n m`. -/
+theorem exists_set_pair {θ : 𝔐.N → 𝔐.N → Prop} (hθ : 𝔐.DefinableRel (𝚺⁰ 0) θ) :
+    ∃ A ∈ 𝔐.sets, ∀ n m, ⟪n, m⟫ ∈ A ↔ θ n m :=
+  ⟨{p | θ (π₁ p) (π₂ p)}, setOf_mem, fun n m ↦ by simp⟩
 
 end RCA₀
 

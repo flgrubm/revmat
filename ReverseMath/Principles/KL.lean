@@ -1,7 +1,7 @@
 module
 
 public import ReverseMath.Principles.ACA
-public import ReverseMath.Principles.WKL
+public import ReverseMath.Principles.Trees
 
 /-!
 # König's lemma
@@ -12,8 +12,6 @@ König's lemma says that every infinite, finitely branching tree has a path. Ove
 
 ## Main definitions
 
-* `IsTree`, `IsFinitelyBranching`, `IsPathFn`: trees of finite sequences, finite branching, and
-  paths given by functions.
 * `KL`: König's lemma holds in the model.
 
 ## Main results
@@ -21,19 +19,19 @@ König's lemma says that every infinite, finitely branching tree has a path. Ove
 * `ACA₀.kl`: [`ACA₀`](##ReverseMath.ACA₀) proves König's lemma.
 * `RCA₀.rangeInj_of_kl`: König's lemma gives the range of every injection.
 * `RCA₀.kl_iff_aca`: over `RCA₀`, `KL ↔ ACA` ([Simpson2009], Theorem III.7.2).
-* `RCA₀.exists_isPathFn`: a set of sequences in which every node has a child has a path, built
-  by primitive recursion.
 * `IsTree.exists_le_lh`, `IsTree.exists_extendible_seqCons`: in `ACA₀`, an infinite, finitely
   branching tree has nodes of every length, and its extendible nodes have extendible children.
 
 ## Implementation notes
 
-Trees consist of finite sequences coded by Foundation's `Seq`. Paths are functions of the model.
+Trees, finite branching and function paths (`IsTree`, `IsFinitelyBranching`, `IsFunPath`) are
+defined in [`Principles.Trees`](##ReverseMath.Principles.Trees), with the notation for finite
+sequences. Paths are functions of the model.
 
 * `ACA₀ ⊢ KL`. Arithmetical comprehension gives the set of nodes with infinitely many
   extensions. Every such node has such a child, because the tree is finitely branching
   (arithmetical bounding). The leftmost path through these nodes is built by primitive
-  recursion.
+  recursion ([`RCA₀.exists_isFunPath`](##ReverseMath.RCA₀.exists_isFunPath)).
 * `KL → ACA`, through the ranges of injections
   ([`Principles.ACA`](##ReverseMath.Principles.ACA)). Given an injective `f`, take the tree of
   sequences `σ` such that, for each `i < lh σ`, either `σ i = 0` and no `j < lh σ` has `f j = i`,
@@ -43,6 +41,7 @@ Trees consist of finite sequences coded by Foundation's `Seq`. Paths are functio
 ## See also
 
 * [`Principles.ACA`](##ReverseMath.Principles.ACA): arithmetical comprehension and `RangeInj`.
+* [`Principles.Trees`](##ReverseMath.Principles.Trees): trees and paths.
 * [`Principles.WKL`](##ReverseMath.Principles.WKL): weak König's lemma, for binary trees.
 
 ## References
@@ -58,86 +57,12 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
-section Trees
-
-variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
-
-/-- `T` is a tree: a set of finite sequences closed under initial segments. -/
-def IsTree (T : Set V) : Prop :=
-  (∀ s ∈ T, Seq s) ∧ ∀ s ∈ T, ∀ t : V, Seq t → t ⊆ s → t ∈ T
-
-/-- Each node of `T` has only finitely many immediate successors: their last entries are
-bounded. -/
-def IsFinitelyBranching (T : Set V) : Prop :=
-  ∀ s ∈ T, ∃ b, ∀ x, s ⁀' x ∈ T → x < b
-
-/-- The function `f` is a path through `T`: every finite initial segment of `f` is in `T`. -/
-def IsPathFn (T : Set V) (f : V → V) : Prop :=
-  ∀ n, ∃ s ∈ T, lh s = n ∧ ∀ i < n, znth s i = f i
-
-variable {E T : Set V} {s t : V}
-
-namespace IsTree
-
-/-- The elements of a tree are sequences. -/
-lemma seq (hT : IsTree T) (hs : s ∈ T) : Seq s := hT.1 s hs
-
-/-- A tree is closed under initial segments. -/
-lemma mem_of_subset (hT : IsTree T) (hs : s ∈ T) (ht : Seq t) (hts : t ⊆ s) : t ∈ T :=
-  hT.2 s hs t ht hts
-
-/-- The extendible nodes of a tree are in the tree. -/
-lemma mem_of_extendible (hT : IsTree T) (h : WKL.Extendible T s) : s ∈ T := by
-  obtain ⟨t, ht, hst, -⟩ := h.2 0
-  exact hT.mem_of_subset ht h.1 hst
-
-end IsTree
-
-/-- A path through a subset of `T` is a path through `T`. -/
-lemma IsPathFn.mono {f : V → V} (h : IsPathFn E f) (hET : E ⊆ T) : IsPathFn T f :=
-  fun n ↦ (h n).imp fun _ hs ↦ ⟨hET hs.1, hs.2⟩
-
-end Trees
-
 /-- König's lemma holds in `𝔐`: every infinite, finitely branching tree of `𝔐` has a path that
 is a function of `𝔐`. -/
 def KL (𝔐 : Model.{u}) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : Prop :=
-  ∀ T ∈ 𝔐.sets, IsTree T → IsFinitelyBranching T → IsInfinite T → ∃ f ∈ 𝔐.funs, IsPathFn T f
+  ∀ T ∈ 𝔐.sets, IsTree T → IsFinitelyBranching T → IsInfinite T → ∃ f ∈ 𝔐.funs, IsFunPath T f
 
 variable {𝔐 : Model.{u}}
-
-/-! ### Paths built by primitive recursion -/
-
-/-- In `RCA₀`, a set `E` of sequences that contains the root and in which every node has a child
-has a path: the leftmost one, built by primitive recursion, appending to each node its least
-child. -/
-theorem RCA₀.exists_isPathFn [RCA₀ 𝔐] {E : Set 𝔐.N} (hE : E ∈ 𝔐.sets) (hseq : ∀ s ∈ E, Seq s)
-    (hroot : ∅ ∈ E) (hchild : ∀ s ∈ E, ∃ x, s ⁀' x ∈ E) : ∃ f ∈ 𝔐.funs, IsPathFn E f := by
-  -- `μ s` is the least `x` with `s ⁀' x ∈ E` if `s ∈ E`, and `0` otherwise
-  let P (s x : 𝔐.N) : Prop := s ⁀' x ∈ E ∨ s ∉ E
-  have hex (s : 𝔐.N) : ∃ x, P s x ∧ ∀ y < x, ¬P s y := by
-    by_cases hs : s ∈ E
-    · obtain ⟨x, hx⟩ := hchild s hs
-      exact RCA₀.least_number (.inl hx)
-    · exact RCA₀.least_number (a := 0) (.inr hs)
-  choose μ hμ hμmin using hex
-  have hμfn : Model.DefinableFn (k := 1) fun v ↦ μ (v 0) :=
-    RCA₀.definableFn_of_least hμ hμmin
-  -- `p n` is the node of length `n` of the path
-  obtain ⟨p, hp, hp0, hpS⟩ := RCA₀.primrec (∅ : 𝔐.N) (g := fun _ s ↦ s ⁀' μ s)
-  have hpE (n : 𝔐.N) : p n ∈ E ∧ lh (p n) = n := by
-    refine RCA₀.induction (P := fun n ↦ p n ∈ E ∧ lh (p n) = n) ?_ (fun n ⟨h₁, h₂⟩ ↦ ?_) n
-    · rw [hp0, lh_empty]
-      exact ⟨hroot, rfl⟩
-    · rw [hpS, (hseq _ h₁).lh_seqCons, h₂]
-      exact ⟨(hμ _).resolve_right (not_not.2 h₁), rfl⟩
-  -- the path `i ↦ znth (p (i + 1)) i`, whose initial segment of length `n` is `p n`
-  refine ⟨fun i ↦ znth (p (i + 1)) i, RCA₀.fun_mem, fun n ↦ ⟨p n, (hpE n).1, (hpE n).2, ?_⟩⟩
-  refine RCA₀.induction (P := fun n ↦ ∀ i < n, znth (p n) i = znth (p (i + 1)) i)
-    (fun i hi ↦ absurd hi (not_neg i)) (fun n ih i hi ↦ ?_) n
-  rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
-  · rw [← ih i hi, hpS, (hseq _ (hpE n).1).znth_seqCons_of_lt (by rwa [(hpE n).2])]
-  · rfl
 
 /-! ### `ACA₀` proves König's lemma -/
 
@@ -176,7 +101,7 @@ theorem exists_le_lh (hT : IsTree T) (hTs : T ∈ 𝔐.sets) (hfb : IsFinitelyBr
 
 /-- In `ACA₀`, the root of an infinite, finitely branching tree is extendible. -/
 theorem extendible_empty (hT : IsTree T) (hTs : T ∈ 𝔐.sets) (hfb : IsFinitelyBranching T)
-    (hinf : IsInfinite T) : WKL.Extendible T ∅ :=
+    (hinf : IsInfinite T) : Extendible T ∅ :=
   ⟨seq_empty, fun m ↦
     let ⟨t, ht, hm⟩ := hT.exists_le_lh hTs hfb hinf m; ⟨t, ht, empty_subset t, hm⟩⟩
 
@@ -184,12 +109,12 @@ theorem extendible_empty (hT : IsTree T) (hTs : T ∈ 𝔐.sets) (hfb : IsFinite
 otherwise arithmetical bounding over its finitely many children bounds the lengths of its
 extensions. -/
 theorem exists_extendible_seqCons (hT : IsTree T) (hTs : T ∈ 𝔐.sets)
-    (hfb : IsFinitelyBranching T) {s : 𝔐.N} (hs : WKL.Extendible T s) :
-    ∃ x, WKL.Extendible T (s ⁀' x) := by
+    (hfb : IsFinitelyBranching T) {s : 𝔐.N} (hs : Extendible T s) :
+    ∃ x, Extendible T (s ⁀' x) := by
   by_contra! hne
-  obtain ⟨c, hc⟩ := hfb s (hT.mem_of_extendible hs)
+  obtain ⟨c, hc⟩ := hfb s (hs.mem hT)
   have hm (x : 𝔐.N) (_ : x < c) : ∃ m, ∀ t ∈ T, s ⁀' x ⊆ t → lh t < m := by
-    simpa [WKL.Extendible, hs.1.seqCons x] using hne x
+    simpa [Extendible, hs.1.seqCons x] using hne x
   obtain ⟨M, hM⟩ := ACA₀.bounding hm
   obtain ⟨t, ht, hst, hlt⟩ := hs.2 (M + (lh s + 1))
   have hl : lh s < lh t := (lt_add_one _).trans_le (le_add_self.trans hlt)
@@ -203,10 +128,10 @@ end IsTree
 and the leftmost path through them is a path through the tree. -/
 theorem ACA₀.kl [ACA₀ 𝔐] : KL 𝔐 := by
   intro T hTs hT hfb hinf
-  obtain ⟨f, hf, hpath⟩ := RCA₀.exists_isPathFn (E := {s | WKL.Extendible T s})
-    (ACA₀.setOf_mem (P := fun s ↦ Seq s ∧ ∀ m, ∃ t ∈ T, s ⊆ t ∧ m ≤ lh t)) (fun _ hs ↦ hs.1)
+  obtain ⟨f, hf, hpath⟩ := RCA₀.exists_isFunPath (E := {s | Extendible T s})
+    (ACA₀.setOf_mem (P := fun s ↦ Seq s ∧ ∀ m, ∃ t ∈ T, s ⊆ t ∧ m ≤ lh t))
     (hT.extendible_empty hTs hfb hinf) fun _ hs ↦ hT.exists_extendible_seqCons hTs hfb hs
-  exact ⟨f, hf, hpath.mono fun _ ↦ hT.mem_of_extendible⟩
+  exact ⟨f, hf, hpath.mono fun _ hs ↦ hs.mem hT⟩
 
 /-! ### König's lemma implies arithmetical comprehension -/
 

@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Principles.SigmaSep
+public import ReverseMath.OmegaModel.Basic
 public import ReverseMath.OmegaModel.Computable
 
 /-!

@@ -1,19 +1,18 @@
 module
 
-public import ReverseMath.Principles.Ordering
 public import ReverseMath.Model.Column
-public import ReverseMath.Principles.WKL
+public import ReverseMath.Principles.Trees
 public import ReverseMath.Theories.Collection
 
 /-!
 # Ramsey-type principles
 
 Ramsey's theorem for colorings of numbers (`RT¹`) and of pairs (`RT²`), and the combinatorial
-principles around `RT²` studied in reverse mathematics: stable `RT²` (`SRT²`), cohesiveness
-(`COH`), and the chain–antichain and ascending–descending sequence principles (`CAC`, `ADS`).
-Each is a property of a model `𝔐` of second-order arithmetic, like
+principles around `RT²` studied in reverse mathematics: stable `RT²` (`SRT²`) and cohesiveness
+(`COH`). Each is a property of a model `𝔐` of second-order arithmetic, like
 [`WKL`](##ReverseMath.WKL). [Hirschfeldt2014] is the reference for the principles; for `RT` see
-also [Simpson2009], §III.7.
+also [Simpson2009], §III.7. The ordering principles `ADS` and `CAC` are in
+[`Principles.ADS`](##ReverseMath.Principles.ADS).
 
 ## Main definitions
 
@@ -30,21 +29,14 @@ code `⟪i, j⟫` of the pair `i < j`. A set is infinite if it is unbounded
 * `COH 𝔐`: every sequence of sets `R` (the columns `Rᵢ`, see
   [`Model.column`](##ReverseMath.Model.column)) has an infinite cohesive set `C`: for each `i`,
   `C ⊆* Rᵢ` or `C ⊆* Rᵢᶜ` (`Model.AlmostSubset`).
-* `ADS 𝔐`: every infinite linear ordering ([`Model.LO`](##ReverseMath.Model.LO)) has an infinite
-  ascending or descending sequence.
-* `CAC 𝔐`: every infinite partial ordering (`Model.PO`) has an infinite chain or antichain.
 
 ## Main results
 
 * `RCA₀.rt1_nat`: `RCA₀` proves `RT¹_k` for every standard `k`, by induction on `k`.
-* `BSigma0.rt1`: `BΣ⁰₂` implies `RT¹_{<∞}` over `RCA₀`, the easy direction of Hirst's theorem
-  ([Hirst1987]; [Simpson2009], §II.3 for the bounding schemes). The converse is
-  [`RT1.bSigma0_two`](##ReverseMath.RT1.bSigma0_two).
 * `RT2.mono`, `RT2.rt1`, `RT2.srt2`: over `RCA₀`, `RT²_k` implies `RT²_j` for `j ≤ k`, `RT¹_k` and
   `SRT²_k`.
-* `CAC.ads`: over `RCA₀`, `CAC` implies `ADS`.
-* `rca₀_entails_rt1`, `bSigma0_two_entails_rt1`, `rt2_entails_rt1`, `rt2_entails_srt2`,
-  `rt2_entails_rt2`, `cac_entails_ads`: the same results as `⊨ₛ` statements.
+* `rca₀_entails_rt1`, `rt2_entails_rt1`, `rt2_entails_srt2`,
+  `rt2_entails_rt2`: the same results as `⊨ₛ` statements.
 
 ## Implementation notes
 
@@ -55,22 +47,18 @@ code `⟪i, j⟫` of the pair `i < j`. A set is infinite if it is unbounded
 * Homogeneity is "constant on the pairs below `H`": there is a color `a` with `c ⟪i, j⟫ = a` for
   all `i < j` in `H`. A coloring of pairs need only be below `k` on pairs `i < j`.
 * A stable coloring has, for each `i`, a bound `s > i` beyond which `c ⟪i, j⟫ = c ⟪i, s⟫`.
-* Sequences are sets: an ascending sequence is an infinite set `H` of the field such that
-  `i < j` in `H` implies `i <_X j`, and descending likewise. Over `RCA₀` this is the same as a
-  sequence `f 0 <_X f 1 <_X ⋯` ([Simpson2009], §II.3 on increasing enumerations;
-  [`ads_iff_adsFun`](##ReverseMath.ads_iff_adsFun)).
 * `RT¹_k` for standard `k` and the shift argument: if the set of `n` with color `k` is bounded,
   then beyond the bound the coloring has `k` colors, and the induction hypothesis applies to the
   shifted coloring.
 
 ## See also
 
-* [`Principles.WKL`](##ReverseMath.Principles.WKL): weak König's lemma, the other principle with
-  `IsInfinite`.
-* [`Principles.Ordering`](##ReverseMath.Principles.Ordering): `LO`, used for `ADS`.
+* [`Principles.Trees`](##ReverseMath.Principles.Trees): `IsInfinite`, and the notation for finite
+  sequences.
+* [`Principles.ADS`](##ReverseMath.Principles.ADS): `ADS` and `CAC`.
 * [`Theories.Collection`](##ReverseMath.Theories.Collection): the bounding schemes.
 * [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem
-  `RT¹_{<∞} ↔ BΣ⁰₂` and `ADS` with functions.
+  `RT¹_{<∞} ↔ BΣ⁰₂`, both directions.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 
 ## References
@@ -115,22 +103,6 @@ def AlmostSubset (C A : Set 𝔐.N) : Prop := ∃ m, ∀ n ∈ C, m < n → n �
 def IsCohesive (R C : Set 𝔐.N) : Prop :=
   ∀ i, AlmostSubset C (column R i) ∨ AlmostSubset C (column R i)ᶜ
 
-/-- `PO X`: `X` is a reflexive partial ordering of its field, in the style of
-[`LO`](##ReverseMath.Model.LO): `⟪i, j⟫ ∈ X` means `i ≤_X j`. -/
-structure PO (X : Set 𝔐.N) : Prop where
-  /-- If `i ≤_X j` then `i` is in the field of `X`. -/
-  left_mem_field {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → i ∈ field X
-  /-- If `i ≤_X j` then `j` is in the field of `X`. -/
-  right_mem_field {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → j ∈ field X
-  /-- Antisymmetry: `i ≤_X j` and `j ≤_X i` imply `i = j`. -/
-  antisymm {i j : 𝔐.N} : ⟪i, j⟫ ∈ X → ⟪j, i⟫ ∈ X → i = j
-  /-- Transitivity of `≤_X`. -/
-  trans {i j k : 𝔐.N} : ⟪i, j⟫ ∈ X → ⟪j, k⟫ ∈ X → ⟪i, k⟫ ∈ X
-
-/-- A linear ordering is a partial ordering. -/
-lemma LO.po {X : Set 𝔐.N} (hX : LO X) : PO X :=
-  ⟨hX.left_mem_field, hX.right_mem_field, hX.antisymm, hX.trans⟩
-
 end Model
 
 variable (𝔐 : Model.{u}) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
@@ -155,24 +127,6 @@ def SRT2 (k : 𝔐.N) : Prop :=
 `𝔐`. -/
 def COH : Prop :=
   ∀ R ∈ 𝔐.sets, ∃ C ∈ 𝔐.sets, IsInfinite C ∧ Model.IsCohesive R C
-
-/-- `ADS` holds in `𝔐`: every infinite linear ordering `X ∈ 𝔐.sets` has an infinite set `H ∈ 𝔐.sets`
-in its field that is ascending (`i < j` in `H` implies `i <_X j`) or descending
-(`i < j` in `H` implies `j <_X i`). -/
-def ADS : Prop :=
-  ∀ X ∈ 𝔐.sets, Model.LO X → IsInfinite (Model.field X) →
-    ∃ H ∈ 𝔐.sets, IsInfinite H ∧ H ⊆ Model.field X ∧
-      ((∀ i ∈ H, ∀ j ∈ H, i < j → Model.OrdLT X i j) ∨
-        (∀ i ∈ H, ∀ j ∈ H, i < j → Model.OrdLT X j i))
-
-/-- `CAC` holds in `𝔐`: every infinite partial ordering `X ∈ 𝔐.sets` has an infinite set
-`H ∈ 𝔐.sets` in its field that is a chain (any two elements are comparable) or an antichain (no
-two distinct elements are comparable). -/
-def CAC : Prop :=
-  ∀ X ∈ 𝔐.sets, Model.PO X → IsInfinite (Model.field X) →
-    ∃ H ∈ 𝔐.sets, IsInfinite H ∧ H ⊆ Model.field X ∧
-      ((∀ i ∈ H, ∀ j ∈ H, ⟪i, j⟫ ∈ X ∨ ⟪j, i⟫ ∈ X) ∨
-        (∀ i ∈ H, ∀ j ∈ H, i ≠ j → ⟪i, j⟫ ∉ X))
 
 variable {𝔐}
 
@@ -219,28 +173,6 @@ theorem rt1_nat (k : ℕ) : RT1 𝔐 (k : 𝔐.N) := by
 
 end RCA₀
 
-/-! ## `BΣ⁰₂` and `RT¹_{<∞}` -/
-
-/-- **`BΣ⁰₂` implies `RT¹_{<∞}` over `RCA₀`**, the easy direction of Hirst's theorem. If no color
-class `{n | c n = i}`, `i < k`, were unbounded, it would be homogeneous, so each `i < k` has a
-bound `m` with `c n ≠ i` for `n > m`. This relation is `Π⁰₁`, so by `BΠ⁰₁`, equivalent to `BΣ⁰₂`
-([`bSigma0_succ_iff_bPi0`](##ReverseMath.bSigma0_succ_iff_bPi0)), the bounds are bounded by some
-`b`; but `c b < k` has a bound below `b`, which is absurd. -/
-theorem BSigma0.rt1 [RCA₀ 𝔐] (hB : BSigma0 2 𝔐) (k : 𝔐.N) : RT1 𝔐 k := by
-  intro c hc hck
-  have hBPi : BPi0 1 𝔐 := bSigma0_succ_iff_bPi0.1 hB
-  by_contra hno
-  have hbd : ∀ i < k, ∃ m, ∀ n, m < n → c n ≠ i := by
-    intro i _
-    by_contra hne
-    push Not at hne
-    refine hno ⟨{n | c n = i}, RCA₀.setOf_mem, fun m ↦ ?_, i, fun n hn ↦ hn⟩
-    obtain ⟨n, hmn, hn⟩ := hne m
-    exact ⟨n, hn, hmn⟩
-  obtain ⟨b, hb⟩ := hBPi (fun i m ↦ ∀ n, m < n → c n ≠ i) (by rm_definability) k hbd
-  obtain ⟨m, hm, hmn⟩ := hb (c b) (hck b)
-  exact hmn b hm rfl
-
 /-! ## Implications between the principles over `RCA₀` -/
 
 /-- `RT²_k` implies `RT²_j` for `j ≤ k`. -/
@@ -265,43 +197,6 @@ theorem RT2.rt1 [RCA₀ 𝔐] {k : 𝔐.N} (h : RT2 𝔐 k) : RT1 𝔐 k := by
   obtain ⟨m, hm, hnm⟩ := hinf n
   simpa using ha n hn m hm hnm
 
-/-- **`CAC` implies `ADS` over `RCA₀`**: apply `CAC` to the partial ordering
-`i ≼ j ↔ i ≤ j ∧ i ≤_X j`. A chain is an ascending sequence; in an antichain `i < j` implies
-`j <_X i`, by linearity of `X`. -/
-theorem CAC.ads [RCA₀ 𝔐] (h : CAC 𝔐) : ADS 𝔐 := by
-  intro X hX hLO hinf
-  set P : Set 𝔐.N := {p | π₁ p ≤ π₂ p ∧ p ∈ X} with hPdef
-  have hP : ∀ i j, ⟪i, j⟫ ∈ P ↔ i ≤ j ∧ ⟪i, j⟫ ∈ X := fun i j ↦ by simp [hPdef]
-  have hPs : P ∈ 𝔐.sets := RCA₀.setOf_mem
-  have hfield : Model.field P = Model.field X := by
-    ext i
-    simp only [Model.mem_field, hP, le_refl, true_and]
-  have hPO : Model.PO P := by
-    refine ⟨fun hij ↦ ?_, fun hij ↦ ?_, fun hij hji ↦ ?_, fun hij hjk ↦ ?_⟩
-    · rw [Model.mem_field, hP]
-      exact ⟨le_refl _, hLO.left_mem_field ((hP _ _).1 hij).2⟩
-    · rw [Model.mem_field, hP]
-      exact ⟨le_refl _, hLO.right_mem_field ((hP _ _).1 hij).2⟩
-    · exact le_antisymm ((hP _ _).1 hij).1 ((hP _ _).1 hji).1
-    · rw [hP] at hij hjk ⊢
-      exact ⟨hij.1.trans hjk.1, hLO.trans hij.2 hjk.2⟩
-  obtain ⟨H, hH, hHinf, hHf, hcase⟩ := h P hPs hPO (hfield ▸ hinf)
-  refine ⟨H, hH, hHinf, hfield ▸ hHf, ?_⟩
-  rcases hcase with hchain | hanti
-  · refine .inl fun i hi j hj hij ↦ ?_
-    rcases hchain i hi j hj with h1 | h1
-    · have h1 := (hP _ _).1 h1
-      exact ⟨h1.2, hij.ne⟩
-    · exact absurd ((hP _ _).1 h1).1 (not_le.2 hij)
-  · refine .inr fun i hi j hj hij ↦ ?_
-    have hn : ⟪i, j⟫ ∉ P := hanti i hi j hj hij.ne
-    rw [hP] at hn
-    have hiF : i ∈ Model.field X := hfield ▸ hHf hi
-    have hjF : j ∈ Model.field X := hfield ▸ hHf hj
-    rcases hLO.total hiF hjF with hx | hx
-    · exact absurd ⟨hij.le, hx⟩ hn
-    · exact ⟨hx, hij.ne'⟩
-
 /-! ## Semantic consequence
 
 The same results as statements `T ⊨ₛ P` ([`Entails`](##ReverseMath.Entails)). The principles need
@@ -312,20 +207,10 @@ numbers `k : ℕ` are cast into `𝔐.N`. -/
 theorem rca₀_entails_rt1 (k : ℕ) : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT1 𝔐 k :=
   fun _ h ↦ ⟨h, RCA₀.rt1_nat k⟩
 
-/-- `RCA₀ + BΣ⁰₂` proves `RT¹_k` for every `k` of the model, that is `RT¹_{<∞}`. -/
-theorem bSigma0_two_entails_rt1 :
-    (fun 𝔐 ↦ RCA₀ 𝔐 ∧ BSigma0 2 𝔐) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ∀ k, RT1 𝔐 k :=
-  fun _ ⟨h, hB⟩ ↦ ⟨h, BSigma0.rt1 hB⟩
-
 /-- Over `RCA₀`, `RT²_k` implies `RT¹_k` for every standard `k`. -/
 theorem rt2_entails_rt1 (k : ℕ) :
     (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 k) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT1 𝔐 k :=
   fun _ ⟨h, hk⟩ ↦ ⟨h, hk.rt1⟩
-
-/-- Over `RCA₀`, `RT²_{<∞}` implies `RT¹_{<∞}`. -/
-theorem rt2_all_entails_rt1_all :
-    (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ∀ k, RT2 𝔐 k) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ∀ k, RT1 𝔐 k :=
-  fun _ ⟨h, hk⟩ ↦ ⟨h, fun k ↦ (hk k).rt1⟩
 
 /-- Over `RCA₀`, `RT²_k` implies `SRT²_k` for every standard `k`. -/
 theorem rt2_entails_srt2 (k : ℕ) :
@@ -336,10 +221,5 @@ theorem rt2_entails_srt2 (k : ℕ) :
 theorem rt2_entails_rt2 {j k : ℕ} (hjk : j ≤ k) :
     (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 k) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 j :=
   fun _ ⟨h, hk⟩ ↦ ⟨h, hk.mono (by exact_mod_cast hjk)⟩
-
-/-- Over `RCA₀`, `CAC` implies `ADS`. -/
-theorem cac_entails_ads :
-    (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CAC 𝔐) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ADS 𝔐 :=
-  fun _ ⟨h, hc⟩ ↦ ⟨h, hc.ads⟩
 
 end ReverseMath

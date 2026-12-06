@@ -1,7 +1,7 @@
 module
 
 public import ReverseMath.OmegaModel.DeltaClosure
-public import ReverseMath.Principles.WKL
+public import ReverseMath.Principles.Trees
 
 /-!
 # The cone-avoidance basis theorem
@@ -24,7 +24,6 @@ low basis theorem plays the same role).
 
 ## Main results
 
-* `IsBinaryTree.exists_isPath`: a binary tree in `ℕ` with nodes of every length has a path.
 * `Model.exists_isPath_not_mem_deltaClosure`: the cone-avoidance basis theorem
   ([JockuschSoare1972]).
 
@@ -72,75 +71,11 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
-/-! ## Binary sequences and paths in `ℕ` -/
-
-section Paths
-
-/-- The entries of `s` are the bits of `P`: a binary `s` is an initial segment of the
-characteristic function of `P`. -/
-def AgreesWith (s : ℕ) (P : Set ℕ) : Prop := ∀ i < lh s, znth s i = 1 ↔ i ∈ P
-
-/-- A path `P` through `T` has, for every length `n`, an initial segment in `T` of length `n` that
-agrees with `P`. -/
-lemma IsPath.exists_agreesWith {T P : Set ℕ} (h : IsPath T P) (n : ℕ) :
-    ∃ s ∈ T, lh s = n ∧ AgreesWith s P := by
-  obtain ⟨s, hs, hl, hP⟩ := h n
-  exact ⟨s, hs, hl, fun i hi ↦ hP i (hl ▸ hi)⟩
-
-/-- A path through `T` is a path through every tree `T'` containing `T`. -/
-lemma IsPath.mono {T T' P : Set ℕ} (h : IsPath T P) (hT : T ⊆ T') : IsPath T' P := fun n ↦
-  let ⟨s, hs, h⟩ := h n
-  ⟨s, hT hs, h⟩
-
-/-- Binary sequences agreeing with the same set are initial segments of each other. -/
-lemma AgreesWith.subset {s t : ℕ} {P : Set ℕ} (hs : IsBinarySeq s) (ht : IsBinarySeq t)
-    (hsP : AgreesWith s P) (htP : AgreesWith t P) (hl : lh s ≤ lh t) : s ⊆ t := by
-  refine (hs.1.subset_iff ht.1).2 ⟨le_def.2 hl.eq_or_lt, fun i hi ↦ ?_⟩
-  have hit := hi.trans_le hl
-  have key : znth s i = 1 ↔ znth t i = 1 := (hsP i hi).trans (htP i hit).symm
-  rcases hs.2 i hi with h | h <;> rcases ht.2 i hit with h' | h' <;> simp_all
-
 /-- Initial segments of the same sequence are comparable. -/
 private lemma subset_of_subset_of_lh_le {s t u : ℕ} (hs : Seq s) (ht : Seq t) (hu : Seq u)
     (hsu : s ⊆ u) (htu : t ⊆ u) (hl : lh s ≤ lh t) : s ⊆ t :=
   (hs.subset_iff ht).2 ⟨le_def.2 hl.eq_or_lt, fun _ hi ↦
     (hs.znth_eq_of_subset hu hsu hi).trans (ht.znth_eq_of_subset hu htu (hi.trans_le hl)).symm⟩
-
-/-- **König's lemma** in the real world: a binary tree with nodes of every length has a path,
-the leftmost one. -/
-theorem IsBinaryTree.exists_isPath {T : Set ℕ} (hT : IsBinaryTree T)
-    (h : ∀ L : ℕ, ∃ s ∈ T, lh s = L) : ∃ P, IsPath T P := by
-  have hE : WKL.Extendible T ∅ :=
-    ⟨seq_empty, fun m ↦ let ⟨t, ht, hl⟩ := h m; ⟨t, ht, empty_subset t, le_def.2 (.inl hl.symm)⟩⟩
-  refine ⟨WKL.leftmostPath T, WKL.isPath_leftmostPath hT fun n ↦ ?_⟩
-  induction n with
-  | zero => exact ⟨∅, hE, lh_empty, WKL.isLeftmost_empty⟩
-  | succ n ih =>
-    obtain ⟨s, hs, hsl, hsL⟩ := ih
-    obtain ⟨s', hs', hsl', hsL'⟩ := WKL.exists_leftmost_succ hT hs hsL
-    exact ⟨s', hs', hsl'.trans (congrArg (· + 1) hsl), hsL'⟩
-
-/-- The intersection of a decreasing sequence of binary trees with nodes of every length has
-nodes of every length: there are finitely many binary sequences of each length. -/
-theorem exists_mem_iInter_of_antitone {T : ℕ → Set ℕ} (hT : Antitone T)
-    (hbin : ∀ e, IsBinaryTree (T e)) (hlen : ∀ e (L : ℕ), ∃ s ∈ T e, lh s = L) (L : ℕ) :
-    ∃ s ∈ ⋂ e, T e, lh s = L := by
-  by_contra hne
-  push Not at hne
-  have hex : ∀ s < Exp.exp ⟪L, 1⟫, ∃ e, lh s = L → s ∉ T e := fun s _ ↦ by
-    by_cases hl : lh s = L
-    · obtain ⟨e, he⟩ : ∃ e, s ∉ T e := by
-        by_contra h
-        push Not at h
-        exact hne s (Set.mem_iInter.2 h) hl
-      exact ⟨e, fun _ ↦ he⟩
-    · exact ⟨0, fun h ↦ absurd h hl⟩
-  obtain ⟨E, hE⟩ := exists_forall_lt_of_monotone
-    (fun s e e' hee' h hl hs ↦ h hl (hT hee' hs)) _ hex
-  obtain ⟨s, hs, hl⟩ := hlen E L
-  exact hE s (((hbin E).isBinarySeq hs).lt_exp (le_def.2 (.inl hl))) hl hs
-
-end Paths
 
 namespace Model
 
@@ -183,8 +118,8 @@ lemma lengths_cone (T : PiTree 𝓐) {P : Set ℕ} (hP : IsPath T.carrier P) {σ
   have hσb := T.isBinaryTree.isBinarySeq hσ
   refine ⟨s, ⟨hs, ?_⟩, hl⟩
   rcases le_total (lh s) (lh σ) with h | h
-  · exact .inl (hsP.subset hsb hσb hσP h)
-  · exact .inr (hσP.subset hσb hsb hsP h)
+  · exact .inl (hsP.subset hsb hσb hσP (le_def.2 h.eq_or_lt))
+  · exact .inr (hσP.subset hσb hsb hsP (le_def.2 h.eq_or_lt))
 
 /-- The nodes of `T` comparable with `σ`, a condition when they have every length. -/
 def cone (T : PiTree 𝓐) (σ : ℕ) (hσ : σ ∈ T.carrier)
@@ -194,8 +129,9 @@ def cone (T : PiTree 𝓐) (σ : ℕ) (hσ : σ ∈ T.carrier)
     (Definable.hfsSubset (𝔐 := omega 𝓐) (c := 𝚷⁰ 1) Nat.one_pos (.var 0) (.const σ)).or
       (Definable.hfsSubset (𝔐 := omega 𝓐) Nat.one_pos (.const σ) (.var 0))
   isBinaryTree := by
-    refine ⟨fun s hs ↦ T.isBinaryTree.isBinarySeq hs.1, fun s hs t ht hts ↦
-      ⟨T.isBinaryTree.mem_of_subset hs.1 ht hts, ?_⟩⟩
+    refine ⟨⟨fun s hs ↦ T.isBinaryTree.seq hs.1, fun s hs t ht hts ↦
+      ⟨T.isBinaryTree.mem_of_subset hs.1 ht hts, ?_⟩⟩,
+      fun s hs ↦ T.isBinaryTree.isBinarySeq hs.1⟩
     have hσs := T.isBinaryTree.seq hσ
     have hss := T.isBinaryTree.seq hs.1
     rcases hs.2 with h | h
@@ -319,9 +255,10 @@ def avoid (T : PiTree 𝓐) {φ : GFormula 𝓐} (hφ : IsArithHier 𝚺 1 φ) (
     (definable_forces hφ).comp (t := ![fun _ ↦ n, fun v ↦ v 0])
       (Fin.forall_fin_two.mpr ⟨TermFn.const (𝔐 := omega 𝓐) (k := 1) n, .var 0⟩)
   isBinaryTree :=
-    ⟨fun _ hs ↦ T.isBinaryTree.isBinarySeq hs.1, fun _ hs _ ht hts ↦
+    ⟨⟨fun _ hs ↦ T.isBinaryTree.seq hs.1, fun _ hs _ ht hts ↦
       ⟨T.isBinaryTree.mem_of_subset hs.1 ht hts,
-        fun h ↦ hs.2 (h.mono ht (T.isBinaryTree.seq hs.1) hts)⟩⟩
+        fun h ↦ hs.2 (h.mono ht (T.isBinaryTree.seq hs.1) hts)⟩⟩,
+      fun _ hs ↦ T.isBinaryTree.isBinarySeq hs.1⟩
   lengths := hlen
 
 /-- The nodes of `avoid` are the nodes of `T` that do not force `φ` at `n`. -/
@@ -462,13 +399,9 @@ theorem PiTree.exists_isPath_not_mem_deltaClosure (h𝓐 : 𝓐.Countable) {C : 
     exacts [(T.exists_req hC h.1 h.2).choose_spec.1, subset_rfl]
   have hanti : Antitone fun e ↦ (seq e).carrier :=
     antitone_nat_of_succ_le fun e ↦ hstep (seq e) (req e)
-  -- The intersection of the conditions has a path.
-  obtain ⟨P, hP⟩ := IsBinaryTree.exists_isPath (T := ⋂ e, (seq e).carrier)
-    ⟨fun s hs ↦ (seq 0).isBinaryTree.isBinarySeq (Set.mem_iInter.1 hs 0),
-      fun s hs t ht hts ↦ Set.mem_iInter.2 fun e ↦
-        (seq e).isBinaryTree.mem_of_subset (Set.mem_iInter.1 hs e) ht hts⟩
-    (exists_mem_iInter_of_antitone hanti (fun e ↦ (seq e).isBinaryTree) fun e ↦ (seq e).lengths)
-  have hPe (e : ℕ) : IsPath (seq e).carrier P := hP.mono (Set.iInter_subset _ e)
+  -- The conditions have a common path.
+  obtain ⟨P, hPe⟩ := exists_isPath_of_antitone hanti (fun e ↦ (seq e).isBinaryTree)
+    fun e ↦ (seq e).lengths
   refine ⟨P, hPe 0, fun hCP ↦ ?_⟩
   -- A definition of `C` and its complement from `𝓐` and `P`, as formulas over `Option 𝓐`.
   obtain ⟨φ₀, hφ₀, hCφ₀⟩ := hCP.1

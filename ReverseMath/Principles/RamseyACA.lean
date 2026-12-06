@@ -1,7 +1,8 @@
 module
 
-public import ReverseMath.Principles.Ramsey
-public import ReverseMath.Principles.KL
+public import ReverseMath.Principles.ACA
+public import ReverseMath.Principles.RamseyBounding
+public import ReverseMath.Principles.Trees
 
 /-!
 # Ramsey's theorem for pairs in `ACA₀`
@@ -29,15 +30,14 @@ The proof builds a pre-homogeneous sequence `x₀ < x₁ < ⋯`, that is, `c ⟪
   colors), some `x` among the extensions has infinitely many larger extensions `z` with the same
   color `c ⟪u, z⟫` for the last entry `u` of `σ`. The extensions of `σ ⁀' x` include these `z`.
 * The leftmost path through the good sequences
-  ([`RCA₀.exists_isPathFn`](##ReverseMath.RCA₀.exists_isPathFn)) is a pre-homogeneous sequence.
+  ([`RCA₀.exists_isFunPath`](##ReverseMath.RCA₀.exists_isFunPath)) is a pre-homogeneous sequence.
   `RT¹` ([`BSigma0.rt1`](##ReverseMath.BSigma0.rt1), since `ACA₀` proves `BΣ⁰₂`) gives an infinite
   set `G` of indices on which `i ↦ c ⟪xᵢ, xᵢ₊₁⟫` is constant, and `{xᵢ | i ∈ G}` is homogeneous.
 
 ## See also
 
 * [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT2`, `SRT2` and `RT¹`.
-* [`Principles.KL`](##ReverseMath.Principles.KL): König's lemma, whose leftmost-path construction
-  is reused here.
+* [`Principles.Trees`](##ReverseMath.Principles.Trees): the leftmost-path construction.
 
 ## References
 
@@ -52,24 +52,22 @@ namespace ReverseMath
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
-namespace RamseyACA
-
 variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-- `σ` is pre-homogeneous for the coloring `c` of pairs: increasing, with `c ⟪σ i, σ j⟫`
 determined by `i` for `i < j < lh σ`. -/
-def IsPreHom (c : 𝔐.N → 𝔐.N) (σ : 𝔐.N) : Prop :=
+private def IsPreHom (c : 𝔐.N → 𝔐.N) (σ : 𝔐.N) : Prop :=
   (∀ i j, i < j → j < lh σ → znth σ i < znth σ j) ∧
     ∀ i j, i < j → j < lh σ → c ⟪znth σ i, znth σ j⟫ = c ⟪znth σ i, znth σ (i + 1)⟫
 
 /-- `σ` is good: a pre-homogeneous sequence with unboundedly many pre-homogeneous one-point
 extensions. -/
-def Good (c : 𝔐.N → 𝔐.N) (σ : 𝔐.N) : Prop :=
+private def Good (c : 𝔐.N → 𝔐.N) (σ : 𝔐.N) : Prop :=
   Seq σ ∧ IsPreHom c σ ∧ ∀ m, ∃ y, IsPreHom c (σ ⁀' y) ∧ m < y
 
 /-- Characterization of the pre-homogeneous one-point extensions of `σ`: `y` is above all entries
 and `c ⟪σ i, y⟫` has the color forced by `σ (i + 1)`. -/
-lemma isPreHom_seqCons_iff {c : 𝔐.N → 𝔐.N} {σ y : 𝔐.N} (hσ : Seq σ) :
+private lemma isPreHom_seqCons_iff {c : 𝔐.N → 𝔐.N} {σ y : 𝔐.N} (hσ : Seq σ) :
     IsPreHom c (σ ⁀' y) ↔ IsPreHom c σ ∧ (∀ i < lh σ, znth σ i < y) ∧
       ∀ i, i + 1 < lh σ → c ⟪znth σ i, y⟫ = c ⟪znth σ i, znth σ (i + 1)⟫ := by
   have hl : lh (σ ⁀' y) = lh σ + 1 := hσ.lh_seqCons y
@@ -104,32 +102,8 @@ lemma isPreHom_seqCons_iff {c : 𝔐.N → 𝔐.N} {σ y : 𝔐.N} (hσ : Seq σ
         exact h₄ i h
       · rw [h, hσ.znth_seqCons_lh]
 
-/-- Pigeonhole in `ACA₀`: if `g` takes values below `k` on the infinite set `Y`, some `x ∈ Y` has
-infinitely many larger `z ∈ Y` with `g z = g x`. Otherwise each of the finitely many values `a < k`
-is taken on a bounded part of `Y`, and arithmetical bounding bounds all of `Y`. -/
-lemma exists_infinite_color [ACA₀ 𝔐] {Y : Set 𝔐.N} (hY : Y ∈ 𝔐.sets) (hinf : IsInfinite Y)
-    {g : 𝔐.N → 𝔐.N} (hg : g ∈ 𝔐.funs) {k : 𝔐.N} (hk : ∀ y ∈ Y, g y < k) :
-    ∃ x ∈ Y, IsInfinite {z | z ∈ Y ∧ x < z ∧ g z = g x} := by
-  by_contra! hne
-  have hfin : ∀ a < k, ∃ b, ∀ z ∈ Y, g z = a → z < b := by
-    intro a _
-    by_cases hx : ∃ x ∈ Y, g x = a
-    · obtain ⟨x, hxY, rfl⟩ := hx
-      have h := hne x hxY
-      simp only [IsInfinite, not_forall, not_exists, not_and, not_lt] at h
-      obtain ⟨b, hb⟩ := h
-      refine ⟨b + x + 1, fun z hz hgz ↦ lt_succ_iff_le.2 ?_⟩
-      rcases lt_or_ge x z with hxz | hzx
-      · exact (hb z ⟨hz, hxz, hgz⟩).trans le_self_add
-      · exact hzx.trans le_add_self
-    · exact ⟨0, fun z hz hgz ↦ absurd ⟨z, hz, hgz⟩ hx⟩
-  obtain ⟨B, hB⟩ := ACA₀.bounding hfin (R := fun a b ↦ ∀ z ∈ Y, g z = a → z < b)
-  obtain ⟨y, hyY, hBy⟩ := hinf B
-  obtain ⟨b, hbB, hb⟩ := hB (g y) (hk y hyY)
-  exact absurd ((hb y hyY rfl).trans hbB) (not_lt.2 hBy.le)
-
 /-- In `ACA₀`, every good sequence has a good one-point extension. -/
-lemma exists_good_child [ACA₀ 𝔐] {c : 𝔐.N → 𝔐.N} (hc : c ∈ 𝔐.funs) {k : 𝔐.N}
+private lemma exists_good_child [ACA₀ 𝔐] {c : 𝔐.N → 𝔐.N} (hc : c ∈ 𝔐.funs) {k : 𝔐.N}
     (hk : ∀ i j, i < j → c ⟪i, j⟫ < k) {σ : 𝔐.N} (hσ : Good c σ) : ∃ x, Good c (σ ⁀' x) := by
   obtain ⟨hseq, hph, hinf⟩ := hσ
   have hcd := Model.DefinableFn.of_mem_funs hc
@@ -145,7 +119,7 @@ lemma exists_good_child [ACA₀ 𝔐] {c : 𝔐.N → 𝔐.N} (hc : c ∈ 𝔐.f
   classical
   have hg : (fun z ↦ if u < z then c ⟪u, z⟫ else 0) ∈ 𝔐.funs :=
     RCA₀.fun_mem (by rm_definability)
-  obtain ⟨x, hxY, hxinf⟩ := exists_infinite_color (k := k + 1) hYs hinf hg fun y _ ↦ by
+  obtain ⟨x, hxY, hxinf⟩ := ACA₀.exists_infinite_color (k := k + 1) hYs hinf hg fun y _ ↦ by
     show (if u < y then c ⟪u, y⟫ else 0) < k + 1
     split_ifs with h
     · exact (hk u y h).trans (lt_add_one k)
@@ -173,10 +147,6 @@ lemma exists_good_child [ACA₀ 𝔐] {c : 𝔐.N → 𝔐.N} (hc : c ∈ 𝔐.f
       have h2 : u < x := hui ▸ hx₂ i hi'
       simpa [h1, h2] using hgz
 
-end RamseyACA
-
-open RamseyACA
-
 namespace ACA₀
 
 variable {𝔐 : Model.{u}} [ACA₀ 𝔐]
@@ -194,7 +164,7 @@ theorem rt2 (k : 𝔐.N) : RT2 𝔐 k := by
   have hph0 : IsPreHom c (∅ : 𝔐.N) :=
     ⟨fun i j _ hj ↦ absurd (lh_empty (V := 𝔐.N) ▸ hj) (not_neg _),
       fun i j _ hj ↦ absurd (lh_empty (V := 𝔐.N) ▸ hj) (not_neg _)⟩
-  obtain ⟨f, hf, hpath⟩ := RCA₀.exists_isPathFn hE (fun σ hσ ↦ hσ.1)
+  obtain ⟨f, hf, hpath⟩ := RCA₀.exists_isFunPath hE
     ⟨seq_empty, hph0, fun m ↦ ⟨m + 1, (isPreHom_seqCons_iff seq_empty).2 ⟨hph0,
       fun i hi ↦ absurd (lh_empty (V := 𝔐.N) ▸ hi) (not_neg _),
       fun i hi ↦ absurd (lh_empty (V := 𝔐.N) ▸ (lt_add_one i).trans hi) (not_neg _)⟩,

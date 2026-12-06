@@ -2,8 +2,10 @@ module
 
 public import ReverseMath.OmegaModel.Arith
 public import ReverseMath.OmegaModel.ArithChoice
+public import ReverseMath.OmegaModel.Full
 public import ReverseMath.OmegaModel.Separation
 public import ReverseMath.OmegaModel.ScottIdeal
+public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Theories.RCA0Star
@@ -59,7 +61,9 @@ Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel b
 cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀` and `ACA₀ ⊭ ATR₀`, and the `Σ¹ₖ` rows, which use `ARITH`
 directly. The other rows follow with
 [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
-implication of the tables above.
+implication of the tables above. The last two rows follow from the equivalences of
+[`Principles.Analysis`](##ReverseMath.Principles.Analysis) with `ACA` over `RCA₀` and
+`RCA₀ ⊬ ACA`.
 
 | `T` | `P` | theorem | countermodel |
 |---|---|---|---|
@@ -81,6 +85,8 @@ implication of the tables above.
 | `ACA₀` | `Σ¹ₖ-DC₀` | `not_aca₀_entails_sigma1DC₀` | `ARITH` |
 | `WKL₀` | `Σ¹ₖ-DC₀` | `not_wkl₀_entails_sigma1DC₀` | `ARITH` |
 | `RCA₀` | `Σ¹ₖ-DC₀` | `not_rca₀_entails_sigma1DC₀` | `ARITH` |
+| `RCA₀` | monotone convergence (`MCT`) | `not_rca₀_entails_mct` | `REC` |
+| `RCA₀` | Cauchy completeness | `not_rca₀_entails_cauchyComplete` | `REC` |
 
 (*) [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) is in
 [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice):
@@ -171,6 +177,19 @@ theorem sigma1DC₀_entails_aca₀ (k : ℕ) : (fun 𝔐 ↦ Sigma1DC₀ 𝔐 k)
   fun _ _ ↦ inferInstance
 
 /-! ## Separations -/
+
+/-- `RCA₀` does not prove the monotone convergence theorem. -/
+theorem not_rca₀_entails_mct : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, MCT 𝔐) := fun h ↦
+  not_rca₀_entails_aca fun 𝔐 hR ↦ by
+    obtain ⟨hR', hm⟩ := h 𝔐 hR
+    exact RCA₀.mct_iff_aca.1 hm
+
+/-- `RCA₀` does not prove sequential completeness of the reals. -/
+theorem not_rca₀_entails_cauchyComplete :
+    ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CauchyComplete 𝔐) := fun h ↦
+  not_rca₀_entails_aca fun 𝔐 hR ↦ by
+    obtain ⟨hR', hm⟩ := h 𝔐 hR
+    exact RCA₀.cauchyComplete_iff_aca.1 hm
 
 /-- `WKL₀` does not prove `ACA₀`: a model of `ACA₀` satisfies the arithmetical comprehension
 principle, which fails in some model of `WKL₀`. -/

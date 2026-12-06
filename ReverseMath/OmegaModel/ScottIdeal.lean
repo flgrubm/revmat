@@ -2,6 +2,7 @@ module
 
 public import ReverseMath.OmegaModel.ConeAvoidance
 public import ReverseMath.OmegaModel.Computable
+public import ReverseMath.Principles.WKL
 
 /-!
 # An ω-model of `WKL₀` omitting the halting set

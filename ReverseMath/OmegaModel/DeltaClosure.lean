@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.OmegaModel.Basic
+public import ReverseMath.Principles.Trees
 public import ReverseMath.Syntax.Countable
 
 /-!
@@ -222,20 +223,6 @@ lemma evalPN_bexs {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ K (n + 1)} {t : 
     {e : Fin n → ℕ} :
     EvalPN P N f (∃¹[ltFormula #0 t] φ) e ↔ ∃ x, x < t.val (x :> e) f ∧ EvalPN P N f φ (x :> e) :=
   Iff.rfl
-
-/-- Finitely many conditions, each monotone in `m` and true for some `m`, hold for a common
-`m`. -/
-lemma exists_forall_lt_of_monotone {Q : ℕ → ℕ → Prop} (hQ : ∀ x m m', m ≤ m' → Q x m → Q x m')
-    (B : ℕ) (h : ∀ x < B, ∃ m, Q x m) : ∃ m, ∀ x < B, Q x m := by
-  induction B with
-  | zero => exact ⟨0, fun x hx ↦ absurd hx (Nat.not_lt_zero x)⟩
-  | succ B ih =>
-    obtain ⟨m₁, hm₁⟩ := ih fun x hx ↦ h x (hx.trans (Nat.lt_succ_self B))
-    obtain ⟨m₂, hm₂⟩ := h B (Nat.lt_succ_self B)
-    refine ⟨max m₁ m₂, fun x hx ↦ ?_⟩
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hx with hx | rfl
-    · exact hQ x _ _ (le_max_left _ _) (hm₁ x hx)
-    · exact hQ x _ _ (le_max_right _ _) hm₂
 
 variable {Pm Nm : ℕ → Ξ → ℕ → Prop} (hPm : ∀ m m', m ≤ m' → ∀ X x, Pm m X x → Pm m' X x)
   (hNm : ∀ m m', m ≤ m' → ∀ X x, Nm m X x → Nm m' X x)
