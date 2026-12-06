@@ -91,7 +91,7 @@ theorem cauchyComplete_of_aca (hA : ACA 𝔐) : CauchyComplete 𝔐 := by
   let Mod (k N : 𝔐.N) : Prop :=
     ∀ n n', N ≤ n → N ≤ n' → (x.row n).DistLe (x.row n') (QCode.twoInvPow k)
   have hMod (k N : 𝔐.N) : Mod k N ↔ ∀ n n', N ≤ n → N ≤ n' → ∀ m,
-      qLe (qAbs (qAdd (x.seq ⟪n, m⟫) (qNeg (x.seq ⟪n', m⟫))))
+      qLe (qAbs (qSub (x.seq ⟪n, m⟫) (x.seq ⟪n', m⟫)))
         (qAdd (qInvPow2 k) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
     refine forall_congr' fun n ↦ forall_congr' fun n' ↦ imp_congr_right fun _ ↦
       imp_congr_right fun _ ↦ ?_
@@ -133,15 +133,14 @@ theorem cauchyComplete_of_aca (hA : ACA 𝔐) : CauchyComplete 𝔐 := by
 /-- The class of the code of `a + j · 2⁻ᵏ` with the anchor `a = q₀ - 1` of a sequence of reals,
 used to define the set of attained levels in the proof of `mct_of_aca`. -/
 private lemma mk_anchor (x : RealSeq 𝔐) (j k : 𝔐.N) :
-    QCode.mk (qAdd (qAdd (x.seq ⟪0, 0⟫) (qNeg (qOfZ (zNat 1)))) (qMul (qOfZ (zNat j)) (qInvPow2 k)))
-      (qValid_qAdd (qValid_qAdd (x.valid 0 0) (qValid_qNeg (qValid_qOfZ _)))
+    QCode.mk (qAdd (qSub (x.seq ⟪0, 0⟫) (qOfZ (zNat 1))) (qMul (qOfZ (zNat j)) (qInvPow2 k)))
+      (qValid_qAdd (qValid_qSub (x.valid 0 0) (qValid_qOfZ _))
         (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k))) =
       x.val 0 0 - 1 + QCode.ofV j * QCode.twoInvPow k := by
-  rw [QCode.mk_qAdd (qValid_qAdd (x.valid 0 0) (qValid_qNeg (qValid_qOfZ _)))
+  rw [QCode.mk_qAdd (qValid_qSub (x.valid 0 0) (qValid_qOfZ _))
       (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k)),
-    QCode.mk_qAdd (x.valid 0 0) (qValid_qNeg (qValid_qOfZ _)),
-    QCode.mk_qNeg (qValid_qOfZ _), QCode.mk_qMul (qValid_qOfZ _) (qValid_qInvPow2 k),
-    ModelReal.mk_qOfZ_zNat (1 : 𝔐.N), ModelReal.mk_qOfZ_zNat j, map_one]
+    QCode.mk_qSub (x.valid 0 0) (qValid_qOfZ _), QCode.mk_qMul (qValid_qOfZ _) (qValid_qInvPow2 k),
+    QCode.mk_qOfZ_zNat (1 : 𝔐.N), QCode.mk_qOfZ_zNat j, map_one]
   rfl
 
 /-- `ACA` proves the monotone convergence theorem. For a bounded increasing sequence the set of
@@ -155,7 +154,7 @@ theorem mct_of_aca (hA : ACA 𝔐) : MCT 𝔐 := by
   let U (j k : 𝔐.N) : Prop :=
     ∃ n, ModelReal.ofQ (x.val 0 0 - 1 + QCode.ofV j * QCode.twoInvPow k) ≤ x.row n
   have hU (j k : 𝔐.N) : U j k ↔ ∃ n, ∀ m, qLe
-      (qAdd (qAdd (x.seq ⟪0, 0⟫) (qNeg (qOfZ (zNat 1)))) (qMul (qOfZ (zNat j)) (qInvPow2 k)))
+      (qAdd (qSub (x.seq ⟪0, 0⟫) (qOfZ (zNat 1))) (qMul (qOfZ (zNat j)) (qInvPow2 k)))
       (qAdd (x.seq ⟪n, m⟫) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
     refine exists_congr fun n ↦ ?_
     rw [← mk_anchor x j k]
@@ -231,9 +230,9 @@ theorem mct_of_aca (hA : ACA 𝔐) : MCT 𝔐 := by
     rw [abs_le]
     constructor <;> linarith
   obtain ⟨L, hL⟩ : ∃ L : ModelReal 𝔐, ∀ k, L.val k = q k := by
-    refine ⟨⟨fun k ↦ qAdd (qAdd (x.seq ⟪0, 0⟫) (qNeg (qOfZ (zNat 1))))
+    refine ⟨⟨fun k ↦ qAdd (qSub (x.seq ⟪0, 0⟫) (qOfZ (zNat 1)))
         (qMul (qOfZ (zNat (js k))) (qInvPow2 k)),
-      fun k ↦ qValid_qAdd (qValid_qAdd (x.valid 0 0) (qValid_qNeg (qValid_qOfZ _)))
+      fun k ↦ qValid_qAdd (qValid_qSub (x.valid 0 0) (qValid_qOfZ _))
         (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k)),
       by
         have := hjsfn
@@ -389,7 +388,7 @@ theorem range_mem_of_converges {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) {c
       (qValid_qInvPow2 m))
     rw [← QCode.mk_lt_mk (hx := h2) (hy := qValid_qAdd (hv n) (qValid_qInvPow2 j)),
       QCode.mk_qAdd (L.valid m) (qValid_qMul (qValid_qOfZ (zNat (2 : 𝔐.N))) (qValid_qInvPow2 m)),
-      QCode.mk_qAdd (hv n) (qValid_qInvPow2 j), ModelReal.mk_two_mul_twoInvPow]
+      QCode.mk_qAdd (hv n) (qValid_qInvPow2 j), QCode.mk_two_mul_twoInvPow]
     rfl
   have hσ : 𝔐.DefinablePred (𝚺⁰ 1) fun j ↦ ∃ n, (∃ m, qLt
       (qAdd (L.seq m) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) (qAdd (cf n) (qInvPow2 j))) ∧
@@ -601,7 +600,7 @@ private lemma SumData.T_le {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (hinj 
     refine forall_congr' fun B ↦ imp_congr_right fun _ ↦ ?_
     rw [← QCode.mk_le_mk (hx := D.valid B n)
       (hy := qValid_qMul (qValid_qOfZ (zNat (2 : 𝔐.N))) (qValid_qInvPow2 B)),
-      QCode.mk_qMul (qValid_qOfZ (zNat (2 : 𝔐.N))) (qValid_qInvPow2 B), ModelReal.mk_qOfZ_two]
+      QCode.mk_qMul (qValid_qOfZ (zNat (2 : 𝔐.N))) (qValid_qInvPow2 B), QCode.mk_qOfZ_two]
     rfl
   refine (hP d).1 (RCA₀.pi01_induction (P := fun d ↦ ∀ B, K ≤ B + d →
       qLe (D.S ⟪B, n⟫) (qMul (qOfZ (zNat 2)) (qInvPow2 B))) ?_ (fun d hd ↦ ?_) d)
@@ -667,7 +666,7 @@ private lemma SumData.exists_large {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs
     refine exists_congr fun n ↦ ?_
     rw [← QCode.mk_le_mk (hx := qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 B))
       (hy := D.valid 0 n), QCode.mk_qMul (qValid_qOfZ _) (qValid_qInvPow2 B),
-      ModelReal.mk_qOfZ_zNat]
+      QCode.mk_qOfZ_zNat]
     rfl
   have key (m : 𝔐.N) : ∃ n, QCode.ofV m * QCode.twoInvPow B ≤ D.T 0 n := by
     refine (hP m).1 (RCA₀.induction (P := fun m ↦ ∃ n, qLe (qMul (qOfZ (zNat m)) (qInvPow2 B))

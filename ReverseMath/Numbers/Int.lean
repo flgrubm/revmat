@@ -172,14 +172,20 @@ def mk (x : V) : ZCode V := Quotient.mk (zSetoid V) x
 @[elab_as_elim] protected lemma ind {P : ZCode V → Prop} (h : ∀ x, P (mk x)) (a : ZCode V) :
     P a := Quotient.ind h a
 
+/-- Induction on the classes of two codes. -/
+@[elab_as_elim] protected lemma induction_on₂ {P : ZCode V → ZCode V → Prop} (a b : ZCode V)
+    (h : ∀ x y, P (mk x) (mk y)) : P a b := a.ind fun x ↦ b.ind fun y ↦ h x y
+
+/-- Induction on the classes of three codes. -/
+@[elab_as_elim] protected lemma induction_on₃ {P : ZCode V → ZCode V → ZCode V → Prop}
+    (a b c : ZCode V) (h : ∀ x y z, P (mk x) (mk y) (mk z)) : P a b c :=
+  a.ind fun x ↦ b.ind fun y ↦ c.ind fun z ↦ h x y z
+
 /-- Two codes give the same integer iff they are `=ℤ`. -/
 @[simp] lemma mk_eq_mk {x y : V} : mk x = mk y ↔ zEq x y := Quotient.eq (r := zSetoid V)
 
 /-- `=ℤ`-equal codes give the same integer. -/
 lemma mk_eq_of {x y : V} (h : zEq x y) : mk x = mk y := mk_eq_mk.2 h
-
-/-- Every integer is coded by some `x`. -/
-lemma exists_mk (a : ZCode V) : ∃ x, mk x = a := a.ind fun x ↦ ⟨x, rfl⟩
 
 noncomputable instance : Zero (ZCode V) := ⟨mk (zNat 0)⟩
 noncomputable instance : One (ZCode V) := ⟨mk (zNat 1)⟩
@@ -200,48 +206,24 @@ lemma mk_zNat_one : mk (zNat (1 : V)) = 1 := rfl
 /-- `·ℤ` on codes is multiplication. -/
 @[simp] lemma mk_zMul (x y : V) : mk (zMul x y) = mk x * mk y := rfl
 
+/-- The ring laws hold on codes by `ring` on the components (`zring`); each reads as the identity
+on codes. -/
 noncomputable instance instCommRing : CommRing (ZCode V) where
-  add_assoc a b c := by
-    induction a using ZCode.ind; induction b using ZCode.ind; induction c using ZCode.ind
-    exact mk_eq_of (by zring)
-  zero_add a := by
-    induction a using ZCode.ind
-    exact mk_eq_of (by zring)
-  add_zero a := by
-    induction a using ZCode.ind
-    exact mk_eq_of (by zring)
-  add_comm a b := by
-    induction a using ZCode.ind; induction b using ZCode.ind
-    exact mk_eq_of (by zring)
+  add_assoc a b c := ZCode.induction_on₃ a b c fun _ _ _ ↦ mk_eq_of (by zring)
+  zero_add a := a.ind fun _ ↦ mk_eq_of (by zring)
+  add_zero a := a.ind fun _ ↦ mk_eq_of (by zring)
+  add_comm a b := ZCode.induction_on₂ a b fun _ _ ↦ mk_eq_of (by zring)
   nsmul := nsmulRec
   zsmul := zsmulRec
-  neg_add_cancel a := by
-    induction a using ZCode.ind
-    exact mk_eq_of (by zring)
-  mul_assoc a b c := by
-    induction a using ZCode.ind; induction b using ZCode.ind; induction c using ZCode.ind
-    exact mk_eq_of (by zring)
-  one_mul a := by
-    induction a using ZCode.ind
-    exact mk_eq_of (by zring)
-  mul_one a := by
-    induction a using ZCode.ind
-    exact mk_eq_of (by zring)
-  zero_mul a := by
-    induction a using ZCode.ind
-    exact mk_eq_of (by zring)
-  mul_zero a := by
-    induction a using ZCode.ind
-    exact mk_eq_of (by zring)
-  left_distrib a b c := by
-    induction a using ZCode.ind; induction b using ZCode.ind; induction c using ZCode.ind
-    exact mk_eq_of (by zring)
-  right_distrib a b c := by
-    induction a using ZCode.ind; induction b using ZCode.ind; induction c using ZCode.ind
-    exact mk_eq_of (by zring)
-  mul_comm a b := by
-    induction a using ZCode.ind; induction b using ZCode.ind
-    exact mk_eq_of (by zring)
+  neg_add_cancel a := a.ind fun _ ↦ mk_eq_of (by zring)
+  mul_assoc a b c := ZCode.induction_on₃ a b c fun _ _ _ ↦ mk_eq_of (by zring)
+  one_mul a := a.ind fun _ ↦ mk_eq_of (by zring)
+  mul_one a := a.ind fun _ ↦ mk_eq_of (by zring)
+  zero_mul a := a.ind fun _ ↦ mk_eq_of (by zring)
+  mul_zero a := a.ind fun _ ↦ mk_eq_of (by zring)
+  left_distrib a b c := ZCode.induction_on₃ a b c fun _ _ _ ↦ mk_eq_of (by zring)
+  right_distrib a b c := ZCode.induction_on₃ a b c fun _ _ _ ↦ mk_eq_of (by zring)
+  mul_comm a b := ZCode.induction_on₂ a b fun _ _ ↦ mk_eq_of (by zring)
 
 /-- The embedding of `V` into its integers, `n ↦ ⟪n, 0⟫`, as a semiring homomorphism. -/
 noncomputable def ofV : V →+* ZCode V where
@@ -283,13 +265,6 @@ lemma zLe_iff {x y : V} : zLe x y ↔ mk x ≤ mk y := by
   simp only [zEq, pi₁_zAdd, pi₂_zAdd, pi₁_zNat, pi₂_zNat]
   constructor <;> intro h <;> linear_combination h.symm
 
-/-- Every pair of integers is comparable. -/
-lemma le_total' (a b : ZCode V) : a ≤ b ∨ b ≤ a := by
-  induction a using ZCode.ind with | _ x => ?_
-  induction b using ZCode.ind with | _ y => ?_
-  rw [← zLe_iff, ← zLe_iff]
-  exact le_total (π₁ x + π₂ y) (π₁ y + π₂ x) |>.imp id id
-
 noncomputable instance instLinearOrder : LinearOrder (ZCode V) where
   le_refl a := ⟨0, by simp⟩
   le_trans a b c := by
@@ -303,16 +278,14 @@ noncomputable instance instLinearOrder : LinearOrder (ZCode V) where
     have hc : c₁ + c₂ = 0 := ofV_injective (by simpa using h0)
     have : c₁ = 0 := le_antisymm (le_self_add.trans hc.le) zero_le
     simp [this]
-  le_total := le_total'
+  le_total a b := ZCode.induction_on₂ a b fun x y ↦ by
+    rw [← zLe_iff, ← zLe_iff]
+    exact le_total (π₁ x + π₂ y) (π₁ y + π₂ x)
   toDecidableLE := Classical.decRel _
 
 /-- `<ℤ` on codes is `<` of the integers. -/
 lemma zLt_iff {x y : V} : zLt x y ↔ mk x < mk y := by
   rw [lt_iff_not_ge, ← zLe_iff, zLt, zLe, not_le]
-
-/-- `x ≤ℤ y` iff not `y <ℤ x`. -/
-lemma zLe_iff_not_zLt {x y : V} : zLe x y ↔ ¬zLt y x := by
-  rw [zLt_iff, zLe_iff, not_lt]
 
 /-- Addition on `ZCode V` is monotone. -/
 noncomputable instance instIsOrderedAddMonoid : IsOrderedAddMonoid (ZCode V) where
@@ -333,8 +306,9 @@ lemma zero_le_ofV (n : V) : 0 ≤ ofV n := ⟨n, by simp⟩
 @[simp] lemma ofV_lt_ofV {a b : V} : ofV a < ofV b ↔ a < b := by
   simp only [lt_iff_not_ge, ofV_le_ofV]
 
-/-- The product of two positive integers is positive. -/
-lemma mul_pos' (a b : ZCode V) (ha : 0 < a) (hb : 0 < b) : 0 < a * b := by
+/-- The product of two positive integers is positive: for `0 <ℤ ⟪a, b⟫` and `0 <ℤ ⟪c, d⟫`, write
+`a = b + p`, `c = d + q` with `p, q > 0`; then `ac + bd` exceeds `ad + bc` by `p q > 0`. -/
+private lemma pos_mul_pos (a b : ZCode V) (ha : 0 < a) (hb : 0 < b) : 0 < a * b := by
   induction a using ZCode.ind with | _ x => ?_
   induction b using ZCode.ind with | _ y => ?_
   rw [← mk_zNat_zero, ← mk_zMul, ← zLt_iff, zLt]
@@ -355,7 +329,7 @@ noncomputable instance instIsStrictOrderedRing : IsStrictOrderedRing (ZCode V) :
   haveI : ZeroLEOneClass (ZCode V) := ⟨⟨1, by simp⟩⟩
   haveI : Nontrivial (ZCode V) :=
     ⟨⟨0, 1, fun h ↦ (_root_.zero_lt_one : (0 : V) < 1).ne (ofV_injective (by simpa using h))⟩⟩
-  IsStrictOrderedRing.of_mul_pos mul_pos'
+  IsStrictOrderedRing.of_mul_pos pos_mul_pos
 
 /-- `|·|` on codes is the absolute value of the integer. -/
 @[simp] lemma mk_zAbs (x : V) : mk (zAbs x) = |mk x| := by

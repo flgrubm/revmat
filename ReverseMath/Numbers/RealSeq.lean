@@ -30,7 +30,7 @@ Sequences of reals in a model of [`RCA₀`](##ReverseMath.RCA₀) and their limi
 * `RealSeq.converges_fastLim`: in `RCA₀`, a sequence of reals with `|x_n - x_(n+i)| ≤ 2⁻ⁿ`
   converges, to the real whose `k`-th rational is the `(k+2)`-th rational of `x_(k+2)`
   ([Simpson2009], §II.4).
-* `ModelReal.distLe_iff_leAdd`, `ModelReal.REq_iff_distLe`: `DistLe x y ε` is `LeAdd x y ε` and
+* `ModelReal.distLe_iff_leAdd`, `ModelReal.rEq_iff_distLe`: `DistLe x y ε` is `LeAdd x y ε` and
   `LeAdd y x ε`; `DistLe x y 0` is `x =ℝ y`.
 * `ModelReal.DistLe.trans`, `ModelReal.LeAdd.trans`: the triangle inequality and transitivity up
   to a rational.
@@ -152,22 +152,22 @@ lemma LeAdd.mono (h : LeAdd x y ε) (hεδ : ε ≤ δ) : LeAdd x y δ := fun m 
 lemma DistLe.leAdd (h : DistLe x y ε) : LeAdd x y ε := (distLe_iff_leAdd.1 h).1
 
 /-- `=ℝ` is `|x - y| ≤ 0`. -/
-lemma REq_iff_distLe : REq x y ↔ DistLe x y 0 := by
+lemma rEq_iff_distLe : REq x y ↔ DistLe x y 0 := by
   unfold REq DistLe
-  simp only [_root_.zero_add]
+  simp only [zero_add]
 
 /-- `x ≤ℝ y` is `x ≤ y + 0`. -/
 lemma le_iff_leAdd : x ≤ y ↔ LeAdd x y 0 := by
   unfold LeAdd
   rw [le_def, lt_def, not_exists]
   refine forall_congr' fun m ↦ ?_
-  rw [not_lt, _root_.zero_add]
+  rw [not_lt, zero_add]
 
 /-- Comparison of a real with a rational: `x ≤ℝ r` iff `q_m ≤ r + 2 · 2⁻ᵐ` for all `m`. -/
 lemma le_ofQ_iff {r : QCode 𝔐.N} : x ≤ ofQ r ↔ ∀ m, x.val m ≤ r + 2 * QCode.twoInvPow m := by
   rw [le_iff_leAdd]
   unfold LeAdd
-  simp only [val_ofQ, _root_.zero_add]
+  simp only [val_ofQ, zero_add]
 
 /-- Comparison of a rational with a real: `r ≤ℝ x` iff `r ≤ q_m + 2 · 2⁻ᵐ` for all `m`. -/
 lemma ofQ_le_iff {r : QCode 𝔐.N} : ofQ r ≤ x ↔ ∀ m, r ≤ x.val m + 2 * QCode.twoInvPow m := by
@@ -200,7 +200,7 @@ lemma distLe_ofQ_val (x : ModelReal 𝔐) (k : 𝔐.N) : DistLe x (ofQ (x.val k)
     rw [val_ofQ]
     have ht := QCode.twoInvPow_pos m
     have hk := QCode.twoInvPow_pos k
-    rcases _root_.le_total k m with h | h
+    rcases le_total k m with h | h
     · have := (val_le_val_add h x)
       rw [abs_le]
       constructor <;> linarith [this.1, this.2]
@@ -213,23 +213,15 @@ lemma distLe_ofQ_val (x : ModelReal 𝔐) (k : 𝔐.N) : DistLe x (ofQ (x.val k)
 `rm_definability` handles the code-level operations `qAdd`, `qAbs`, `qLe`, `qInvPow2`, …, so each
 condition is restated through them. -/
 
-/-- The code `2 · 2⁻ᵐ` plus a rational code `e`, as a rational. -/
-lemma mk_add_two_mul_twoInvPow {e : 𝔐.N} (he : qValid e) (m : 𝔐.N) :
-    QCode.mk (qAdd e (qMul (qOfZ (zNat (2 : 𝔐.N))) (qInvPow2 m)))
-      (qValid_qAdd he (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 m))) =
-      QCode.mk e he + 2 * QCode.twoInvPow m := by
-  rw [QCode.mk_qAdd he (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 m)), mk_two_mul_twoInvPow]
-
 /-- `|x - y| ≤ ε` for `ε` the class of a code `e`, at the level of codes. -/
 lemma distLe_iff_code {e : 𝔐.N} (he : qValid e) :
-    DistLe x y (QCode.mk e he) ↔ ∀ m, qLe (qAbs (qAdd (x.seq m) (qNeg (y.seq m))))
+    DistLe x y (QCode.mk e he) ↔ ∀ m, qLe (qAbs (qSub (x.seq m) (y.seq m)))
       (qAdd e (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
   refine forall_congr' fun m ↦ ?_
-  have hd := qValid_qAdd (x.valid m) (qValid_qNeg (y.valid m))
+  have hd := qValid_qSub (x.valid m) (y.valid m)
   rw [← QCode.mk_le_mk (hx := qValid_qAbs hd)
     (hy := qValid_qAdd he (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 m))),
-    QCode.mk_qAbs hd, QCode.mk_qAdd (x.valid m) (qValid_qNeg (y.valid m)),
-    QCode.mk_qNeg (y.valid m), mk_add_two_mul_twoInvPow he]
+    QCode.mk_qAbs hd, QCode.mk_qSub (x.valid m) (y.valid m), QCode.mk_add_two_mul_twoInvPow he]
   rfl
 
 /-- `x ≤ y + ε` for `ε` the class of a code `e`, at the level of codes. -/
@@ -239,7 +231,7 @@ lemma leAdd_iff_code {e : 𝔐.N} (he : qValid e) :
   refine forall_congr' fun m ↦ ?_
   have h2 := qValid_qAdd he (qValid_qMul (qValid_qOfZ (zNat (2 : 𝔐.N))) (qValid_qInvPow2 m))
   rw [← QCode.mk_le_mk (hx := x.valid m) (hy := qValid_qAdd (y.valid m) h2),
-    QCode.mk_qAdd (y.valid m) h2, mk_add_two_mul_twoInvPow he]
+    QCode.mk_qAdd (y.valid m) h2, QCode.mk_add_two_mul_twoInvPow he]
   rfl
 
 /-- `x ≤ y + 0`, at the level of codes. -/
@@ -249,8 +241,8 @@ lemma leAdd_zero_iff_code :
   refine forall_congr' fun m ↦ ?_
   have h2 := qValid_qMul (qValid_qOfZ (zNat (2 : 𝔐.N))) (qValid_qInvPow2 m)
   rw [← QCode.mk_le_mk (hx := x.valid m) (hy := qValid_qAdd (y.valid m) h2),
-    QCode.mk_qAdd (y.valid m) h2, mk_two_mul_twoInvPow]
-  simp only [_root_.zero_add]
+    QCode.mk_qAdd (y.valid m) h2, QCode.mk_two_mul_twoInvPow]
+  simp only [zero_add]
   rfl
 
 /-- The class of the code `⟪b, 1⟫` of a natural number `b` of the model is `b`. -/
@@ -267,8 +259,8 @@ lemma leAdd_ofV_iff_code (b : 𝔐.N) :
     (qValid_qInvPow2 m))
   rw [← QCode.mk_le_mk (hx := x.valid m) (hy := h2),
     QCode.mk_qAdd (qValid_qOfZ _) (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 m)),
-    mk_qOfZ_zNat, mk_two_mul_twoInvPow]
-  simp only [val_ofQ, _root_.zero_add]
+    mk_qOfZ_zNat, QCode.mk_two_mul_twoInvPow]
+  simp only [val_ofQ, zero_add]
   rfl
 
 /-- `ofQ` is an order embedding for `≤ℝ`. -/
@@ -276,7 +268,7 @@ lemma ofQ_le_ofQ {q r : QCode 𝔐.N} : ofQ q ≤ ofQ r ↔ q ≤ r := by
   rw [le_def, ofQ_lt_ofQ, _root_.not_lt]
 
 /-- `x ≤ x + 0`. -/
-lemma LeAdd.refl (x : ModelReal 𝔐) : LeAdd x x 0 := le_iff_leAdd.1 (le_refl x)
+lemma LeAdd.refl (x : ModelReal 𝔐) : LeAdd x x 0 := le_iff_leAdd.1 (ModelReal.le_refl x)
 
 /-- `r ≤ℝ x` for a rational `r` the class of a code `c`, at the level of codes. -/
 lemma ofQ_mk_le_iff_code {c : 𝔐.N} (hc : qValid c) :
@@ -286,7 +278,7 @@ lemma ofQ_mk_le_iff_code {c : 𝔐.N} (hc : qValid c) :
   refine forall_congr' fun m ↦ ?_
   have h2 := qValid_qMul (qValid_qOfZ (zNat (2 : 𝔐.N))) (qValid_qInvPow2 m)
   rw [← QCode.mk_le_mk (hx := hc) (hy := qValid_qAdd (x.valid m) h2),
-    QCode.mk_qAdd (x.valid m) h2, mk_two_mul_twoInvPow]
+    QCode.mk_qAdd (x.valid m) h2, QCode.mk_two_mul_twoInvPow]
   rfl
 
 end ModelReal
@@ -458,7 +450,7 @@ theorem converges_fastLim (hx : x.FastCauchy) : x.Converges (fastLim x hx) := fu
 /-- `x_n → L` at the level of codes. -/
 lemma converges_iff_code {L : ModelReal 𝔐} :
     x.Converges L ↔ ∀ k, ∃ N, ∀ n, N ≤ n → ∀ m,
-      qLe (qAbs (qAdd (x.seq ⟪n, m⟫) (qNeg (L.seq m))))
+      qLe (qAbs (qSub (x.seq ⟪n, m⟫) (L.seq m)))
         (qAdd (qInvPow2 k) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
   refine forall_congr' fun k ↦ exists_congr fun N ↦ forall_congr' fun n ↦
     imp_congr_right fun _ ↦ ?_
@@ -467,7 +459,7 @@ lemma converges_iff_code {L : ModelReal 𝔐} :
 /-- `x` is Cauchy, at the level of codes. -/
 lemma cauchy_iff_code :
     x.Cauchy ↔ ∀ k, ∃ N, ∀ n n', N ≤ n → N ≤ n' → ∀ m,
-      qLe (qAbs (qAdd (x.seq ⟪n, m⟫) (qNeg (x.seq ⟪n', m⟫))))
+      qLe (qAbs (qSub (x.seq ⟪n, m⟫) (x.seq ⟪n', m⟫)))
         (qAdd (qInvPow2 k) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
   refine forall_congr' fun k ↦ exists_congr fun N ↦ forall_congr' fun n ↦
     forall_congr' fun n' ↦ imp_congr_right fun _ ↦ imp_congr_right fun _ ↦ ?_
@@ -476,7 +468,7 @@ lemma cauchy_iff_code :
 /-- `x` is fast Cauchy, at the level of codes. -/
 lemma fastCauchy_iff_code :
     x.FastCauchy ↔ ∀ n i m,
-      qLe (qAbs (qAdd (x.seq ⟪n, m⟫) (qNeg (x.seq ⟪n + i, m⟫))))
+      qLe (qAbs (qSub (x.seq ⟪n, m⟫) (x.seq ⟪n + i, m⟫)))
         (qAdd (qInvPow2 n) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
   refine forall_congr' fun n ↦ forall_congr' fun i ↦ ?_
   exact ModelReal.distLe_iff_code (qValid_qInvPow2 n)
@@ -500,7 +492,7 @@ theorem converges_definable (x : RealSeq 𝔐) (L : ModelReal 𝔐) :
   have := x.mem_funs
   have := L.mem_funs
   have h : 𝔐.Definable .arith fun _ : Fin 0 → 𝔐.N ↦ ∀ k, ∃ N, ∀ n, N ≤ n → ∀ m,
-      qLe (qAbs (qAdd (x.seq ⟪n, m⟫) (qNeg (L.seq m))))
+      qLe (qAbs (qSub (x.seq ⟪n, m⟫) (L.seq m)))
         (qAdd (qInvPow2 k) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
     rm_definability
   exact h.of_iff fun _ ↦ converges_iff_code.symm
@@ -510,7 +502,7 @@ theorem cauchy_definable (x : RealSeq 𝔐) :
     𝔐.Definable .arith fun _ : Fin 0 → 𝔐.N ↦ x.Cauchy := by
   have := x.mem_funs
   have h : 𝔐.Definable .arith fun _ : Fin 0 → 𝔐.N ↦ ∀ k, ∃ N, ∀ n n', N ≤ n → N ≤ n' → ∀ m,
-      qLe (qAbs (qAdd (x.seq ⟪n, m⟫) (qNeg (x.seq ⟪n', m⟫))))
+      qLe (qAbs (qSub (x.seq ⟪n, m⟫) (x.seq ⟪n', m⟫)))
         (qAdd (qInvPow2 k) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
     rm_definability
   exact h.of_iff fun _ ↦ cauchy_iff_code.symm
@@ -520,7 +512,7 @@ theorem fastCauchy_definable (x : RealSeq 𝔐) :
     𝔐.Definable (𝚷⁰ 1) fun _ : Fin 0 → 𝔐.N ↦ x.FastCauchy := by
   have := x.mem_funs
   have h : 𝔐.Definable (𝚷⁰ 1) fun _ : Fin 0 → 𝔐.N ↦ ∀ n i m,
-      qLe (qAbs (qAdd (x.seq ⟪n, m⟫) (qNeg (x.seq ⟪n + i, m⟫))))
+      qLe (qAbs (qSub (x.seq ⟪n, m⟫) (x.seq ⟪n + i, m⟫)))
         (qAdd (qInvPow2 n) (qMul (qOfZ (zNat 2)) (qInvPow2 m))) := by
     rm_definability
   exact h.of_iff fun _ ↦ fastCauchy_iff_code.symm

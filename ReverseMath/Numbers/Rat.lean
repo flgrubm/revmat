@@ -20,8 +20,8 @@ the valid codes by `=ℚ`, an ordered field.
 
 * `qValid`: `⟪a, b⟫` is a rational code, `b >ℤ 0`.
 * `qEq`, `qLt`, `qLe`: `=ℚ`, `<ℚ`, `≤ℚ` on codes.
-* `qAdd`, `qNeg`, `qMul`, `qInv`, `qAbs`, `qOfZ`: `+`, `-`, `·`, `⁻¹`, `|·|` and the code
-  `⟪z, 1⟫` of an integer code.
+* `qAdd`, `qNeg`, `qSub`, `qMul`, `qInv`, `qAbs`, `qOfZ`: `+`, unary `-`, binary `-`, `·`, `⁻¹`,
+  `|·|` and the code `⟪z, 1⟫` of an integer code.
 * `qInvPow2`: the code `⟪1, 2 ^ k⟫` of `2⁻ᵏ`.
 * `QCode V`: the valid codes modulo `=ℚ`; `QCode.mk x hx` takes a valid code to its class.
 * `QCode.ofZ`, `QCode.ofV`: the embeddings of the integers and of `V` as ring homomorphisms.
@@ -32,12 +32,15 @@ the valid codes by `=ℚ`, an ordered field.
 * `QCode.instField`, `QCode.instLinearOrder`, `QCode.instIsStrictOrderedRing`: the rationals of
   `V` are an ordered field, so `ring`, `field_simp`, `linarith`, `positivity`, `abs` and the
   ordered-field lemmas of Mathlib apply.
-* `QCode.mk_qAdd`, `mk_qMul`, `mk_qNeg`, `mk_qInv`, `mk_qAbs`, `qEq_iff`, `qLt_iff`, `qLe_iff`:
-  the code-level operations and relations are those of `QCode V`.
-* `QCode.qAbs_qAdd_le`, `QCode.qEq_qAbs_qMul`: `|q + r| ≤ |q| + |r|` and `|q · r| = |q| · |r|`
-  on codes.
+* `QCode.mk_qAdd`, `mk_qSub`, `mk_qMul`, `mk_qNeg`, `mk_qInv`, `mk_qAbs`, `qEq_iff`, `qLt_iff`,
+  `qLe_iff`: the code-level operations and relations are those of `QCode V`.
 * `QCode.twoInvPow_add`, `twoInvPow_succ`, `twoInvPow_pos`, `twoInvPow_antitone`,
   `exists_twoInvPow_lt`: the rationals `2⁻ᵏ` and that they get below every positive rational.
+* `QCode.exists_forall_twoInvPow_lt`, `exists_forall_mul_twoInvPow_lt`,
+  `le_of_forall_mul_twoInvPow`: limit arguments with `2⁻ᵐ`, used for the reals.
+* `QCode.exists_ofV_lt`: every rational is below a number of `V`.
+* `QCode.rep`: a valid code of a rational.
+* `QCode.induction_on₂`, `induction_on₃`: induction on the classes of codes.
 * `qAdd_definable` and its siblings: the code-level relations and operations are `Σ⁰₀`
   (`qInvPow2` is not: `2 ^ k` is not bounded by a polynomial in `k`; it is `Σ⁰₁`).
 * `Model.DefinableFn.qAdd`, `Model.Definable.qLt`, …: rules of
@@ -97,6 +100,9 @@ noncomputable def qAdd (x y : V) : V :=
 
 /-- `-` on codes. -/
 noncomputable def qNeg (x : V) : V := ⟪zNeg (π₁ x), π₂ x⟫
+
+/-- Binary `-` on codes: `x + (-y)`. -/
+noncomputable def qSub (x y : V) : V := qAdd x (qNeg y)
 
 /-- `·` on codes. -/
 noncomputable def qMul (x y : V) : V := ⟪zMul (π₁ x) (π₁ y), zMul (π₂ x) (π₂ y)⟫
@@ -199,6 +205,10 @@ lemma qValid_qAdd {x y : V} (hx : qValid x) (hy : qValid y) : qValid (qAdd x y) 
 lemma qValid_qNeg {x : V} (hx : qValid x) : qValid (qNeg x) :=
   qValid_iff.2 (by rw [qDen_qNeg]; exact qValid_iff.1 hx)
 
+/-- Differences of valid codes are valid. -/
+lemma qValid_qSub {x y : V} (hx : qValid x) (hy : qValid y) : qValid (qSub x y) :=
+  qValid_qAdd hx (qValid_qNeg hy)
+
 /-- Products of valid codes are valid. -/
 lemma qValid_qMul {x y : V} (hx : qValid x) (hy : qValid y) : qValid (qMul x y) :=
   qValid_iff.2 (by rw [qDen_qMul]; exact mul_pos (qValid_iff.1 hx) (qValid_iff.1 hy))
@@ -255,14 +265,6 @@ lemma qEq_qMul {x x' y y' : V} (hx : qEq x x') (hy : qEq y y') :
   simp only [qNum_qMul, qDen_qMul]
   linear_combination (qNum y * qDen y') * hx + (qNum x' * qDen x) * hy
 
-/-- `|·|` respects `=ℚ` on valid codes. -/
-lemma qEq_qAbs {x x' : V} (hx : qValid x) (hx' : qValid x') (h : qEq x x') :
-    qEq (qAbs x) (qAbs x') := by
-  rw [qEq_iff] at *
-  simp only [qNum_qAbs, qDen_qAbs]
-  have h1 := congrArg abs h
-  rwa [abs_mul, abs_mul, abs_of_pos (qValid_iff.1 hx), abs_of_pos (qValid_iff.1 hx')] at h1
-
 /-- `≤ℚ` respects `=ℚ` on valid codes, in one direction (the other is symmetric). -/
 private lemma qLe_congr_aux {x x' y y' : V} (hx : qValid x) (hx' : qValid x') (hy : qValid y)
     (hy' : qValid y') (h₁ : qEq x x') (h₂ : qEq y y') (h : qLe x y) : qLe x' y' := by
@@ -289,11 +291,6 @@ lemma qLe_congr {x x' y y' : V} (hx : qValid x) (hx' : qValid x') (hy : qValid y
 /-- On valid codes, `x <ℚ y` iff not `y ≤ℚ x`. -/
 lemma qLt_iff_not_qLe {x y : V} : qLt x y ↔ ¬qLe y x := by
   rw [qLt_iff, qLe_iff, not_le]
-
-/-- `<ℚ` respects `=ℚ` on valid codes. -/
-lemma qLt_congr {x x' y y' : V} (hx : qValid x) (hx' : qValid x') (hy : qValid y)
-    (hy' : qValid y') (h₁ : qEq x x') (h₂ : qEq y y') : qLt x y ↔ qLt x' y' := by
-  rw [qLt_iff_not_qLe, qLt_iff_not_qLe, qLe_congr hy hy' hx hx' h₂ h₁]
 
 end Codes
 
@@ -327,6 +324,16 @@ def mk (x : V) (hx : qValid x) : QCode V := Quotient.mk (qSetoid V) ⟨x, hx⟩
 @[elab_as_elim] protected lemma ind {P : QCode V → Prop} (h : ∀ x hx, P (mk x hx)) (a : QCode V) :
     P a := Quotient.ind (fun x ↦ h x.1 x.2) a
 
+/-- Induction on the classes of two valid codes. -/
+@[elab_as_elim] protected lemma induction_on₂ {P : QCode V → QCode V → Prop} (a b : QCode V)
+    (h : ∀ x hx y hy, P (mk x hx) (mk y hy)) : P a b :=
+  a.ind fun x hx ↦ b.ind fun y hy ↦ h x hx y hy
+
+/-- Induction on the classes of three valid codes. -/
+@[elab_as_elim] protected lemma induction_on₃ {P : QCode V → QCode V → QCode V → Prop}
+    (a b c : QCode V) (h : ∀ x hx y hy z hz, P (mk x hx) (mk y hy) (mk z hz)) : P a b c :=
+  a.ind fun x hx ↦ b.ind fun y hy ↦ c.ind fun z hz ↦ h x hx y hy z hz
+
 /-- Two valid codes give the same rational iff they are `=ℚ`. -/
 lemma mk_eq_mk {x y : V} {hx : qValid x} {hy : qValid y} : mk x hx = mk y hy ↔ qEq x y :=
   Quotient.eq (r := qSetoid V)
@@ -359,58 +366,30 @@ lemma mk_qOfZ_one : mk (qOfZ (zNat (1 : V))) (qValid_qOfZ _) = 1 := rfl
 @[simp] lemma mk_qMul {x y : V} (hx : qValid x) (hy : qValid y) :
     mk (qMul x y) (qValid_qMul hx hy) = mk x hx * mk y hy := rfl
 
+/-- The ring laws hold on codes by `ring` in `ZCode V` (`qring`); each reads as the identity on
+codes. -/
 noncomputable instance instCommRing : CommRing (QCode V) where
-  add_assoc a b c := by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
-    induction c using QCode.ind with | _ z hz => ?_
-    exact mk_eq_of (by qring)
-  zero_add a := by
-    induction a using QCode.ind with | _ x hx => ?_
-    exact mk_eq_of (by qring)
-  add_zero a := by
-    induction a using QCode.ind with | _ x hx => ?_
-    exact mk_eq_of (by qring)
-  add_comm a b := by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
-    exact mk_eq_of (by qring)
+  add_assoc a b c := QCode.induction_on₃ a b c fun _ _ _ _ _ _ ↦ mk_eq_of (by qring)
+  zero_add a := a.ind fun _ _ ↦ mk_eq_of (by qring)
+  add_zero a := a.ind fun _ _ ↦ mk_eq_of (by qring)
+  add_comm a b := QCode.induction_on₂ a b fun _ _ _ _ ↦ mk_eq_of (by qring)
   nsmul := nsmulRec
   zsmul := zsmulRec
-  neg_add_cancel a := by
-    induction a using QCode.ind with | _ x hx => ?_
-    exact mk_eq_of (by qring)
-  mul_assoc a b c := by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
-    induction c using QCode.ind with | _ z hz => ?_
-    exact mk_eq_of (by qring)
-  one_mul a := by
-    induction a using QCode.ind with | _ x hx => ?_
-    exact mk_eq_of (by qring)
-  mul_one a := by
-    induction a using QCode.ind with | _ x hx => ?_
-    exact mk_eq_of (by qring)
-  zero_mul a := by
-    induction a using QCode.ind with | _ x hx => ?_
-    exact mk_eq_of (by qring)
-  mul_zero a := by
-    induction a using QCode.ind with | _ x hx => ?_
-    exact mk_eq_of (by qring)
-  left_distrib a b c := by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
-    induction c using QCode.ind with | _ z hz => ?_
-    exact mk_eq_of (by qring)
-  right_distrib a b c := by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
-    induction c using QCode.ind with | _ z hz => ?_
-    exact mk_eq_of (by qring)
-  mul_comm a b := by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
-    exact mk_eq_of (by qring)
+  neg_add_cancel a := a.ind fun _ _ ↦ mk_eq_of (by qring)
+  mul_assoc a b c := QCode.induction_on₃ a b c fun _ _ _ _ _ _ ↦ mk_eq_of (by qring)
+  one_mul a := a.ind fun _ _ ↦ mk_eq_of (by qring)
+  mul_one a := a.ind fun _ _ ↦ mk_eq_of (by qring)
+  zero_mul a := a.ind fun _ _ ↦ mk_eq_of (by qring)
+  mul_zero a := a.ind fun _ _ ↦ mk_eq_of (by qring)
+  left_distrib a b c := QCode.induction_on₃ a b c fun _ _ _ _ _ _ ↦ mk_eq_of (by qring)
+  right_distrib a b c := QCode.induction_on₃ a b c fun _ _ _ _ _ _ ↦ mk_eq_of (by qring)
+  mul_comm a b := QCode.induction_on₂ a b fun _ _ _ _ ↦ mk_eq_of (by qring)
+
+/-- Binary `-` on codes is subtraction. -/
+@[simp] lemma mk_qSub {x y : V} (hx : qValid x) (hy : qValid y) :
+    mk (qSub x y) (qValid_qSub hx hy) = mk x hx - mk y hy := by
+  change mk (qAdd x (qNeg y)) (qValid_qAdd hx (qValid_qNeg hy)) = _
+  rw [mk_qAdd hx (qValid_qNeg hy), mk_qNeg hy, sub_eq_add_neg]
 
 /-- A class `mk x hx` is `0` iff its numerator is `0`. -/
 lemma mk_eq_zero_iff {x : V} {hx : qValid x} : mk x hx = 0 ↔ qNum x = 0 := by
@@ -492,38 +471,24 @@ noncomputable instance : LE (QCode V) :=
 /-- `≤ℚ` on codes is `≤` of the rationals. -/
 lemma mk_le_mk {x y : V} {hx : qValid x} {hy : qValid y} : mk x hx ≤ mk y hy ↔ qLe x y := Iff.rfl
 
-private lemma qLe_trans' {x y z : V} (hx : qValid x) (hy : qValid y) (hz : qValid z)
-    (h₁ : qLe x y) (h₂ : qLe y z) : qLe x z := by
-  rw [qLe_iff] at *
-  have pb := qValid_iff.1 hx
-  have pd := qValid_iff.1 hy
-  have pf := qValid_iff.1 hz
-  refine le_of_mul_le_mul_right ?_ pd
-  calc qNum x * qDen z * qDen y = qNum x * qDen y * qDen z := by ring
-    _ ≤ qNum y * qDen x * qDen z := mul_le_mul_of_nonneg_right h₁ pf.le
-    _ = qNum y * qDen z * qDen x := by ring
-    _ ≤ qNum z * qDen y * qDen x := mul_le_mul_of_nonneg_right h₂ pb.le
-    _ = qNum z * qDen x * qDen y := by ring
-
 noncomputable instance instLinearOrder : LinearOrder (QCode V) where
-  le_refl a := by
-    induction a using QCode.ind with | _ x hx => ?_
-    exact qLe_iff.2 le_rfl
-  le_trans a b c := by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
-    induction c using QCode.ind with | _ z hz => ?_
-    exact qLe_trans' hx hy hz
-  le_antisymm a b := by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
-    intro h₁ h₂
-    refine mk_eq_of (qEq_iff.2 ?_)
-    exact le_antisymm (qLe_iff.1 h₁) (qLe_iff.1 h₂)
-  le_total a b := by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
-    exact (le_total (qNum x * qDen y) (qNum y * qDen x)).imp qLe_iff.2 qLe_iff.2
+  le_refl a := a.ind fun _ _ ↦ qLe_iff.2 le_rfl
+  le_trans a b c := QCode.induction_on₃ a b c fun x hx y hy z hz h₁ h₂ ↦ by
+    -- multiply out by the positive denominators; cancel `qDen y`
+    rw [mk_le_mk, qLe_iff] at *
+    have pb := qValid_iff.1 hx
+    have pd := qValid_iff.1 hy
+    have pf := qValid_iff.1 hz
+    refine le_of_mul_le_mul_right ?_ pd
+    calc qNum x * qDen z * qDen y = qNum x * qDen y * qDen z := by ring
+      _ ≤ qNum y * qDen x * qDen z := mul_le_mul_of_nonneg_right h₁ pf.le
+      _ = qNum y * qDen z * qDen x := by ring
+      _ ≤ qNum z * qDen y * qDen x := mul_le_mul_of_nonneg_right h₂ pb.le
+      _ = qNum z * qDen x * qDen y := by ring
+  le_antisymm a b := QCode.induction_on₂ a b fun _ _ _ _ h₁ h₂ ↦
+    mk_eq_of (qEq_iff.2 (le_antisymm (qLe_iff.1 h₁) (qLe_iff.1 h₂)))
+  le_total a b := QCode.induction_on₂ a b fun x _ y _ ↦
+    (le_total (qNum x * qDen y) (qNum y * qDen x)).imp qLe_iff.2 qLe_iff.2
   toDecidableLE := Classical.decRel _
 
 /-- `<ℚ` on codes is `<` of the rationals. -/
@@ -541,9 +506,7 @@ lemma zero_le_mk_iff {x : V} {hx : qValid x} : 0 ≤ mk x hx ↔ 0 ≤ qNum x :=
 /-- Addition on `QCode V` is monotone. -/
 noncomputable instance instIsOrderedAddMonoid : IsOrderedAddMonoid (QCode V) where
   add_le_add_left a b hab c := by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
-    induction c using QCode.ind with | _ z hz => ?_
+    induction a, b, c using QCode.induction_on₃ with | _ x hx y hy z hz => ?_
     rw [← mk_qAdd hx hz, ← mk_qAdd hy hz, mk_le_mk, qLe_iff]
     have h := qLe_iff.1 hab
     have pf := qValid_iff.1 hz
@@ -556,8 +519,7 @@ noncomputable instance instIsStrictOrderedRing : IsStrictOrderedRing (QCode V) :
   haveI : ZeroLEOneClass (QCode V) := ⟨by
     rw [← mk_qOfZ_zero, ← mk_qOfZ_one, mk_le_mk, qLe_iff]; simp⟩
   IsStrictOrderedRing.of_mul_pos fun a b ha hb ↦ by
-    induction a using QCode.ind with | _ x hx => ?_
-    induction b using QCode.ind with | _ y hy => ?_
+    induction a, b using QCode.induction_on₂ with | _ x hx y hy => ?_
     rw [← mk_qMul hx hy, zero_lt_mk_iff, qNum_qMul]
     exact mul_pos (zero_lt_mk_iff.1 ha) (zero_lt_mk_iff.1 hb)
 
@@ -594,10 +556,6 @@ lemma ofZ_mk (z : V) : ofZ (ZCode.mk z) = mk (qOfZ z) (qValid_qOfZ z) := rfl
 /-- The embedding `ofZ` is strictly monotone. -/
 @[simp] lemma ofZ_lt_ofZ {a b : ZCode V} : ofZ a < ofZ b ↔ a < b := by
   simp only [lt_iff_not_ge, ofZ_le_ofZ]
-
-/-- The embedding `ofZ` is injective. -/
-lemma ofZ_injective : Function.Injective (ofZ : ZCode V → QCode V) := fun _ _ h ↦
-  le_antisymm (ofZ_le_ofZ.1 h.le) (ofZ_le_ofZ.1 h.ge)
 
 /-- The embedding of `V` into its rationals, as a semiring homomorphism. -/
 noncomputable def ofV : V →+* QCode V := ofZ.comp ZCode.ofV
@@ -645,22 +603,6 @@ lemma mk_qAbs {x : V} (hx : qValid x) : mk (qAbs x) (qValid_qAbs hx) = |mk x hx|
   · rw [abs_of_nonneg (zero_le_mk_iff.2 h)]
     exact mk_eq_of (qEq_iff.2 (by simp [abs_of_nonneg h]))
 
-/-- `|q + r| ≤ |q| + |r|` on codes. -/
-lemma qAbs_qAdd_le {x y : V} (hx : qValid x) (hy : qValid y) :
-    qLe (qAbs (qAdd x y)) (qAdd (qAbs x) (qAbs y)) := by
-  have h := abs_add_le (mk x hx) (mk y hy)
-  rw [← mk_qAdd hx hy, ← mk_qAbs (qValid_qAdd hx hy), ← mk_qAbs hx, ← mk_qAbs hy,
-    ← mk_qAdd (qValid_qAbs hx) (qValid_qAbs hy)] at h
-  exact mk_le_mk.1 h
-
-/-- `|q · r| = |q| · |r|` on codes. -/
-lemma qEq_qAbs_qMul {x y : V} (hx : qValid x) (hy : qValid y) :
-    qEq (qAbs (qMul x y)) (qMul (qAbs x) (qAbs y)) := by
-  have h := abs_mul (mk x hx) (mk y hy)
-  rw [← mk_qMul hx hy, ← mk_qAbs (qValid_qMul hx hy), ← mk_qAbs hx, ← mk_qAbs hy,
-    ← mk_qMul (qValid_qAbs hx) (qValid_qAbs hy)] at h
-  exact mk_eq_mk.1 h
-
 /-! #### The rationals `2⁻ᵏ` -/
 
 /-- The rational `2⁻ᵏ`, for a number `k` of the model. -/
@@ -688,13 +630,6 @@ lemma twoInvPow_add (j k : V) : twoInvPow (j + k) = twoInvPow j * twoInvPow k :=
 lemma twoInvPow_pos (k : V) : 0 < twoInvPow k := by
   rw [twoInvPow_eq_inv, inv_pos, ← map_zero (ofV (V := V)), ofV_lt_ofV]
   exact exp_pos k
-
-/-- `2⁻ᵏ ≤ 1`. -/
-lemma twoInvPow_le_one (k : V) : twoInvPow k ≤ 1 := by
-  rw [twoInvPow_eq_inv]
-  refine inv_le_one_of_one_le₀ ?_
-  rw [← map_one (ofV (V := V)), ofV_le_ofV]
-  exact one_le_exp k
 
 /-- `2⁻ᵏ` is decreasing in `k`. -/
 lemma twoInvPow_antitone {j k : V} (h : j ≤ k) : twoInvPow k ≤ twoInvPow j := by
@@ -732,6 +667,88 @@ lemma exists_twoInvPow_lt {ε : QCode V} (hε : 0 < ε) : ∃ k : V, twoInvPow k
         mul_le_mul_of_nonneg_left (ofZ_le_ofZ.2 hBm) (inv_nonneg.2 hm'.le)
     _ = 1 := inv_mul_cancel₀ hm'.ne'
     _ ≤ ofZ (qNum x) := by rw [← map_one (ofZ (V := V))]; exact ofZ_le_ofZ.2 hA
+
+/-! #### Limit arguments with `2⁻ᵐ` -/
+
+/-- Past some index, `2⁻ᵐ` is below any positive rational. -/
+lemma exists_forall_twoInvPow_lt {ε : QCode V} (hε : 0 < ε) :
+    ∃ J : V, ∀ m, J ≤ m → twoInvPow m < ε := by
+  obtain ⟨k, hk⟩ := exists_twoInvPow_lt hε
+  exact ⟨k, fun m hm ↦ (twoInvPow_antitone hm).trans_lt hk⟩
+
+/-- Past some index, `c · 2⁻ᵐ` is below any positive rational. -/
+lemma exists_forall_mul_twoInvPow_lt {c ε : QCode V} (hc : 0 ≤ c) (hε : 0 < ε) :
+    ∃ J : V, ∀ m, J ≤ m → c * twoInvPow m < ε := by
+  obtain ⟨J, hJ⟩ := exists_forall_twoInvPow_lt (ε := ε / (c + 1)) (by positivity)
+  refine ⟨J, fun m hm ↦ ?_⟩
+  have h := hJ m hm
+  rw [lt_div_iff₀ (by positivity)] at h
+  nlinarith [twoInvPow_pos m]
+
+/-- `a ≤ b` if `a ≤ b + c · 2⁻ᵐ` for all large `m`. -/
+lemma le_of_forall_mul_twoInvPow {a b c : QCode V} (hc : 0 ≤ c) (N : V)
+    (h : ∀ m, N ≤ m → a ≤ b + c * twoInvPow m) : a ≤ b := by
+  by_contra hab
+  push Not at hab
+  obtain ⟨J, hJ⟩ := exists_forall_mul_twoInvPow_lt hc (sub_pos.2 hab)
+  have h1 := h (max N J) (le_max_left _ _)
+  have h2 := hJ (max N J) (le_max_right _ _)
+  linarith
+
+/-- Every rational is below some number of the model. -/
+lemma exists_ofV_lt (q : QCode V) : ∃ n : V, q < ofV n := by
+  induction q using QCode.ind with | _ x hx => ?_
+  have hB : 1 ≤ qDen x := ZCode.one_le_of_pos (qValid_iff.1 hx)
+  have hB' : (1 : QCode V) ≤ ofZ (qDen x) := by
+    rw [← map_one (ofZ (V := V))]; exact ofZ_le_ofZ.2 hB
+  have hA : qNum x ≤ ZCode.ofV (π₁ (π₁ x)) := by
+    rw [qNum, ZCode.mk_eq_sub]; exact sub_le_self _ (ZCode.zero_le_ofV _)
+  have hA' : ofZ (qNum x) ≤ ofV (π₁ (π₁ x)) := by
+    rw [ofV_apply]; exact ofZ_le_ofZ.2 hA
+  have h0 : (0 : QCode V) ≤ ofV (π₁ (π₁ x)) := by
+    rw [← map_zero (ofV (V := V)), ofV_le_ofV]; simp
+  refine ⟨π₁ (π₁ x) + 1, ?_⟩
+  rw [map_add, map_one, mk_eq_div hx]
+  have hBpos : (0 : QCode V) < ofZ (qDen x) := by linarith
+  rcases le_total (ofZ (qNum x)) 0 with h | h
+  · have : ofZ (qNum x) / ofZ (qDen x) ≤ 0 := div_nonpos_of_nonpos_of_nonneg h hBpos.le
+    linarith
+  · have : ofZ (qNum x) / ofZ (qDen x) ≤ ofZ (qNum x) := div_le_self h hB'
+    linarith
+
+/-! #### Representatives and codes of constants -/
+
+/-- A valid code of the rational `q`. -/
+noncomputable def rep (q : QCode V) : V := (Quotient.out (s := qSetoid V) q).1
+
+/-- `q.rep` is valid. -/
+lemma valid_rep (q : QCode V) : qValid q.rep := (Quotient.out (s := qSetoid V) q).2
+
+/-- `q.rep` codes `q`. -/
+@[simp] lemma mk_rep (q : QCode V) : mk q.rep q.valid_rep = q :=
+  Quotient.out_eq (s := qSetoid V) q
+
+/-- The code `⟪b, 1⟫` of a number `b` of the model is the rational `b`. -/
+lemma mk_qOfZ_zNat (b : V) : mk (qOfZ (zNat b)) (qValid_qOfZ _) = ofV b := by
+  rw [← ofZ_mk, ZCode.mk_zNat, ← ofV_apply]
+
+/-- The code of the rational `2`. -/
+lemma mk_qOfZ_two : mk (qOfZ (zNat (2 : V))) (qValid_qOfZ _) = 2 := by
+  rw [mk_qOfZ_zNat, map_ofNat]
+
+/-- The code `qMul 2 (qInvPow2 k)` is the rational `2 · 2⁻ᵏ`. -/
+lemma mk_two_mul_twoInvPow (k : V) :
+    mk (qMul (qOfZ (zNat (2 : V))) (qInvPow2 k))
+      (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k)) = 2 * twoInvPow k := by
+  rw [mk_qMul (qValid_qOfZ _) (qValid_qInvPow2 k), mk_qOfZ_two]
+  rfl
+
+/-- The code `qAdd e (qMul 2 (qInvPow2 k))` is the rational `e + 2 · 2⁻ᵏ`, for a valid code `e`. -/
+lemma mk_add_two_mul_twoInvPow {e : V} (he : qValid e) (k : V) :
+    mk (qAdd e (qMul (qOfZ (zNat (2 : V))) (qInvPow2 k)))
+      (qValid_qAdd he (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k))) =
+      mk e he + 2 * twoInvPow k := by
+  rw [mk_qAdd he (qValid_qMul (qValid_qOfZ _) (qValid_qInvPow2 k)), mk_two_mul_twoInvPow]
 
 end QCode
 
@@ -812,6 +829,10 @@ instance qAdd_definable : 𝚺ᴬ₀-Function₂ (qAdd : V → V → V) := by
 instance qNeg_definable : 𝚺ᴬ₀-Function₁ (qNeg : V → V) := by
   unfold qNeg; definability
 
+/-- Binary `-` is `Σ⁰₀` in the codes. -/
+instance qSub_definable : 𝚺ᴬ₀-Function₂ (qSub : V → V → V) := by
+  unfold qSub; definability
+
 /-- `·` is `Σ⁰₀` in the codes. -/
 instance qMul_definable : 𝚺ᴬ₀-Function₂ (qMul : V → V → V) := by
   unfold qMul; definability
@@ -857,6 +878,11 @@ lemma qAdd (hf : DefinableFn f) (hg : DefinableFn g) :
 /-- `-` of a definable code is definable. -/
 lemma qNeg (hf : DefinableFn f) : DefinableFn fun v ↦ ReverseMath.qNeg (f v) :=
   pair (zNeg (pi₁ hf)) (pi₂ hf)
+
+/-- Binary `-` of definable codes is definable. -/
+lemma qSub (hf : DefinableFn f) (hg : DefinableFn g) :
+    DefinableFn fun v ↦ ReverseMath.qSub (f v) (g v) :=
+  qAdd hf (qNeg hg)
 
 /-- `·` of definable codes is definable. -/
 lemma qMul (hf : DefinableFn f) (hg : DefinableFn g) :
@@ -917,7 +943,8 @@ end Definable
 end Model
 
 attribute [rm_definability]
-  Model.DefinableFn.qOfZ Model.DefinableFn.qAdd Model.DefinableFn.qNeg Model.DefinableFn.qMul
+  Model.DefinableFn.qOfZ Model.DefinableFn.qAdd Model.DefinableFn.qNeg Model.DefinableFn.qSub
+  Model.DefinableFn.qMul
   Model.DefinableFn.qAbs Model.DefinableFn.qInv Model.DefinableFn.qInvPow2
   Model.Definable.qValid Model.Definable.qEq Model.Definable.qLt Model.Definable.qLe
 

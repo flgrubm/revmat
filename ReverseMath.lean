@@ -27,6 +27,7 @@ public import ReverseMath.Numbers.Real
 public import ReverseMath.Numbers.RealQuot
 public import ReverseMath.Numbers.RealSeq
 public import ReverseMath.OmegaModel.Basic
+public import ReverseMath.OmegaModel.Reals
 public import ReverseMath.OmegaModel.DeltaClosure
 public import ReverseMath.OmegaModel.Computable
 public import ReverseMath.OmegaModel.Separation
@@ -219,6 +220,7 @@ arithmetic, the coding of finite sequences, and the syntax of second-order logic
 ### ω-models and separations
 
 * [`OmegaModel.Basic`](##ReverseMath.OmegaModel.Basic): ω-models.
+* [`OmegaModel.Reals`](##ReverseMath.OmegaModel.Reals): the reals of an ω-model are Archimedean.
 * [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC`, the minimum ω-model of `RCA₀`; `RCA₀ ⊬ ACA₀`.
 * [`OmegaModel.Separation`](##ReverseMath.OmegaModel.Separation): `RCA₀ ⊬ WKL₀`.
 * [`OmegaModel.DeltaClosure`](##ReverseMath.OmegaModel.DeltaClosure): relative computability as `Δ⁰₁` definability.

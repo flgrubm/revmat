@@ -559,11 +559,11 @@ field laws hold up to `=ℝ`. -/
 example (x y x' y' : ModelReal 𝔐) (hx : REq x x') (hy : REq y y') :
     REq (x * y + -x) (x' * y' + -x') := (hx.mul hy).add hx.neg
 example (x y : ModelReal 𝔐) : (x * y).seq ∈ 𝔐.funs := (x * y).mem_funs
-example (x y : ModelReal 𝔐) : x < y ∨ REq x y ∨ y < x := lt_trichotomy x y
+example (x y : ModelReal 𝔐) : x < y ∨ REq x y ∨ y < x := ModelReal.lt_trichotomy x y
 example (x y : ModelReal 𝔐) : 𝔐.Definable (𝚺⁰ 1) fun _ : Fin 0 → 𝔐.N ↦ x < y :=
   lt_definable x y
-example (x y z : ModelReal 𝔐) : REq (x * (y + z)) (x * y + x * z) := mul_add x y z
-example (x : ModelReal 𝔐) (hx : ¬REq x 0) : REq (x * x⁻¹) 1 := mul_inv_cancel hx
+example (x y z : ModelReal 𝔐) : REq (x * (y + z)) (x * y + x * z) := ModelReal.mul_add x y z
+example (x : ModelReal 𝔐) (hx : ¬REq x 0) : REq (x * x⁻¹) 1 := ModelReal.mul_inv_cancel hx
 example (x : ModelReal 𝔐) : ∃ n : 𝔐.N, x < ofQ (QCode.ofV n) := exists_lt_ofV x
 
 /-- The reals modulo `=ℝ` form an ordered field, so Mathlib's tactics apply. -/
