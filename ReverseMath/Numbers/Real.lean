@@ -62,6 +62,8 @@ proves that they respect `=ℝ`, and proves the laws of an ordered field up to `
 * [`Numbers.Int`](##ReverseMath.Numbers.Int), [`Numbers.Rat`](##ReverseMath.Numbers.Rat): the
   integer and rational codes.
 * [`RCA0.Functions`](##ReverseMath.RCA0.Functions): functions of a model and `RCA₀.fun_mem`.
+* [`Numbers.RealQuot`](##ReverseMath.Numbers.RealQuot): the quotient by `=ℝ`, a Mathlib ordered
+  field.
 
 ## References
 
