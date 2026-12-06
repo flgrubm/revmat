@@ -35,9 +35,9 @@ For a formula `θ(n, Z)` with a free set variable `Z`, and an ordering `X`, a hi
 the hierarchy exists for every arithmetical `θ` with parameters and every well-ordering `X`.
 
 Here `θ` is a family `Θ : Set 𝔐.N → 𝔐.N → Prop` that is uniformly arithmetical
-([`Model.UDefinablePred`](##ReverseMath.Model.UDefinablePred) with `.arith`, in
-[`Model.Uniform`](##ReverseMath.Model.Uniform)): users write it as a Lean `fun Z n ↦ …`, and
-`rm_definability` proves the side condition.
+([`Model.UDefinablePred`](##ReverseMath.Model.UDefinablePred) with `.arith`, the case of
+one set of [`Model.DefinableFamily`](##ReverseMath.Model.DefinableFamily)): users write it as a
+Lean `fun Z n ↦ …`, and `rm_definability` proves the side condition.
 
 ```
 example [ATR₀ 𝔐] {X A : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA : A ∈ 𝔐.sets) :

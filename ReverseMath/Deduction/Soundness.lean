@@ -329,7 +329,7 @@ theorem henkinComprehension {c : FormulaClass} (hc : c.NotAnalHier)
   have hmem : c.Mem (FirstOrder.Rew.rewriteMap f ▹ Ω.app ψ : 𝔐.Formula 1) :=
     (FormulaClass.Mem.app hc hΩ hψ).rew _
   refine h (fun x ↦ ψ.Eval 𝔐.sets F f ![] ![x]) ⟨_, hmem, fun v ↦ ?_⟩
-  unfold Model.Realize
+  unfold Model.Realize Model.SRealize
   beta_reduce
   rw [eval_rew, eval_app]
   have hf' : (Semiterm.val v id ∘ ⇑(FirstOrder.Rew.rewriteMap (L := ℒₒᵣ) (n := 1) f) ∘

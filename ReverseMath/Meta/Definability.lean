@@ -41,26 +41,28 @@ conditions of comprehension and induction ([Simpson2009], §I.2) are proved this
   are used in the same way.
 * Otherwise an atomic formula or term whose head is a definition is unfolded, a few times at most
   (e.g. `≤` in models without `𝗣𝗔⁻`, where it means `x = y ∨ x < y`).
-* Families ([`Model.Uniform`](##ReverseMath.Model.Uniform)): a goal
-  `𝔐.UDefinable c fun X v ↦ φ X v` is proved by the same pass with the lemmas of the same names
-  about `UDefinable`. A subformula not mentioning the set variable `X` is proved definable as
-  above and lifted; the new atom is `t ∈ X`. A hypothesis `𝔐.UDefinable c fun Y w ↦ Θ Y (w 0)`
-  about a family is used for atomic formulas `Θ S t`: by substitution of `t` when `S` is the set
-  variable, otherwise, in the arithmetical class, by substitution of the family of sets `S`
-  (`comp_family`), whose membership is proved arithmetical in turn.
-* Analytical formulas (`Σ¹ₛ`, `Π¹ₛ`, plain and uniform): a set quantifier `∀ Y ∈ 𝔐.sets, φ Y v`
-  in a `Π¹ₛ` goal (`∃` in `Σ¹ₛ`) with `φ` uniformly arithmetical (`Definable.all_sets`,
-  `exs_sets`); above it, `∧` and `∨` (`sigma1_and`, `sigma1_or`, `pi1_and`, `pi1_or`), `¬` (the
-  class flips: `not_pi1`, `not_sigma1`) and `→` (`sigma1_imp`, `pi1_imp`) of
+* Set variables: every goal is proved as a family `𝔐.DefinableFamily c fun V v ↦ φ V v` in `m`
+  set variables `V` ([`Model.Definable`](##ReverseMath.Model.Definable)). A plain `Definable` goal
+  is the case `m = 0` and `UDefinable` the case `m = 1`. The atom `t ∈ V i` is `memVar`; a
+  subformula without set variables is proved as a plain predicate and lifted
+  (`Definable.to_family`).
+  A hypothesis about a family `𝔐.DefinableFamily c fun W w ↦ Θ …` is used for atomic formulas
+  `Θ S₁ … Sₘ t₁ … tₙ`: the sets `Sᵢ` that are set variables of the goal are renamed
+  (`comp_sets`); other sets that do not depend on the numbers are substituted into a hypothesis
+  about `𝚺¹ s` or `𝚷¹ s` (`analHier_comp_sets`); in the arithmetical class any family of sets is
+  substituted (`comp_family`), whose membership is proved arithmetical in turn.
+* Analytical formulas (`Σ¹ₛ`, `Π¹ₛ`): a set quantifier `∀ Y ∈ 𝔐.sets, φ Y v` in a `Π¹ₛ` goal
+  (`∃` in `Σ¹ₛ`) is a family in one more set variable (`DefinableFamily.all_sets`, `exs_sets`);
+  a quantifier of the other kind in the body, as in `∃ Y ∈ 𝔐.sets, ∀ Z ∈ 𝔐.sets, …`, lowers the
+  level (`exs_sets_of_pi`, `all_sets_of_sigma`), so alternating set quantifiers are handled. Above
+  the set quantifiers, `∧` and `∨` (`sigma1_and`, `sigma1_or`, `pi1_and`, `pi1_or`), `¬` (the class
+  flips: `not_pi1`, `not_sigma1`) and `→` (`sigma1_imp`, `pi1_imp`) of
   [`Model.Analytical`](##ReverseMath.Model.Analytical), whose side condition `𝔐.sets.Nonempty` is
   closed by a hypothesis or by an instance `RCA₀ 𝔐`; number quantifiers `∃x₁ … ∃xₘ` in front of
   `∃ Y ∈ 𝔐.sets` (`∀` in front of `∀`) with arithmetical matrix move behind the set quantifier
-  (`Definability.exs_comm`, `all_comm`). A hypothesis `Θ : 𝔐.UDefinablePred (𝚺¹ s)` gives atoms
-  `Θ S t` for a set `S` that depends on the set variable only (`analHier_comp_set`); `S` depending
-  on number variables works for arithmetical `Θ` only.
-  Not handled: `↔`, a number quantifier over a set quantifier of the other polarity or over a
-  conjunction (these need choice, see `Sigma1AC`), and a set quantifier over a formula that
-  mentions the set variable of a family (a family has one).
+  (`Definability.exs_comm`, `all_comm`).
+  Not handled: `↔`, and a number quantifier over a set quantifier of the other polarity or over a
+  conjunction (these need choice, see `Sigma1AC`).
 
 There is no search: the only alternatives are the rules for one head symbol and the hypotheses
 about one head symbol, and these fail early (a term premise fails syntactically). When it fails,
@@ -173,14 +175,15 @@ private structure Ctx where
   sets : Array (Expr × Expr)
   preds : Array Fact
   fns : Array Fact
-  /-- Uniform definability hypotheses `𝔐.UDefinable c fun Y w ↦ Θ Y …` about families. -/
+  /-- Hypotheses `𝔐.DefinableFamily c fun W w ↦ Θ …` (also `UDefinable`) about families. -/
   fams : Array Fact
   /-- The heads of the hypotheses about analytical classes `𝚺¹ s`, `𝚷¹ s`. -/
   analHeads : NameSet := {}
   /-- Memo of `hasAnalytic`, by subterm. -/
   analCache : IO.Ref (Std.HashMap Expr Bool)
-  /-- The set variable `X`, while proving a uniform goal `𝔐.UDefinable c fun X v ↦ …`. -/
-  setVar : Option Expr := none
+  /-- The vector of set variables `V : Fin m → Set 𝔐.N` of the goal
+  `𝔐.DefinableFamily c fun V v ↦ …` being proved. -/
+  V : Option Expr := none
 
 private abbrev M := ReaderT Ctx MetaM
 
@@ -199,11 +202,7 @@ private def lamHead? (P : Expr) : Option Name :=
 
 private def definableFnName : Name := `ReverseMath.Model.DefinableFn
 
-/-- Uniform definability ([`Model.Uniform`](##ReverseMath.Model.Uniform), which this file does not
-import). -/
-private def udefinableName : Name := `ReverseMath.Model.UDefinable
-
-/-- The head of the body of a family `fun X v ↦ …`, under all its binders. -/
+/-- The head of the body of a family `fun V v ↦ …`, under all its binders. -/
 private def famHead? : Expr → Option Name
   | .lam _ _ b _ => famHead? b
   | e => headName? e
@@ -249,9 +248,8 @@ private def mkCtx (model : Expr) (univ : Level) : MetaM Ctx := do
             return ([], [], [{ proof := pf, type := ← inferType pf, head }], [])
           catch _ => return ([], [], [], [])
         return ([], [], [], [])
-      | (n, #[_, c, _, Θ]) =>
-        unless n == udefinableName do return ([], [], [], [])
-        let some head := famHead? Θ | return ([], [], [], [])
+      | (``Model.DefinableFamily, #[_, c, _, _, Θ]) =>
+        let some head := famHead? (← Core.betaReduce Θ) | return ([], [], [], [])
         let anal := (← parseClass c) matches .anal ..
         return ([], [], [], [{ proof := d.toExpr, type := ← mkForallFVars xs concl, head, anal }])
       | (n, #[_, _, f]) =>
@@ -287,35 +285,42 @@ private def mkDefinableFn (k f : Expr) : M Expr := return mkApp (← mkDefinable
 
 private def mkTermFn (k f : Expr) : M Expr := return mkApp (← mkTermFnP k) f
 
-private def mkUDefinable (c k Θ : Expr) : M Expr := do
+/-- `𝔐.DefinableFamily c m k Θ`. -/
+private def mkFamily (c m k Θ : Expr) : M Expr := do
   let ctx ← read
-  return mkAppN (mkConst udefinableName [ctx.univ]) #[ctx.model, c, k, Θ]
+  return mkAppN (mkConst ``Model.DefinableFamily [ctx.univ]) #[ctx.model, c, m, k, Θ]
 
-/-- `𝔐.Definable c k P`, or `𝔐.UDefinable c k P` if `uni`. -/
-private def mkDefinableFor (uni : Bool) (c k P : Expr) : M Expr :=
-  if uni then mkUDefinable c k P else mkDefinable c k P
+/-- The set variables `V` of the goal. -/
+private def getV : M Expr := do
+  let some V := (← read).V | throwError "rm_definability: internal error: no set variables"
+  return V
 
-/-- The goal `𝔐.Definable c k P`, or `𝔐.UDefinable c k P` while proving a uniform goal. -/
-private def mkGoal (c k P : Expr) : M Expr := do
-  mkDefinableFor (← read).setVar.isSome c k P
+/-- The number `m` of the set variables of the goal, read off the type of `V`. -/
+private def getM : M Expr := do
+  match (← inferType (← getV)).bindingDomain!.getAppArgs[0]? with
+  | some m => return m
+  | none => throwError "rm_definability: internal error: type of the set variables"
 
-/-- The closure lemma `base` about `Model.Definable`, or about `Model.UDefinable` if `uni`
-([`Model.Uniform`](##ReverseMath.Model.Uniform) gives the lemmas the same names and arguments). -/
-private def lemNameFor (uni : Bool) (base : String) : Name :=
-  (if uni then udefinableName else ``Model.Definable) ++ .mkSimple base
+/-- The goal `𝔐.DefinableFamily c m k Θ` for the current set variables. -/
+private def mkGoal (c k Θ : Expr) : M Expr := do
+  mkFamily c (← getM) k Θ
 
-/-- `lemNameFor`, for the current goal. -/
-private def lemName (base : String) : M Name := do
-  return lemNameFor (← read).setVar.isSome base
+/-- The closure lemma `base` about `Model.DefinableFamily`. -/
+private def lemName (base : String) : M Name :=
+  return ``Model.DefinableFamily ++ .mkSimple base
 
-/-- `fun v ↦ e`, or `fun X v ↦ e` with the set variable `X` while proving a uniform goal. -/
+/-- `fun V v ↦ e` with the set variables `V` of the goal. -/
 private def lamVars (vs : Array Expr) (e : Expr) : M Expr := do
-  mkLambdaFVars ((← read).setVar.toArray ++ vs) e
+  mkLambdaFVars (#[← getV] ++ vs) e
 
 /-- `Set 𝔐.N`. -/
 private def setType : M Expr := do
   let ctx ← read
   return mkApp (mkConst ``Set [ctx.univ]) (mkApp (mkConst ``Model.N [ctx.univ]) ctx.model)
+
+/-- `Fin m → Set 𝔐.N`, the type of `m` set variables. -/
+private def setVecType (m : Expr) : M Expr :=
+  return mkForall `i .default (mkApp (mkConst ``Fin) m) (← setType)
 
 /-- The names of the binders of a lemma, in the order of `forallMetaTelescope`. -/
 private def binderNames : Expr → Array Name
@@ -326,6 +331,7 @@ private def binderNames : Expr → Array Name
 `≥`, and beta and `let` reduction at the head. -/
 private partial def normalize (e : Expr) : MetaM Expr := do
   let e := (← instantiateMVars e).cleanupAnnotations.headBeta
+  if e.isApp && e.getAppFn.isLambda then return ← normalize e
   if let .letE _ _ val b _ := e then return ← normalize (b.instantiate1 val)
   let args := e.getAppArgs
   match e.getAppFn with
@@ -496,7 +502,7 @@ private def bounded? (isAll : Bool) (x b : Expr) : Option (Expr × Bool × Expr)
 
 /-- Whether the numbers of the model satisfy `𝗣𝗔⁻`, for `≤`-bounded quantifiers. -/
 private def hasPAminus : M Bool := do
-  let c ← mkConstWithFreshMVarLevels ``Model.Definable.ball_le
+  let c ← mkConstWithFreshMVarLevels ``Model.DefinableFamily.ball_le
   let (args, bis, _) ← forallMetaTelescope (← inferType c)
   unless ← isDefEq args[0]! (← read).model do return false
   for i in [:args.size] do
@@ -520,31 +526,54 @@ private def unfoldAtom (e : Expr) : M (Option Expr) := do
   if let some e' ← unfoldDefinition? e then return some e'.headBeta
   return none
 
+/-- Whether `e` is `W i` for the vector of set variables `W`: then `i`. -/
+private def setIndex? (W e : Expr) : Option Expr :=
+  match e.headBeta with
+  | .app (.fvar w) i => if w == W.fvarId! then some i else none
+  | _ => none
+
+/-- The sets and the number terms that a formula or term `body` (in the variables `v`) has where
+a hypothesis has `hb`, the body of its predicate, function or family in the variables `w` (and
+the set variables `W` of a family). -/
+private structure Match where
+  /-- The sets matched with the entries `W i` (all `m'` of them), or `none` if `hb` has the whole
+  vector `W`, to which the set variables of the goal are matched. -/
+  sets : Option (Array Expr) := none
+  /-- The terms to substitute for the variables `w i` (`none`: `w` is applied to the whole vector
+  `v`). -/
+  terms : Option (Array Expr) := none
+
 /-- Matches the formula or term `body` (in the variables `v`) against `hb`, the body of the
-predicate or function of a hypothesis in the variables `w` (and the set variable `Y` of a family):
-`hb = θ b₁ … bₘ`, where each `bⱼ` is a variable `w i`, which is matched with the `j`-th argument of
-`body`, or `Y`, which is matched with a set, or does not mention `w` and `Y` and must agree with the
-argument of `body`. Returns the set matched with `Y` and the terms to substitute for the variables
-(`none`: `w` is applied to the whole vector `v`). -/
-private def matchArgs (hb w : Expr) (Y? : Option Expr) (n v body : Expr) :
-    M (Option (Option Expr × Option (Array Expr))) := do
+predicate or function of a hypothesis in the variables `w` (and the set variables `W` of a
+family with `m'` sets): `hb = θ b₁ … bₘ`, where each `bⱼ` is a variable `w i`, which is matched
+with the `j`-th argument of `body`, or a set variable `W i`, which is matched with a set, or does
+not mention `w` and `W` and must agree with the argument of `body`. -/
+private def matchArgs (hb w : Expr) (W? : Option Expr) (m' n v body : Expr) :
+    M (Option Match) := do
   let hargs := hb.getAppArgs
   let gargs := body.getAppArgs
   unless hargs.size == gargs.size do return none
   unless headName? hb == headName? body do return none
   let nLit ← natLit? n
+  let mLit ← natLit? m'
   let mut T : Array (Option Expr) := Array.replicate (nLit.getD 0) none
-  let mut S : Option Expr := none
+  let mut S : Array (Option Expr) := Array.replicate (mLit.getD 0) none
   let mut whole := false
+  let mut wholeSets := false
   for j in [:hargs.size] do
     let hj := hargs[j]!.headBeta
     let gj := gargs[j]!
     if hj == w then
       unless gj == v do return none
       whole := true
-    else if some hj == Y? then
-      match S with
-      | none => S := some gj
+    else if W?.any (hj == ·) then
+      unless gj == (← read).V.getD gj do return none
+      wholeSets := true
+    else if let some i := W?.bind (setIndex? · hj) then
+      let some i ← finLit? i | return none
+      unless i < S.size do return none
+      match S[i]! with
+      | none => S := S.set! i (some gj)
       | some a => unless ← isDefEq a gj do return none
     else if let some i := varIndex? w.fvarId! hj then
       let some i ← finLit? i | return none
@@ -552,18 +581,24 @@ private def matchArgs (hb w : Expr) (Y? : Option Expr) (n v body : Expr) :
       match T[i]! with
       | none => T := T.set! i (some gj)
       | some a => unless ← isDefEq a gj do return none
-    else if !hj.containsFVar w.fvarId! && !Y?.any (hj.containsFVar ·.fvarId!) then
+    else if !hj.containsFVar w.fvarId! && !W?.any (hj.containsFVar ·.fvarId!) then
       unless ← isDefEq hj gj do return none
     else return none
+  let sets : Option (Array Expr) ← do
+    if W?.isNone || wholeSets then pure none
+    else
+      if mLit.isNone then return none
+      unless S.all Option.isSome do return none
+      pure (some (S.map Option.get!))
   if whole then
-    return if T.all Option.isNone then some (S, none) else none
+    return if T.all Option.isNone then some { sets } else none
   if nLit.isNone then return none
   let zero ← mkAppOptM ``Zero.zero #[mkApp (mkConst ``Model.N [(← read).univ]) (← read).model,
     none]
-  return some (S, some (T.map (·.getD zero)))
+  return some { sets, terms := some (T.map (·.getD zero)) }
 
 /-- Matches the formula or term `body` against the predicate or function `R` of a hypothesis,
-`fun w ↦ θ b₁ … bₘ` (see `matchArgs`). -/
+`fun w ↦ θ b₁ … bₘ` (see `matchArgs`). Returns the terms to substitute. -/
 private def matchFact (R n v body : Expr) : M (Option (Option (Array Expr))) := do
   let R ← instantiateMVars R
   let R ← if R.isLambda then pure R else do
@@ -571,18 +606,31 @@ private def matchFact (R n v body : Expr) : M (Option (Option (Array Expr))) := 
     pure (.lam `w dom (mkApp (R.liftLooseBVars 0 1) (.bvar 0)) .default)
   withLocalDeclD `w R.bindingDomain! fun w ↦ do
   let hb ← normalize (R.bindingBody!.instantiate1 w)
-  return (← matchArgs hb w none n v body).map (·.2)
+  return (← matchArgs hb w none (mkNatLit 0) n v body).map (·.terms)
 
-/-- Matches the formula `body` against the family `Θ` of a hypothesis, `fun Y w ↦ θ b₁ … bₘ`
-with `Y` among the `bⱼ` (see `matchArgs`). Returns the set matched with `Y` and the terms. -/
-private def matchFamily (Θ n v body : Expr) :
-    M (Option (Expr × Option (Array Expr))) := do
+/-- Matches the formula `body` against the family `Θ` (with `m'` sets and `n` number variables) of
+a hypothesis, `fun W w ↦ θ b₁ … bₘ` (see `matchArgs`). -/
+private def matchFamily (Θ m' n v body : Expr) : M (Option Match) := do
   let N := mkApp (mkConst ``Model.N [(← read).univ]) (← read).model
-  withLocalDeclD `Y (← setType) fun Y ↦ do
+  withLocalDeclD `W (← setVecType m') fun W ↦ do
   withLocalDeclD `w (← mkArrow (mkApp (mkConst ``Fin) n) N) fun w ↦ do
-  let hb ← normalize ((← instantiateMVars Θ).beta #[Y, w])
-  let some (some S, ts) ← matchArgs hb w (some Y) n v body | return none
-  return some (S, ts)
+  let hb ← normalize ((← instantiateMVars Θ).beta #[W, w])
+  matchArgs hb w (some W) m' n v body
+
+/-- `![e₀, …, eₘ]` of the entries `es` of type `α`, with a proof that each entry satisfies
+`p : α → Prop`, from the proofs of the entries. -/
+private def mkVecOf (α p : Expr) (es : Array Expr) (proveEntry : Nat → M Expr) :
+    M (Expr × Expr) := do
+  let ctx ← read
+  let mut vec := mkApp (mkConst ``Matrix.vecEmpty [ctx.univ]) α
+  let mut pf := mkApp2 (mkConst ``forall_vecEmpty [ctx.univ]) α p
+  for j in [:es.size] do
+    let i := es.size - 1 - j
+    let ht ← proveEntry i
+    let len := mkNatLit j
+    pf := mkAppN (mkConst ``forall_vecCons [ctx.univ]) #[α, p, len, es[i]!, vec, ht, pf]
+    vec := mkAppN (mkConst ``Matrix.vecCons [ctx.univ]) #[α, len, es[i]!, vec]
+  return (vec, pf)
 
 /-- `![t₀, …, tₘ]` as a vector of functions `(Fin k → 𝔐.N) → 𝔐.N` of the variables `v`, with a
 proof that each entry satisfies `p` (`TermFn` or `DefinableFn`). -/
@@ -591,16 +639,21 @@ private def mkVec (v : Expr) (ts : Array Expr) (p : Expr)
   let ctx ← read
   let N := mkApp (mkConst ``Model.N [ctx.univ]) ctx.model
   let α ← mkArrow (← inferType v) N
-  let mut vec := mkApp (mkConst ``Matrix.vecEmpty [ctx.univ]) α
-  let mut pf := mkApp2 (mkConst ``forall_vecEmpty [ctx.univ]) α p
-  for j in [:ts.size] do
-    let i := ts.size - 1 - j
-    let t ← mkLambdaFVars #[v] ts[i]!
-    let ht ← proveEntry ts[i]!
-    let len := mkNatLit j
-    pf := mkAppN (mkConst ``forall_vecCons [ctx.univ]) #[α, p, len, t, vec, ht, pf]
-    vec := mkAppN (mkConst ``Matrix.vecCons [ctx.univ]) #[α, len, t, vec]
-  return (vec, pf)
+  mkVecOf α p (← ts.mapM (mkLambdaFVars #[v] ·)) fun i ↦ proveEntry ts[i]!
+
+/-- The type `Fin n → 𝔐.N` of `n` numbers. -/
+private def numVecType (n : Expr) : M Expr := do
+  let ctx ← read
+  return mkForall `i .default (mkApp (mkConst ``Fin) n)
+    (mkApp (mkConst ``Model.N [ctx.univ]) ctx.model)
+
+/-- `![e₀, …, eₘ]` of entries of type `α : Type`, without proofs. -/
+private def mkVecRaw (α : Expr) (es : Array Expr) : Expr := Id.run do
+  let mut vec := mkApp (mkConst ``Matrix.vecEmpty [Level.zero]) α
+  for j in [:es.size] do
+    let i := es.size - 1 - j
+    vec := mkAppN (mkConst ``Matrix.vecCons [Level.zero]) #[α, mkNatLit j, es[i]!, vec]
+  return vec
 
 mutual
 
@@ -615,6 +668,10 @@ private partial def applyLemma (lem : Name) (named : Array (Name × Expr)) (goal
   let ty ← inferType c
   let names := binderNames ty
   let (args, bis, concl) ← forallMetaTelescope ty
+  -- fix the model first, so that the other arguments are checked against it
+  if let some i := names.findIdx? (· == `𝔐) then
+    unless ← isDefEq args[i]! (← read).model do
+      throwFail m!"{.ofConstName lem} is about another model"
   let mut proofs := #[]
   for (n, e) in named do
     let some i := names.findIdx? (· == n)
@@ -655,7 +712,7 @@ private partial def prove (t : Expr) : M Expr := do
     let tπ ← mkDefinable (Cls.toExpr (.hier .pi s none)) k P
     return mkApp4 (mkConst ``And.intro) tσ tπ (← prove tσ) (← prove tπ)
   | (``Model.TermFn, #[_, k, f]) => withLam f fun v t ↦ proveTermFn k v t
-  | (n, #[_, c, k, Θ]) => if n == udefinableName then proveUDef c k Θ else proveSide t
+  | (``Model.DefinableFamily, #[_, c, m, k, Θ]) => proveFam c m k Θ
   | (n, #[_, k, f]) =>
     if n == definableFnName then withLam f fun v t ↦ proveFn k v t else proveSide t
   | _ => proveSide t
@@ -708,48 +765,36 @@ private partial def proveSide (t : Expr) : M Expr := do
     if ← isDefEq d.type t then return d.toExpr
   throwFail m!"cannot prove the side condition{indentExpr t}"
 
-/-- Proves `𝔐.Definable c P`. -/
+/-- Proves `𝔐.Definable c P` as the family without sets (`Definable.of_family`). -/
 private partial def proveDef (c k P : Expr) : M Expr := do
   let cls ← parseClass c
-  withReader ({ · with setVar := none }) <| withLam P fun v body ↦ proveBody cls k v body
+  let pf ← withLocalDeclD `V (← setVecType (mkNatLit 0)) fun V ↦
+    withReader ({ · with V := some V }) <| withLam P fun v body ↦ proveBody cls k v body
+  applyLemma ``Model.Definable.of_family #[(`P, P), (`h, pf)] (← mkDefinable c k P)
 
-/-- Proves `𝔐.UDefinable c Θ`, with a fresh local for the set variable of `Θ`. -/
-private partial def proveUDef (c k Θ : Expr) : M Expr := do
+/-- Proves `𝔐.DefinableFamily c m k Θ`, with a fresh local for the vector of its set variables. -/
+private partial def proveFam (c m k Θ : Expr) : M Expr := do
   let cls ← parseClass c
   let Θ ← instantiateMVars Θ
-  let (n, P) := match Θ with
-    | .lam n _ b _ => (n, b)
-    | _ => (`X, mkApp (Θ.liftLooseBVars 0 1) (.bvar 0))
-  withLocalDeclD n (← setType) fun X ↦
-    withReader ({ · with setVar := some X }) <|
-      withLam (P.instantiate1 X) fun v body ↦ proveBody cls k v body
+  withLocalDeclD `V (← setVecType m) fun V ↦
+    withReader ({ · with V := some V }) <| withLam (Θ.beta #[V]) fun v body ↦
+      proveBody cls k v body
 
-/-- Proves `𝔐.Definable c fun v ↦ body`, or `𝔐.UDefinable c fun X v ↦ body` while proving a
-uniform goal with the set variable `X`. -/
+/-- Proves `𝔐.DefinableFamily c m k fun V v ↦ body`, for the set variables `V` of the goal. -/
 private partial def proveBody (cls : Cls) (k v body : Expr) (fuel : Nat := 8) : M Expr := do
   let body ← normalize body
+  let V ← getV
   let goal ← mkGoal cls.toExpr k (← lamVars #[v] body)
-  match (← read).setVar with
-  | some X =>
-    if !body.containsFVar X.fvarId! then
-      -- a subformula not mentioning the set variable
-      let R ← mkLambdaFVars #[v] body
-      let h ← withReader ({ · with setVar := none }) (proveBody cls k v body fuel)
-      return ← applyLemma `ReverseMath.Model.UDefinable.of_definable #[(`R, R), (`h, h)] goal
-    if (setQuantifier? body).isSome then
-      throwFail m!"a set quantifier over a formula that mentions the set variable is not \
-        handled: a family has one set variable"
-  | none =>
-    if !body.containsFVar v.fvarId! then
-      return ← applyLemma ``Model.Definable.const #[(`p, body)] goal
-    if let some r ← proveSetQuantifier? cls v body goal then return r
+  if !body.containsFVar V.fvarId! && !body.containsFVar v.fvarId! then
+    return ← applyLemma ``Model.DefinableFamily.const #[(`p, body)] goal
+  if let some r ← proveSetQuantifier? cls v body goal then return r
   let some conn ← connective? body
     | proveAtom cls k v body goal fuel
   match cls with
   | .hier Γ s n => proveHier Γ s n v conn goal
   | .arith => proveArith v conn goal
   | .anal Γ _ =>
-    if ← hasAnalytic body then proveAnal Γ v conn goal
+    if ← hasAnalytic body then proveAnal Γ k v conn goal
     else
       let h ← proveBody .arith k v body fuel
       applyLemma (← lemName "analHier_of_arith") #[(`h, h)] goal
@@ -764,7 +809,7 @@ private partial def proveBody (cls : Cls) (k v body : Expr) (fuel : Nat := 8) : 
 below it: `∧`, `∨` (`Σ¹ₛ`, `Π¹ₛ` are closed under them in models with a set), `¬`, `→` (flipping
 the polarity of the first argument). The closure lemmas are in
 [`Model.Analytical`](##ReverseMath.Model.Analytical). -/
-private partial def proveAnal (Γ v : Expr) (conn : Connective) (goal : Expr) : M Expr := do
+private partial def proveAnal (Γ k v : Expr) (conn : Connective) (goal : Expr) : M Expr := do
   let lam (e : Expr) := lamVars #[v] e
   let (and_, or_, not_, imp_) ← match ← parsePol Γ with
     | .sigma => pure ("sigma1_and", "sigma1_or", "not_pi1", "sigma1_imp")
@@ -790,14 +835,34 @@ private partial def proveAnal (Γ v : Expr) (conn : Connective) (goal : Expr) : 
       throwFail m!"a number quantifier {if isAll then "∀" else "∃"} in front of a set quantifier \
         is not handled in a {if isAll then "𝚺¹" else "𝚷¹"} formula:\n\
         only ∃ before ∃ (𝚺¹) and ∀ before ∀ (𝚷¹); the other order needs choice"
-    unless (← read).setVar.isNone do
-      throwFail m!"a number quantifier over a set quantifier is not handled in a family"
-    proveNumPrefix isAll v #[] p goal
+    proveNumPrefix isAll k v #[] p goal
+
+/-- The set quantifier `∀ Y ∈ 𝔐.sets, P` (`∃`) over `P` as a family in the new set variable
+`Y`, with the lemma that closes the class: `Φ V Y v` is `P`, with the set variables `V` of the
+goal. For `∃ Y`, the class of the body is that of the quantifier (`exs_sets`) or, if the body
+starts with `∀ Z ∈ 𝔐.sets`, the dual one a level lower (`exs_sets_of_pi`). -/
+private partial def applySetQuantifier (isAll : Bool) (Y' : Name) (P : Expr) (v goal : Expr) :
+    M Expr := do
+  let Φ ← withLocalDeclD Y' (← setType) fun Y ↦ lamVars #[Y, v] (P.instantiate1 Y)
+  -- the first set quantifier of the body, if any
+  let inner? ← withLocalDeclD Y' (← setType) fun Y ↦ do
+    return (setQuantifier? (P.instantiate1 Y)).map (·.1)
+  let same := if isAll then "all_sets" else "exs_sets"
+  let dual := if isAll then "all_sets_of_sigma" else "exs_sets_of_pi"
+  let named := #[(`Φ, Φ)]
+  match inner? with
+  | some b =>
+    if b == isAll then applyLemma (← lemName same) named goal
+    else applyLemma (← lemName dual) named goal
+  | none =>
+    firstOf m!"cannot close the set quantifier" #[
+      (m!"{← lemName same}", do applyLemma (← lemName same) named goal),
+      (m!"{← lemName dual}", do applyLemma (← lemName dual) named goal)]
 
 /-- Number quantifiers `∃x₁ … ∃xₘ` (`∀`, in `Π¹ₛ`) in front of a set quantifier `∃ Y ∈ 𝔐.sets, Φ`
-(`∀`) of the same polarity with arithmetical `Φ`: they move behind the set quantifier
-(`Definability.exs_comm`, `all_comm`), where they are part of an arithmetical matrix. -/
-private partial def proveNumPrefix (isAll : Bool) (v : Expr) (xs : Array Expr) (p goal : Expr) :
+(`∀`) of the same polarity: they move behind the set quantifier (`Definability.exs_comm`,
+`all_comm`), where they are part of the body. -/
+private partial def proveNumPrefix (isAll : Bool) (k v : Expr) (xs : Array Expr) (p goal : Expr) :
     M Expr := do
   let cls ← parseClass (goal.getAppArgs[1]!)
   withLocalDeclD p.bindingName! p.bindingDomain! fun x ↦ do
@@ -805,9 +870,9 @@ private partial def proveNumPrefix (isAll : Bool) (v : Expr) (xs : Array Expr) (
   let body' := p.bindingBody!.instantiate1 x
   match ← connective? body' with
   | some (.exs p') =>
-    if !isAll then return ← proveNumPrefix isAll v xs p' goal
+    if !isAll then return ← proveNumPrefix isAll k v xs p' goal
   | some (.all p') =>
-    if isAll then return ← proveNumPrefix isAll v xs p' goal
+    if isAll then return ← proveNumPrefix isAll k v xs p' goal
   | _ => pure ()
   let some (isAll', n, P) := setQuantifier? body'
     | throwFail m!"after the number quantifiers, a set quantifier is expected, \
@@ -828,17 +893,15 @@ private partial def proveNumPrefix (isAll : Bool) (v : Expr) (xs : Array Expr) (
     return e
   let sets ← mkAppM ``Model.sets #[ctx.model]
   -- `∃ Y ∈ 𝔐.sets, ∃ x₁ … xₘ, P Y`: the formula behind which the number quantifiers moved
-  let (Φ, mid) ← withLocalDeclD n (← setType) fun Y ↦ do
-    let Φ ← mkLambdaFVars #[Y, v] (← wrap 0 (P.instantiate1 Y))
+  let (P₀, mid) ← withLocalDeclD n (← setType) fun Y ↦ do
+    let P₀ ← wrap 0 (P.instantiate1 Y)
     let setQ (inner : Expr) : M Expr := do
       let mem ← mkAppM ``Membership.mem #[sets, Y]
       if isAll then mkForallFVars #[Y] (← mkArrow mem inner)
       else mkAppM ``Exists #[← mkLambdaFVars #[Y] (← mkAppM ``And #[mem, inner])]
-    let Φv := (mkApp2 Φ Y v).headBeta
-    return (Φ, ← mkLambdaFVars #[v] (← setQ Φv))
-  let midGoal ← mkDefinable cls.toExpr goal.getAppArgs[2]! mid
-  let lem := if isAll then "all_sets" else "exs_sets"
-  let pmid ← applyLemma (`ReverseMath.Model.Definable ++ .mkSimple lem) #[(`Φ, Φ)] midGoal
+    return (P₀.abstract #[Y], ← lamVars #[v] (← setQ P₀))
+  let midGoal ← mkGoal cls.toExpr k mid
+  let pmid ← applySetQuantifier isAll n P₀ v midGoal
   -- `(∃ x₁ … xₘ, ∃ Y ∈ 𝔐.sets, P Y) ↔ ∃ Y ∈ 𝔐.sets, ∃ x₁ … xₘ, P Y`
   let rec swap (i : Nat) : M Expr := do
     if i == xs.size then return ← mkAppM ``Iff.refl #[body']
@@ -852,11 +915,11 @@ private partial def proveNumPrefix (isAll : Bool) (v : Expr) (xs : Array Expr) (
         else ``ReverseMath.Definability.exs_comm
       mkAppM comm #[sets, Pxy]
     mkAppM ``Iff.trans #[congr, comm]
-  let e ← mkLambdaFVars #[v] (← mkAppM ``Iff.symm #[← swap 0])
-  applyLemma `ReverseMath.Model.Definable.of_iff #[(`h, pmid), (`e, e)] goal
+  let e ← lamVars #[v] (← mkAppM ``Iff.symm #[← swap 0])
+  applyLemma ``Model.DefinableFamily.of_iff #[(`e, e), (`h, pmid)] goal
 
 /-- A set quantifier `∀ Y ∈ 𝔐.sets, Φ Y v` (`∃`) at the head of an `Σ¹ₛ`/`Π¹ₛ` formula, over a
-uniformly arithmetical family `Φ` (`Definable.all_sets`, `Definable.exs_sets`). -/
+family `Φ` in the new set variable (`DefinableFamily.all_sets`, `exs_sets`). -/
 private partial def proveSetQuantifier? (cls : Cls) (v body goal : Expr) : M (Option Expr) := do
   let some (isAll, n, P) := setQuantifier? body | return none
   let quant := if isAll then "∀" else "∃"
@@ -864,11 +927,7 @@ private partial def proveSetQuantifier? (cls : Cls) (v body goal : Expr) : M (Op
     | throwFail m!"a set quantifier {quant} is not in{indentExpr cls.toExpr}\nonly at the head \
         of a `Σ¹ₛ` or `Π¹ₛ` formula is it handled"
   match isAll, ← parsePol Γ with
-  | true, .pi | false, .sigma =>
-    let Φ ← withLocalDeclD n (← setType) fun Y ↦ do
-      mkLambdaFVars #[Y, v] (P.instantiate1 Y)
-    let lem := if isAll then "all_sets" else "exs_sets"
-    some <$> applyLemma (`ReverseMath.Model.Definable ++ .mkSimple lem) #[(`Φ, Φ)] goal
+  | true, .pi | false, .sigma => some <$> applySetQuantifier isAll n P v goal
   | _, _ =>
     throwFail m!"a set quantifier {quant} at the head is not in{indentExpr cls.toExpr}"
 
@@ -918,9 +977,9 @@ private partial def proveHier (Γ : Pol) (s : Expr) (n : Option Nat) (v : Expr)
     let isAll := conn matches .all _
     withLocalDeclD p.bindingName! p.bindingDomain! fun x ↦ do
     let b := p.bindingBody!.instantiate1 x
-    -- a bound mentioning the set variable is read as part of an unbounded quantifier
-    let X? := (← read).setVar
-    let bound := (bounded? isAll x b).filter fun (t, _) ↦ !(X?.any (t.containsFVar ·.fvarId!))
+    -- a bound mentioning the set variables is read as part of an unbounded quantifier
+    let V ← getV
+    let bound := (bounded? isAll x b).filter fun (t, _) ↦ !t.containsFVar V.fvarId!
     if let some (t, isLe, P) := bound then
       if !isLe || (← hasPAminus) then
         let named := #[(`P', ← lamVars #[x, v] P), (`f, ← mkLambdaFVars #[v] t)]
@@ -963,22 +1022,26 @@ private partial def proveArith (v : Expr) (conn : Connective) (goal : Expr) : M 
     if conn matches .all _ then applyLemma (← lemName "arith_all") named goal
     else applyLemma (← lemName "arith_exs") named goal
 
-/-- Atomic formulas: the rules for the head symbol, then hypotheses about it, then unfolding.
-While proving a uniform goal (for an atomic formula mentioning the set variable `X`): `t ∈ X`,
-then hypotheses about families, then unfolding. -/
+/-- Atomic formulas: `t ∈ V i` for a set variable, then the rules for the head symbol and the
+hypotheses about predicates (for an atom without set variables), then the hypotheses about
+families, then unfolding. -/
 private partial def proveAtom (cls : Cls) (k v body goal : Expr) (fuel : Nat) : M Expr := do
-  let X? := (← read).setVar
-  if let some X := X? then
-    if body.isAppOfArity ``Membership.mem 5 && body.getArg! 3 == X then
-      return ← proveMemVar X v (body.getArg! 4) goal
+  let V ← getV
+  if body.isAppOfArity ``Membership.mem 5 then
+    if let some i := setIndex? V (body.getArg! 3) then
+      return ← proveMemVar V i v (body.getArg! 4) goal
+  let hasV := body.containsFVar V.fvarId!
   let what := m!"cannot show that the atomic formula{indentExpr body}\nis \
-    {cls.toExpr}-definable{if X?.isSome then m!" uniformly in the set variable" else m!""}"
+    {cls.toExpr}-definable{if hasV then m!" uniformly in the set variables" else m!""}"
   let some head := headName? body | throwFail m!"{what}: unknown head symbol"
   let mut alts : Array (MessageData × M Expr) := #[]
-  if X?.isNone then
+  if !hasV then
     if body.getAppFn.isConst then
       for rule in (rulesExt.getState (← getEnv)).preds.getD head #[] do
-        alts := alts.push (m!"{.ofConstName rule}", applyLemma rule #[] goal)
+        alts := alts.push (m!"{.ofConstName rule}", do
+          let P ← mkLambdaFVars #[v] body
+          let pf ← applyLemma rule #[] (← mkDefinable cls.toExpr k P)
+          applyLemma ``Model.Definable.to_family #[(`P, P), (`h, pf)] goal)
     for fact in (← read).preds do
       if fact.head == head then
         alts := alts.push (m!"hypothesis {fact.proof}", composePred cls k v body goal fact)
@@ -1000,124 +1063,207 @@ private partial def proveAtom (cls : Cls) (k v body goal : Expr) (fuel : Nat) : 
     throwFail m!"{what}: no rule or hypothesis is about its head symbol {body.getAppFn}"
   firstOf what alts
 
-/-- Proves `𝔐.UDefinable c fun X v ↦ t ∈ X`, for the set variable `X`. -/
-private partial def proveMemVar (X v t goal : Expr) : M Expr := do
-  if t.containsFVar X.fvarId! then
-    throwFail m!"the element{indentExpr t}\nof the set variable mentions the set variable"
+/-- Proves `𝔐.DefinableFamily c m k fun V v ↦ t ∈ V i`, for the set variable `V i`. -/
+private partial def proveMemVar (V i v t goal : Expr) : M Expr := do
+  if t.containsFVar V.fvarId! then
+    throwFail m!"the element{indentExpr t}\nof the set variable mentions a set variable"
   let f ← mkLambdaFVars #[v] t
   if isTerm v.fvarId! t then
-    applyLemma `ReverseMath.Model.UDefinable.memVar #[(`f, f)] goal
+    applyLemma ``Model.DefinableFamily.memVar #[(`i, i), (`f, f)] goal
   else
-    applyLemma `ReverseMath.Model.UDefinable.memVar_fn #[(`f, f)] goal
+    applyLemma `ReverseMath.Model.DefinableFamily.memVar_fn #[(`i, i), (`f, f)] goal
 
-/-- Converts a proof of `𝔐.Definable c' R` into one of `𝔐.Definable c R` (`UDefinable` if
-`uni`). -/
-private partial def convertClass (uni : Bool) (pf : Expr) (c' c : Cls) (k R : Expr) : M Expr := do
-  let goal ← mkDefinableFor uni c.toExpr k R
+/-- Converts a proof of `𝔐.DefinableFamily c' m k R` into one of `𝔐.DefinableFamily c m k R`. -/
+private partial def convertClass (pf : Expr) (c' c : Cls) (m k R : Expr) : M Expr := do
+  let goal ← mkFamily c.toExpr m k R
   if ← withReducible (isDefEq c'.toExpr c.toExpr) then return pf
   let same : Pol → Pol → M Bool
     | .sigma, .sigma | .pi, .pi => pure true
     | Γ, Γ' => withReducible (isDefEq Γ.toExpr Γ'.toExpr)
   match c', c with
   | .hier _ _ (some 0), .hier .. =>
-    applyLemma (lemNameFor uni "arithHier_zero") #[(`h, pf)] goal
+    applyLemma (← lemName "arithHier_zero") #[(`h, pf)] goal
   | .hier Γ' _ n', .hier Γ _ n =>
     if ← same Γ' Γ then
       if let (some n', some n) := (n', n) then
-        if n' ≤ n then return ← applyLemma (lemNameFor uni "arithHier_mono") #[(`h, pf)] goal
+        if n' ≤ n then return ← applyLemma (← lemName "arithHier_mono") #[(`h, pf)] goal
     else if let (some n', some n) := (n', n) then
       if n' < n then
-        let mid ← mkDefinableFor uni (Cls.toExpr (.hier Γ (mkNatLit (n' + 1)) (some (n' + 1)))) k R
-        let pf ← applyLemma (lemNameFor uni "arithHier_succ") #[(`h, pf)] mid
-        return ← convertClass uni pf (.hier Γ (mkNatLit (n' + 1)) (some (n' + 1))) c k R
+        let mid ← mkFamily (Cls.toExpr (.hier Γ (mkNatLit (n' + 1)) (some (n' + 1)))) m k R
+        let pf ← applyLemma (← lemName "arithHier_succ") #[(`h, pf)] mid
+        return ← convertClass pf (.hier Γ (mkNatLit (n' + 1)) (some (n' + 1))) c m k R
     throwFail m!"a hypothesis in {c'.toExpr} does not give {c.toExpr}"
-  | .hier .., .arith => applyLemma (lemNameFor uni "arith_of_arithHier") #[(`h, pf)] goal
+  | .hier .., .arith => applyLemma (← lemName "arith_of_arithHier") #[(`h, pf)] goal
   | .hier .., .anal .. =>
-    let pf ← convertClass uni pf c' .arith k R
-    applyLemma (lemNameFor uni "analHier_of_arith") #[(`h, pf)] goal
-  | .arith, .anal .. => applyLemma (lemNameFor uni "analHier_of_arith") #[(`h, pf)] goal
-  | _, .all => applyLemma (lemNameFor uni "to_all_class") #[(`h, pf)] goal
+    let pf ← convertClass pf c' .arith m k R
+    applyLemma (← lemName "analHier_of_arith") #[(`h, pf)] goal
+  | .arith, .anal .. => applyLemma (← lemName "analHier_of_arith") #[(`h, pf)] goal
+  | _, .all => applyLemma (← lemName "to_all_class") #[(`h, pf)] goal
   | _, _ => throwFail m!"a hypothesis in {c'.toExpr} does not give {c.toExpr}"
 
-/-- Proves `𝔐.Definable c fun v ↦ body` from a hypothesis about the head symbol of `body`. -/
-private partial def composePred (cls : Cls) (k v body goal : Expr) (fact : Fact) : M Expr := do
-  let (xs, _, fty) ← forallMetaTelescope fact.type
-  let pf := mkAppN fact.proof xs
-  let #[_, c', n, R] := fty.getAppArgs | throwFail m!"not a definability hypothesis"
-  let some m ← matchFact R n v body | throwFail m!"does not match"
-  for x in xs do
-    unless !(← instantiateMVars x).hasMVar do throwFail m!"does not determine all its arguments"
-  substitute false cls k v goal (← instantiateMVars pf) (← parseClass c') n
-    (← instantiateMVars R) m
-
-/-- Proves the goal from `pf : 𝔐.Definable c' R` (`UDefinable` if `uni`) by substituting the
-terms `ts` for the variables of `R` (`none`: `R` is the goal's predicate). -/
-private partial def substitute (uni : Bool) (cls : Cls) (k v goal pf : Expr) (c' : Cls)
-    (n R : Expr) : Option (Array Expr) → M Expr
-  | none => convertClass uni pf c' cls k R
+/-- Proves the goal from `pf : 𝔐.DefinableFamily c' m n R` by substituting the terms `ts` for the
+number variables of `R` (`none`: `R` is the goal's family). -/
+private partial def substTerms (cls : Cls) (k v goal pf : Expr) (c' : Cls) (m n R : Expr) :
+    Option (Array Expr) → M Expr
+  | none => convertClass pf c' cls m k R
   | some ts => do
     if ts.all (isTerm v.fvarId!) then
-      let hR ← convertClass uni pf c' cls n R
+      let hR ← convertClass pf c' cls m n R
       let (t, ht) ← mkVec v ts (← mkTermFnP k) fun t ↦ proveTermFn k v t
-      applyLemma (lemNameFor uni "comp") #[(`R, R), (`t, t), (`ht, ht), (`hR, hR)] goal
+      applyLemma (← lemName "comp") #[(`R, R), (`t, t), (`ht, ht), (`hR, hR)] goal
     else
       let lem ← match cls with
-        | .hier .. => pure (lemNameFor uni "compFn")
-        | .arith => pure (lemNameFor uni "arith_compFn")
+        | .hier .. => lemName "compFn"
+        | .arith => lemName "arith_compFn"
         | _ => throwFail m!"function terms need an arithmetical class"
-      let hR ← convertClass uni pf c' cls n R
+      let hR ← convertClass pf c' cls m n R
       let (t, ht) ← mkVec v ts (← mkDefinableFnP k) fun t ↦ proveFn k v t
       applyLemma lem #[(`R, R), (`t, t), (`ht, ht), (`hR, hR)] goal
 
-/-- Proves the goal for `body = θ S t₁ … tₘ` from a hypothesis `𝔐.UDefinable c' Θ` about a family
-`Θ = fun Y w ↦ θ Y (w i₁) … (w iₘ)`: by substituting the terms `tⱼ` if `S` is the set variable of
-the goal, otherwise by substituting the family of sets `S` for `Y` (`comp_family`), which needs
-the arithmetical class. -/
-private partial def composeFamily (cls : Cls) (k v body goal : Expr) (fact : Fact) : M Expr := do
-  let (xs, _, fty) ← forallMetaTelescope fact.type
-  let pf := mkAppN fact.proof xs
-  let #[_, c', n, Θ] := fty.getAppArgs | throwFail m!"not a uniform definability hypothesis"
-  let some (S, m) ← matchFamily Θ n v body | throwFail m!"does not match"
-  for x in xs do
-    unless !(← instantiateMVars x).hasMVar do throwFail m!"does not determine all its arguments"
-  let pf ← instantiateMVars pf
-  let Θ ← instantiateMVars Θ
-  let c' ← parseClass c'
-  let X? := (← read).setVar
-  if let (some ts, some X) := (m, X?) then
-    if ts.any (·.containsFVar X.fvarId!) then
-      throwFail m!"a number argument mentions the set variable"
-  if X? == some S then
-    return ← substitute true cls k v goal pf c' n Θ m
-  let some ts := m | throwFail m!"does not match"
+/-- Proves `𝔐.DefinableFamily c m n (fun V w ↦ Θ (fun i ↦ V (σ i)) w)` from `pf` about `Θ`: the
+set variables of `Θ` are renamed to the `σ i`-th ones. -/
+private partial def renameSets (c' : Cls) (pf m m' n Θ : Expr) (js : Array Expr) :
+    M (Expr × Expr) := do
+  let finM := mkApp (mkConst ``Fin) m
+  let σ := mkVecRaw finM js
+  let Vty ← setVecType m
+  let wty ← numVecType n
+  let R ← withLocalDeclD `V Vty fun V ↦ do
+    withLocalDeclD `w wty fun w ↦ do
+    let F ← withLocalDeclD `i (mkApp (mkConst ``Fin) m') fun i ↦
+      mkLambdaFVars #[i] (mkApp V (mkApp σ i))
+    mkLambdaFVars #[V, w] (mkApp2 Θ F w).headBeta
+  let pf ← applyLemma (← lemName "comp_sets") #[(`R, Θ), (`σ, σ), (`hR, pf)]
+    (← mkFamily c'.toExpr m n R)
+  return (pf, R)
+
+/-- Proves `∀ i, 𝔐.DefinableFamily .arith m k' fun V u ↦ u 0 ∈ F i V …` for the sets `S` (entries
+`fun V v ↦ Sᵢ`): `shift` says whether the new first variable `u 0` is the element and the number
+variables `v` of the sets are the rest of `u`. -/
+private partial def proveSetFamily (k v : Expr) (S : Array Expr) (withNumbers : Bool) :
+    M (Expr × Expr) := do
+  let V ← getV
+  let m ← getM
+  let setT ← setType
+  let Vty ← setVecType m
+  let α ← do
+    let β ← if withNumbers then mkArrow (← numVecType k) setT else pure setT
+    mkArrow (← setVecType m) β
+  let one := mkNatLit 1
+  let kk ← if withNumbers then mkAppM ``HAdd.hAdd #[k, one] else pure one
+  let uty ← numVecType kk
+  let zero ← mkNumeral (mkApp (mkConst ``Fin) kk) 0
+  -- `p g := DefinableFamily .arith m kk fun V u ↦ u 0 ∈ g V (fun j ↦ u j.succ)`
+  let p ← withLocalDeclD `g α fun g ↦
+    withLocalDeclD `V Vty fun V' ↦
+    withLocalDeclD `u uty fun u ↦ do
+      let gV ← if withNumbers then do
+          let rest ← withLocalDeclD `j (mkApp (mkConst ``Fin) k) fun j ↦ do
+            mkLambdaFVars #[j] (mkApp u (← mkAppM ``Fin.succ #[j]))
+          pure (mkApp2 g V' rest)
+        else pure (mkApp g V')
+      let mem ← mkAppM ``Membership.mem #[gV, mkApp u zero]
+      mkLambdaFVars #[g] (← mkFamily (Cls.toExpr .arith) m kk (← mkLambdaFVars #[V', u] mem))
+  let es ← S.mapM fun e ↦ if withNumbers then mkLambdaFVars #[V, v] e else mkLambdaFVars #[V] e
+  mkVecOf α p es fun i ↦ do
+    withLocalDeclD `u uty fun u ↦ do
+      let Si ← if withNumbers then do
+          let rest ← withLocalDeclD `j (mkApp (mkConst ``Fin) k) fun j ↦ do
+            mkLambdaFVars #[j] (mkApp u (← mkAppM ``Fin.succ #[j]))
+          Core.betaReduce (S[i]!.replaceFVar v rest)
+        else pure S[i]!
+      let mem ← mkAppM ``Membership.mem #[Si, mkApp u zero]
+      proveBody .arith kk u mem
+
+/-- Proves the goal for `body = θ S₁ … Sₘ t₁ … tₙ` from `pf : 𝔐.DefinableFamily c' m' n Θ`,
+where `Θ = fun W w ↦ θ …` and `mt` says which sets and terms stand where the hypothesis has `W`
+and `w`.
+* Sets that are set variables of the goal: renaming (`comp_sets`).
+* Other sets not depending on the numbers, with `c'` analytical: `analHier_comp_sets`.
+* Other sets, with an arithmetical class: `comp_family`.
+Then the terms are substituted. -/
+private partial def composeWith (cls : Cls) (k v body goal pf : Expr) (c' : Cls)
+    (m' n Θ : Expr) (mt : Match) : M Expr := do
+  let V ← getV
+  let m ← getM
+  let some S := mt.sets | do
+    unless ← isDefEq m' m do
+      throwFail m!"the hypothesis has {m'} set variables, the goal {m}"
+    substTerms cls k v goal pf c' m n Θ mt.terms
+  -- the sets are set variables of the goal
+  if let some js := S.mapM (setIndex? V ·) then
+    let isId ← do
+      if ← isDefEq m' m then
+        let mut ok := true
+        for h : j in [:js.size] do
+          unless (← finLit? js[j]) == some j do ok := false
+        pure ok
+      else pure false
+    if isId then return ← substTerms cls k v goal pf c' m n Θ mt.terms
+    let (pf, R) ← renameSets c' pf m m' n Θ js
+    return ← substTerms cls k v goal pf c' m n R mt.terms
   if c' matches .anal .. then
-    -- a hypothesis about `𝚺¹ s` or `𝚷¹ s`: substitute a set that does not depend on the numbers
-    if S.containsFVar v.fvarId! then
-      throwFail m!"substituting the set{indentExpr S}\nwhich depends on the number variables, is \
-        only handled for arithmetical families"
-    let uni := X?.isSome
-    let N := mkApp (mkConst ``Model.N [(← read).univ]) (← read).model
-    let wTy ← mkArrow (mkApp (mkConst ``Fin) n) N
-    let (F, R) ← withLocalDeclD `w wTy fun w ↦ match X? with
-      | some X => do
-        let F ← mkLambdaFVars #[X] S
-        withLocalDeclD `Z (← setType) fun Z ↦ do
-          return (F, ← mkLambdaFVars #[Z, w] (mkApp2 Θ (F.beta #[Z]) w).headBeta)
-      | none => return (S, ← mkLambdaFVars #[w] (mkApp2 Θ S w).headBeta)
-    let mid ← mkDefinableFor uni c'.toExpr n R
-    let pf' ← applyLemma (lemNameFor uni "analHier_comp_set") #[(`Θ, Θ), (`F, F), (`hΘ, pf)] mid
-    return ← substitute uni cls k v goal pf' c' n R (some ts)
+    -- a hypothesis about `𝚺¹ s` or `𝚷¹ s`: substitute sets that do not depend on the numbers
+    if S.any (·.containsFVar v.fvarId!) then
+      throwFail m!"substituting sets that depend on the number variables is only handled for \
+        arithmetical families"
+    let (G, hG) ← proveSetFamily k v S false
+    let Vty ← setVecType m
+    let wty ← numVecType n
+    let R ← withLocalDeclD `V Vty fun V' ↦
+      withLocalDeclD `w wty fun w ↦ do
+        let F ← withLocalDeclD `i (mkApp (mkConst ``Fin) m') fun i ↦
+          mkLambdaFVars #[i] (mkApp2 G i V')
+        mkLambdaFVars #[V', w] (mkApp2 Θ F w).headBeta
+    let pf ← applyLemma (← lemName "analHier_comp_sets")
+      #[(`Θ, Θ), (`G, G), (`hΘ, pf), (`hG, hG)] (← mkFamily c'.toExpr m n R)
+    return ← substTerms cls k v goal pf c' m n R mt.terms
   match cls with
   | .hier .. | .other _ =>
     throwFail m!"substituting a family of sets gives {Cls.toExpr .arith}, not\
       {indentExpr cls.toExpr}"
   | _ => pure ()
+  let some ts := mt.terms | throwFail m!"does not match"
   let lam ← lamVars #[v] body
-  let hΘ ← convertClass true pf c' .arith n Θ
+  let hΘ ← convertClass pf c' .arith m' n Θ
+  let (F, hF) ← proveSetFamily k v S true
   let (t, ht) ← mkVec v ts (← mkDefinableFnP k) fun t ↦ proveFn k v t
-  let named := #[(`Θ, Θ), (`F, ← lamVars #[v] S), (`t, t), (`ht, ht), (`hΘ, hΘ)]
+  let named := #[(`Θ, Θ), (`F, F), (`hF, hF), (`t, t), (`ht, ht), (`hΘ, hΘ)]
   let pf ← applyLemma (← lemName "comp_family") named (← mkGoal (Cls.toExpr .arith) k lam)
-  convertClass X?.isSome pf .arith cls k lam
+  convertClass pf .arith cls m k lam
+
+/-- Proves `𝔐.DefinableFamily c m k fun V v ↦ body` from a hypothesis `𝔐.Definable c' R` about the
+head symbol of `body`, lifted to a family without set variables. -/
+private partial def composePred (cls : Cls) (k v body goal : Expr) (fact : Fact) : M Expr := do
+  let (xs, _, fty) ← forallMetaTelescope fact.type
+  let pf := mkAppN fact.proof xs
+  let #[_, c', n, R] := fty.getAppArgs | throwFail m!"not a definability hypothesis"
+  let some terms ← matchFact R n v body | throwFail m!"does not match"
+  for x in xs do
+    unless !(← instantiateMVars x).hasMVar do throwFail m!"does not determine all its arguments"
+  let pf ← instantiateMVars pf
+  let R ← instantiateMVars R
+  let c' ← parseClass c'
+  let m ← getM
+  let V ← getV
+  let wty ← numVecType n
+  let R' ← withLocalDeclD `w wty fun w ↦
+    mkLambdaFVars #[V, w] (mkApp R w).headBeta
+  let pf ← applyLemma ``Model.Definable.to_family #[(`P, R), (`h, pf)]
+    (← mkFamily c'.toExpr m n R')
+  substTerms cls k v goal pf c' m n R' terms
+
+/-- Proves `𝔐.DefinableFamily c m k fun V v ↦ body` from a hypothesis about a family whose body
+has the head symbol of `body` (see `composeWith`). -/
+private partial def composeFamily (cls : Cls) (k v body goal : Expr) (fact : Fact) : M Expr := do
+  let (xs, _, fty) ← forallMetaTelescope fact.type
+  let pf := mkAppN fact.proof xs
+  let #[_, c', m', n, Θ] := fty.getAppArgs | throwFail m!"not a family definability hypothesis"
+  let some mt ← matchFamily Θ m' n v body | throwFail m!"does not match"
+  for x in xs do
+    unless !(← instantiateMVars x).hasMVar do throwFail m!"does not determine all its arguments"
+  composeWith cls k v body goal (← instantiateMVars pf) (← parseClass c') (← instantiateMVars m')
+    n (← instantiateMVars Θ) mt
 
 /-- Proves `TermFn fun v ↦ t`. -/
 private partial def proveTermFn (k v t : Expr) : M Expr := do
@@ -1204,18 +1350,20 @@ end ReverseMath.Definability
 open ReverseMath.Definability Lean Elab Tactic in
 /-- Proves definability side conditions `𝔐.Definable c P`, `𝔐.DefinablePred c P`,
 `𝔐.DefinableRel c R`, `𝔐.DeltaDefinable s P`, `Model.DefinableFn f`, `Model.TermFn f`, and
-uniform definability `𝔐.UDefinable c Θ`, `𝔐.UDefinablePred c Θ` of families, by one pass over the
-predicate or function, closure lemma by closure lemma, without search.
+definability of families `𝔐.DefinableFamily c Θ`, `𝔐.UDefinable c Θ`, `𝔐.UDefinablePred c Θ`,
+by one pass over the predicate or function, closure lemma by closure lemma, without search.
 
 In `𝚺¹ s` and `𝚷¹ s` it also handles set quantifiers `∃ Y ∈ 𝔐.sets`, `∀ Y ∈ 𝔐.sets` below `∧`, `∨`,
 `¬`, `→` and number quantifiers of the polarity of the class (the closure lemmas of
-`ReverseMath.Model.Analytical`, which must be imported).
+`ReverseMath.Model.Analytical`, which must be imported), also alternating ones
+(`∃ Y ∈ 𝔐.sets, ∀ Z ∈ 𝔐.sets, …`).
 
 Hypotheses `X ∈ 𝔐.sets` and `f ∈ 𝔐.funs` make `X` and `f` available in formulas; definability
 hypotheses (`hθ : 𝔐.DefinableRel c θ`, `hg : Model.DefinableFn fun v ↦ g (v 0)`, also quantified)
 are used for atomic formulas `θ t u` and terms `g t`, with any terms or definable functions
 `t`, `u`; hypotheses `hΘ : 𝔐.UDefinablePred c Θ` about families for atomic formulas `Θ S t`, with
-any arithmetical family of sets `S`. Other hypotheses only close side conditions such as `0 < s`;
+any arithmetical family of sets `S`; likewise `𝔐.DefinableFamily c Θ` with several sets. Other
+hypotheses only close side conditions such as `0 < s`;
 none is rewritten.
 When it fails, it reports the atomic formula or function term it could not handle. -/
 elab (name := rmDefinability) "rm_definability" : tactic =>

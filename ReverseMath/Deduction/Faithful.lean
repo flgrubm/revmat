@@ -219,7 +219,7 @@ lemma definable_eval {c : FormulaClass} (hc : c.NotAnalHier) {M K : ℕ}
       fv := fun X ↦ X.elim }
   have hΩ : SimpleRew Ω := ⟨fun X ↦ .fvar _ _, fun X ↦ X.elim⟩
   refine ⟨FirstOrder.Rew.emb ▹ Ω.app φ, (FormulaClass.Mem.app hc hΩ hφ).rew _, fun w ↦ ?_⟩
-  unfold Model.Realize
+  unfold Model.Realize Model.SRealize
   rw [eval_rew, eval_app]
   have h₁ : (Semiterm.val w id ∘ ⇑(FirstOrder.Rew.emb (L := ℒₒᵣ) (o := Empty) (n := K)) ∘
       Semiterm.fvar : Empty → 𝔐.N) = Empty.elim := Subsingleton.elim _ _

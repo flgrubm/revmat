@@ -1368,5 +1368,49 @@ info: 'ReverseMath.Zoo.not_rca₀_entails_rt3' depends on axioms:
 
 end RamseyTriples
 
+section SetVariables
+
+variable {𝔐 : Model} [RCA₀ 𝔐] {X : Set 𝔐.N}
+
+/-- Alternating set quantifiers with an arithmetical matrix: `Σ¹₂`. -/
+example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚺¹ 2) fun n ↦
+    ∃ Y ∈ 𝔐.sets, ∀ Z ∈ 𝔐.sets, (n ∈ Y ∨ n ∉ Z) ∧ ∃ k, k ∈ X ∧ k ∈ Z := by
+  rm_definability
+
+/-- The dual alternation, `Π¹₂`. -/
+example (hX : X ∈ 𝔐.sets) : 𝔐.DefinablePred (𝚷¹ 2) fun n ↦
+    ∀ Y ∈ 𝔐.sets, ∃ Z ∈ 𝔐.sets, n ∈ Y → ∀ k, k ∈ X → k ∈ Z := by
+  rm_definability
+
+/-- Three alternating quantifiers, `Σ¹₃`. -/
+example : 𝔐.DefinablePred (𝚺¹ 3) fun n ↦
+    ∃ Y ∈ 𝔐.sets, ∀ Z ∈ 𝔐.sets, ∃ W ∈ 𝔐.sets, n ∈ Y ∧ (n ∈ Z → n ∈ W) := by
+  rm_definability
+
+/-- A family in one set variable whose formula quantifies over sets. -/
+example : 𝔐.UDefinablePred (𝚺¹ 2) fun X n ↦
+    ∃ Y ∈ 𝔐.sets, ∀ Z ∈ 𝔐.sets, (n ∈ X ∨ n ∈ Y) ∧ (n ∈ Z ∨ n ∉ X) := by
+  rm_definability
+
+/-- A family in two set variables with set quantifiers. -/
+example : 𝔐.DefinableFamily (𝚺¹ 1) (m := 2) (k := 1) fun V v ↦
+    (∃ Y ∈ 𝔐.sets, v 0 ∈ Y ∧ v 0 ∈ V 0) ∨ ∃ Z ∈ 𝔐.sets, v 0 ∈ V 1 ∧ v 0 ∉ Z := by
+  rm_definability
+
+/-- Arithmetical families in two set variables. -/
+example {Θ : Set 𝔐.N → Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.DefinableFamily .arith (m := 2) (k := 1)
+    fun V v ↦ Θ (V 0) (V 1) (v 0)) :
+    𝔐.DefinableFamily .arith (m := 2) (k := 1) fun V v ↦ Θ (V 1) (V 0) (v 0 + 1) := by
+  rm_definability
+
+/-- A hypothesis about a family in two set variables, used with one set variable of the goal
+repeated and a set of the model. -/
+example {Θ : Set 𝔐.N → Set 𝔐.N → 𝔐.N → Prop} (hΘ : 𝔐.DefinableFamily (𝚺¹ 1) (m := 2) (k := 1)
+    fun V v ↦ Θ (V 0) (V 1) (v 0)) (hX : X ∈ 𝔐.sets) :
+    𝔐.UDefinablePred (𝚺¹ 1) fun Z n ↦ Θ Z Z n ∧ Θ X Z n := by
+  rm_definability
+
+end SetVariables
+
 /-! Every theorem and lemma of the library has a docstring. (`lake lint` checks definitions.) -/
 #lint only docBlameThm in ReverseMath

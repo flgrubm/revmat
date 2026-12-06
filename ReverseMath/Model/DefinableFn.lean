@@ -60,24 +60,6 @@ variable {𝔐 : Model.{u}} {k : ℕ}
 def DefinableFn (f : (Fin k → 𝔐.N) → 𝔐.N) : Prop :=
   𝔐.Definable (𝚺⁰ 1) fun v ↦ v 0 = f fun i ↦ v i.succ
 
-namespace Definable
-
-variable {c : FormulaClass} {Γ : Polarity} {s : ℕ} {P : (Fin k → 𝔐.N) → Prop}
-
-/-- A `Δ⁰₁` predicate belongs to every class containing the `Δ⁰₁` predicates. -/
-lemma of_delta01 (hc : c.ContainsDelta01) (hσ : 𝔐.Definable (𝚺⁰ 1) P)
-    (hπ : 𝔐.Definable (𝚷⁰ 1) P) : 𝔐.Definable c P := by
-  cases c with
-  | arithHier Γ s =>
-    cases Γ with
-    | sigma => exact hσ.arithHier_mono hc
-    | pi => exact hπ.arithHier_mono hc
-  | arith => exact arith_of_arithHier hσ
-  | analHier Γ s => exact analHier_of_arith (arith_of_arithHier hσ)
-  | all => exact to_all_class hσ
-
-end Definable
-
 /-- Renaming the variables of a definable function. -/
 lemma DefinableFn.comp_var {n : ℕ} {f : (Fin k → 𝔐.N) → 𝔐.N} (hf : DefinableFn f)
     (e : Fin k → Fin n) : DefinableFn fun v : Fin n → 𝔐.N ↦ f fun i ↦ v (e i) :=
@@ -87,72 +69,139 @@ lemma DefinableFn.comp_var {n : ℕ} {f : (Fin k → 𝔐.N) → 𝔐.N} (hf : D
 
 `R (f v :> v)` is `∃ y, y = f v ∧ R (y :> v)` and `∀ y, y = f v → R (y :> v)`; this substitutes
 one definable function at levels `≥ 1` (`compFn_cons`), and an induction on the number of
-functions substitutes them all (`compFn_of_cons`). -/
+functions substitutes them all (`compFn_aux`). All of it is for families `R V v` with `m` set
+variables `V`. -/
 
-namespace Definable
+namespace DefinableFamily
 
-variable {c : FormulaClass} {Γ : Polarity} {s : ℕ}
+variable {c : FormulaClass} {Γ : Polarity} {s m : ℕ} {f : (Fin k → 𝔐.N) → 𝔐.N}
 
 /-- Substituting a definable function for the first variable, at levels `≥ 1`. -/
-private lemma compFn_cons (hs : 0 < s) {Q : (Fin (k + 1) → 𝔐.N) → Prop}
-    {f : (Fin k → 𝔐.N) → 𝔐.N} (hQ : 𝔐.Definable (.arithHier Γ s) Q) (hf : DefinableFn f) :
-    𝔐.Definable (.arithHier Γ s) fun v ↦ Q (f v :> v) := by
-  have hgraph : 𝔐.Definable (𝚺⁰ s) fun w : Fin (k + 1) → 𝔐.N ↦ w 0 = f fun i ↦ w i.succ :=
-    arithHier_mono hf hs
+private lemma compFn_cons (hs : 0 < s) {R : (Fin m → Set 𝔐.N) → (Fin (k + 1) → 𝔐.N) → Prop}
+    (hR : 𝔐.DefinableFamily (.arithHier Γ s) R) (hf : DefinableFn f) :
+    𝔐.DefinableFamily (.arithHier Γ s) fun V v ↦ R V (f v :> v) := by
+  have hgraph : 𝔐.DefinableFamily (𝚺⁰ s) fun (_ : Fin m → Set 𝔐.N) (w : Fin (k + 1) → 𝔐.N) ↦
+      w 0 = f fun i ↦ w i.succ := arithHier_mono hf.to_family hs
   cases Γ with
   | sigma =>
-    refine (exs hs (P' := fun y v ↦ y = f v ∧ Q (y :> v)) ?_).of_iff fun v ↦ by simp
-    exact (and hgraph hQ).of_iff fun w ↦ by simp
+    refine (exs hs (P' := fun V y v ↦ y = f v ∧ R V (y :> v)) ?_).of_iff fun V v ↦ by simp
+    exact (and hgraph hR).of_iff fun V w ↦ by simp
   | pi =>
-    refine (all hs (P' := fun y v ↦ y = f v → Q (y :> v)) ?_).of_iff fun v ↦ by simp
-    exact (imp_pi hgraph hQ).of_iff fun w ↦ by simp
+    refine (all hs (P' := fun V y v ↦ y = f v → R V (y :> v)) ?_).of_iff fun V v ↦ by simp
+    exact (imp_pi hgraph hR).of_iff fun V w ↦ by simp
 
-/-- Substituting a definable function for the first variable of an arithmetical definition. -/
-private lemma arith_compFn_cons {Q : (Fin (k + 1) → 𝔐.N) → Prop} {f : (Fin k → 𝔐.N) → 𝔐.N}
-    (hQ : 𝔐.Definable .arith Q) (hf : DefinableFn f) :
-    𝔐.Definable .arith fun v ↦ Q (f v :> v) := by
-  refine (arith_exs (P' := fun y v ↦ y = f v ∧ Q (y :> v)) ?_).of_iff fun v ↦ by simp
-  exact (arith_and (arith_of_arithHier hf) hQ).of_iff fun w ↦ by simp
+/-- Substituting a definable function for the first variable of an arithmetical family. -/
+private lemma arith_compFn_cons {R : (Fin m → Set 𝔐.N) → (Fin (k + 1) → 𝔐.N) → Prop}
+    (hR : 𝔐.DefinableFamily .arith R) (hf : DefinableFn f) :
+    𝔐.DefinableFamily .arith fun V v ↦ R V (f v :> v) := by
+  refine (arith_exs (P' := fun V y v ↦ y = f v ∧ R V (y :> v)) ?_).of_iff fun V v ↦ by simp
+  exact (arith_and (arith_of_arithHier hf.to_family) hR).of_iff fun V w ↦ by simp
 
-/-- Substituting definable functions `t` of the first `k` variables for the last `m` variables
-of a definition in a class `c` that allows substituting one function (`hcons`): by induction
-on `m`, moving the first function into the variables. -/
+/-- Substituting definable functions `t` of the first `k` variables for the last `n` variables
+of a family in a class `c` that allows substituting one function (`hcons`): by induction on `n`,
+moving the first function into the variables. -/
 private lemma compFn_aux
-    (hcons : ∀ {k : ℕ} {Q : (Fin (k + 1) → 𝔐.N) → Prop} {f : (Fin k → 𝔐.N) → 𝔐.N},
-      𝔐.Definable c Q → DefinableFn f → 𝔐.Definable c fun v ↦ Q (f v :> v))
-    {m : ℕ} : ∀ {k : ℕ} {R : (Fin k → 𝔐.N) → (Fin m → 𝔐.N) → Prop},
-      𝔐.Definable c (fun w : Fin (k + m) → 𝔐.N ↦
-        R (fun j ↦ w (Fin.castAdd m j)) fun i ↦ w (Fin.natAdd k i)) →
-      ∀ {t : Fin m → (Fin k → 𝔐.N) → 𝔐.N}, (∀ i, DefinableFn (t i)) →
-        𝔐.Definable c fun v ↦ R v fun i ↦ t i v := by
-  induction m with
+    (hcons : ∀ {k : ℕ} {R : (Fin m → Set 𝔐.N) → (Fin (k + 1) → 𝔐.N) → Prop}
+      {f : (Fin k → 𝔐.N) → 𝔐.N},
+      𝔐.DefinableFamily c R → DefinableFn f → 𝔐.DefinableFamily c fun V v ↦ R V (f v :> v))
+    {n : ℕ} : ∀ {k : ℕ} {R : (Fin m → Set 𝔐.N) → (Fin k → 𝔐.N) → (Fin n → 𝔐.N) → Prop},
+      𝔐.DefinableFamily c (fun V (w : Fin (k + n) → 𝔐.N) ↦
+        R V (fun j ↦ w (Fin.castAdd n j)) fun i ↦ w (Fin.natAdd k i)) →
+      ∀ {t : Fin n → (Fin k → 𝔐.N) → 𝔐.N}, (∀ i, DefinableFn (t i)) →
+        𝔐.DefinableFamily c fun V v ↦ R V v fun i ↦ t i v := by
+  induction n with
   | zero =>
     -- `Fin (k + 0) = Fin k`, and there is only one vector of length `0`.
-    exact fun hR _ _ ↦ hR.of_iff fun w ↦ iff_of_eq (congrArg _ (Subsingleton.elim _ _))
-  | succ m ih =>
+    exact fun hR _ _ ↦ hR.of_iff fun V w ↦ iff_of_eq (congrArg _ (Subsingleton.elim _ _))
+  | succ n ih =>
     intro k R hR t ht
-    have hR' : 𝔐.Definable c fun w : Fin (k + 1 + m) → 𝔐.N ↦
-        R (fun j ↦ w (Fin.castAdd m j.succ))
-          (w (Fin.castAdd m 0) :> fun i ↦ w (Fin.natAdd (k + 1) i)) := by
-      refine (hR.comp_var (Fin.append (fun j ↦ Fin.castAdd m j.succ)
-        (Fin.castAdd m 0 :> fun i ↦ Fin.natAdd (k + 1) i))).of_iff fun w ↦ ?_
+    have hR' : 𝔐.DefinableFamily c fun V (w : Fin (k + 1 + n) → 𝔐.N) ↦
+        R V (fun j ↦ w (Fin.castAdd n j.succ))
+          (w (Fin.castAdd n 0) :> fun i ↦ w (Fin.natAdd (k + 1) i)) := by
+      refine (hR.comp_var (Fin.append (fun j ↦ Fin.castAdd n j.succ)
+        (Fin.castAdd n 0 :> fun i ↦ Fin.natAdd (k + 1) i))).of_iff fun V w ↦ ?_
       simp only [Fin.append_left, Fin.append_right]
       refine iff_of_eq (congrArg _ (funext fun i ↦ ?_))
       cases i using Fin.cases <;> simp
-    have := ih (R := fun u y ↦ R (fun j ↦ u j.succ) (u 0 :> y)) hR'
+    have := ih (R := fun V u y ↦ R V (fun j ↦ u j.succ) (u 0 :> y)) hR'
       (t := fun i u ↦ t i.succ fun j ↦ u j.succ) fun i ↦ (ht i.succ).comp_var Fin.succ
-    exact (hcons this (ht 0)).of_iff fun v ↦
-      iff_of_eq (congrArg (R v) (Matrix.zero_cons_succ_eq_self fun i ↦ t i v))
+    exact (hcons this (ht 0)).of_iff fun V v ↦
+      iff_of_eq (congrArg (R V v) (Matrix.zero_cons_succ_eq_self fun i ↦ t i v))
 
-/-- Substituting definable functions into a definition in a class `c` that allows substituting
-one function. -/
-private lemma compFn_of_cons
-    (hcons : ∀ {k : ℕ} {Q : (Fin (k + 1) → 𝔐.N) → Prop} {f : (Fin k → 𝔐.N) → 𝔐.N},
-      𝔐.Definable c Q → DefinableFn f → 𝔐.Definable c fun v ↦ Q (f v :> v))
-    {m : ℕ} {R : (Fin m → 𝔐.N) → Prop} (hR : 𝔐.Definable c R)
-    {t : Fin m → (Fin k → 𝔐.N) → 𝔐.N} (ht : ∀ i, DefinableFn (t i)) :
-    𝔐.Definable c fun v ↦ R fun i ↦ t i v :=
-  compFn_aux hcons (R := fun _ y ↦ R y) (hR.comp_var (Fin.natAdd k)) ht
+/-- Substituting definable functions for the number variables of a family, at levels `≥ 1`. -/
+lemma compFn {n : ℕ} {R : (Fin m → Set 𝔐.N) → (Fin n → 𝔐.N) → Prop} (hs : 0 < s)
+    (hR : 𝔐.DefinableFamily (.arithHier Γ s) R) {t : Fin n → (Fin k → 𝔐.N) → 𝔐.N}
+    (ht : ∀ i, DefinableFn (t i)) :
+    𝔐.DefinableFamily (.arithHier Γ s) fun V v ↦ R V fun i ↦ t i v :=
+  compFn_aux (fun hR hf ↦ compFn_cons hs hR hf) (R := fun V _ y ↦ R V y)
+    (hR.comp_var (Fin.natAdd k)) ht
+
+/-- Substituting definable functions for the number variables of an arithmetical family. -/
+lemma arith_compFn {n : ℕ} {R : (Fin m → Set 𝔐.N) → (Fin n → 𝔐.N) → Prop}
+    (hR : 𝔐.DefinableFamily .arith R) {t : Fin n → (Fin k → 𝔐.N) → 𝔐.N}
+    (ht : ∀ i, DefinableFn (t i)) : 𝔐.DefinableFamily .arith fun V v ↦ R V fun i ↦ t i v :=
+  compFn_aux arith_compFn_cons (R := fun V _ y ↦ R V y) (hR.comp_var (Fin.natAdd k)) ht
+
+/-- Membership of a definable function in the `i`-th set variable. -/
+lemma memVar_fn (i : Fin m) (hc : c.ContainsDelta01) (hf : DefinableFn f) :
+    𝔐.DefinableFamily c fun V v ↦ f v ∈ V i := by
+  have ht : ∀ j, DefinableFn (![f] j) := Fin.forall_fin_one.mpr hf
+  refine of_delta01 hc ?_ ?_ <;>
+  · exact (compFn (R := fun V (w : Fin 1 → 𝔐.N) ↦ w 0 ∈ V i) one_pos (memVar i (.var 0))
+      ht).of_iff fun V v ↦ by simp
+
+/-! #### Bounded quantifiers with a definable bound -/
+
+variable {P' : (Fin m → Set 𝔐.N) → 𝔐.N → (Fin k → 𝔐.N) → Prop}
+
+/-- A bounded quantifier `∀ x < y`, with `y` a new first variable. -/
+private lemma ball_var
+    (hP : 𝔐.DefinableFamily (.arithHier Γ s) fun V w ↦ P' V (w 0) fun i ↦ w i.succ) :
+    𝔐.DefinableFamily (.arithHier Γ s) fun V (u : Fin (k + 1) → 𝔐.N) ↦
+      ∀ x < u 0, P' V x fun i ↦ u i.succ :=
+  ball (.var 0) ((hP.comp_var (Fin.cases 0 fun i ↦ i.succ.succ)).of_iff fun V w ↦ by simp)
+
+/-- A bounded quantifier `∃ x < y`, with `y` a new first variable. -/
+private lemma bexs_var
+    (hP : 𝔐.DefinableFamily (.arithHier Γ s) fun V w ↦ P' V (w 0) fun i ↦ w i.succ) :
+    𝔐.DefinableFamily (.arithHier Γ s) fun V (u : Fin (k + 1) → 𝔐.N) ↦
+      ∃ x < u 0, P' V x fun i ↦ u i.succ :=
+  bexs (.var 0) ((hP.comp_var (Fin.cases 0 fun i ↦ i.succ.succ)).of_iff fun V w ↦ by simp)
+
+/-- A bounded universal quantifier with a definable bound. -/
+lemma ball_fn (hs : 0 < s) (hf : DefinableFn f)
+    (hP : 𝔐.DefinableFamily (.arithHier Γ s) fun V w ↦ P' V (w 0) fun i ↦ w i.succ) :
+    𝔐.DefinableFamily (.arithHier Γ s) fun V v ↦ ∀ x < f v, P' V x v :=
+  (compFn_cons hs (ball_var hP) hf).of_iff fun V v ↦ by simp
+
+/-- A bounded existential quantifier with a definable bound. -/
+lemma bexs_fn (hs : 0 < s) (hf : DefinableFn f)
+    (hP : 𝔐.DefinableFamily (.arithHier Γ s) fun V w ↦ P' V (w 0) fun i ↦ w i.succ) :
+    𝔐.DefinableFamily (.arithHier Γ s) fun V v ↦ ∃ x < f v, P' V x v :=
+  (compFn_cons hs (bexs_var hP) hf).of_iff fun V v ↦ by simp
+
+end DefinableFamily
+
+namespace Definable
+
+variable {c : FormulaClass} {Γ : Polarity} {s : ℕ} {f g : (Fin k → 𝔐.N) → 𝔐.N}
+
+/-- Substituting definable functions for the variables of a definition, at levels `≥ 1`. -/
+lemma compFn {n : ℕ} {R : (Fin n → 𝔐.N) → Prop} (hs : 0 < s)
+    (hR : 𝔐.Definable (.arithHier Γ s) R) {t : Fin n → (Fin k → 𝔐.N) → 𝔐.N}
+    (ht : ∀ i, DefinableFn (t i)) : 𝔐.Definable (.arithHier Γ s) fun v ↦ R fun i ↦ t i v :=
+  of_family (DefinableFamily.compFn hs hR.to_family ht)
+
+/-- Substituting definable functions into an arithmetical definition. -/
+lemma arith_compFn {n : ℕ} {R : (Fin n → 𝔐.N) → Prop} (hR : 𝔐.Definable .arith R)
+    {t : Fin n → (Fin k → 𝔐.N) → 𝔐.N} (ht : ∀ i, DefinableFn (t i)) :
+    𝔐.Definable .arith fun v ↦ R fun i ↦ t i v :=
+  of_family (DefinableFamily.arith_compFn hR.to_family ht)
+
+/-- A `Δ⁰₁` predicate belongs to every class containing the `Δ⁰₁` predicates. -/
+lemma of_delta01 {P : (Fin k → 𝔐.N) → Prop} (hc : c.ContainsDelta01)
+    (hσ : 𝔐.Definable (𝚺⁰ 1) P) (hπ : 𝔐.Definable (𝚷⁰ 1) P) : 𝔐.Definable c P :=
+  of_family (DefinableFamily.of_delta01 hc hσ.to_family hπ.to_family)
 
 end Definable
 
@@ -180,8 +229,7 @@ lemma comp {m : ℕ} {g : (Fin m → 𝔐.N) → 𝔐.N} (hg : DefinableFn g)
   let t' : Fin (m + 1) → (Fin (k + 1) → 𝔐.N) → 𝔐.N :=
     (· 0) :> fun i w ↦ t i fun j ↦ w j.succ
   have ht' : ∀ i, DefinableFn (t' i) := Fin.cases (var 0) fun i ↦ (ht i).comp_var Fin.succ
-  exact (Definable.compFn_of_cons (Definable.compFn_cons one_pos) hg ht').of_iff fun w ↦ by
-    simp [t']
+  exact (Definable.compFn one_pos hg ht').of_iff fun w ↦ by simp [t']
 
 /-- A unary function with definable graph, applied to a definable function. -/
 lemma comp₁ {g : 𝔐.N → 𝔐.N} (hg : DefinableFn (k := 1) fun v ↦ g (v 0))
@@ -252,21 +300,30 @@ end ISigma1
 
 end DefinableFn
 
+namespace DefinableFamily
+
+variable {c : FormulaClass} {Γ : Polarity} {s m : ℕ} {f : (Fin k → 𝔐.N) → 𝔐.N}
+  {P' : (Fin m → Set 𝔐.N) → 𝔐.N → (Fin k → 𝔐.N) → Prop}
+
+/-- A bounded universal quantifier `∀ x ≤ f v` with a definable bound. -/
+lemma ball_le_fn [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hs : 0 < s) (hf : DefinableFn f)
+    (hP : 𝔐.DefinableFamily (.arithHier Γ s) fun V w ↦ P' V (w 0) fun i ↦ w i.succ) :
+    𝔐.DefinableFamily (.arithHier Γ s) fun V v ↦ ∀ x ≤ f v, P' V x v :=
+  (ball_fn hs (hf.add (.const 1)) hP).of_iff fun _ _ ↦ by
+    simp only [FFL.FirstOrder.Arithmetic.le_iff_lt_succ]
+
+/-- A bounded existential quantifier `∃ x ≤ f v` with a definable bound. -/
+lemma bexs_le_fn [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hs : 0 < s) (hf : DefinableFn f)
+    (hP : 𝔐.DefinableFamily (.arithHier Γ s) fun V w ↦ P' V (w 0) fun i ↦ w i.succ) :
+    𝔐.DefinableFamily (.arithHier Γ s) fun V v ↦ ∃ x ≤ f v, P' V x v :=
+  (bexs_fn hs (hf.add (.const 1)) hP).of_iff fun _ _ ↦ by
+    simp only [FFL.FirstOrder.Arithmetic.le_iff_lt_succ]
+
+end DefinableFamily
+
 namespace Definable
 
 variable {c : FormulaClass} {Γ : Polarity} {s : ℕ} {f g : (Fin k → 𝔐.N) → 𝔐.N}
-
-/-- Substituting definable functions for the variables of a definition, at levels `≥ 1`. -/
-lemma compFn {m : ℕ} {R : (Fin m → 𝔐.N) → Prop} (hs : 0 < s)
-    (hR : 𝔐.Definable (.arithHier Γ s) R) {t : Fin m → (Fin k → 𝔐.N) → 𝔐.N}
-    (ht : ∀ i, DefinableFn (t i)) : 𝔐.Definable (.arithHier Γ s) fun v ↦ R fun i ↦ t i v :=
-  compFn_of_cons (compFn_cons hs) hR ht
-
-/-- Substituting definable functions into an arithmetical definition. -/
-lemma arith_compFn {m : ℕ} {R : (Fin m → 𝔐.N) → Prop} (hR : 𝔐.Definable .arith R)
-    {t : Fin m → (Fin k → 𝔐.N) → 𝔐.N} (ht : ∀ i, DefinableFn (t i)) :
-    𝔐.Definable .arith fun v ↦ R fun i ↦ t i v :=
-  compFn_of_cons arith_compFn_cons hR ht
 
 /-- A `Δ⁰₁` predicate, applied to a definable function. -/
 private lemma pred_fn {R : 𝔐.N → Prop} (hc : c.ContainsDelta01)
@@ -310,48 +367,6 @@ lemma le_fn [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hc : c.ContainsDelta01) (hf
 lemma mem_fn {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hc : c.ContainsDelta01) (hf : DefinableFn f) :
     𝔐.Definable c fun v ↦ f v ∈ X :=
   pred_fn hc (mem hX (.var 0)) (mem hX (.var 0)) hf
-
-/-! Bounded quantifiers with a definable bound. -/
-
-/-- A bounded quantifier `∀ x < y`, with `y` a new first variable. -/
-private lemma ball_var {P' : 𝔐.N → (Fin k → 𝔐.N) → Prop}
-    (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
-    𝔐.Definable (.arithHier Γ s) fun u : Fin (k + 1) → 𝔐.N ↦
-      ∀ x < u 0, P' x fun i ↦ u i.succ :=
-  ball (.var 0) ((hP.comp_var (Fin.cases 0 fun i ↦ i.succ.succ)).of_iff fun w ↦ by simp)
-
-/-- A bounded quantifier `∃ x < y`, with `y` a new first variable. -/
-private lemma bexs_var {P' : 𝔐.N → (Fin k → 𝔐.N) → Prop}
-    (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
-    𝔐.Definable (.arithHier Γ s) fun u : Fin (k + 1) → 𝔐.N ↦
-      ∃ x < u 0, P' x fun i ↦ u i.succ :=
-  bexs (.var 0) ((hP.comp_var (Fin.cases 0 fun i ↦ i.succ.succ)).of_iff fun w ↦ by simp)
-
-/-- A bounded universal quantifier with a definable bound. -/
-lemma ball_fn {P' : 𝔐.N → (Fin k → 𝔐.N) → Prop} (hs : 0 < s) (hf : DefinableFn f)
-    (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
-    𝔐.Definable (.arithHier Γ s) fun v ↦ ∀ x < f v, P' x v :=
-  (compFn_cons hs (ball_var hP) hf).of_iff fun v ↦ by simp
-
-/-- A bounded existential quantifier with a definable bound. -/
-lemma bexs_fn {P' : 𝔐.N → (Fin k → 𝔐.N) → Prop} (hs : 0 < s) (hf : DefinableFn f)
-    (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
-    𝔐.Definable (.arithHier Γ s) fun v ↦ ∃ x < f v, P' x v :=
-  (compFn_cons hs (bexs_var hP) hf).of_iff fun v ↦ by simp
-
-/-- A bounded universal quantifier `∀ x ≤ f v` with a definable bound. -/
-lemma ball_le_fn [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {P' : 𝔐.N → (Fin k → 𝔐.N) → Prop} (hs : 0 < s)
-    (hf : DefinableFn f) (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
-    𝔐.Definable (.arithHier Γ s) fun v ↦ ∀ x ≤ f v, P' x v :=
-  (ball_fn hs (hf.add (.const 1)) hP).of_iff fun v ↦ by
-    simp only [FFL.FirstOrder.Arithmetic.le_iff_lt_succ]
-
-/-- A bounded existential quantifier `∃ x ≤ f v` with a definable bound. -/
-lemma bexs_le_fn [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] {P' : 𝔐.N → (Fin k → 𝔐.N) → Prop} (hs : 0 < s)
-    (hf : DefinableFn f) (hP : 𝔐.Definable (.arithHier Γ s) fun w ↦ P' (w 0) fun i ↦ w i.succ) :
-    𝔐.Definable (.arithHier Γ s) fun v ↦ ∃ x ≤ f v, P' x v :=
-  (bexs_fn hs (hf.add (.const 1)) hP).of_iff fun v ↦ by
-    simp only [FFL.FirstOrder.Arithmetic.le_iff_lt_succ]
 
 /-! Foundation's predicates on codes, over definable functions. -/
 

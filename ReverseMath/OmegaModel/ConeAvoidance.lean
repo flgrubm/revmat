@@ -263,10 +263,10 @@ private lemma definable_forall_lh (T : PiTree 𝓐) {F : ℕ → ℕ → Prop}
   have h₃ : (omega 𝓐).Definable (𝚺⁰ 1) fun w : Fin 3 → ℕ ↦ F (w 2) (w 0) := hF.comp_var ![2, 0]
   have hb : (omega 𝓐).Definable (𝚺⁰ 1) fun v : Fin 2 → ℕ ↦
       ∀ s < Exp.exp ⟪v 0, 1⟫, s ∉ T.carrier ∨ lh s ≠ v 0 ∨ F (v 1) s :=
-    Definable.ball_fn (𝔐 := omega 𝓐) (P' := fun s v ↦ s ∉ T.carrier ∨ lh s ≠ v 0 ∨ F (v 1) s)
-      Nat.one_pos
+    .of_family (DefinableFamily.ball_fn (𝔐 := omega 𝓐)
+      (P' := fun _ s v ↦ s ∉ T.carrier ∨ lh s ≠ v 0 ∨ F (v 1) s) Nat.one_pos
       (.exponential (.pair (.var 0) (.const 1)))
-      ((h₁.or (h₂.or h₃)).of_iff fun w ↦ Iff.rfl)
+      ((h₁.or (h₂.or h₃)).of_iff fun w ↦ Iff.rfl).to_family)
   refine (Definable.exs (𝔐 := omega 𝓐) Nat.one_pos
     (P' := fun L v ↦ ∀ s < Exp.exp ⟪L, 1⟫, s ∉ T.carrier ∨ lh s ≠ L ∨ F (v 0) s)
     (hb.of_iff fun w ↦ Iff.rfl)).of_iff fun v ↦ ?_

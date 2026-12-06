@@ -375,7 +375,7 @@ private lemma definable_substRel_rel {n k : ℕ} (R : (ℒₒᵣ).Rel k) (v : Fi
     (omega 𝓑).Definable (𝚺⁰ 1) (SubstRel P N (.rel R v)) := by
   refine ⟨.rel R fun i ↦ Rew.subst (fun j ↦ #j.castSucc) (v i), .bounded _ _ (.rel _ _),
     fun u ↦ Iff.of_eq ?_⟩
-  simp only [SubstRel, EvalPN, Realize, SecondOrder.Semiformula.eval_rel]
+  simp only [SubstRel, EvalPN, Realize, SRealize, SecondOrder.Semiformula.eval_rel]
   congr 1
   funext i
   simp [Semiterm.val_substs, Function.comp_def, init_eq_comp]
@@ -385,7 +385,7 @@ private lemma definable_substRel_nrel {n k : ℕ} (R : (ℒₒᵣ).Rel k) (v : F
     (omega 𝓑).Definable (𝚺⁰ 1) (SubstRel P N (.nrel R v)) := by
   refine ⟨.nrel R fun i ↦ Rew.subst (fun j ↦ #j.castSucc) (v i), .bounded _ _ (.nrel _ _),
     fun u ↦ Iff.of_eq ?_⟩
-  simp only [SubstRel, EvalPN, Realize, SecondOrder.Semiformula.eval_nrel]
+  simp only [SubstRel, EvalPN, Realize, SRealize, SecondOrder.Semiformula.eval_nrel]
   congr 2
   funext i
   simp [Semiterm.val_substs, Function.comp_def, init_eq_comp]

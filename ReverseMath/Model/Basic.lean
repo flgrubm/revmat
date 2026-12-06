@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Syntax.FormulaClass
+public import ReverseMath.Model.Substitution
 public import Foundation.FirstOrder.Arithmetic.PeanoMinus.Basic
 
 /-!
@@ -14,16 +15,19 @@ objects are literal Lean sets of numbers, so membership and extensionality are L
 Formulas *with parameters* from `𝔐` are Foundation's second-order formulas whose free set
 variables are the sets of `𝔐` and whose free number variables are the numbers of `𝔐`:
 `𝔐.Formula k` has `k` further (de Bruijn) number variables, and `𝔐.Realize φ v` evaluates it
-at `v : Fin k → 𝔐`. This is how schemes "with parameters" are stated throughout.
+at `v : Fin k → 𝔐`. This is how schemes "with parameters" are stated throughout. A formula with
+`m` free set variables, `𝔐.SFormula m k`, is evaluated at `m` sets `V : Fin m → Set 𝔐` by
+`𝔐.SRealize φ V v`; `𝔐.Realize` is the case `m = 0`.
 
 ## Main definitions
 
 * `ReverseMath.Model`: a model, with coercion to the type of numbers.
 * `Model.toStruc`: the model as a Foundation second-order Tarski structure, and
   `Model.Models` for satisfaction of `L₂` sentences.
-* `Model.Formula`, `Model.Term`: formulas and terms with parameters.
-* `Model.Realize`, `Model.termVal`: their truth and value, with simp lemmas `realize_and`,
-  `realize_all`, `realize_ball`, … for each constructor.
+* `Model.Formula`, `Model.SFormula`, `Model.Term`: formulas (with `m` free set variables) and
+  terms with parameters.
+* `Model.Realize`, `Model.SRealize`, `Model.termVal`: their truth and value, with simp lemmas
+  `srealize_and`, `srealize_all`, `srealize_ball`, … for each constructor.
 * `Model.TermFn`: functions `(Fin k → 𝔐) → 𝔐` given by `L₂` terms with parameters.
 
 ## Implementation notes
@@ -67,7 +71,7 @@ structure Model : Type (u + 1) where
 
 /-! ## Evaluation of atoms and bounded quantifiers in any structure
 
-`𝔐.Realize`, `𝔐.URealize` and the evaluations in the other models of the library are special
+`𝔐.SRealize` and the evaluations in the other models of the library are special
 cases of these lemmas about Foundation's `Eval` for an arbitrary `ORingStructure`. -/
 
 section Eval
@@ -131,8 +135,13 @@ abbrev Models (σ : SecondOrder.Sentence ℒₒᵣ) : Prop := 𝔐.toStruc ⊧ �
 abbrev Term (k : ℕ) := Semiterm ℒₒᵣ 𝔐.N k
 
 /-- Formulas of `L₂` with parameters from `𝔐` (sets of `𝔐` and numbers of `𝔐` as free
+variables), `m` bound set variables (the free set variables of a family of predicates) and `k`
+number variables. -/
+abbrev SFormula (m k : ℕ) := SecondOrder.Semiformula ℒₒᵣ 𝔐.sets 𝔐.N m k
+
+/-- Formulas of `L₂` with parameters from `𝔐` (sets of `𝔐` and numbers of `𝔐` as free
 variables) and `k` number variables. -/
-abbrev Formula (k : ℕ) := SecondOrder.Semiformula ℒₒᵣ 𝔐.sets 𝔐.N 0 k
+abbrev Formula (k : ℕ) := 𝔐.SFormula 0 k
 
 variable {𝔐}
 
@@ -141,79 +150,172 @@ variable {𝔐}
 /-- The value of a term with parameters at `v`. -/
 abbrev termVal {k : ℕ} (t : 𝔐.Term k) (v : Fin k → 𝔐.N) : 𝔐.N := t.val v id
 
-/-- Truth of a formula with parameters at `v`. -/
-def Realize {k : ℕ} (φ : 𝔐.Formula k) (v : Fin k → 𝔐.N) : Prop :=
-  φ.Eval 𝔐.sets Subtype.val id ![] v
+/-- Truth of a formula with parameters, with the set variables read as the sets `V` (arbitrary
+sets of numbers, not necessarily sets of `𝔐`) and the number variables as `v`. -/
+def SRealize {m k : ℕ} (φ : 𝔐.SFormula m k) (V : Fin m → Set 𝔐.N) (v : Fin k → 𝔐.N) : Prop :=
+  φ.Eval 𝔐.sets Subtype.val id V v
+
+/-- Truth of a formula with parameters (and no set variables) at `v`. -/
+abbrev Realize {k : ℕ} (φ : 𝔐.Formula k) (v : Fin k → 𝔐.N) : Prop :=
+  𝔐.SRealize φ ![] v
+
+section SRealize
+
+variable {m k : ℕ} {φ ψ : 𝔐.SFormula m k} {V : Fin m → Set 𝔐.N} {v : Fin k → 𝔐.N}
+
+/-- `⊤` holds. -/
+@[simp] lemma srealize_verum : 𝔐.SRealize ⊤ V v := by
+  simp [SRealize]
+
+/-- `⊥` fails. -/
+@[simp] lemma srealize_falsum : ¬𝔐.SRealize ⊥ V v := by
+  simp [SRealize]
+
+/-- A conjunction holds iff both conjuncts hold. -/
+@[simp] lemma srealize_and : 𝔐.SRealize (φ ⋏ ψ) V v ↔ 𝔐.SRealize φ V v ∧ 𝔐.SRealize ψ V v := by
+  simp [SRealize]
+
+/-- A disjunction holds iff one of the disjuncts holds. -/
+@[simp] lemma srealize_or : 𝔐.SRealize (φ ⋎ ψ) V v ↔ 𝔐.SRealize φ V v ∨ 𝔐.SRealize ψ V v := by
+  simp [SRealize]
+
+/-- A negation holds iff the negated formula fails. -/
+@[simp] lemma srealize_neg : 𝔐.SRealize (∼φ) V v ↔ ¬𝔐.SRealize φ V v := by
+  simp [SRealize]
+
+/-- An implication holds iff the conclusion holds whenever the hypothesis does. -/
+@[simp] lemma srealize_imp : 𝔐.SRealize (φ 🡒 ψ) V v ↔ (𝔐.SRealize φ V v → 𝔐.SRealize ψ V v) := by
+  simp [SRealize]
+
+/-- A universal number quantifier ranges over all numbers of `𝔐`. -/
+@[simp] lemma srealize_all {φ : 𝔐.SFormula m (k + 1)} :
+    𝔐.SRealize (∀¹ φ) V v ↔ ∀ x, 𝔐.SRealize φ V (x :> v) := by
+  simp [SRealize]
+
+/-- An existential number quantifier ranges over all numbers of `𝔐`. -/
+@[simp] lemma srealize_exs {φ : 𝔐.SFormula m (k + 1)} :
+    𝔐.SRealize (∃¹ φ) V v ↔ ∃ x, 𝔐.SRealize φ V (x :> v) := by
+  simp [SRealize]
+
+/-- A universal set quantifier ranges over the sets of `𝔐`; it binds the new first set
+variable. -/
+@[simp] lemma srealize_all₂ {φ : 𝔐.SFormula (m + 1) k} :
+    𝔐.SRealize (∀² φ) V v ↔ ∀ Y ∈ 𝔐.sets, 𝔐.SRealize φ (Y :> V) v := by
+  simp [SRealize]
+
+/-- An existential set quantifier ranges over the sets of `𝔐`; it binds the new first set
+variable. -/
+@[simp] lemma srealize_exs₂ {φ : 𝔐.SFormula (m + 1) k} :
+    𝔐.SRealize (∃² φ) V v ↔ ∃ Y ∈ 𝔐.sets, 𝔐.SRealize φ (Y :> V) v := by
+  simp [SRealize]
+
+/-- `t < u` is evaluated with the order of `𝔐`. -/
+@[simp] lemma srealize_lt {t u : 𝔐.Term k} :
+    𝔐.SRealize (ltFormula t u) V v ↔ termVal t v < termVal u v :=
+  eval_ltFormula
+
+/-- `t = u` is evaluated as equality in `𝔐`. -/
+@[simp] lemma srealize_eq {t u : 𝔐.Term k} :
+    𝔐.SRealize (eqFormula t u) V v ↔ termVal t v = termVal u v :=
+  eval_eqFormula
+
+/-- `t ∈ X` holds iff the value of `t` belongs to the set `X` of `𝔐`. -/
+@[simp] lemma srealize_mem {X : 𝔐.sets} {t : 𝔐.Term k} :
+    𝔐.SRealize (.fvar X t) V v ↔ termVal t v ∈ (X : Set 𝔐.N) := by
+  simp [SRealize]
+
+/-- `t ∉ X` holds iff the value of `t` does not belong to the set `X` of `𝔐`. -/
+@[simp] lemma srealize_nmem {X : 𝔐.sets} {t : 𝔐.Term k} :
+    𝔐.SRealize (.nfvar X t) V v ↔ termVal t v ∉ (X : Set 𝔐.N) := by
+  simp [SRealize]
+
+/-- The atom `t ∈ V i` of the `i`-th set variable. -/
+@[simp] lemma srealize_var {i : Fin m} {t : 𝔐.Term k} :
+    𝔐.SRealize (.bvar i t) V v ↔ termVal t v ∈ V i := by
+  simp [SRealize]
+
+/-- The atom `t ∉ V i` of the `i`-th set variable. -/
+@[simp] lemma srealize_nvar {i : Fin m} {t : 𝔐.Term k} :
+    𝔐.SRealize (.nbvar i t) V v ↔ termVal t v ∉ V i := by
+  simp [SRealize]
+
+/-- A bounded universal quantifier `∀x < t` ranges over the numbers below the value of `t`. -/
+@[simp] lemma srealize_ball {φ : 𝔐.SFormula m (k + 1)} {t : 𝔐.Term (k + 1)} :
+    𝔐.SRealize (∀¹[ltFormula #0 t] φ) V v ↔
+      ∀ x, x < termVal t (x :> v) → 𝔐.SRealize φ V (x :> v) :=
+  eval_ball_lt
+
+/-- A bounded existential quantifier `∃x < t` ranges over the numbers below the value of `t`. -/
+@[simp] lemma srealize_bexs {φ : 𝔐.SFormula m (k + 1)} {t : 𝔐.Term (k + 1)} :
+    𝔐.SRealize (∃¹[ltFormula #0 t] φ) V v ↔
+      ∃ x, x < termVal t (x :> v) ∧ 𝔐.SRealize φ V (x :> v) :=
+  eval_bexs_lt
+
+/-- Renaming the set variables of a formula. -/
+lemma srealize_bmap {m' : ℕ} (g : Fin m → Fin m') (φ : 𝔐.SFormula m k) (V : Fin m' → Set 𝔐.N) :
+    𝔐.SRealize (SecondOrder.Semiformula.bmap g φ) V v ↔ 𝔐.SRealize φ (V ∘ g) v :=
+  eval_bmap g φ V v
+
+/-- Realizing a formula after substituting terms for its number variables. -/
+lemma srealize_subst {m' : ℕ} (φ : 𝔐.SFormula m m') (u : Fin m' → 𝔐.Term k) :
+    𝔐.SRealize (FirstOrder.Rew.subst u ▹ φ) V v ↔ 𝔐.SRealize φ V fun i ↦ termVal (u i) v := by
+  unfold SRealize
+  rw [eval_rew]
+  have h₁ : (Semiterm.val v id ∘ FirstOrder.Rew.subst u ∘ Semiterm.fvar : 𝔐.N → 𝔐.N) = id := by
+    funext x; simp
+  have h₂ : (Semiterm.val v id ∘ FirstOrder.Rew.subst u ∘ Semiterm.bvar) =
+      fun i ↦ termVal (u i) v := by
+    funext i; simp
+  rw [h₁, h₂]
+
+end SRealize
 
 section Realize
 
 variable {k : ℕ} {φ ψ : 𝔐.Formula k} {v : Fin k → 𝔐.N}
 
-/-- `⊤` holds. -/
-@[simp] lemma realize_verum : 𝔐.Realize ⊤ v := by
-  simp [Realize]
-
-/-- `⊥` fails. -/
-@[simp] lemma realize_falsum : ¬𝔐.Realize ⊥ v := by
-  simp [Realize]
-
 /-- A conjunction holds iff both conjuncts hold. -/
-@[simp] lemma realize_and : 𝔐.Realize (φ ⋏ ψ) v ↔ 𝔐.Realize φ v ∧ 𝔐.Realize ψ v := by
-  simp [Realize]
+lemma realize_and : 𝔐.Realize (φ ⋏ ψ) v ↔ 𝔐.Realize φ v ∧ 𝔐.Realize ψ v := srealize_and
 
 /-- A disjunction holds iff one of the disjuncts holds. -/
-@[simp] lemma realize_or : 𝔐.Realize (φ ⋎ ψ) v ↔ 𝔐.Realize φ v ∨ 𝔐.Realize ψ v := by
-  simp [Realize]
+lemma realize_or : 𝔐.Realize (φ ⋎ ψ) v ↔ 𝔐.Realize φ v ∨ 𝔐.Realize ψ v := srealize_or
 
 /-- A negation holds iff the negated formula fails. -/
-@[simp] lemma realize_neg : 𝔐.Realize (∼φ) v ↔ ¬𝔐.Realize φ v := by
-  simp [Realize]
-
-/-- An implication holds iff the conclusion holds whenever the hypothesis does. -/
-@[simp] lemma realize_imp : 𝔐.Realize (φ 🡒 ψ) v ↔ (𝔐.Realize φ v → 𝔐.Realize ψ v) := by
-  simp [Realize]
+lemma realize_neg : 𝔐.Realize (∼φ) v ↔ ¬𝔐.Realize φ v := srealize_neg
 
 /-- A universal number quantifier ranges over all numbers of `𝔐`. -/
-@[simp] lemma realize_all {φ : 𝔐.Formula (k + 1)} :
-    𝔐.Realize (∀¹ φ) v ↔ ∀ x, 𝔐.Realize φ (x :> v) := by
-  simp [Realize]
+lemma realize_all {φ : 𝔐.Formula (k + 1)} :
+    𝔐.Realize (∀¹ φ) v ↔ ∀ x, 𝔐.Realize φ (x :> v) := srealize_all
 
 /-- An existential number quantifier ranges over all numbers of `𝔐`. -/
-@[simp] lemma realize_exs {φ : 𝔐.Formula (k + 1)} :
-    𝔐.Realize (∃¹ φ) v ↔ ∃ x, 𝔐.Realize φ (x :> v) := by
-  simp [Realize]
+lemma realize_exs {φ : 𝔐.Formula (k + 1)} :
+    𝔐.Realize (∃¹ φ) v ↔ ∃ x, 𝔐.Realize φ (x :> v) := srealize_exs
 
 /-- `t < u` is evaluated with the order of `𝔐`. -/
-@[simp] lemma realize_lt {t u : 𝔐.Term k} :
-    𝔐.Realize (ltFormula t u) v ↔ termVal t v < termVal u v :=
-  eval_ltFormula
+lemma realize_lt {t u : 𝔐.Term k} :
+    𝔐.Realize (ltFormula t u) v ↔ termVal t v < termVal u v := srealize_lt
 
 /-- `t = u` is evaluated as equality in `𝔐`. -/
-@[simp] lemma realize_eq {t u : 𝔐.Term k} :
-    𝔐.Realize (eqFormula t u) v ↔ termVal t v = termVal u v :=
-  eval_eqFormula
+lemma realize_eq {t u : 𝔐.Term k} :
+    𝔐.Realize (eqFormula t u) v ↔ termVal t v = termVal u v := srealize_eq
 
 /-- `t ∈ X` holds iff the value of `t` belongs to the set `X`. -/
-@[simp] lemma realize_mem {X : 𝔐.sets} {t : 𝔐.Term k} :
-    𝔐.Realize (.fvar X t) v ↔ termVal t v ∈ (X : Set 𝔐.N) := by
-  simp [Realize]
+lemma realize_mem {X : 𝔐.sets} {t : 𝔐.Term k} :
+    𝔐.Realize (.fvar X t) v ↔ termVal t v ∈ (X : Set 𝔐.N) := srealize_mem
 
 /-- `t ∉ X` holds iff the value of `t` does not belong to the set `X`. -/
-@[simp] lemma realize_nmem {X : 𝔐.sets} {t : 𝔐.Term k} :
-    𝔐.Realize (.nfvar X t) v ↔ termVal t v ∉ (X : Set 𝔐.N) := by
-  simp [Realize]
+lemma realize_nmem {X : 𝔐.sets} {t : 𝔐.Term k} :
+    𝔐.Realize (.nfvar X t) v ↔ termVal t v ∉ (X : Set 𝔐.N) := srealize_nmem
 
 /-- A bounded universal quantifier `∀x < t` ranges over the numbers below the value of `t`. -/
-@[simp] lemma realize_ball {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} :
+lemma realize_ball {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.Realize (∀¹[ltFormula #0 t] φ) v ↔
-      ∀ x, x < termVal t (x :> v) → 𝔐.Realize φ (x :> v) :=
-  eval_ball_lt
+      ∀ x, x < termVal t (x :> v) → 𝔐.Realize φ (x :> v) := srealize_ball
 
 /-- A bounded existential quantifier `∃x < t` ranges over the numbers below the value of `t`. -/
-@[simp] lemma realize_bexs {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} :
+lemma realize_bexs {φ : 𝔐.Formula (k + 1)} {t : 𝔐.Term (k + 1)} :
     𝔐.Realize (∃¹[ltFormula #0 t] φ) v ↔
-      ∃ x, x < termVal t (x :> v) ∧ 𝔐.Realize φ (x :> v) :=
-  eval_bexs_lt
+      ∃ x, x < termVal t (x :> v) ∧ 𝔐.Realize φ (x :> v) := srealize_bexs
 
 end Realize
 

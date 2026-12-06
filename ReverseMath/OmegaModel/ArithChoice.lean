@@ -157,7 +157,7 @@ the hierarchy of `satOp` along `≤`, which is not arithmetical. -/
 theorem exists_not_arithSets_of_sigma1AC {𝓢 : Set (Set ℕ)} [ACA₀ (omega 𝓢)]
     (h : Sigma1AC (omega 𝓢) 0) : ∃ Y ∈ 𝓢, Y ∉ arithSets ℕ := by
   obtain ⟨Y, hY, hYc⟩ := h (fun H n ↦ IsFinHierarchy n H)
-    (UDefinable.analHier_of_arith udefinable_isFinHierarchy) exists_isFinHierarchy
+    (Model.DefinableFamily.analHier_of_arith udefinable_isFinHierarchy) exists_isFinHierarchy
   have hY' : Y ∈ (omega 𝓢).sets := hY
   have key : ∀ k : (omega 𝓢).N, IsFinHierarchy (𝔐 := omega 𝓢) k (column Y k) := hYc
   have hW : {p | ⟪π₁ p + 1, p⟫ ∈ Y} ∈ 𝓢 :=

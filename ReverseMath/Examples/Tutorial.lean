@@ -551,7 +551,7 @@ The hierarchy `Y` has as its column `j`, for `j` in the field of `X`, the set
 
 The operator is a Lean function `Θ : Set 𝔐.N → 𝔐.N → Prop`. "`Θ` is arithmetical with
 parameters" means that one arithmetical formula with a free set variable defines `Θ Z` for every
-set `Z` (`Model.UDefinablePred .arith Θ`, [`Model.Uniform`](##ReverseMath.Model.Uniform)).
+set `Z` (`Model.UDefinablePred .arith Θ`, [`Model.DefinableFamily`](##ReverseMath.Model.DefinableFamily)).
 `rm_definability` proves this for a `fun Z n ↦ …`, treating `t ∈ Z` as a new atomic formula. It
 also uses a hypothesis `hΘ : 𝔐.UDefinablePred .arith Θ` like any other definability hypothesis,
 including at sets built from other sets, such as `Yʲ`.

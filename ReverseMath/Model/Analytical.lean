@@ -6,25 +6,25 @@ public import ReverseMath.Model.Uniform
 # The analytical hierarchy in models
 
 Closure properties of the predicates and families defined by `Σ¹ₛ` and `Π¹ₛ` formulas
-(`Model.Definable (𝚺¹ s)`, `Model.UDefinable (𝚷¹ s)`, …), the analytical counterpart of the
+(`Model.Definable (𝚺¹ s)`, `Model.DefinableFamily (𝚷¹ s)`, …), the analytical counterpart of the
 closure lemmas for `Σ⁰ₛ` and `Π⁰ₛ` in [`Model.Definable`](##ReverseMath.Model.Definable). The
 tactic [`rm_definability`](##ReverseMath.Meta.Definability) uses them as rules for analytical
 goals.
 
 ## Main results
 
-Closure of uniformly `Σ¹ₛ` and `Π¹ₛ` families
-([`Model.UDefinable`](##ReverseMath.Model.UDefinable)) and of `Σ¹ₛ`, `Π¹ₛ` predicates
-([`Model.Definable`](##ReverseMath.Model.Definable)), in models with a set (`ACA₀` and `RCA₀`
-give `∅`):
+Closure of `Σ¹ₛ` and `Π¹ₛ` families in `m` set variables
+([`Model.DefinableFamily`](##ReverseMath.Model.DefinableFamily)), in models with a set (`ACA₀` and
+`RCA₀` give `∅`). Predicates ([`Model.Definable`](##ReverseMath.Model.Definable)) are the case
+`m = 0`:
 
 * under `∧`, `∨`, `→`: `sigma1_and`, `sigma1_or`, `sigma1_imp`, `pi1_and`, `pi1_or`, `pi1_imp`
   (the connective moves under the set quantifiers);
 * under `¬`: `not_pi1`, `not_sigma1` (swapping `Σ¹ₛ` and `Π¹ₛ`);
-* under substituting an arithmetical family of sets for the set variable:
-  `UDefinable.analHier_comp_set`, and `Definable.analHier_comp_set` for a fixed set;
-* under `∃i` when an arithmetical condition determines `i`: `UDefinable.sigma1_exs_unique`;
-* `Definable.analHier_lift`: `Σ¹ₛ` and `Π¹ₛ` predicates are `Σ¹ₛ₊₁` and `Π¹ₛ₊₁`.
+* under substituting arithmetical families of sets for the set variables:
+  `DefinableFamily.analHier_comp_sets`;
+* under `∃i` when an arithmetical condition determines `i`: `DefinableFamily.sigma1_exs_unique`;
+* `DefinableFamily.analHier_lift`: `Σ¹ₛ` and `Π¹ₛ` families are `Σ¹ₛ₊₁` and `Π¹ₛ₊₁`.
 
 ## Implementation notes
 
@@ -37,8 +37,8 @@ is stronger than `∀X ∃i`; the general case is `Σ¹ₛ` choice (`Sigma1AC`).
 
 ## See also
 
-* [`Model.Uniform`](##ReverseMath.Model.Uniform): uniform definability, and set quantifiers over
-  arithmetical families (`Definable.all_sets`, `exs_sets`).
+* [`Model.Definable`](##ReverseMath.Model.Definable): families, and set quantifiers over them
+  (`DefinableFamily.all_sets`, `exs_sets`).
 * [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₛ` choice.
 
 ## References
@@ -418,222 +418,169 @@ private lemma exists_push {Γ : Polarity} {t N n : ℕ}
 
 end Push
 
-/-! ## Uniformly `Σ¹ₛ` families -/
+/-! ## `Σ¹ₛ` and `Π¹ₛ` families -/
 
 namespace Model
 
-variable {𝔐 : Model.{u}} {s s' k : ℕ} {P Q : Set 𝔐.N → (Fin k → 𝔐.N) → Prop}
+variable {𝔐 : Model.{u}} {s s' m k : ℕ} {P Q : (Fin m → Set 𝔐.N) → (Fin k → 𝔐.N) → Prop}
 
-/-! ### Substituting a set for the set variable -/
+/-! ### Substituting sets for the set variables -/
 
-/-- The rewriting that substitutes the formula `ρ` for the only bound set variable. -/
-private abbrev substSet {N₂ : ℕ} (ρ : SecondOrder.Semiformula ℒₒᵣ 𝔐.sets 𝔐.N N₂ 1) :
-    SecondOrder.Rew ℒₒᵣ 𝔐.sets 1 𝔐.sets N₂ 𝔐.N :=
-  SecondOrder.Rew.subst fun _ ↦ ρ
+/-- The rewriting that substitutes the formula `ρ i` for the `i`-th set variable. -/
+private abbrev substSets {m' N₂ : ℕ} (ρ : Fin m' → SecondOrder.Semiformula ℒₒᵣ 𝔐.sets 𝔐.N N₂ 1) :
+    SecondOrder.Rew ℒₒᵣ 𝔐.sets m' 𝔐.sets N₂ 𝔐.N :=
+  SecondOrder.Rew.subst ρ
 
-/-- Substituting an arithmetical formula for the set variable is an arithmetical rewriting. -/
-private lemma arithRew_substSet {N₂ : ℕ} {ρ : SecondOrder.Semiformula ℒₒᵣ 𝔐.sets 𝔐.N N₂ 1}
-    (hρ : IsArith ρ) : ArithRew (substSet ρ) :=
-  ⟨fun _ ↦ hρ, fun X ↦ by simp [substSet]⟩
+/-- Substituting arithmetical formulas for the set variables is an arithmetical rewriting. -/
+private lemma arithRew_substSets {m' N₂ : ℕ}
+    {ρ : Fin m' → SecondOrder.Semiformula ℒₒᵣ 𝔐.sets 𝔐.N N₂ 1} (hρ : ∀ i, IsArith (ρ i)) :
+    ArithRew (substSets ρ) :=
+  ⟨hρ, fun X ↦ by simp [substSets]⟩
 
-/-- If `ρ(x)` defines the set `G` (in the structure with the sets `E`), then substituting `ρ`
-for the set variable of `φ` evaluates as `φ` at `G`. -/
-private lemma eval_comp_set {N₂ k : ℕ} (φ : 𝔐.UFormula k)
-    (ρ : SecondOrder.Semiformula ℒₒᵣ 𝔐.sets 𝔐.N N₂ 1) (E : Fin N₂ → Set 𝔐.N) (G : Set 𝔐.N)
-    (hG : ∀ x, SecondOrder.Semiformula.Eval 𝔐.sets Subtype.val id E ![x] ρ ↔ x ∈ G)
+/-- If `ρ i (x)` defines the set `G i` (in the structure with the sets `E`), then substituting
+the `ρ i` for the set variables of `φ` evaluates as `φ` at the sets `G`. -/
+private lemma eval_comp_sets {m' N₂ k : ℕ} (φ : 𝔐.SFormula m' k)
+    (ρ : Fin m' → SecondOrder.Semiformula ℒₒᵣ 𝔐.sets 𝔐.N N₂ 1) (E : Fin N₂ → Set 𝔐.N)
+    (G : Fin m' → Set 𝔐.N)
+    (hG : ∀ i x, SecondOrder.Semiformula.Eval 𝔐.sets Subtype.val id E ![x] (ρ i) ↔ x ∈ G i)
     (v : Fin k → 𝔐.N) :
-    SecondOrder.Semiformula.Eval 𝔐.sets Subtype.val id E v ((substSet ρ).app φ) ↔
-      φ.Eval 𝔐.sets Subtype.val id ![G] v := by
+    SecondOrder.Semiformula.Eval 𝔐.sets Subtype.val id E v ((substSets ρ).app φ) ↔
+      φ.Eval 𝔐.sets Subtype.val id G v := by
   rw [eval_app]
-  have h₁ : (fun X : 𝔐.sets ↦ {x | ((substSet ρ).fv X).Eval 𝔐.sets Subtype.val id E ![x]}) =
+  have h₁ : (fun X : 𝔐.sets ↦ {x | ((substSets ρ).fv X).Eval 𝔐.sets Subtype.val id E ![x]}) =
       Subtype.val := by
-    funext X; ext x; simp [substSet]
-  have h₂ : (fun X : Fin 1 ↦ {x | ((substSet ρ).bv X).Eval 𝔐.sets Subtype.val id E ![x]}) =
-      ![G] := by
+    funext X; ext x; simp [substSets]
+  have h₂ : (fun X : Fin m' ↦ {x | ((substSets ρ).bv X).Eval 𝔐.sets Subtype.val id E ![x]}) =
+      G := by
     funext X; ext x
-    obtain rfl : X = 0 := Subsingleton.elim _ _
-    simpa [substSet] using hG x
+    simpa [substSets] using hG X x
   rw [h₁, h₂]
 
-namespace UDefinable
+namespace DefinableFamily
 
-/-- Uniformly `Σ¹ₛ` families are uniformly `Σ¹ₛ'` for `s ≤ s'`. -/
-lemma sigma1_mono (h : 𝔐.UDefinable (𝚺¹ s) P) (hs : s ≤ s') : 𝔐.UDefinable (𝚺¹ s') P := by
+/-- `Σ¹ₛ` families are `Σ¹ₛ'` for `s ≤ s'`. -/
+lemma sigma1_mono (h : 𝔐.DefinableFamily (𝚺¹ s) P) (hs : s ≤ s') :
+    𝔐.DefinableFamily (𝚺¹ s') P := by
   obtain ⟨φ, hφ, hP⟩ := h
   exact ⟨φ, hφ.of_le hs, hP⟩
 
+/-- A `Γ¹ₛ` family is `Γ'¹ₛ₊₁` for either polarity `Γ'`. -/
+lemma analHier_lift {Γ Γ' : Polarity} (h : 𝔐.DefinableFamily (.analHier Γ s) P) :
+    𝔐.DefinableFamily (.analHier Γ' (s + 1)) P := by
+  obtain ⟨φ, hφ, hP⟩ := h
+  exact ⟨φ, .lift Γ Γ' hφ, hP⟩
+
 private lemma closed_of_eqv {Γ : Polarity} (hc : ∀ b, Closed 𝔐.sets 𝔐.N Γ s b) (b : Bool)
-    (hP : 𝔐.UDefinable (.analHier Γ s) P) (hQ : 𝔐.UDefinable (.analHier Γ s) Q)
-    (hne : 𝔐.sets.Nonempty) {R : Set 𝔐.N → (Fin k → 𝔐.N) → Prop}
-    (hR : ∀ X v, R X v ↔ semOp b (P X v) (Q X v)) : 𝔐.UDefinable (.analHier Γ s) R := by
+    (hP : 𝔐.DefinableFamily (.analHier Γ s) P) (hQ : 𝔐.DefinableFamily (.analHier Γ s) Q)
+    (hne : 𝔐.sets.Nonempty) {R : (Fin m → Set 𝔐.N) → (Fin k → 𝔐.N) → Prop}
+    (hR : ∀ V v, R V v ↔ semOp b (P V v) (Q V v)) : 𝔐.DefinableFamily (.analHier Γ s) R := by
   obtain ⟨φ, hφ, hP⟩ := hP
   obtain ⟨ψ, hψ, hQ⟩ := hQ
-  obtain ⟨χ, hχ, e⟩ := hc b 1 k φ ψ hφ hψ
-  refine ⟨χ, hχ, fun X v ↦ ?_⟩
+  obtain ⟨χ, hχ, e⟩ := hc b m k φ ψ hφ hψ
+  refine ⟨χ, hχ, fun V v ↦ ?_⟩
   rw [hR, hP, hQ]
-  exact (e 𝔐.sets hne Subtype.val id ![X] v).symm
+  exact (e 𝔐.sets hne Subtype.val id V v).symm
 
 private lemma closed_pi (s : ℕ) (b : Bool) : Closed 𝔐.sets 𝔐.N 𝚷 s b := by
   have h := Closed.dual (closed_sigma (Ξ := 𝔐.sets) (ξ := 𝔐.N) s (!b))
   rwa [Bool.not_not] at h
 
-/-- **Conjunction** of uniformly `Σ¹ₛ` families, for a model with a set: the quantifiers of
-both formulas are moved to the front. -/
-lemma sigma1_and (hne : 𝔐.sets.Nonempty) (hP : 𝔐.UDefinable (𝚺¹ s) P)
-    (hQ : 𝔐.UDefinable (𝚺¹ s) Q) : 𝔐.UDefinable (𝚺¹ s) fun X v ↦ P X v ∧ Q X v :=
+/-- **Conjunction** of `Σ¹ₛ` families, for a model with a set: the quantifiers of both formulas
+are moved to the front. -/
+lemma sigma1_and (hne : 𝔐.sets.Nonempty) (hP : 𝔐.DefinableFamily (𝚺¹ s) P)
+    (hQ : 𝔐.DefinableFamily (𝚺¹ s) Q) : 𝔐.DefinableFamily (𝚺¹ s) fun V v ↦ P V v ∧ Q V v :=
   closed_of_eqv (fun b ↦ closed_sigma s b) true hP hQ hne fun _ _ ↦ Iff.rfl
 
-/-- **Disjunction** of uniformly `Σ¹ₛ` families, for a model with a set. -/
-lemma sigma1_or (hne : 𝔐.sets.Nonempty) (hP : 𝔐.UDefinable (𝚺¹ s) P)
-    (hQ : 𝔐.UDefinable (𝚺¹ s) Q) : 𝔐.UDefinable (𝚺¹ s) fun X v ↦ P X v ∨ Q X v :=
+/-- **Disjunction** of `Σ¹ₛ` families, for a model with a set. -/
+lemma sigma1_or (hne : 𝔐.sets.Nonempty) (hP : 𝔐.DefinableFamily (𝚺¹ s) P)
+    (hQ : 𝔐.DefinableFamily (𝚺¹ s) Q) : 𝔐.DefinableFamily (𝚺¹ s) fun V v ↦ P V v ∨ Q V v :=
   closed_of_eqv (fun b ↦ closed_sigma s b) false hP hQ hne fun _ _ ↦ Iff.rfl
 
-/-- **Conjunction** of uniformly `Π¹ₛ` families, for a model with a set. -/
-lemma pi1_and (hne : 𝔐.sets.Nonempty) (hP : 𝔐.UDefinable (𝚷¹ s) P)
-    (hQ : 𝔐.UDefinable (𝚷¹ s) Q) : 𝔐.UDefinable (𝚷¹ s) fun X v ↦ P X v ∧ Q X v :=
+/-- **Conjunction** of `Π¹ₛ` families, for a model with a set. -/
+lemma pi1_and (hne : 𝔐.sets.Nonempty) (hP : 𝔐.DefinableFamily (𝚷¹ s) P)
+    (hQ : 𝔐.DefinableFamily (𝚷¹ s) Q) : 𝔐.DefinableFamily (𝚷¹ s) fun V v ↦ P V v ∧ Q V v :=
   closed_of_eqv (fun b ↦ closed_pi s b) true hP hQ hne fun _ _ ↦ Iff.rfl
 
-/-- **Disjunction** of uniformly `Π¹ₛ` families, for a model with a set. -/
-lemma pi1_or (hne : 𝔐.sets.Nonempty) (hP : 𝔐.UDefinable (𝚷¹ s) P)
-    (hQ : 𝔐.UDefinable (𝚷¹ s) Q) : 𝔐.UDefinable (𝚷¹ s) fun X v ↦ P X v ∨ Q X v :=
+/-- **Disjunction** of `Π¹ₛ` families, for a model with a set. -/
+lemma pi1_or (hne : 𝔐.sets.Nonempty) (hP : 𝔐.DefinableFamily (𝚷¹ s) P)
+    (hQ : 𝔐.DefinableFamily (𝚷¹ s) Q) : 𝔐.DefinableFamily (𝚷¹ s) fun V v ↦ P V v ∨ Q V v :=
   closed_of_eqv (fun b ↦ closed_pi s b) false hP hQ hne fun _ _ ↦ Iff.rfl
 
-/-- Substituting a family of sets for the set variable of a uniformly `Σ¹ₛ` or `Π¹ₛ` family: if
-membership in `F Z` is uniformly arithmetical in `Z`, then `Θ (F Z)` is uniformly in the same
-class. -/
-lemma analHier_comp_set {Γ : Polarity} {Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop}
-    (hΘ : 𝔐.UDefinable (.analHier Γ s) Θ) {F : Set 𝔐.N → Set 𝔐.N}
-    (hF : 𝔐.UDefinable .arith (k := 1) fun Z u ↦ u 0 ∈ F Z) :
-    𝔐.UDefinable (.analHier Γ s) fun Z v ↦ Θ (F Z) v := by
+/-- The negation of a `Π¹ₛ` family is `Σ¹ₛ`. -/
+lemma not_pi1 (h : 𝔐.DefinableFamily (𝚷¹ s) P) : 𝔐.DefinableFamily (𝚺¹ s) fun V v ↦ ¬P V v := by
+  obtain ⟨φ, hφ, hP⟩ := h
+  exact ⟨∼φ, hφ.neg, fun V v ↦ (not_congr (hP V v)).trans srealize_neg.symm⟩
+
+/-- The negation of a `Σ¹ₛ` family is `Π¹ₛ`. -/
+lemma not_sigma1 (h : 𝔐.DefinableFamily (𝚺¹ s) P) : 𝔐.DefinableFamily (𝚷¹ s) fun V v ↦ ¬P V v := by
+  obtain ⟨φ, hφ, hP⟩ := h
+  exact ⟨∼φ, hφ.neg, fun V v ↦ (not_congr (hP V v)).trans srealize_neg.symm⟩
+
+/-- **Implication** from a `Π¹ₛ` to a `Σ¹ₛ` family is `Σ¹ₛ`, for a model with a set. -/
+lemma sigma1_imp (hne : 𝔐.sets.Nonempty) (hP : 𝔐.DefinableFamily (𝚷¹ s) P)
+    (hQ : 𝔐.DefinableFamily (𝚺¹ s) Q) :
+    𝔐.DefinableFamily (𝚺¹ s) fun V v ↦ P V v → Q V v :=
+  (sigma1_or hne (not_pi1 hP) hQ).of_iff fun _ _ ↦ imp_iff_not_or.symm
+
+/-- **Implication** from a `Σ¹ₛ` to a `Π¹ₛ` family is `Π¹ₛ`, for a model with a set. -/
+lemma pi1_imp (hne : 𝔐.sets.Nonempty) (hP : 𝔐.DefinableFamily (𝚺¹ s) P)
+    (hQ : 𝔐.DefinableFamily (𝚷¹ s) Q) :
+    𝔐.DefinableFamily (𝚷¹ s) fun V v ↦ P V v → Q V v :=
+  (pi1_or hne (not_sigma1 hP) hQ).of_iff fun _ _ ↦ imp_iff_not_or.symm
+
+/-- **Substituting sets** for the set variables of a `Σ¹ₛ` or `Π¹ₛ` family: if membership in
+`G i V` is arithmetical in `V`, then `Θ (fun i ↦ G i V)` is a family of the same class. -/
+lemma analHier_comp_sets {Γ : Polarity} {m' : ℕ} {Θ : (Fin m' → Set 𝔐.N) → (Fin k → 𝔐.N) → Prop}
+    (hΘ : 𝔐.DefinableFamily (.analHier Γ s) Θ) {G : Fin m' → (Fin m → Set 𝔐.N) → Set 𝔐.N}
+    (hG : ∀ i, 𝔐.DefinableFamily .arith (k := 1) fun V u ↦ u 0 ∈ G i V) :
+    𝔐.DefinableFamily (.analHier Γ s) fun V v ↦ Θ (fun i ↦ G i V) v := by
   obtain ⟨φ, hφ, hΘ⟩ := hΘ
-  obtain ⟨ρ, hρ, hF⟩ := hF
-  refine ⟨_, IsAnalHier.app (arithRew_substSet hρ) hφ, fun Z v ↦ ?_⟩
-  change Θ (F Z) v ↔ _
+  choose ρ hρ hGρ using hG
+  refine ⟨(substSets ρ).app φ, IsAnalHier.app (arithRew_substSets hρ) hφ, fun V v ↦ ?_⟩
+  change Θ (fun i ↦ G i V) v ↔ _
   rw [hΘ]
-  exact (eval_comp_set φ ρ ![Z] (F Z) (fun x ↦ (hF Z ![x]).symm) v).symm
+  exact (eval_comp_sets φ ρ V (fun i ↦ G i V) (fun i x ↦ (hGρ i V ![x]).symm) v).symm
 
 /-- **`Σ¹ₛ` and a unique witness.** If an arithmetical condition `R` determines `i` uniquely, then
-`∃ i, R(X, i) ∧ Φ(X, i)` is uniformly `Σ¹ₛ` for a uniformly `Σ¹ₛ` family `Φ`: the number
-quantifier and the condition `R` move to the arithmetical matrix, where the unique `i` does not
-depend on the set quantifiers. -/
-lemma sigma1_exs_unique {Φ R : Set 𝔐.N → (Fin (k + 1) → 𝔐.N) → Prop}
-    (hne : 𝔐.sets.Nonempty) (hΦ : 𝔐.UDefinable (𝚺¹ s) Φ) (hR : 𝔐.UDefinable .arith R)
-    (hu : ∀ X v i i', R X (i :> v) → R X (i' :> v) → i = i') :
-    𝔐.UDefinable (𝚺¹ s) fun X v ↦ ∃ i, R X (i :> v) ∧ Φ X (i :> v) := by
+`∃ i, R(V, i) ∧ Φ(V, i)` is `Σ¹ₛ` for a `Σ¹ₛ` family `Φ`: the number quantifier and the condition
+`R` move to the arithmetical matrix, where the unique `i` does not depend on the set
+quantifiers. -/
+lemma sigma1_exs_unique {Φ R : (Fin m → Set 𝔐.N) → (Fin (k + 1) → 𝔐.N) → Prop}
+    (hne : 𝔐.sets.Nonempty) (hΦ : 𝔐.DefinableFamily (𝚺¹ s) Φ) (hR : 𝔐.DefinableFamily .arith R)
+    (hu : ∀ V v i i', R V (i :> v) → R V (i' :> v) → i = i') :
+    𝔐.DefinableFamily (𝚺¹ s) fun V v ↦ ∃ i, R V (i :> v) ∧ Φ V (i :> v) := by
   obtain ⟨φ, hφ, hΦ⟩ := hΦ
   obtain ⟨ρ, hρ, hR⟩ := hR
   obtain ⟨χ, hχ, e⟩ := exists_push hφ hρ
-  have hu' : ∀ (E : Fin 1 → Set 𝔐.N) (v : Fin k → 𝔐.N) (i i' : 𝔐.N),
+  have hu' : ∀ (E : Fin m → Set 𝔐.N) (v : Fin k → 𝔐.N) (i i' : 𝔐.N),
       ρ.Eval 𝔐.sets Subtype.val id E (i :> v) → ρ.Eval 𝔐.sets Subtype.val id E (i' :> v) →
-        i = i' := by
-    intro E v i i' h h'
-    have hE : E = ![E 0] := funext fun j ↦ by
-      obtain rfl : j = 0 := Subsingleton.elim _ _
-      rfl
-    rw [hE] at h h'
-    exact hu (E 0) v i i' ((hR _ _).2 h) ((hR _ _).2 h')
-  refine ⟨χ, hχ, fun X v ↦ ?_⟩
-  unfold URealize
-  rw [e 𝔐.sets hne Subtype.val id hu' ![X] v]
+        i = i' :=
+    fun E v i i' h h' ↦ hu E v i i' ((hR _ _).2 h) ((hR _ _).2 h')
+  refine ⟨χ, hχ, fun V v ↦ ?_⟩
+  unfold SRealize
+  rw [e 𝔐.sets hne Subtype.val id hu' V v]
   refine exists_congr fun i ↦ and_congr ?_ ?_
-  · exact hR X (i :> v)
-  · exact hΦ X (i :> v)
+  · exact hR V (i :> v)
+  · exact hΦ V (i :> v)
 
-/-- The negation of a uniformly `Π¹ₛ` family is uniformly `Σ¹ₛ`. -/
-lemma not_pi1 (h : 𝔐.UDefinable (𝚷¹ s) P) : 𝔐.UDefinable (𝚺¹ s) fun X v ↦ ¬P X v := by
-  obtain ⟨φ, hφ, hP⟩ := h
-  exact ⟨∼φ, hφ.neg, fun X v ↦ (not_congr (hP X v)).trans urealize_neg.symm⟩
-
-/-- The negation of a uniformly `Σ¹ₛ` family is uniformly `Π¹ₛ`. -/
-lemma not_sigma1 (h : 𝔐.UDefinable (𝚺¹ s) P) : 𝔐.UDefinable (𝚷¹ s) fun X v ↦ ¬P X v := by
-  obtain ⟨φ, hφ, hP⟩ := h
-  exact ⟨∼φ, hφ.neg, fun X v ↦ (not_congr (hP X v)).trans urealize_neg.symm⟩
-
-/-- **Implication** from a uniformly `Π¹ₛ` to a uniformly `Σ¹ₛ` family is uniformly `Σ¹ₛ`, for a
-model with a set. -/
-lemma sigma1_imp (hne : 𝔐.sets.Nonempty) (hP : 𝔐.UDefinable (𝚷¹ s) P)
-    (hQ : 𝔐.UDefinable (𝚺¹ s) Q) : 𝔐.UDefinable (𝚺¹ s) fun X v ↦ P X v → Q X v :=
-  (sigma1_or hne (not_pi1 hP) hQ).of_iff fun _ _ ↦ imp_iff_not_or.symm
-
-/-- **Implication** from a uniformly `Σ¹ₛ` to a uniformly `Π¹ₛ` family is uniformly `Π¹ₛ`, for a
-model with a set. -/
-lemma pi1_imp (hne : 𝔐.sets.Nonempty) (hP : 𝔐.UDefinable (𝚺¹ s) P)
-    (hQ : 𝔐.UDefinable (𝚷¹ s) Q) : 𝔐.UDefinable (𝚷¹ s) fun X v ↦ P X v → Q X v :=
-  (pi1_or hne (not_sigma1 hP) hQ).of_iff fun _ _ ↦ imp_iff_not_or.symm
-
-end UDefinable
+end DefinableFamily
 
 namespace Definable
 
-variable {P Q : (Fin k → 𝔐.N) → Prop}
+variable {P : (Fin k → 𝔐.N) → Prop}
 
 /-- The negation of a `Π¹ₛ` predicate is `Σ¹ₛ`. -/
-lemma not_pi1 (h : 𝔐.Definable (𝚷¹ s) P) : 𝔐.Definable (𝚺¹ s) fun v ↦ ¬P v := by
-  obtain ⟨φ, hφ, hP⟩ := h
-  exact ⟨∼φ, hφ.neg, fun v ↦ (not_congr (hP v)).trans realize_neg.symm⟩
+lemma not_pi1 (h : 𝔐.Definable (𝚷¹ s) P) : 𝔐.Definable (𝚺¹ s) fun v ↦ ¬P v :=
+  of_family (DefinableFamily.not_pi1 h.to_family)
 
 /-- The negation of a `Σ¹ₛ` predicate is `Π¹ₛ`. -/
-lemma not_sigma1 (h : 𝔐.Definable (𝚺¹ s) P) : 𝔐.Definable (𝚷¹ s) fun v ↦ ¬P v := by
-  obtain ⟨φ, hφ, hP⟩ := h
-  exact ⟨∼φ, hφ.neg, fun v ↦ (not_congr (hP v)).trans realize_neg.symm⟩
+lemma not_sigma1 (h : 𝔐.Definable (𝚺¹ s) P) : 𝔐.Definable (𝚷¹ s) fun v ↦ ¬P v :=
+  of_family (DefinableFamily.not_sigma1 h.to_family)
 
 /-- A `Γ¹ₛ` predicate is `Γ'¹ₛ₊₁` for either polarity `Γ'`. -/
 lemma analHier_lift {Γ Γ' : Polarity} (h : 𝔐.Definable (.analHier Γ s) P) :
-    𝔐.Definable (.analHier Γ' (s + 1)) P := by
-  obtain ⟨φ, hφ, hP⟩ := h
-  exact ⟨φ, .lift Γ Γ' hφ, hP⟩
-
-/-- Substituting a set `F` for the set variable of a uniformly `Σ¹ₛ` or `Π¹ₛ` family: if
-membership in `F` is arithmetical, then `Θ F` is a predicate of the same class. -/
-lemma analHier_comp_set {Γ : Polarity} {Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop}
-    (hΘ : 𝔐.UDefinable (.analHier Γ s) Θ) {F : Set 𝔐.N}
-    (hF : 𝔐.Definable .arith (k := 1) fun u ↦ u 0 ∈ F) :
-    𝔐.Definable (.analHier Γ s) fun v ↦ Θ F v := by
-  obtain ⟨φ, hφ, hΘ⟩ := hΘ
-  obtain ⟨ρ, hρ, hF⟩ := hF
-  refine ⟨_, IsAnalHier.app (arithRew_substSet hρ) hφ, fun v ↦ ?_⟩
-  change Θ F v ↔ _
-  rw [hΘ]
-  exact (eval_comp_set φ ρ ![] F (fun x ↦ (hF ![x]).symm) v).symm
-
-/-- A uniformly `Γ¹ₛ` family that does not depend on its set is a `Γ¹ₛ` predicate. -/
-private lemma of_udefinable_analHier {Γ : Polarity}
-    (h : 𝔐.UDefinable (.analHier Γ s) fun _ v ↦ P v) : 𝔐.Definable (.analHier Γ s) P :=
-  analHier_comp_set (F := ∅) h (const_false.of_iff fun v ↦ by simp)
-
-/-- **Conjunction** of `Σ¹ₛ` predicates, for a model with a set. -/
-lemma sigma1_and (hne : 𝔐.sets.Nonempty) (hP : 𝔐.Definable (𝚺¹ s) P)
-    (hQ : 𝔐.Definable (𝚺¹ s) Q) : 𝔐.Definable (𝚺¹ s) fun v ↦ P v ∧ Q v :=
-  of_udefinable_analHier
-    (UDefinable.sigma1_and hne (UDefinable.of_definable hP) (UDefinable.of_definable hQ))
-
-/-- **Disjunction** of `Σ¹ₛ` predicates, for a model with a set. -/
-lemma sigma1_or (hne : 𝔐.sets.Nonempty) (hP : 𝔐.Definable (𝚺¹ s) P)
-    (hQ : 𝔐.Definable (𝚺¹ s) Q) : 𝔐.Definable (𝚺¹ s) fun v ↦ P v ∨ Q v :=
-  of_udefinable_analHier
-    (UDefinable.sigma1_or hne (UDefinable.of_definable hP) (UDefinable.of_definable hQ))
-
-/-- **Conjunction** of `Π¹ₛ` predicates, for a model with a set. -/
-lemma pi1_and (hne : 𝔐.sets.Nonempty) (hP : 𝔐.Definable (𝚷¹ s) P)
-    (hQ : 𝔐.Definable (𝚷¹ s) Q) : 𝔐.Definable (𝚷¹ s) fun v ↦ P v ∧ Q v :=
-  of_udefinable_analHier
-    (UDefinable.pi1_and hne (UDefinable.of_definable hP) (UDefinable.of_definable hQ))
-
-/-- **Disjunction** of `Π¹ₛ` predicates, for a model with a set. -/
-lemma pi1_or (hne : 𝔐.sets.Nonempty) (hP : 𝔐.Definable (𝚷¹ s) P)
-    (hQ : 𝔐.Definable (𝚷¹ s) Q) : 𝔐.Definable (𝚷¹ s) fun v ↦ P v ∨ Q v :=
-  of_udefinable_analHier
-    (UDefinable.pi1_or hne (UDefinable.of_definable hP) (UDefinable.of_definable hQ))
-
-/-- **Implication** from a `Π¹ₛ` to a `Σ¹ₛ` predicate is `Σ¹ₛ`, for a model with a set. -/
-lemma sigma1_imp (hne : 𝔐.sets.Nonempty) (hP : 𝔐.Definable (𝚷¹ s) P)
-    (hQ : 𝔐.Definable (𝚺¹ s) Q) : 𝔐.Definable (𝚺¹ s) fun v ↦ P v → Q v :=
-  (sigma1_or hne (not_pi1 hP) hQ).of_iff fun _ ↦ imp_iff_not_or.symm
-
-/-- **Implication** from a `Σ¹ₛ` to a `Π¹ₛ` predicate is `Π¹ₛ`, for a model with a set. -/
-lemma pi1_imp (hne : 𝔐.sets.Nonempty) (hP : 𝔐.Definable (𝚺¹ s) P)
-    (hQ : 𝔐.Definable (𝚷¹ s) Q) : 𝔐.Definable (𝚷¹ s) fun v ↦ P v → Q v :=
-  (pi1_or hne (not_sigma1 hP) hQ).of_iff fun _ ↦ imp_iff_not_or.symm
+    𝔐.Definable (.analHier Γ' (s + 1)) P :=
+  of_family (DefinableFamily.analHier_lift h.to_family)
 
 end Definable
 
