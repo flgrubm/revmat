@@ -273,13 +273,19 @@ private def mkDefinable (c k P : Expr) : M Expr := do
   let ctx ← read
   return mkAppN (mkConst ``Model.Definable [ctx.univ]) #[ctx.model, c, k, P]
 
-private def mkDefinableFn (k f : Expr) : M Expr := do
+/-- `@DefinableFn 𝔐 k`, as a predicate on functions. -/
+private def mkDefinableFnP (k : Expr) : M Expr := do
   let ctx ← read
-  return mkAppN (mkConst definableFnName [ctx.univ]) #[ctx.model, k, f]
+  return mkApp2 (mkConst definableFnName [ctx.univ]) ctx.model k
 
-private def mkTermFn (k f : Expr) : M Expr := do
+/-- `@TermFn 𝔐 k`, as a predicate on functions. -/
+private def mkTermFnP (k : Expr) : M Expr := do
   let ctx ← read
-  return mkAppN (mkConst ``Model.TermFn [ctx.univ]) #[ctx.model, k, f]
+  return mkApp2 (mkConst ``Model.TermFn [ctx.univ]) ctx.model k
+
+private def mkDefinableFn (k f : Expr) : M Expr := return mkApp (← mkDefinableFnP k) f
+
+private def mkTermFn (k f : Expr) : M Expr := return mkApp (← mkTermFnP k) f
 
 private def mkUDefinable (c k Θ : Expr) : M Expr := do
   let ctx ← read
@@ -451,6 +457,151 @@ private inductive Connective where
   | all (p : Expr)
   | exs (p : Expr)
 
+/-- Instantiates `f : (Fin k → 𝔐.N) → α` with a fresh vector of variables. -/
+private def withLam {α} (f : Expr) (cont : Expr → Expr → M α) : M α := do
+  let f ← instantiateMVars f
+  let (n, ty, body) ← match f with
+    | .lam n ty b _ => pure (n, ty, b)
+    | _ => do
+      let ty ← whnfD (← inferType f)
+      let .forallE _ dom _ _ := ty | throwError "rm_definability: {f} is not a function"
+      pure (`v, dom, mkApp (f.liftLooseBVars 0 1) (.bvar 0))
+  withLocalDeclD n ty fun v ↦ cont v (body.instantiate1 v)
+
+/-- Whether `α` is the type of numbers of the model. -/
+private def isNumberType (α : Expr) : M Bool := do
+  let N := mkApp (mkConst ``Model.N [(← read).univ]) (← read).model
+  if α == N then return true
+  isDefEq α N
+
+/-- A bounded quantifier `x < t → P` (`∀`) or `x < t ∧ P` (`∃`), also with `≤`: the bound `t`
+(not mentioning `x`), whether it is `≤`, and `P`. -/
+private def bounded? (isAll : Bool) (x b : Expr) : Option (Expr × Bool × Expr) :=
+  let split : Option (Expr × Expr) :=
+    if isAll then
+      match b with
+      | .forallE _ d P _ => if P.hasLooseBVars then none else some (d, P)
+      | _ => none
+    else if b.isAppOfArity ``And 2 then some (b.appFn!.appArg!, b.appArg!) else none
+  match split with
+  | none => none
+  | some (d, P) =>
+    let d := d.cleanupAnnotations
+    let isLt := d.isAppOfArity ``LT.lt 4
+    let isLe := d.isAppOfArity ``LE.le 4
+    if (isLt || isLe) && d.appFn!.appArg!.cleanupAnnotations == x &&
+        !d.appArg!.containsFVar x.fvarId! then
+      some (d.appArg!, isLe, P)
+    else none
+
+/-- Whether the numbers of the model satisfy `𝗣𝗔⁻`, for `≤`-bounded quantifiers. -/
+private def hasPAminus : M Bool := do
+  let c ← mkConstWithFreshMVarLevels ``Model.Definable.ball_le
+  let (args, bis, _) ← forallMetaTelescope (← inferType c)
+  unless ← isDefEq args[0]! (← read).model do return false
+  for i in [:args.size] do
+    if bis[i]!.isInstImplicit then
+      return (← synthInstance? (← instantiateMVars (← inferType args[i]!))).isSome
+  return false
+
+/-- Unfolds the head of an atomic formula or term, if it is a definition or a local definition
+(`let`). For `x ∈ X` with a set `X`, unfolds `X`. -/
+private def unfoldAtom (e : Expr) : M (Option Expr) := do
+  if let .fvar id := e.getAppFn then
+    let some val ← id.getValue? | return none
+    return some (val.beta e.getAppArgs)
+  if e.isAppOfArity ``Membership.mem 5 then
+    let args := e.getAppArgs
+    if (← whnfR args[1]!).isAppOf ``Set then
+      let some S ← unfoldDefinition? args[3]! | return none
+      return some (mkAppN e.getAppFn (args.set! 3 S))
+    return none
+  if let some e' ← unfoldProjInst? e then return some e'.headBeta
+  if let some e' ← unfoldDefinition? e then return some e'.headBeta
+  return none
+
+/-- Matches the formula or term `body` (in the variables `v`) against `hb`, the body of the
+predicate or function of a hypothesis in the variables `w` (and the set variable `Y` of a family):
+`hb = θ b₁ … bₘ`, where each `bⱼ` is a variable `w i`, which is matched with the `j`-th argument of
+`body`, or `Y`, which is matched with a set, or does not mention `w` and `Y` and must agree with the
+argument of `body`. Returns the set matched with `Y` and the terms to substitute for the variables
+(`none`: `w` is applied to the whole vector `v`). -/
+private def matchArgs (hb w : Expr) (Y? : Option Expr) (n v body : Expr) :
+    M (Option (Option Expr × Option (Array Expr))) := do
+  let hargs := hb.getAppArgs
+  let gargs := body.getAppArgs
+  unless hargs.size == gargs.size do return none
+  unless headName? hb == headName? body do return none
+  let nLit ← natLit? n
+  let mut T : Array (Option Expr) := Array.replicate (nLit.getD 0) none
+  let mut S : Option Expr := none
+  let mut whole := false
+  for j in [:hargs.size] do
+    let hj := hargs[j]!.headBeta
+    let gj := gargs[j]!
+    if hj == w then
+      unless gj == v do return none
+      whole := true
+    else if some hj == Y? then
+      match S with
+      | none => S := some gj
+      | some a => unless ← isDefEq a gj do return none
+    else if let some i := varIndex? w.fvarId! hj then
+      let some i ← finLit? i | return none
+      unless i < T.size do return none
+      match T[i]! with
+      | none => T := T.set! i (some gj)
+      | some a => unless ← isDefEq a gj do return none
+    else if !hj.containsFVar w.fvarId! && !Y?.any (hj.containsFVar ·.fvarId!) then
+      unless ← isDefEq hj gj do return none
+    else return none
+  if whole then
+    return if T.all Option.isNone then some (S, none) else none
+  if nLit.isNone then return none
+  let zero ← mkAppOptM ``Zero.zero #[mkApp (mkConst ``Model.N [(← read).univ]) (← read).model,
+    none]
+  return some (S, some (T.map (·.getD zero)))
+
+/-- Matches the formula or term `body` against the predicate or function `R` of a hypothesis,
+`fun w ↦ θ b₁ … bₘ` (see `matchArgs`). -/
+private def matchFact (R n v body : Expr) : M (Option (Option (Array Expr))) := do
+  let R ← instantiateMVars R
+  let R ← if R.isLambda then pure R else do
+    let dom := (← whnfD (← inferType R)).bindingDomain!
+    pure (.lam `w dom (mkApp (R.liftLooseBVars 0 1) (.bvar 0)) .default)
+  withLocalDeclD `w R.bindingDomain! fun w ↦ do
+  let hb ← normalize (R.bindingBody!.instantiate1 w)
+  return (← matchArgs hb w none n v body).map (·.2)
+
+/-- Matches the formula `body` against the family `Θ` of a hypothesis, `fun Y w ↦ θ b₁ … bₘ`
+with `Y` among the `bⱼ` (see `matchArgs`). Returns the set matched with `Y` and the terms. -/
+private def matchFamily (Θ n v body : Expr) :
+    M (Option (Expr × Option (Array Expr))) := do
+  let N := mkApp (mkConst ``Model.N [(← read).univ]) (← read).model
+  withLocalDeclD `Y (← setType) fun Y ↦ do
+  withLocalDeclD `w (← mkArrow (mkApp (mkConst ``Fin) n) N) fun w ↦ do
+  let hb ← normalize ((← instantiateMVars Θ).beta #[Y, w])
+  let some (some S, ts) ← matchArgs hb w (some Y) n v body | return none
+  return some (S, ts)
+
+/-- `![t₀, …, tₘ]` as a vector of functions `(Fin k → 𝔐.N) → 𝔐.N` of the variables `v`, with a
+proof that each entry satisfies `p` (`TermFn` or `DefinableFn`). -/
+private def mkVec (v : Expr) (ts : Array Expr) (p : Expr)
+    (proveEntry : Expr → M Expr) : M (Expr × Expr) := do
+  let ctx ← read
+  let N := mkApp (mkConst ``Model.N [ctx.univ]) ctx.model
+  let α ← mkArrow (← inferType v) N
+  let mut vec := mkApp (mkConst ``Matrix.vecEmpty [ctx.univ]) α
+  let mut pf := mkApp2 (mkConst ``forall_vecEmpty [ctx.univ]) α p
+  for j in [:ts.size] do
+    let i := ts.size - 1 - j
+    let t ← mkLambdaFVars #[v] ts[i]!
+    let ht ← proveEntry ts[i]!
+    let len := mkNatLit j
+    pf := mkAppN (mkConst ``forall_vecCons [ctx.univ]) #[α, p, len, t, vec, ht, pf]
+    vec := mkAppN (mkConst ``Matrix.vecCons [ctx.univ]) #[α, len, t, vec]
+  return (vec, pf)
+
 mutual
 
 /-- Proves `goal` by `lem`: instantiates its arguments named in `named`, unifies its conclusion
@@ -556,17 +707,6 @@ private partial def proveSide (t : Expr) : M Expr := do
     if d.isImplementationDetail then continue
     if ← isDefEq d.type t then return d.toExpr
   throwFail m!"cannot prove the side condition{indentExpr t}"
-
-/-- Instantiates `f : (Fin k → 𝔐.N) → α` with a fresh vector of variables. -/
-private partial def withLam {α} (f : Expr) (cont : Expr → Expr → M α) : M α := do
-  let f ← instantiateMVars f
-  let (n, ty, body) ← match f with
-    | .lam n ty b _ => pure (n, ty, b)
-    | _ => do
-      let ty ← whnfD (← inferType f)
-      let .forallE _ dom _ _ := ty | throwError "rm_definability: {f} is not a function"
-      pure (`v, dom, mkApp (f.liftLooseBVars 0 1) (.bvar 0))
-  withLocalDeclD n ty fun v ↦ cont v (body.instantiate1 v)
 
 /-- Proves `𝔐.Definable c P`. -/
 private partial def proveDef (c k P : Expr) : M Expr := do
@@ -753,32 +893,6 @@ private partial def connective? (body : Expr) : M (Option Connective) := do
       return some (.all (.lam n d b bi))
     | _ => return none
 
-/-- Whether `α` is the type of numbers of the model. -/
-private partial def isNumberType (α : Expr) : M Bool := do
-  let N := mkApp (mkConst ``Model.N [(← read).univ]) (← read).model
-  if α == N then return true
-  isDefEq α N
-
-/-- A bounded quantifier `x < t → P` (`∀`) or `x < t ∧ P` (`∃`), also with `≤`: the bound `t`
-(not mentioning `x`), whether it is `≤`, and `P`. -/
-private partial def bounded? (isAll : Bool) (x b : Expr) : Option (Expr × Bool × Expr) :=
-  let split : Option (Expr × Expr) :=
-    if isAll then
-      match b with
-      | .forallE _ d P _ => if P.hasLooseBVars then none else some (d, P)
-      | _ => none
-    else if b.isAppOfArity ``And 2 then some (b.appFn!.appArg!, b.appArg!) else none
-  match split with
-  | none => none
-  | some (d, P) =>
-    let d := d.cleanupAnnotations
-    let isLt := d.isAppOfArity ``LT.lt 4
-    let isLe := d.isAppOfArity ``LE.le 4
-    if (isLt || isLe) && d.appFn!.appArg!.cleanupAnnotations == x &&
-        !d.appArg!.containsFVar x.fvarId! then
-      some (d.appArg!, isLe, P)
-    else none
-
 /-- Connectives and quantifiers in `Σ⁰ₛ`/`Π⁰ₛ`. -/
 private partial def proveHier (Γ : Pol) (s : Expr) (n : Option Nat) (v : Expr)
     (conn : Connective) (goal : Expr) : M Expr := do
@@ -849,16 +963,6 @@ private partial def proveArith (v : Expr) (conn : Connective) (goal : Expr) : M 
     if conn matches .all _ then applyLemma (← lemName "arith_all") named goal
     else applyLemma (← lemName "arith_exs") named goal
 
-/-- Whether the numbers of the model satisfy `𝗣𝗔⁻`, for `≤`-bounded quantifiers. -/
-private partial def hasPAminus : M Bool := do
-  let c ← mkConstWithFreshMVarLevels ``Model.Definable.ball_le
-  let (args, bis, _) ← forallMetaTelescope (← inferType c)
-  unless ← isDefEq args[0]! (← read).model do return false
-  for i in [:args.size] do
-    if bis[i]!.isInstImplicit then
-      return (← synthInstance? (← instantiateMVars (← inferType args[i]!))).isSome
-  return false
-
 /-- Atomic formulas: the rules for the head symbol, then hypotheses about it, then unfolding.
 While proving a uniform goal (for an atomic formula mentioning the set variable `X`): `t ∈ X`,
 then hypotheses about families, then unfolding. -/
@@ -906,22 +1010,6 @@ private partial def proveMemVar (X v t goal : Expr) : M Expr := do
   else
     applyLemma `ReverseMath.Model.UDefinable.memVar_fn #[(`f, f)] goal
 
-/-- Unfolds the head of an atomic formula or term, if it is a definition or a local definition
-(`let`). For `x ∈ X` with a set `X`, unfolds `X`. -/
-private partial def unfoldAtom (e : Expr) : M (Option Expr) := do
-  if let .fvar id := e.getAppFn then
-    let some val ← id.getValue? | return none
-    return some (val.beta e.getAppArgs)
-  if e.isAppOfArity ``Membership.mem 5 then
-    let args := e.getAppArgs
-    if (← whnfR args[1]!).isAppOf ``Set then
-      let some S ← unfoldDefinition? args[3]! | return none
-      return some (mkAppN e.getAppFn (args.set! 3 S))
-    return none
-  if let some e' ← unfoldProjInst? e then return some e'.headBeta
-  if let some e' ← unfoldDefinition? e then return some e'.headBeta
-  return none
-
 /-- Converts a proof of `𝔐.Definable c' R` into one of `𝔐.Definable c R` (`UDefinable` if
 `uni`). -/
 private partial def convertClass (uni : Bool) (pf : Expr) (c' c : Cls) (k R : Expr) : M Expr := do
@@ -950,88 +1038,6 @@ private partial def convertClass (uni : Bool) (pf : Expr) (c' c : Cls) (k R : Ex
   | .arith, .anal .. => applyLemma (lemNameFor uni "analHier_of_arith") #[(`h, pf)] goal
   | _, .all => applyLemma (lemNameFor uni "to_all_class") #[(`h, pf)] goal
   | _, _ => throwFail m!"a hypothesis in {c'.toExpr} does not give {c.toExpr}"
-
-/-- Matches the formula or term `body` (in the variables `v`) against `hb`, the body of the
-predicate or function of a hypothesis in the variables `w` (and the set variable `Y` of a family):
-`hb = θ b₁ … bₘ`, where each `bⱼ` is a variable `w i`, which is matched with the `j`-th argument of
-`body`, or `Y`, which is matched with a set, or does not mention `w` and `Y` and must agree with the
-argument of `body`. Returns the set matched with `Y` and the terms to substitute for the variables
-(`none`: `w` is applied to the whole vector `v`). -/
-private partial def matchArgs (hb w : Expr) (Y? : Option Expr) (n v body : Expr) :
-    M (Option (Option Expr × Option (Array Expr))) := do
-  let hargs := hb.getAppArgs
-  let gargs := body.getAppArgs
-  unless hargs.size == gargs.size do return none
-  unless headName? hb == headName? body do return none
-  let nLit ← natLit? n
-  let mut T : Array (Option Expr) := Array.replicate (nLit.getD 0) none
-  let mut S : Option Expr := none
-  let mut whole := false
-  for j in [:hargs.size] do
-    let hj := hargs[j]!.headBeta
-    let gj := gargs[j]!
-    if hj == w then
-      unless gj == v do return none
-      whole := true
-    else if some hj == Y? then
-      match S with
-      | none => S := some gj
-      | some a => unless ← isDefEq a gj do return none
-    else if let some i := varIndex? w.fvarId! hj then
-      let some i ← finLit? i | return none
-      unless i < T.size do return none
-      match T[i]! with
-      | none => T := T.set! i (some gj)
-      | some a => unless ← isDefEq a gj do return none
-    else if !hj.containsFVar w.fvarId! && !Y?.any (hj.containsFVar ·.fvarId!) then
-      unless ← isDefEq hj gj do return none
-    else return none
-  if whole then
-    return if T.all Option.isNone then some (S, none) else none
-  if nLit.isNone then return none
-  let zero ← mkAppOptM ``Zero.zero #[mkApp (mkConst ``Model.N [(← read).univ]) (← read).model,
-    none]
-  return some (S, some (T.map (·.getD zero)))
-
-/-- Matches the formula or term `body` against the predicate or function `R` of a hypothesis,
-`fun w ↦ θ b₁ … bₘ` (see `matchArgs`). -/
-private partial def matchFact (R n v body : Expr) : M (Option (Option (Array Expr))) := do
-  let R ← instantiateMVars R
-  let R ← if R.isLambda then pure R else do
-    let dom := (← whnfD (← inferType R)).bindingDomain!
-    pure (.lam `w dom (mkApp (R.liftLooseBVars 0 1) (.bvar 0)) .default)
-  withLocalDeclD `w R.bindingDomain! fun w ↦ do
-  let hb ← normalize (R.bindingBody!.instantiate1 w)
-  return (← matchArgs hb w none n v body).map (·.2)
-
-/-- Matches the formula `body` against the family `Θ` of a hypothesis, `fun Y w ↦ θ b₁ … bₘ`
-with `Y` among the `bⱼ` (see `matchArgs`). Returns the set matched with `Y` and the terms. -/
-private partial def matchFamily (Θ n v body : Expr) :
-    M (Option (Expr × Option (Array Expr))) := do
-  let N := mkApp (mkConst ``Model.N [(← read).univ]) (← read).model
-  withLocalDeclD `Y (← setType) fun Y ↦ do
-  withLocalDeclD `w (← mkArrow (mkApp (mkConst ``Fin) n) N) fun w ↦ do
-  let hb ← normalize ((← instantiateMVars Θ).beta #[Y, w])
-  let some (some S, ts) ← matchArgs hb w (some Y) n v body | return none
-  return some (S, ts)
-
-/-- `![t₀, …, tₘ]` as a vector of functions `(Fin k → 𝔐.N) → 𝔐.N` of the variables `v`, with a
-proof that each entry satisfies `p` (`TermFn` or `DefinableFn`). -/
-private partial def mkVec (v : Expr) (ts : Array Expr) (p : Expr)
-    (proveEntry : Expr → M Expr) : M (Expr × Expr) := do
-  let ctx ← read
-  let N := mkApp (mkConst ``Model.N [ctx.univ]) ctx.model
-  let α ← mkArrow (← inferType v) N
-  let mut vec := mkApp (mkConst ``Matrix.vecEmpty [ctx.univ]) α
-  let mut pf := mkApp2 (mkConst ``forall_vecEmpty [ctx.univ]) α p
-  for j in [:ts.size] do
-    let i := ts.size - 1 - j
-    let t ← mkLambdaFVars #[v] ts[i]!
-    let ht ← proveEntry ts[i]!
-    let len := mkNatLit j
-    pf := mkAppN (mkConst ``forall_vecCons [ctx.univ]) #[α, p, len, t, vec, ht, pf]
-    vec := mkAppN (mkConst ``Matrix.vecCons [ctx.univ]) #[α, len, t, vec]
-  return (vec, pf)
 
 /-- Proves `𝔐.Definable c fun v ↦ body` from a hypothesis about the head symbol of `body`. -/
 private partial def composePred (cls : Cls) (k v body goal : Expr) (fact : Fact) : M Expr := do
@@ -1112,15 +1118,6 @@ private partial def composeFamily (cls : Cls) (k v body goal : Expr) (fact : Fac
   let named := #[(`Θ, Θ), (`F, ← lamVars #[v] S), (`t, t), (`ht, ht), (`hΘ, hΘ)]
   let pf ← applyLemma (← lemName "comp_family") named (← mkGoal (Cls.toExpr .arith) k lam)
   convertClass X?.isSome pf .arith cls k lam
-
-/-- `@TermFn 𝔐 k` and `@DefinableFn 𝔐 k`, as predicates on functions. -/
-private partial def mkTermFnP (k : Expr) : M Expr := do
-  let ctx ← read
-  return mkApp2 (mkConst ``Model.TermFn [ctx.univ]) ctx.model k
-
-private partial def mkDefinableFnP (k : Expr) : M Expr := do
-  let ctx ← read
-  return mkApp2 (mkConst definableFnName [ctx.univ]) ctx.model k
 
 /-- Proves `TermFn fun v ↦ t`. -/
 private partial def proveTermFn (k v t : Expr) : M Expr := do
