@@ -36,8 +36,9 @@ code `⟪i, j⟫` of the pair `i < j`. A set is infinite if it is unbounded
 ## Main results
 
 * `RCA₀.rt1_nat`: `RCA₀` proves `RT¹_k` for every standard `k`, by induction on `k`.
-* `BSigma0.rt1`: `BΣ⁰₂` implies `RT¹_{<∞}` over `RCA₀`, the easy direction of Hirst's theorem ([Hirst1987])
-  ([Simpson2009], §II.3 for the bounding schemes).
+* `BSigma0.rt1`: `BΣ⁰₂` implies `RT¹_{<∞}` over `RCA₀`, the easy direction of Hirst's theorem
+  ([Hirst1987]; [Simpson2009], §II.3 for the bounding schemes). The converse is
+  [`RT1.bSigma0_two`](##ReverseMath.RT1.bSigma0_two).
 * `RT2.mono`, `RT2.rt1`, `RT2.srt2`: over `RCA₀`, `RT²_k` implies `RT²_j` for `j ≤ k`, `RT¹_k` and
   `SRT²_k`.
 * `CAC.ads`: over `RCA₀`, `CAC` implies `ADS`.
@@ -55,10 +56,11 @@ code `⟪i, j⟫` of the pair `i < j`. A set is infinite if it is unbounded
 * A stable coloring has, for each `i`, a bound `s > i` beyond which `c ⟪i, j⟫ = c ⟪i, s⟫`.
 * Sequences are sets: an ascending sequence is an infinite set `H` of the field such that
   `i < j` in `H` implies `i <_X j`, and descending likewise. Over `RCA₀` this is the same as a
-  sequence `f 0 <_X f 1 <_X ⋯` ([Simpson2009], §II.3 on increasing enumerations).
+  sequence `f 0 <_X f 1 <_X ⋯` ([Simpson2009], §II.3 on increasing enumerations;
+  [`ads_iff_adsFun`](##ReverseMath.ads_iff_adsFun)).
 * `RT¹_k` for standard `k` and the shift argument: if the set of `n` with color `k` is bounded,
   then beyond the bound the coloring has `k` colors, and the induction hypothesis applies to the
-  shifted coloring. The reversal `RT¹_{<∞} → BΣ⁰₂` ([Hirst1987]) is not formalized.
+  shifted coloring.
 
 ## See also
 
@@ -66,6 +68,9 @@ code `⟪i, j⟫` of the pair `i < j`. A set is infinite if it is unbounded
   `IsInfinite`.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): `LO`, used for `ADS`.
 * [`Theories.Collection`](##ReverseMath.Theories.Collection): the bounding schemes.
+* [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem
+  `RT¹_{<∞} ↔ BΣ⁰₂` and `ADS` with functions.
+* [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 
 ## References
 
