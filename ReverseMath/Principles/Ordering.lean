@@ -326,6 +326,18 @@ theorem exists_records {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (hb : ∀ 
   exact ⟨n, ⟨n, rfl, fun m hm ↦ lt_of_lt_of_le (hmin m hm) hn⟩,
     lt_of_lt_of_le (lt_add_one b) hn, fun m hm ↦ lt_succ_iff_le.1 (hmin m hm)⟩
 
+/-- In `RCA₀`, a descending sequence `f` of a linear ordering `X` in the model is strictly
+decreasing: `f k <_X f n` for `n < k`, by induction on `k`. -/
+theorem ordLT_of_lt_of_descending (hX : X ∈ 𝔐.sets) (hlo : LO X) {f : 𝔐.N → 𝔐.N}
+    (hf : f ∈ 𝔐.funs) (hdesc : ∀ n, OrdLT X (f (n + 1)) (f n)) {n k : 𝔐.N} (hnk : n < k) :
+    OrdLT X (f k) (f n) := by
+  have := Model.DefinableFn.of_mem_funs hf
+  refine (induction (P := fun k ↦ n < k → OrdLT X (f k) (f n)) (fun h ↦ absurd h (by simp))
+    (fun k ih h ↦ ?_) k) hnk
+  rcases lt_or_eq_of_le (le_iff_lt_succ.2 h) with h | rfl
+  · exact hlo.ordLT_trans (hdesc k) (ih h)
+  · exact hdesc n
+
 /-- **Least elements give well-foundedness** in `RCA₀`, for a linear ordering `X`
 ([Simpson2009], §V.1): if every nonempty subset of the field in the model has an `X`-minimal
 element, then `X` has no descending sequence `f`. If `f` takes boundedly many values, its range
@@ -346,12 +358,8 @@ theorem wf_of_exists_minimal (hX : X ∈ 𝔐.sets) (hlo : LO X)
     exact hmin (f (n + 1)) ⟨hb _, n + 1, rfl⟩ (hdesc n)
   · -- The range of `f` is unbounded. Its record values form a set without a minimal element.
     push Not at hb
-    have hlt (n k : 𝔐.N) (hnk : n < k) : OrdLT X (f k) (f n) := by
-      refine (induction (P := fun k ↦ n < k → OrdLT X (f k) (f n)) (fun h ↦ absurd h (by simp))
-        (fun k ih h ↦ ?_) k) hnk
-      rcases lt_or_eq_of_le (le_iff_lt_succ.2 h) with h | rfl
-      · exact hlo.ordLT_trans (hdesc k) (ih h)
-      · exact hdesc n
+    have hlt (n k : 𝔐.N) (hnk : n < k) : OrdLT X (f k) (f n) :=
+      ordLT_of_lt_of_descending hX hlo hf hdesc hnk
     obtain ⟨R, hRs, hR, hnext⟩ := exists_records hf hb
     obtain ⟨_, hr, hmin⟩ := h R hRs
       (fun i hi ↦ by obtain ⟨n, rfl, -⟩ := (hR i).1 hi; exact hfield n)

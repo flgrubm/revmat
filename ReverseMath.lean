@@ -42,6 +42,7 @@ public import ReverseMath.Principles.Supremum
 public import ReverseMath.Principles.BolzanoWeierstrass
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.Ordering
+public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.Analytic
@@ -359,6 +360,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.BolzanoWeierstrass`](##ReverseMath.Principles.BolzanoWeierstrass): `ACA` proves the Bolzano–Weierstrass theorem.
 * [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence, Cauchy completeness, least upper bounds and Bolzano–Weierstrass are each equivalent to `ACA`.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
+* [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
 * [`Principles.Comparability`](##ReverseMath.Principles.Comparability): `ATR₀` proves the comparability of countable well-orderings.
 * [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
