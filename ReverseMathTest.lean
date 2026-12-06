@@ -1170,5 +1170,72 @@ info: 'ReverseMath.Model.not_exists_minimum_wkl₀' depends on axioms:
 #guard_msgs in
 #print axioms ReverseMath.Model.not_exists_minimum_wkl₀
 
+section Trees
+
+/-! Bounded König's lemma and the Kleene–Brouwer ordering. -/
+
+variable {𝔐 : Model} {T : Set 𝔐.N}
+
+example [RCA₀ 𝔐] : BoundedKL 𝔐 ↔ WKL 𝔐 := RCA₀.boundedKL_iff_wkl
+
+example : WKL₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, BoundedKL 𝔐 := wkl₀_iff_boundedKL 𝔐
+
+example [RCA₀ 𝔐] (hT : IsTree T) : Model.LO (kleeneBrouwer T) := Model.lo_kleeneBrouwer hT
+
+example [ACA₀ 𝔐] (hTs : T ∈ 𝔐.sets) (hT : IsTree T) :
+    Model.WO (kleeneBrouwer T) ↔ ¬∃ f ∈ 𝔐.funs, IsFunPath T f :=
+  ACA₀.wo_kleeneBrouwer_iff hTs hT
+
+/--
+info: 'ReverseMath.RCA₀.boundedKL_iff_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.boundedKL_iff_wkl
+
+/--
+info: 'ReverseMath.wkl₀_iff_boundedKL' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.wkl₀_iff_boundedKL
+
+/--
+info: 'ReverseMath.Model.lo_kleeneBrouwer' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.lo_kleeneBrouwer
+
+/--
+info: 'ReverseMath.RCA₀.kleeneBrouwer_mem' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.kleeneBrouwer_mem
+
+/--
+info: 'ReverseMath.RCA₀.not_wf_kleeneBrouwer_of_isFunPath' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.not_wf_kleeneBrouwer_of_isFunPath
+
+/--
+info: 'ReverseMath.ACA₀.exists_isFunPath_of_not_wf_kleeneBrouwer' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.exists_isFunPath_of_not_wf_kleeneBrouwer
+
+/--
+info: 'ReverseMath.ACA₀.wo_kleeneBrouwer_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.wo_kleeneBrouwer_iff
+
+end Trees
+
 /-! Every theorem and lemma of the library has a docstring. (`lake lint` checks definitions.) -/
 #lint only docBlameThm in ReverseMath
