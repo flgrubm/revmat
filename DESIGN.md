@@ -1,7 +1,8 @@
 # Design decisions
 
 Why `reverse-math` looks the way it does: the goal, the alternatives considered, the decisions
-taken and the tooling. Section 8 is the status, section 9 the roadmap (what is not done).
+taken, the development setup, and the roadmap (what is not formalized). The results themselves
+are listed on the API docs' [landing page](https://flgrubm.github.io/revmat/ReverseMath.html).
 
 ## 1. Goal
 
@@ -16,12 +17,12 @@ A Lean 4 library in which a classical reverse mathematician can
 with the formula-class bookkeeping (is this formula `Σ⁰₁`?) automated as far as possible. The
 library should also show that formalizing reverse mathematics on a computer is feasible.
 
-## 2. Prior art (December 2026)
+## 2. Prior art
 
 | project | approach | relation to us |
 |---|---|---|
 | [FormalizedFormalLogic/Foundation](https://github.com/FormalizedFormalLogic/Foundation) | deep embedding of logic in Lean 4; mature first-order arithmetic (`𝗜𝚺₁` inside arbitrary models, pairing, sequences, exponentiation, a `definability` tactic, representability of computable functions, completeness); a young monadic second-order layer: syntax, substitution, Henkin-style Tarski semantics, a one-sided LK with restricted comprehension, `𝗭₂`, `𝗔𝗖𝗔₀` as definitions | we build on it (§4) |
-| [cameronfreer/reverse-mathlib](https://github.com/cameronfreer/reverse-mathlib) | "proof-carrying atlas": shallow statements about ω-models (`Ω : Set (Set ℕ)`, Turing ideals), no formal language; dependency mining of Mathlib proofs; frozen since Sep 2026 | complementary: ω-models only, cannot express induction strength or nonstandard models |
+| [cameronfreer/reverse-mathlib](https://github.com/cameronfreer/reverse-mathlib) | "proof-carrying atlas": shallow statements about ω-models (`Ω : Set (Set ℕ)`, Turing ideals), no formal language; dependency mining of Mathlib proofs; inactive | complementary: ω-models only, cannot express induction strength or nonstandard models |
 | [cameronfreer/reverse-mathlib-foundation](https://github.com/cameronfreer/reverse-mathlib-foundation) | external bridge from the above to Foundation's semantics: `REC ⊭ WKL` as a statement about a formal `RCA₀`, plus non-derivability in a Henkin-safe calculus | its README names the lesson we adopt: keep the formal language and the shallow statements in **one** project with **one** coding, or every statement needs an expensive adapter |
 | [cameronfreer/computable-analysis](https://github.com/cameronfreer/computable-analysis) | represented spaces, Weihrauch reducibility | possible source for a Weihrauch layer |
 | [alok/sanders-computable-nsa](https://github.com/alok/sanders-computable-nsa) | higher-order RM (Gödel's T, Dialectica) | different regime (`RCA₀^ω`) |
@@ -48,7 +49,7 @@ Strategies considered:
    closure lemmas and a tactic does the bookkeeping.
 
 The deep language is still present: the axiom systems also exist as sets of sentences, proved to
-have the same models as the semantic definitions, with a sound proof calculus (§5, "Deduction").
+have the same models as the semantic definitions, with a sound proof calculus (§5).
 Strategy 1 is thus recovered as a layer under the semantic core, not as the interface.
 
 The pieces:
@@ -81,8 +82,8 @@ The pieces:
   `𝗣𝗔`) satisfies `ACA₀`. With Gödel's second theorem they separate `RCA₀` from `Con(𝗜𝚺₁)` and
   `ACA₀` from `Con(𝗣𝗔)`, which no ω-model can do.
 
-What this does *not* give yet: completeness of the second-order calculus, which would make `⊨ₛ`
-coincide with derivability `⊢` (§9).
+What this does *not* give: completeness of the second-order calculus, which would make `⊨ₛ`
+coincide with derivability `⊢` (§8).
 
 ## 4. Build on Foundation, or develop inside it?
 
@@ -100,7 +101,7 @@ For depending on Foundation:
 - It publishes a build cache (`cache.formalizedformallogic.org`), so depending on it costs a
   download, not hours of compilation.
 
-Against doing *everything* inside Foundation now:
+Against developing *everything* inside Foundation:
 - Its second-order layer is young and moving (namespace rename `LO → FFL`, first-order
   redesign, open PRs reshaping the bounded hierarchy). A reverse-mathematics layer needs to
   iterate on its own API quickly.
@@ -111,13 +112,13 @@ Against doing *everything* inside Foundation now:
 - Foundation's process (squash-merged PRs, `--wfail`, strict style, AI-disclosure template) is
   good for a stable core and slow for exploratory design.
 
-Why not a fork of Foundation with the library inside it? Every piece so far is additive: no
+Why not a fork of Foundation with the library inside it? Every piece is additive: no
 Foundation file had to change. A fork would carry all of Foundation, of which second-order logic
 is a small part, and make this project responsible for merging a fast-moving repository. Anyone
 using the library would have to use the fork in place of Foundation rather than next to it, and
 its layout would bet on Foundation accepting reverse mathematics before anyone has asked them.
 What a fork is good for is a *change to Foundation itself*: when one is needed (the likely one is
-completeness of the second-order calculus, §9), it goes on a branch of a fork, `lakefile.toml`
+completeness of the second-order calculus, §8), it goes on a branch of a fork, `lakefile.toml`
 points at that branch until the pull request is merged, and then moves back to upstream. If the
 maintainers want reverse mathematics in Foundation, the modules move there and this repository
 becomes the fork.
@@ -128,9 +129,8 @@ substitution for second-order formulas and the first-order/second-order truth ag
 (`ReverseMath/Model/Substitution.lean`, `ReverseMath/Model/FirstOrder.lean`); soundness of
 second-order LK with restricted comprehension for Henkin structures
 (`ReverseMath/Deduction/Soundness.lean`); the theories `RCA₀`, `WKL₀`, `ATR₀`, `Π¹₁-CA₀` next to
-their `𝗔𝗖𝗔₀`. Their issue #483 ("Add Z₂ and ACA₀", closed March 2026) shows interest; no plan
-for reverse mathematics is stated, so this needs a conversation first (not opened: that is the
-owner's call).
+their `𝗔𝗖𝗔₀`. Their issue #483 ("Add Z₂ and ACA₀") shows interest; no plan for reverse
+mathematics is stated, so upstreaming needs a conversation with the maintainers first.
 
 ## 5. Specific decisions
 
@@ -149,9 +149,9 @@ owner's call).
 | Quantifier closure lemmas in curried form `P' x v` with premise `fun w ↦ P' (w 0) fun i ↦ w i.succ` | the obvious form `P' (x :> v)` defeats higher-order unification, so neither `apply` nor Aesop could use it; `rm_definability` passes `P'` explicitly. |
 | Offsets as side conditions (`0 < s`, `s - 1`) in the quantifier lemmas | chosen for Aesop, whose index did not match the literal `1` against `s + 1`; `rm_definability` proves `0 < s` by evaluating `s`. |
 | Class notations `𝚺⁰ s` built from Foundation's `𝚺`/`𝚷` symbols | Foundation's simp set rewrites `Polarity.pi` to `𝚷`, so after `simp` a lemma stated with `Polarity.pi` would no longer match syntactically. `rm_definability` reads both forms. |
-| Lean's module system (`module`, `public import`, `@[expose] public section`) | as Mathlib and Foundation use it: an explicit public interface, and rebuilds that skip importers when only proofs change. Everything is exposed, because definitions such as `Model.Definable` and `RCA₀` are unfolded by users and by `rm_definability`. The test file stays a plain (non-module) file, so it checks what a downstream user sees. |
+| Lean's module system (`module`, `public import`, `@[expose] public section`) | as Mathlib and Foundation use it: an explicit public interface, and rebuilds that skip importers when only proofs change. Everything is exposed, because definitions such as `Model.Definable` and `RCA₀` are unfolded by users and by `rm_definability`. The test file is a plain (non-module) file: as a module, the docstring linter would also report the equation lemmas that Lean generates for definitions. |
 | Functions of a model as Lean functions with a set graph (`f ∈ 𝔐.funs`), not sets of pairs | proofs apply, compose and rewrite them as in Lean; `rm_definability` treats `f x` as a `Σ⁰₁`-definable function term (`Model.DefinableFn`), so atoms mentioning `f` are `Δ⁰₁`. Every set coding a total function in Simpson's sense is `graph f` for a unique `f` (`exists_mem_funs_of_isFunction`). |
-| `rm_definability` as a procedure that dispatches on the head symbol of the formula (`Meta/Definability.lean`), not an Aesop rule set | Aesop's index cannot see inside `fun v ↦ …`, so every rule was unified with every goal (747 goals for the `KL → ACA` tree), and its `simp at *` normalisation made the cost grow with the hypotheses in context. The dispatcher visits each subformula once: a connective or quantifier has one lemma per class (a bounded quantifier two: for a term bound and for a function bound); an atom tries the lemmas registered for its head symbol (`@[rm_definability]`, `Meta/Rules.lean`), then the hypotheses about it, then unfolds it. Hypotheses are read, never rewritten. 20–300 times fewer heartbeats on the library's goals (§9, item 7). |
+| `rm_definability` as a procedure that dispatches on the head symbol of the formula (`Meta/Definability.lean`), not an Aesop rule set | Aesop's index cannot see inside `fun v ↦ …`, so every rule was unified with every goal (747 goals for the `KL → ACA` tree), and its `simp at *` normalisation made the cost grow with the hypotheses in context. The dispatcher visits each subformula once: a connective or quantifier has one lemma per class (a bounded quantifier two: for a term bound and for a function bound); an atom tries the lemmas registered for its head symbol (`@[rm_definability]`, `Meta/Rules.lean`), then the hypotheses about it, then unfolds it. Hypotheses are read, never rewritten. 20–300 times fewer heartbeats on the library's goals (below). |
 | Definability facts in context are composed, not matched | a hypothesis `𝔐.DefinableRel c θ` proves `θ (π₁ p) (π₂ p)` and `θ y x` by `Definable.comp` or `Definable.compFn` with the argument vector read off the goal, and converts its class (`Σ⁰₀ ⊆ Δ⁰₁`, `Σ⁰₁ ⊆ Π⁰₂`, …). |
 | Sequence lemmas (`Model/Seq.lean`) in Foundation's namespace `FFL.FirstOrder.Arithmetic.Seq` | dot notation works as for Foundation's own lemmas (`hs.subset_iff ht`); they state facts about Foundation's coding only, and are the first candidates for a contribution upstream. |
 | `WKL₀ ⊬ ACA` by cone avoidance (Jockusch–Soare), with "computable from `𝓐`" read as "`Δ⁰₁` with parameters from `𝓐`" (`Model.deltaClosure`) | the usual route, the low basis theorem, needs oracle machines, their use and the jump; Mathlib has `Nat.RecursiveIn` but no codes for oracle machines. Cone avoidance needs only definability: forcing a `Σ⁰₁` formula with a finite sequence is `Σ⁰₁`, uniformly in the sequence (`Model.definable_evalPN`), and the use principle is the compactness of `Σ⁰₁` evaluation (`EvalPN.exists_of_iUnion`). Mathlib supplies only the non-computability of the halting set. |
@@ -168,29 +168,13 @@ owner's call).
 | Proof calculus with comprehension restricted to bounded formulas, not Foundation's `Theory.Proof` | the rule `exs₂` instantiates a set quantifier by any formula; with full comprehension in the logic the calculus is only sound for models of full second-order arithmetic. Bounded comprehension holds in every model of `RCA₀`, and is enough to instantiate set quantifiers by sets (`x ∈ X` is bounded). Comprehension of the theory stays as axioms. |
 | `ARITH ⊭ ATR` by iterating satisfaction of prenex formulas along `(ℕ, ≤)` | Foundation's `PrenexSatisfied` makes the operator arithmetical; the diagonal argument for the strictness of the arithmetical hierarchy then shows the hierarchy is not arithmetical. No oracle machines or jumps are needed. |
 
-## 6. Tooling
-
-- Flake: the author's `templates#lean-mathlib` (dendritic flake-parts, devshell, treefmt,
-  `check`/`up` commands), renamed with its `rename-project` command. Not `templates#lean`:
-  Foundation requires Mathlib, whose oleans only come from `lake exe cache get`.
-- Toolchain and Mathlib follow Foundation's pin (Lean and Mathlib `v4.36.0`); Foundation is
-  pinned to a commit in `lakefile.toml` (it has no release tags). Moving it:
-  edit `rev`, `lake update Foundation`, `cache`.
-- `cache` fetches Mathlib's oleans and Foundation's artifacts (`lake-cache.toml` names
-  Foundation's read-only cache service).
-- Lean options: Mathlib's standard linter set (as `lake new … math`), `autoImplicit` off, the
-  copyright-header linter off (as in Foundation).
-- API docs: doc-gen4, built by `.github/workflows/docs.yml` on every push to `main` and
-  published at <https://flgrubm.github.io/revmat/>; locally `docs` in the dev shell.
-- Tests: `lake test` builds `ReverseMathTest.lean` (examples that must elaborate) and runs
-  `#lint only docBlameThm`; `lake lint` checks definitions' docstrings.
-
 ### Tactic performance
 
 `rm_definability` dispatches on the head symbol of the formula instead of running an Aesop
-search. Heartbeats (`#count_heartbeats`) on goals from the library, Aesop version → dispatcher:
+search. Heartbeats (`#count_heartbeats`) on goals from the library, with an Aesop rule set (the
+alternative) and with the dispatcher (chosen):
 
-| goal | before | after |
+| goal | Aesop | dispatcher |
 |---|---|---|
 | `Δ⁰₁` tree of `KL → ACA` | 108k | 650 |
 | `sepTree` of `WKL → Σ⁰₁-Sep` | 84k | 834 |
@@ -202,25 +186,80 @@ search. Heartbeats (`#count_heartbeats`) on goals from the library, Aesop versio
 Hypotheses are read once and never rewritten, so they add a small constant each; `Σ` and `Π`
 cost the same.
 
-## 7. How the library was developed
+## 6. Development setup
+
+### Toolchain and dependencies
+
+- Lean `v4.36.0`. Foundation has no release tags, so it is pinned to a commit in
+  `lakefile.toml`; Mathlib and the Lean toolchain follow whatever Foundation pins. To move it,
+  edit `rev`, then:
+
+  ```sh
+  lake update Foundation   # rewrites lake-manifest.json and lean-toolchain
+  cache
+  lake build
+  ```
+
+- `cache` fetches Mathlib's oleans with `lake exe cache get` and Foundation's artifacts from
+  Foundation's own cache service, named in `lake-cache.toml`, so neither is compiled locally.
+- The toolchain is managed by [elan](https://github.com/leanprover/elan) from nixpkgs;
+  `modules/toolchain.nix` explains why the project builds with Lake in the dev shell rather than
+  with `nix build`.
+- Lean options: Mathlib's standard linter set (as `lake new … math`), `autoImplicit` off, the
+  copyright-header linter off (as in Foundation).
+- `up` in the dev shell updates the flake inputs and commits `flake.lock`. Editors start the
+  language server through `lake serve` on `PATH`; run `cache` and `lake build` before opening a
+  file.
+
+### The flake
+
+`flake.nix` is `mkFlake { inherit inputs; } (inputs.import-tree ./modules)`, the
+[dendritic pattern](https://github.com/mightyiam/dendritic): every `.nix` file under `modules/`
+configures one aspect of the flake and explains itself in its header comment (`toolchain`,
+`devshell`, `treefmt`, `checks`, `systems`). It derives from a Lean-with-Mathlib flake template
+(not the plain Lean one: Foundation requires Mathlib, whose oleans only come from
+`lake exe cache get`). `nix fmt` formats everything except the Lean sources (there is no Lean
+formatter yet).
+
+### CI and documentation
+
+- `.github/workflows/` runs CI (`lean-action` with both caches), publishes the API docs, and tags
+  releases when `lean-toolchain` changes. For a new GitHub repository: under **Settings →
+  Actions → General** allow GitHub Actions to create and approve pull requests, and under
+  **Settings → Pages** select "GitHub Actions" as the source.
+- API docs: doc-gen4, built by `.github/workflows/docs.yml` on every push to `main` and
+  published at <https://flgrubm.github.io/revmat/>; locally `docs` in the dev shell
+  (`DISABLE_EQUATIONS=1 lake build ReverseMath:docs` is faster). The build is about 370 MB.
+- Tests: `lake test` builds `ReverseMathTest.lean` (examples that must elaborate, the axiom
+  check of the headline results, the tutorial) and runs `#lint only docBlameThm`;
+  `lake lint` checks definitions' docstrings.
+
+### Version control
+
+A `jj` repository colocated with Git. Nix sees only files in the Git tree, so run `jj st` after
+creating a file and before `nix flake check`. `.claude/settings.json` registers a
+`claude-jj-worktree` hook, which gives isolated Claude Code agents jj workspaces beside the
+project (`../reverse-math-wt-NAME`) instead of git worktrees; `claude-jj-worktree prune` removes
+the empty ones. On a machine without the command, delete `.claude/`.
+
+## 7. Development process and trust
 
 The library was developed with AI assistance: Claude Code, with Claude models writing the Lean
-code, docstrings and documentation under the direction of the repository owner, in sessions that
-stated the target theorems and the design, and worked on separate files in parallel.
+code, docstrings and documentation under the direction of the repository owner, who stated the
+target theorems and the design.
 
 What guarantees correctness is the Lean kernel, not the process:
 
-- Every theorem is checked by Lean; the library has no `sorry`, and its headline results use only
-  Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- What Lean cannot check is that a *statement* means what it should. For that the definitions
-  follow Simpson's text, and each docstring says which result it formalizes. An independent
-  read-only review compared the core definitions (models, formula classes, `RCA₀`, `ACA₀`,
-  `WKL₀`) with the book and found no definition with an unintended meaning; the later ones
-  (`ATR₀`, the choice schemes) were checked against Simpson's when they were added. The review
-  also found gaps in documentation (the level ≥ 2 divergence of the strict and
-  generalized hierarchies, `⊨ₛ` read as provability without the proviso that `P` needs an `L₂`
-  meaning, the possibly empty set sort, an example using Lean's `Set.Finite`); these are now
-  documented where they apply.
+- Every theorem is checked by Lean; the library has no `sorry`. `ReverseMathTest.lean` checks
+  with `#print axioms` that each headline result of the landing page uses only Lean's standard
+  axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- What Lean cannot check is that a *statement* means what it should. The definitions follow
+  Simpson's text, and each docstring says which result it formalizes. The core definitions
+  (models, formula classes, `RCA₀`, `ACA₀`, `WKL₀`) were compared with the book by a review
+  independent of their author; `ATR₀` and the choice schemes were checked the same way. Where
+  a definition differs from the book, the docstring says so: the generalized hierarchy at
+  level ≥ 2 (§5), `⊨ₛ` read as provability only for `P` with an `L₂` meaning
+  (`Theories/Basic`), the possibly empty set sort (`Model`).
 - `lake test` keeps the user-facing API (the tactic on a catalogue of goals, the toolkits, the
   tutorial) elaborating, and checks that every theorem has a docstring; `lake lint` does the same
   for definitions.
@@ -228,49 +267,30 @@ What guarantees correctness is the Lean kernel, not the process:
 Humans should check the statements: the definitions in `Theories/`, `Principles/` and
 `OmegaModel/`, and the statements of the headline theorems.
 
-## 8. Status
+## 8. Roadmap
 
-Everything listed in `README.md` is proved (about 18k lines in `ReverseMath/`):
-
-- the semantic core, the tactic (including set quantifiers inside connectives of `Σ¹ₛ`/`Π¹ₛ`
-  formulas), the `RCA₀` and `ACA₀` toolkits (with bounded `Σ⁰₁` comprehension), the induction
-  and bounding fragments, `RCA₀*`;
-- the integers, rationals and reals of Simpson §II.4, with the reals modulo `=ℝ` as a Mathlib
-  ordered field;
-- the reversals of Simpson III.1.3, III.7.2 and IV.4.4, monotone convergence and Cauchy
-  completeness `↔ ACA` (§III.2), and `ACA₀ ⊢ WKL`; `WKL` with Simpson's function paths;
-- the Ramsey-type principles `RT¹`, `RT²`, `SRT²`, `COH`, `ADS`, `CAC`, with `RCA₀ ⊢ RT¹ₖ`,
-  Hirst's `RT¹<∞ ↔ BΣ⁰₂` and `ACA₀ ⊢ RT²ₖ`;
-- countable orderings, `ATR₀`, `Π¹₁-CA₀ ⊢ ATR₀`, the choice schemes and their relations
-  (`Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA`), `Π¹ₖ-CA ↔ Σ¹ₖ-CA`;
-- `REC` and `ARITH` as the minimum ω-models of `RCA₀` and `ACA₀`; the cone-avoidance and low
-  basis theorems, and an ω-model of `WKL₀` of low sets;
-- the separations `RCA₀ ⊬ ACA₀`, `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀ ⊬ ATR₀`, `ACA₀ ⊬ Σ¹ₖ-AC₀`,
-  `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)`, and the separations they imply (`Theories.Zoo`);
-- faithful deep axiom systems and soundness of the calculus, with a concrete non-derivability
-  result.
-
-## 9. Roadmap
-
-What is not done:
+What is not formalized, with what each item needs. Everything else is on the landing page.
 
 1. **Completeness** of second-order LK with restricted comprehension for Henkin semantics (the
    Henkin construction, or Foundation's first-order completeness through a one-sorted
    translation). It would turn `⊨ₛ` into `⊢` and likely needs a change to Foundation (§4).
 2. **`ATR₀` theory**: `ATR₀ ⊢ Σ¹₁-AC₀` (needs the `Σ¹₁` normal form and Kleene–Brouwer
-   orderings), comparability of countable well-orderings, `Σ¹₁` separation and the other
-   equivalences of Simpson's Chapter V.
-3. **Separations above `ACA₀`**: `Π¹₁-CA₀` versus `ATR₀` and the hyperarithmetic ω-models,
+   orderings), comparability of countable well-orderings, `Σ¹₁` separation, and the other
+   equivalences of Simpson's Chapter V. Only the hierarchies `H_θ(X, Y)`, their uniqueness in
+   `ACA₀` and `Π¹₁-CA₀ ⊢ ATR₀` are done.
+3. **Separations above `ACA₀`**: `ATR₀` versus `Π¹₁-CA₀` and the hyperarithmetic ω-models;
    strictness of the `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies.
-4. **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `BΣ⁰ₙ₊₁ ⊬ IΣ⁰ₙ₊₁`, `RCA₀* ⊬ IΣ⁰₁`)
-   by nonstandard models.
+4. **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `BΣ⁰ₙ₊₁ ⊬ IΣ⁰ₙ₊₁`,
+   `RCA₀* ⊬ IΣ⁰₁`): each needs a further family of nonstandard models.
 5. **Codings**: continuous functions, complete separable metric spaces, countable algebraic
-   structures (the integers, rationals and reals are done).
-6. **More equivalences**: `WKL ↔` Heine–Borel and the other Chapter IV results once reals
-   exist.
-7. **Analytical automation**: `rm_definability` for `↔` over set quantifiers and for
-   substitution of set families depending on number variables, and a `#rm_level`-style command
-   reporting the classes a proof used.
-8. **Ramsey-type principles**: `RCA₀ ⊢ RT¹ₖ`, Hirst's `RT¹<∞ ↔ BΣ⁰₂` and `ACA₀ ⊢ RT²ₖ` are
-   done; missing are `RT²₂ → COH, ADS`, the separations, and computable and Weihrauch
-   reductions.
+   structures. The integers, rationals, reals and sequences of reals are done, with monotone
+   convergence and Cauchy completeness.
+6. **More equivalences**: `WKL ↔` Heine–Borel, `ACA ↔` Bolzano–Weierstraß and the other
+   analysis reversals; they need item 5.
+7. **Analytical automation**: `rm_definability` for `↔` over set quantifiers, for a `∀` number
+   quantifier before an `∃` set quantifier (which needs choice) and for substitution of set
+   families that depend on number variables; a `#rm_level`-style command reporting the classes
+   a proof used.
+8. **Ramsey-type principles**: `RT²₂ → COH` and `RT²₂ → ADS`; the separations among `RT²₂`,
+   `SRT²₂`, `COH`, `ADS` and `CAC`; computable and Weihrauch reductions. These need
+   computability-theoretic constructions beyond the low basis theorem.
