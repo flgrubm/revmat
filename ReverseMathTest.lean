@@ -1237,5 +1237,54 @@ info: 'ReverseMath.ACA₀.wo_kleeneBrouwer_iff' depends on axioms:
 
 end Trees
 
+section HeineBorel
+
+variable {𝔐 : Model} [RCA₀ 𝔐]
+
+
+/-- The Heine–Borel covering lemma for `[0, 1]` is equivalent to `WKL` over `RCA₀`. -/
+example : HeineBorel 𝔐 ↔ WKL 𝔐 := RCA₀.heineBorel_iff_wkl
+example : WKL 𝔐 → HeineBorel 𝔐 := RCA₀.heineBorel_of_wkl
+example : HeineBorel 𝔐 → WKL 𝔐 := RCA₀.wkl_of_heineBorel
+example : WKL₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, HeineBorel 𝔐 := wkl₀_iff_heineBorel 𝔐
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, HeineBorel 𝔐) := Zoo.not_rca₀_entails_heineBorel
+
+end HeineBorel
+
+/--
+info: 'ReverseMath.RCA₀.heineBorel_of_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.heineBorel_of_wkl
+
+/--
+info: 'ReverseMath.RCA₀.wkl_of_heineBorel' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.wkl_of_heineBorel
+
+/--
+info: 'ReverseMath.RCA₀.heineBorel_iff_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.heineBorel_iff_wkl
+
+/--
+info: 'ReverseMath.wkl₀_iff_heineBorel' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.wkl₀_iff_heineBorel
+
+/--
+info: 'ReverseMath.Zoo.not_rca₀_entails_heineBorel' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_rca₀_entails_heineBorel
+
 /-! Every theorem and lemma of the library has a docstring. (`lake lint` checks definitions.) -/
 #lint only docBlameThm in ReverseMath

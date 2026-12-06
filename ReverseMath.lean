@@ -28,6 +28,8 @@ public import ReverseMath.Numbers.Rat
 public import ReverseMath.Numbers.Real
 public import ReverseMath.Numbers.RealQuot
 public import ReverseMath.Numbers.RealSeq
+public import ReverseMath.Numbers.Expansion
+public import ReverseMath.Numbers.RealCode
 public import ReverseMath.Principles.Trees
 public import ReverseMath.Principles.WKL
 public import ReverseMath.Principles.TreePaths
@@ -41,6 +43,7 @@ public import ReverseMath.Principles.CauchyComplete
 public import ReverseMath.Principles.Supremum
 public import ReverseMath.Principles.BolzanoWeierstrass
 public import ReverseMath.Principles.Analysis
+public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
@@ -341,6 +344,8 @@ Integers, rationals and real numbers coded in a model of `RCA₀`.
 * [`Numbers.Real`](##ReverseMath.Numbers.Real): real numbers as Cauchy sequences of rationals.
 * [`Numbers.RealQuot`](##ReverseMath.Numbers.RealQuot): the reals modulo `=ℝ`; an ordered field.
 * [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq): sequences of reals; fast Cauchy sequences converge in `RCA₀`.
+* [`Numbers.Expansion`](##ReverseMath.Numbers.Expansion): digit expansions in base `d + 1`; the real of a chain of binary sequences.
+* [`Numbers.RealCode`](##ReverseMath.Numbers.RealCode): comparisons of a real with a rational, as statements about codes.
 
 ### Principles and reversals
 
@@ -359,6 +364,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.Supremum`](##ReverseMath.Principles.Supremum): `ACA` proves least upper bounds and monotone convergence.
 * [`Principles.BolzanoWeierstrass`](##ReverseMath.Principles.BolzanoWeierstrass): `ACA` proves the Bolzano–Weierstrass theorem.
 * [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence, Cauchy completeness, least upper bounds and Bolzano–Weierstrass are each equivalent to `ACA`.
+* [`Principles.HeineBorel`](##ReverseMath.Principles.HeineBorel): the Heine–Borel covering lemma for `[0, 1]` is equivalent to `WKL`.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.

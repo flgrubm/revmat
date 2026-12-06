@@ -8,6 +8,7 @@ public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Comparability
+public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Theories.RCA0Star
 
@@ -92,6 +93,7 @@ upper bounds and Bolzano–Weierstrass follow from the equivalences of
 | `RCA₀` | Cauchy completeness | `not_rca₀_entails_cauchyComplete` | `REC` |
 | `RCA₀` | least upper bounds (`SeqSup`) | `not_rca₀_entails_seqSup` | `REC` |
 | `RCA₀` | Bolzano–Weierstrass | `not_rca₀_entails_bolzanoWeierstrass` | `REC` |
+| `RCA₀` | Heine–Borel covering lemma | `not_rca₀_entails_heineBorel` | `REC` |
 
 (*) [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) is in
 [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice):
@@ -197,6 +199,12 @@ theorem not_rca₀_entails_mct : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ �
   not_rca₀_entails_aca fun 𝔐 hR ↦ by
     obtain ⟨hR', hm⟩ := h 𝔐 hR
     exact RCA₀.mct_iff_aca.1 hm
+
+/-- `RCA₀` does not prove the Heine–Borel covering lemma for `[0, 1]`. -/
+theorem not_rca₀_entails_heineBorel : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, HeineBorel 𝔐) := fun h ↦
+  not_rca₀_entails_wkl₀ fun 𝔐 hR ↦ by
+    obtain ⟨hR', hh⟩ := h 𝔐 hR
+    exact (wkl₀_iff 𝔐).2 ⟨hR', RCA₀.heineBorel_iff_wkl.1 hh⟩
 
 /-- `RCA₀` does not prove sequential completeness of the reals. -/
 theorem not_rca₀_entails_cauchyComplete :
