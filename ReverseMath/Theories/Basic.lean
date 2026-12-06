@@ -17,8 +17,9 @@ parameters ([Simpson2009], §I.2, §I.7), and the subsystems as typeclasses on m
 | [`Z₂ 𝔐`](##ReverseMath.Z₂) | `ACA₀` + comprehension for all formulas |
 
 `RCA₀`, [`RCA₀*`](##ReverseMath.RCA₀Star) and Simpson's strict
-[`StrictRCA₀`](##ReverseMath.StrictRCA₀) have the same basic axioms `𝗣𝗔⁻` by design: the classes
-differ only in the induction scheme they add.
+[`StrictRCA₀`](##ReverseMath.StrictRCA₀) share their basic axioms, Foundation's `𝗣𝗔⁻`, by
+design. They differ in the induction scheme (`Σ⁰₁`; `Σ⁰₀` with exponentiation; strict `Σ⁰₁`) and
+in the formula classes of `Δ⁰₁` comprehension.
 
 `WKL₀` and `ATR₀` need codings of trees and well-orderings and are defined with them, in
 [`Principles.WKL`](##ReverseMath.Principles.WKL) and

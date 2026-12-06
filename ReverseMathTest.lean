@@ -74,6 +74,39 @@ example (hX : X ∈ 𝔐.sets) (n : 𝔐.N) : {i | i < n ∧ ∀ j, i + j ∈ X}
 example (hX : X ∈ 𝔐.sets) (n : 𝔐.N) : ∃ s : 𝔐.N, ∀ i, i ∈ s ↔ i < n ∧ ∃ j, i + j ∈ X :=
   RCA₀.exists_code_of_sigma01 n
 
+/-- Strong induction, `Π⁰₁` induction and the least number principle, side conditions automatic. -/
+example (hX : X ∈ 𝔐.sets) (h : ∀ x, (∀ y < x, ∃ z, y + z ∈ X) → ∃ z, x + z ∈ X) (x : 𝔐.N) :
+    ∃ z, x + z ∈ X :=
+  RCA₀.strong_induction (P := fun x ↦ ∃ z, x + z ∈ X) h x
+
+example (hX : X ∈ 𝔐.sets) (a : 𝔐.N) (ha : ∀ z, a + z ∈ X) :
+    ∃ x, (∀ z, x + z ∈ X) ∧ ∀ y < x, ¬∀ z, y + z ∈ X :=
+  RCA₀.pi01_least_number (P := fun x ↦ ∀ z, x + z ∈ X) ha
+
+/-- `Σ⁰₁` bounding. -/
+example (hX : X ∈ 𝔐.sets) (a : 𝔐.N) (h : ∀ x < a, ∃ y, x + y ∈ X ∨ y = 0) :
+    ∃ b, ∀ x < a, ∃ y < b, x + y ∈ X ∨ y = 0 :=
+  RCA₀.bounding (R := fun x y ↦ x + y ∈ X ∨ y = 0) h
+
+/-- Boolean closure of the sets, from `Δ⁰₁` comprehension. -/
+example (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : (X ∩ Yᶜ) ∪ {3} ∈ 𝔐.sets :=
+  RCA₀.union_mem (RCA₀.inter_mem hX (RCA₀.compl_mem hY)) (RCA₀.singleton_mem 3)
+
+/-- The `Σ⁰₁` normal form: a bounded matrix behind one unbounded quantifier. -/
+example (hX : X ∈ 𝔐.sets) : ∃ θ : 𝔐.N → 𝔐.N → Prop, 𝔐.DefinableRel (𝚺⁰ 0) θ ∧
+    ∀ n, (∃ y, ∀ i < n, i + y ∈ X) ↔ ∃ m, θ n m :=
+  RCA₀.sigma01_normalForm₁ (P := fun n ↦ ∃ y, ∀ i < n, i + y ∈ X) (by rm_definability)
+
+/-- Simpson's strict `RCA₀` and the library's `RCA₀` have the same models. -/
+example (𝔐 : Model) : RCA₀ 𝔐 ↔ StrictRCA₀ 𝔐 := rca₀_iff_strictRCA₀ 𝔐
+
+/-- `RCA₀*` shares the `Δ⁰₁` closure lemmas of the scheme. -/
+example {𝔐 : Model} [RCA₀Star 𝔐] : (∅ : Set 𝔐.N) ∈ 𝔐.sets :=
+  Model.DeltaComprehensionScheme.empty_mem RCA₀Star.delta01_comprehension
+
+/-- `RCA₀` is `RCA₀*` with `Σ⁰₁` induction. -/
+example (𝔐 : Model) : RCA₀ 𝔐 ↔ RCA₀Star 𝔐 ∧ ISigma0 1 𝔐 := rca₀_iff_rca₀Star 𝔐
+
 end RCA₀
 
 section Functions
@@ -83,6 +116,14 @@ variable {𝔐 : Model} [RCA₀ 𝔐] {T : Set 𝔐.N} {f g : 𝔐.N → 𝔐.N}
 /-- Functions of the model inside definitions: the range of `f` is `Σ⁰₁`. -/
 example (hf : f ∈ 𝔐.funs) : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ ∃ m, f m = x := by
   rm_definability
+
+/-- A set coding a function in Simpson's sense (a set of pairs, total and single-valued) is the
+graph of exactly one function of the model. -/
+example {F : Set 𝔐.N} (hF : F ∈ 𝔐.sets) (htot : ∀ n, ∃ m, ⟪n, m⟫ ∈ F)
+    (huniq : ∀ n m m', ⟪n, m⟫ ∈ F → ⟪n, m'⟫ ∈ F → m = m')
+    (hpair : ∀ p ∈ F, ∃ n m, p = ⟪n, m⟫) : ∃! g : 𝔐.N → 𝔐.N, g ∈ 𝔐.funs ∧ Model.graph g = F := by
+  obtain ⟨g, hg, hgF⟩ := Model.exists_mem_funs_of_isFunction hF htot huniq hpair
+  exact ⟨g, ⟨hg, hgF⟩, fun g' h ↦ Model.graph_injective (h.2.trans hgF.symm)⟩
 
 /-- Compositions of functions of the model are functions of the model. -/
 example (hf : f ∈ 𝔐.funs) (hg : g ∈ 𝔐.funs) : (fun x ↦ g (f x) + x * x) ∈ 𝔐.funs :=
@@ -434,6 +475,11 @@ example : ¬(WKL₀ ⊨ₛ ATR₀) := Zoo.not_wkl₀_entails_atr₀
 example : ¬(ACA₀ ⊨ₛ Pi11CA₀) := Zoo.not_aca₀_entails_pi11CA₀
 example : (fun 𝔐 ↦ Sigma1AC₀ 𝔐 2) ⊨ₛ ATR₀ := Zoo.sigma1AC₀_two_entails_atr₀
 example : Z₂ ⊨ₛ WKL₀ := Zoo.z₂_entails_atr₀.trans Zoo.atr₀_entails_wkl₀
+example : ACA₀ ⊨ₛ Sigma01CA :=
+  Entails.mono (show ACA₀ ⊨ₛ ACA from fun _ h ↦ h.arith_comprehension) fun _ _ h P hP ↦
+    h P (Model.Definable.arith_of_arithHier hP)
+example : ¬(RCA₀ ⊨ₛ ACA₀) :=
+  not_entails_of_entails not_rca₀_entails_wkl₀ (fun _ h ↦ h) Zoo.aca₀_entails_wkl₀
 
 end Zoo
 

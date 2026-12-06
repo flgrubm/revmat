@@ -112,7 +112,10 @@ private lemma deltaDefinable_of_pi (hCA : Sigma01CA 𝔐) {k : ℕ} {P : (Fin k 
   obtain ⟨hσ, hπ⟩ := deltaDefinable_of_sigma hCA h.not_sigma
   exact ⟨hπ.not_sigma.of_iff fun _ ↦ not_not, hσ.not_pi.of_iff fun _ ↦ not_not⟩
 
-/-- Under `Σ⁰₁` comprehension every arithmetical formula defines a `Δ⁰₁` predicate. -/
+/-- Under `Σ⁰₁` comprehension every arithmetical formula defines a `Δ⁰₁` predicate. Induction on
+the formula: atomic formulas are bounded, connectives preserve `Δ⁰₁`, and a number quantifier
+over a `Δ⁰₁` matrix is `Σ⁰₁` or `Π⁰₁`, hence `Δ⁰₁` by `deltaDefinable_of_sigma` or
+`deltaDefinable_of_pi`. -/
 private lemma deltaDefinable_realize (hCA : Sigma01CA 𝔐) {k : ℕ} {φ : 𝔐.Formula k}
     (hφ : IsArith φ) : 𝔐.DeltaDefinable 1 (𝔐.Realize φ) := by
   have bdd {n : ℕ} {ψ : 𝔐.Formula n} (hψ : IsBounded ψ) : 𝔐.DeltaDefinable 1 (𝔐.Realize ψ) :=

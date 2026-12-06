@@ -19,7 +19,8 @@ example [RCA₀ 𝔐] (X Y : Set 𝔐) (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.s
 
 ## Main results
 
-* `RCA₀.induction`, `RCA₀.pi01_induction`, `RCA₀.strong_induction`: induction principles.
+* `RCA₀.induction`, `RCA₀.pi01_induction`, `RCA₀.strong_induction`,
+  `RCA₀.pi01_strong_induction`: induction principles.
 * `RCA₀.least_number`, `RCA₀.pi01_least_number`: the `Σ⁰₁` and `Π⁰₁` least number principles.
 * `RCA₀.bounding`: `Σ⁰₁` bounding (collection), `BΣ⁰₁`.
 * `RCA₀.setOf_mem`, `RCA₀.exists_set`: `Δ⁰₁` comprehension in usable form.

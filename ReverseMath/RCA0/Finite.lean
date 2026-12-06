@@ -39,7 +39,12 @@ namespace RCA₀
 variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
 
 /-- A `Σ⁰₁` predicate is coded below `n` by a finite set: there is `s` (a number, in
-Foundation's bit coding of finite sets) whose elements are exactly the `i < n` with `φ i`. -/
+Foundation's bit coding of finite sets) whose elements are exactly the `i < n` with `φ i`.
+
+Let `P k` say that some finite set of solutions below `n`, as a number, is at least `k`.
+`P` is `Σ⁰₁` and fails at `2ⁿ`. At the least `k + 1` where `P` fails (`Π⁰₁` least number
+principle), a witness `s` of `P k` contains every solution `i < n`: otherwise `s ∪ {i}` would
+witness `P (k + 1)`. -/
 theorem exists_code_of_sigma01 {φ : 𝔐.N → Prop} (n : 𝔐.N)
     (hφ : 𝔐.DefinablePred (𝚺⁰ 1) φ := by rm_definability) :
     ∃ s : 𝔐.N, ∀ i, i ∈ s ↔ i < n ∧ φ i := by

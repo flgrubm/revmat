@@ -115,7 +115,8 @@ lemma InductionScheme.alt (h : 𝔐.InductionScheme (.arithHier Γ n)) :
   have : z = 0 := by simpa using hz
   exact hnz (this ▸ zero)
 
-/-- Induction for the dual class gives the least number principle. -/
+/-- Induction for the dual class gives the least number principle: if `P` has a witness but no
+least one, induction shows that `∀ y < x, ¬P y` for every `x`. -/
 lemma LeastNumberScheme.of_inductionScheme_alt (h : 𝔐.InductionScheme (.arithHier Γ.alt n)) :
     𝔐.LeastNumberScheme (.arithHier Γ n) := by
   intro P hP ⟨a, ha⟩

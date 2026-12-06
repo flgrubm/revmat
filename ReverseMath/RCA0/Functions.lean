@@ -16,6 +16,9 @@ set-coded function in Simpson's sense is `graph f` for exactly one such `f`.
 ## Main definitions
 
 * `Model.graph f`, `Model.funs`: the set coding a function, and the functions of a model.
+* `Model.graph_injective`, `Model.exists_mem_funs_of_isFunction`: the bridge to [Simpson2009]. A
+  set of the model that is total, single-valued and consists of pairs is `graph f` for a function
+  `f` of the model, and `f` is unique.
 
 ## Main results
 
@@ -184,7 +187,12 @@ theorem exists_seq {f : 𝔐.N → 𝔐.N} (l : 𝔐.N)
   · rw [← hl, hs.znth_seqCons_lh]
 
 /-- **Primitive recursion** ([Simpson2009], Theorem II.3.4): a function of the model with `f 0 = a`
-and `f (n + 1) = g n (f n)`, for `g` with a definable graph. -/
+and `f (n + 1) = g n (f n)`, for `g` with a definable graph.
+
+The proof follows [Simpson2009]: by `Σ⁰₁` induction on `n`, a computation sequence listing
+`f 0, …, f n` exists, and any two agree on their common length. So `f n` is the last entry of
+the sequence of length `n + 1`, which gives a `Σ⁰₁` definable graph; `RCA₀.fun_mem` turns it into a
+set. -/
 theorem primrec (a : 𝔐.N) {g : 𝔐.N → 𝔐.N → 𝔐.N}
     (hg : Model.DefinableFn (k := 2) fun v ↦ g (v 0) (v 1) := by rm_definability) :
     ∃ f ∈ 𝔐.funs, f 0 = a ∧ ∀ n, f (n + 1) = g n (f n) := by
