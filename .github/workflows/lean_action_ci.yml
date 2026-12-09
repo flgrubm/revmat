@@ -27,3 +27,4 @@ jobs:
           --repo FormalizedFormalLogic/Foundation --package Foundation
       - run: lake build
       - run: lake test
+      - run: lake lint

@@ -141,7 +141,7 @@ the theorem is used.
 
 ## What the checks guarantee
 
-Three commands check the library; CI runs the first two on every push and pull request.
+Three commands check the library; CI runs all three on every push and pull request.
 
 | command      | checks                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
