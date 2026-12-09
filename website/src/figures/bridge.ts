@@ -32,7 +32,7 @@ interface Layout {
 }
 
 const WIDE: Layout = { width: 860, side: 250 };
-const NARROW: Layout = { width: 340, side: 0 };
+const NARROW: Layout = { width: 336, side: 0 };
 
 const LABEL = 15;
 const SMALL = 13.5;

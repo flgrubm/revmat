@@ -3,14 +3,18 @@
 // landing page's ways in, and the references.
 import Base from "../layouts/Base.astro";
 import { WAYS } from "../data/landing";
+import { renderSiteMarkdown } from "../lib/content";
 import { withBase } from "../lib/repo";
 
 const base = import.meta.env.BASE_URL;
-const ways = [
-  { href: "/", title: "Home page", text: "The strata of second-order arithmetic, and what the library proves in each." },
-  ...WAYS,
-  { href: "/references/", title: "References", text: "The works the library and this site cite." },
-];
+// The notes may hold formulas ($…$), rendered as on the landing page.
+const ways = await Promise.all(
+  [
+    { href: "/", title: "Home page", text: "The strata of second-order arithmetic, and what the library proves in each." },
+    ...WAYS,
+    { href: "/references/", title: "References", text: "The works the library and this site cite." },
+  ].map(async (w) => ({ ...w, html: (await renderSiteMarkdown(w.text, "src/data/landing.ts", true)).html })),
+);
 ---
 
 <Base title="Not found">
@@ -23,7 +27,7 @@ const ways = [
           <li>
             <a href={withBase(base, w.href)}>
               <strong>{w.title}</strong>
-              <span>{w.text}</span>
+              <span set:html={w.html} />
             </a>
           </li>
         ))

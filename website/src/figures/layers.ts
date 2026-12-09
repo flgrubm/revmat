@@ -47,7 +47,7 @@ interface Layout {
 }
 
 const WIDE: Layout = { width: 860, descX: 470 };
-const NARROW: Layout = { width: 340, descX: 0 };
+const NARROW: Layout = { width: 336, descX: 0 };
 
 const CODE = 14;
 const SMALL = 13.5;

@@ -32,10 +32,17 @@ describe("every figure", () => {
 describe("a label's scripts", () => {
   it("sets a superscript over a subscript, a letter in italic", () => {
     const t = text(0, 0, "Σ¹ₖ-AC₀", "x");
-    expect(t).not.toMatch(/[¹ₖ₀]/u);
+    expect(t.replace(/^<text[^>]*>/, "")).not.toMatch(/[¹ₖ₀]/u);
     expect(t).toMatch(/dy="-0\.514em">1</);
     expect(t).toMatch(/dx="-0\.\d+em"><tspan font-style="italic">k</);
     expect(textWidth("Π¹₁", 20)).toBeLessThan(textWidth("Π¹", 20) + 1);
+  });
+
+  it("names a line with scripts by its Unicode text, for screen readers", () => {
+    expect(text(0, 0, "every Π¹₁-definable set", "x")).toMatch(
+      /^<text [^>]*role="img" aria-label="every Π¹₁-definable set"/,
+    );
+    expect(text(0, 0, "no scripts", "x")).not.toMatch(/aria-label|role=/);
   });
 
   it("leaves code as it is written", () => {

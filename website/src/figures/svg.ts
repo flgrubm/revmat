@@ -166,9 +166,13 @@ export function codeWidth(content: string, size: number): number {
 }
 
 /** A line of text; `cls` picks its face and colour. Its superscripts and
- * subscripts are set as in a formula. */
+ * subscripts are set as in a formula; their tspans hold plain characters
+ * ("Π", "1", "1"), so a line with scripts is an image named by its Unicode
+ * text ("Π¹₁-CA₀"), which is what a screen reader reads. */
 export function text(x: number, y: number, content: string, cls: string, more: Attrs = {}): string {
-  return tag("text", { x, y, class: cls, ...more }, scripted(content));
+  const body = scripted(content);
+  const named = body === esc(content) ? {} : { role: "img", "aria-label": content };
+  return tag("text", { x, y, class: cls, ...named, ...more }, body);
 }
 
 /** A line of code, as it is written: JuliaMono has every character. */

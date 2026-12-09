@@ -29,7 +29,7 @@ interface Layout {
 }
 
 const WIDE: Layout = { width: 700, contentX: 210 };
-const NARROW: Layout = { width: 340, contentX: 0 };
+const NARROW: Layout = { width: 336, contentX: 0 };
 
 const TITLE = 17;
 const SMALL = 13.5;

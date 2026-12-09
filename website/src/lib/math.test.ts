@@ -31,6 +31,26 @@ describe("mathml", () => {
     expect(mathml("\\underline{n}", false)).toMatch(/class="tml-underline"/);
   });
 
+  it("builds accents, cases and aligned, with classes site.css has", () => {
+    for (const tex of [
+      "\\bar{x}",
+      "\\hat{f}",
+      "\\tilde{A}",
+      "\\vec{v}",
+      "\\dot{x}",
+      "\\bar{\\varphi}",
+      "f(x) = \\begin{cases} 0 & x < 1 \\\\ 1 & \\text{otherwise} \\end{cases}",
+      "\\begin{aligned} a &= b \\\\ c &= d \\end{aligned}",
+      "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}",
+      "\\begin{array}{lr} a & b \\end{array}",
+    ]) {
+      for (const display of [false, true]) {
+        expect(mathml(tex, display)).not.toMatch(/\sstyle=/);
+      }
+    }
+    expect(mathml("\\begin{aligned} a &= b \\end{aligned}", true)).toMatch(/tml-jot/);
+  });
+
   it("fails on a class of Temml's that site.css lacks", () => {
     expect(() => mathml("\\mathscr{A}", false)).toThrow(/mathscr/);
   });

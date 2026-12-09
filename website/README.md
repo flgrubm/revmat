@@ -83,8 +83,8 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   they follow the dark scheme and the CSP), measured with the fonts' advance widths
   (`src/fonts/metrics.json`). A figure too wide for a phone is drawn twice, wide and narrow (the
   strata three times, with a medium width between), and a container query in CSS shows the one
-  that fits the width the figure gets. A drawing is never scaled up past its own size, so its text
-  stays near the size it was set at. Each figure's data file names its sources:
+  that fits the width the figure gets. A drawing is never scaled up past its own size, and scaled
+  down by at most 0.85, so its text stays near the size it was set at. Each figure's data file names its sources:
 
 | figure | data | from |
 |---|---|---|
@@ -131,7 +131,9 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
     ligatures and no synthesized italic in code; `text-wrap: pretty` for prose and `balance`
     for headings; hyphenation in prose (`lang="en"`); hanging punctuation where supported.
   - *Figures*: their text at least 13.5px at their natural size (code 12.5px, whose x-height is
-    larger), which a figure is scaled down from by at most 0.85 (at 320px).
+    larger), which a figure is scaled down from by at most 0.85: the container queries switch at
+    0.85 of the wider drawing's width or more, and the narrow drawings (320 and 336px) fit the
+    288px a figure gets on a 320px screen at 0.857 or more.
 - **Layout.** One left-aligned frame. Prose at about 70 characters (60ch); code, tables,
   formulas and figures up to 52rem. Guide and example pages have the section's pages, numbered
   in reading order, beside the text from 64rem, folded above it on smaller screens; from 100rem the page's

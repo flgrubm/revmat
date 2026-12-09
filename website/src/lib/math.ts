@@ -22,12 +22,21 @@ const STYLE_CLASSES: Record<string, string> = {
   "display:block math": "",
   "padding-left:0em": "tml-pl-0",
   "padding-right:0em": "tml-pr-0",
+  "padding-left:0pt": "tml-pl-0",
+  "padding-right:0pt": "tml-pr-0",
   "padding-left:1em": "tml-pl-1",
+  // An array's column separation (\arraycolsep).
+  "padding-left:5.9776pt": "tml-pl-col",
+  "padding-right:5.9776pt": "tml-pr-col",
+  // An accent's base keeps its size.
+  "math-depth:0": "tml-md-0",
 };
 
 /** Temml's own classes that site.css styles, as Temml-STIX2.css does
  * (`tml-display` by `.math-display math`; `mathcal` needs no style, being
- * STIX Two Math's own script letters). */
+ * STIX Two Math's own script letters): primes, italic correction, lines over
+ * and under, accents (`\bar`, `\hat`, `\tilde`, `\vec`, `\dot`), and the
+ * alignment and row spacing of arrays (`cases`, `aligned`, `array`). */
 const TEMML_CLASSES = new Set([
   "mathcal",
   "tml-display",
@@ -37,6 +46,27 @@ const TEMML_CLASSES = new Set([
   "tml-lrg-pad",
   "tml-overline",
   "tml-underline",
+  "tml-vec",
+  "chr-sml",
+  "chr-med",
+  "chr-lrg",
+  "chr-sml-vec",
+  "chr-med-vec",
+  "chr-lrg-vec",
+  "wbk-acc",
+  "wbk-sml",
+  "wbk-med",
+  "wbk-lrg",
+  "wbk-sml-acc",
+  "wbk-med-acc",
+  "wbk-lrg-acc",
+  "wbk-sml-vec",
+  "wbk-med-vec",
+  "wbk-lrg-vec",
+  "tml-left",
+  "tml-right",
+  "tml-jot",
+  "tml-small",
 ]);
 
 /** A run of sans-serif letters (`\mathsf{RCA}`): Temml writes one <mi> a

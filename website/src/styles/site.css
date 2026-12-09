@@ -830,6 +830,18 @@ math {
   padding-left: 1em;
 }
 
+.tml-pl-col {
+  padding-left: 5.9776pt;
+}
+
+.tml-pr-col {
+  padding-right: 5.9776pt;
+}
+
+.tml-md-0 {
+  math-depth: 0;
+}
+
 /* Temml's own classes (src/lib/math.ts), as its Temml-STIX2.css sets
    them. A prime is set as a superscript; STIX Two Math's ss04 gives the
    prime drawn for that place, not the one drawn to be raised already. */
@@ -869,12 +881,109 @@ mo.tml-prime {
   }
 }
 
+/* Accents over an italic letter, moved right by its italic correction
+   (and \vec's arrow made smaller), each engine as it needs. */
+@supports (-moz-appearance: none) {
+  .tml-vec {
+    transform: scale(0.75);
+  }
+}
+
+@supports (-webkit-backdrop-filter: blur(1px)) {
+  .wbk-acc {
+    transform: translate(0, 0.431em);
+  }
+
+  .wbk-sml {
+    transform: translate(0.07em, 0);
+  }
+
+  .wbk-sml-acc {
+    transform: translate(0.07em, 0.431em);
+  }
+
+  .wbk-sml-vec {
+    transform: scale(0.75) translate(0.07em, 0);
+  }
+
+  .wbk-med {
+    transform: translate(0.14em, 0);
+  }
+
+  .wbk-med-acc {
+    transform: translate(0.14em, 0.431em);
+  }
+
+  .wbk-med-vec {
+    transform: scale(0.75) translate(0.14em, 0);
+  }
+
+  .wbk-lrg {
+    transform: translate(0.21em, 0);
+  }
+
+  .wbk-lrg-acc {
+    transform: translate(0.21em, 0.431em);
+  }
+
+  .wbk-lrg-vec {
+    transform: scale(0.75) translate(0.21em, 0);
+  }
+}
+
+@supports (not (-webkit-backdrop-filter: blur(1px))) and (not (-moz-appearance: none)) {
+  .chr-sml {
+    transform: translate(0.07em, 0);
+  }
+
+  .chr-sml-vec {
+    transform: scale(0.75) translate(0.07em, 0);
+  }
+
+  .chr-med {
+    transform: translate(0.14em, 0);
+  }
+
+  .chr-med-vec {
+    transform: scale(0.75) translate(0.14em, 0);
+  }
+
+  .chr-lrg {
+    transform: translate(0.21em, 0);
+  }
+
+  .chr-lrg-vec {
+    transform: scale(0.75) translate(0.21em, 0);
+  }
+}
+
+/* The cells of an array: their alignment (`cases`, `aligned`, `array`),
+   and the rows of `aligned` and `gathered` set apart by a jot. */
+.tml-right {
+  text-align: right;
+}
+
+.tml-left {
+  text-align: left;
+}
+
+mtable.tml-jot > mtr > mtd {
+  padding-block: 0.7ex;
+}
+
+mtable.tml-small mtd {
+  padding-block: 0.35ex;
+}
+
 /* --------------------------------------------------------------- figures */
 
 /* A figure is drawn at two or three widths (src/figures/index.ts); the one
    shown is the one that fits the width the figure gets, wherever it stands,
-   so each is a size container. A drawing is never scaled up past its own
-   size, and scaled down little: the narrow one fills a phone. */
+   so each is a size container. A drawing is shown at its own size, left
+   aligned, and scaled down when its column is narrower, never by more than
+   0.85: each switch below is at 0.85 of the wider drawing's width or more,
+   and the narrow drawings (320 and 336 pixels) take at least 0.857 of
+   their size in the 288 pixels a figure gets on a 320-pixel screen. */
 .figure {
   container-type: inline-size;
   max-width: var(--code-measure);
@@ -905,12 +1014,7 @@ mo.tml-prime {
   display: none;
 }
 
-.fig-narrow {
-  width: 100%;
-  max-width: 26rem;
-}
-
-/* The layers and the bridge, 860 pixels wide. */
+/* The layers and the bridge, 860 pixels wide: from 736 pixels, ×0.856. */
 @container (min-width: 46rem) {
   .fig-wide {
     display: block;
@@ -921,7 +1025,7 @@ mo.tml-prime {
   }
 }
 
-/* The pipeline, 700 pixels wide. */
+/* The pipeline, 700 pixels wide: from 608 pixels, ×0.869. */
 @container (min-width: 38rem) {
   .figure-pipeline .fig-wide {
     display: block;
@@ -932,9 +1036,10 @@ mo.tml-prime {
   }
 }
 
-/* The strata: 1050 pixels wide with the choice schemes beside them, 720
-   with the choice schemes below. */
-@container (min-width: 38rem) {
+/* The strata: 1050 pixels wide with the choice schemes beside them, from
+   896 pixels (×0.853); 720 with the choice schemes below, from 616 pixels
+   (×0.856). */
+@container (min-width: 38.5rem) {
   .figure-strata .fig-medium {
     display: block;
   }
@@ -944,7 +1049,7 @@ mo.tml-prime {
   }
 }
 
-@container (min-width: 54rem) {
+@container (min-width: 56rem) {
   .figure-strata .fig-wide {
     display: block;
   }
@@ -1129,7 +1234,7 @@ mo.tml-prime {
   white-space: nowrap;
 }
 
-@container (max-width: 37.99rem) {
+@container (max-width: 38.49rem) {
   .st-key {
     display: flex;
     white-space: normal;
