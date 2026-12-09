@@ -18,7 +18,7 @@ weak.linter.style.header = false
 maxSynthPendingDepth = 3
 
 # Foundation (FormalizedFormalLogic) brings Mathlib along; it has no release
-# tags, so it is pinned to a commit and moves by `lake update foundation`
+# tags, so it is pinned to a commit and moves by `lake update Foundation`
 # after editing `rev`. Mathlib's version is whatever Foundation pins.
 [[require]]
 name = "Foundation"
