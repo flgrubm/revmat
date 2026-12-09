@@ -26,8 +26,10 @@ first-order arithmetic (pairing, sequences, exponentiation, …) be used inside 
 ## See also
 
 * [`Model.Definable`](##ReverseMath.Model.Definable): definability with parameters.
-* [`RCA0.Basic`](##ReverseMath.RCA0.Basic): the first-order part of a model of `RCA₀` satisfies
-  `𝗜𝚺₁`, so all of Foundation's `𝗜𝚺₁` library is available in `𝔐.N`.
+* [`Theories.Induction`](##ReverseMath.Theories.Induction): the first-order part of a model of
+  `RCA₀` satisfies `𝗜𝚺₁` (the instance
+  [`RCA₀.models_ISigma1`](##ReverseMath.RCA₀.models_ISigma1)), so all of Foundation's `𝗜𝚺₁`
+  library is available in `𝔐.N`.
 -/
 
 public section

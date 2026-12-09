@@ -47,11 +47,29 @@ strict classes throughout, has the same models as the library's
 [`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm). Since `WKL₀` adds a single axiom to `RCA₀`, it
 too has the same models in both conventions.
 
-At level `s ≥ 2` the classes differ: moving a bounded quantifier in front of an unbounded block
-needs `BΣ⁰ₛ`, which `RCA₀` does not prove, so over `RCA₀` the generalized `Σ⁰₂` is larger than
-Simpson's (`∀ x < a, ∃ y, ∀ z, θ` is generalized `Σ⁰₂`). A principle stated with `𝚺⁰ s` or
-`𝚷⁰ s` for `s ≥ 2` over a theory weaker than `ACA₀` may therefore be stronger than Simpson's
-version of it; no definition in the library is of this kind.
+At level `s ≥ 2` the classes differ over `RCA₀`. The formula `∀ x < a, ∃ y, ψ` with `ψ` in
+`Π⁰ₛ₋₁` is generalized `Σ⁰ₛ`; for `s = 2` an example is `∀ x < a, ∃ y, ∀ z, θ` with `θ` bounded.
+A strict `Σ⁰ₛ` formula starts with its unbounded `∃`, so the first step towards strict form moves
+`∃ y` in front of `∀ x < a`, as a common bound `b` for the witnesses:
+`∃ b, ∀ x < a, ∃ y < b, ψ`. That such a `b` exists is an instance of the bounding scheme `BΣ⁰ₛ`,
+which `RCA₀` does not prove. So over `RCA₀` the generalized `Σ⁰ₛ` is larger than Simpson's,
+and a principle stated with the library's `𝚺⁰ s` or `𝚷⁰ s` for `s ≥ 2` over a theory weaker than
+`ACA₀` may be stronger than Simpson's version of it.
+
+The fragments of [`Theories.Induction`](##ReverseMath.Theories.Induction) are principles of this
+kind: induction, the least number principle and bounding at level `n` (`ISigma0 n`,
+`BSigma0 n`, …) use the generalized classes and are studied over `RCA₀`, for example in Hirst's
+theorem [`RCA₀.rt1_all_iff_bSigma0_two`](##ReverseMath.RCA₀.rt1_all_iff_bSigma0_two). For them
+the difference does not matter, because each fragment at level `n ≥ 1`, already in Simpson's
+strict form, proves the bounding it needs, `BΣ⁰ₙ` ([HajekPudlak1993], Chapter I; for the
+library's generalized induction scheme, [`ISigma0.bSigma0`](##ReverseMath.ISigma0.bSigma0)).
+With `BΣ⁰ₙ`, the step above, applied at each bounded quantifier, brings an unbounded `∃` to the
+front ([`Model.SigmaNormalForm.of_definable`](##ReverseMath.Model.SigmaNormalForm.of_definable),
+in [`Theories.Collection`](##ReverseMath.Theories.Collection), stated with the equivalent
+`BΠ⁰ₙ₋₁`). The levels below follow in the same way from `BΣ⁰ₙ₋₁`, which `BΣ⁰ₙ` implies, so every
+generalized `Σ⁰ₙ` formula is equivalent to a strict one. Over `RCA₀`, therefore, the generalized
+and the strict version of each fragment are equivalent ([HajekPudlak1993], Chapter I); the
+library does not formalize this equivalence for `n ≥ 2`.
 
 The analytical classes are strict: a block of set quantifiers in front of an arithmetical
 matrix. Lower levels are included in higher ones (`lift`), as by dummy quantifiers (which needs
@@ -62,6 +80,8 @@ a set to exist; see [`Model`](##ReverseMath.Model)).
 * [`Model.Definable`](##ReverseMath.Model.Definable): predicates defined by formulas of these
   classes.
 * [`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm): strict versus generalized `Σ⁰₁`.
+* [`Theories.Collection`](##ReverseMath.Theories.Collection): the normal form of generalized
+  `Σ⁰ₛ₊₁` predicates under bounding.
 
 ## References
 
