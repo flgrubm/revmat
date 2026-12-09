@@ -2,69 +2,113 @@
  * The landing page's text, in the site's Markdown (website/CONTENT.md), so
  * that names are checked against the API docs and formulas set like every
  * page's. The facts are the README's ("What is proved", "What you can
- * trust") and the landing module's (ReverseMath.lean, "Headline results");
- * the code under "A taste" is read from the README itself when the site is
- * built (src/pages/index.astro).
+ * trust", "Not yet") and the landing module's (ReverseMath.lean, "Headline
+ * results"); the code under "A taste" is read from the README itself when
+ * the site is built (src/pages/index.astro).
  */
 
 export const SENTENCE =
-  "Reverse mathematics in Lean 4: theorems over the subsystems of second-order arithmetic, their reversals and separations, checked by Lean's kernel.";
+  "A Lean 4 library for reverse mathematics, which asks which axioms a theorem needs: it proves theorems in subsystems of second-order arithmetic, proves many of them equivalent to the axioms their proofs need, and shows by countermodels that weaker subsystems do not prove them.";
 
 export const WAYS = [
   {
     href: "/guide/",
     title: "Guide",
-    text: "The systems, how they are embedded in Lean, and what to trust.",
+    text: "How the library is built: the subsystems as Lean definitions, how a Lean proof becomes a proof about formulas of second-order arithmetic, and what a reader has to check by hand.",
   },
   {
     href: "/examples/",
     title: "Examples",
-    text: "Theorems of the book, each beside its proof in the library.",
+    text: "Six results, each with its paper proof beside its Lean proof: working in RCA₀, König’s lemma, Heine–Borel, cone avoidance (WKL₀ ⊬ ACA₀), nonstandard models (RCA₀ ⊬ Con(IΣ₁)) and Hirst’s theorem.",
   },
   {
-    href: "/docs/",
+    href: "/docs/ReverseMath.html",
     title: "API docs",
-    text: "Every definition and theorem, with its source.",
+    text: "Every definition and theorem, with its source. The start page lists the headline results with their places in Simpson’s book; a tutorial introduces Lean to readers of the book.",
   },
 ] as const;
 
-export const TASTE_AFTER = `A model \`𝔐\` of $\\mathsf{RCA}_0$ may have nonstandard numbers, so a proof
-about an arbitrary such \`𝔐\` is a proof in $\\mathsf{RCA}_0$. \`T ⊨ₛ P\` says that every model of
-\`T\` satisfies \`P\`. These lines are compiled in \`ReverseMathTest.lean\`; the
-[first example](/examples/first-steps/) explains them.`;
+export const TASTE_AFTER = `The \`variable\` line fixes an arbitrary model \`𝔐\` of $\\mathsf{RCA}_0$: its numbers \`𝔐.N\`
+may be nonstandard, and its sets \`𝔐.sets\` need not be all subsets of \`𝔐.N\`. \`X\` and \`Y\` are
+arbitrary subsets of \`𝔐.N\`; a hypothesis \`hX : X ∈ 𝔐.sets\` says that \`X\` is a set of the
+model. Each \`example\` names its hypotheses in parentheses, then states its conclusion after the
+last colon and gives its proof after \`:=\`; most proofs here apply one theorem of the library.
 
-export const PROVED = `- **The base system.** In $\\mathsf{RCA}_0$: comprehension, induction, the least number
-  principle, bounding and primitive recursion; the integers, rationals and reals as ordered rings
-  and fields ([Simpson2009], Chapter II).
-- **Reversals.** Over $\\mathsf{RCA}_0$, weak König's lemma is equivalent to $\\Sigma^0_1$
-  separation, to the Heine–Borel covering lemma for $[0, 1]$ and to bounded König's lemma.
-  Arithmetical comprehension is equivalent to $\\Sigma^0_1$ comprehension, ranges of injections,
-  König's lemma, monotone convergence, Cauchy completeness, least upper bounds,
-  Bolzano–Weierstrass and Ramsey's theorem for triples (Chapters III and IV).
-- **Between the systems.** $\\Pi^1_1\\text{-}\\mathsf{CA}_0$ proves $\\mathsf{ATR}_0$;
-  $\\mathsf{ATR}_0$ proves that countable well-orderings are comparable; the $\\Sigma^1_k$ choice
-  schemes, and $\\Sigma^1_2\\text{-}\\mathsf{AC}_0$ proves $\\Pi^1_1\\text{-}\\mathsf{CA}_0$.
-- **Separations, by countermodels.** $\\mathsf{RCA}_0 \\nvdash \\mathsf{WKL}_0$ (the computable
-  sets), $\\mathsf{WKL}_0 \\nvdash \\mathsf{ACA}_0$ (an $\\omega$-model built by cone avoidance),
-  $\\mathsf{ACA}_0 \\nvdash \\mathsf{ATR}_0$ and $\\mathsf{ACA}_0 \\nvdash \\Sigma^1_k\\text{-}\\mathsf{AC}_0$
-  (the arithmetical sets); with nonstandard models, $\\mathsf{RCA}_0 \\nvdash \\mathrm{Con}(\\mathsf{I}\\Sigma_1)$
-  and $\\mathsf{ACA}_0 \\nvdash \\mathrm{Con}(\\mathsf{PA})$.
-- **Ramsey's theorem.** $\\mathsf{RT}^1_k$ in $\\mathsf{RCA}_0$, Hirst's theorem
-  $\\mathsf{RT}^1_{<\\infty} \\leftrightarrow \\mathsf{B}\\Sigma^0_2$, and $\\mathsf{RT}^2_k$ in
-  $\\mathsf{ACA}_0$.
+A statement proved for every such model holds in every model of $\\mathsf{RCA}_0$. When the
+statement is a sentence of $L_2$, the language of second-order arithmetic, Gödel's completeness
+theorem (applied outside Lean; see [What to trust](#trust)) turns this into "$\\mathsf{RCA}_0$
+proves it". \`T ⊨ₛ P\` says that every model of \`T\` satisfies \`P\`, so \`¬(T ⊨ₛ P)\` says that
+some model of \`T\` fails \`P\`.
 
-The module [\`Theories.Zoo\`](lean:ReverseMath.Theories.Zoo) has every implication and
-separation between the systems, and the [landing module](lean:module:ReverseMath) every headline
-result with its place in Simpson's book.`;
+Lean compiles these lines in \`ReverseMathTest.lean\`. The worked examples explain them:
+[Working in $\\mathsf{RCA}_0$](/examples/first-steps/) the first three,
+[König's lemma](/examples/konig/) the reversal, and [cone avoidance](/examples/cone-avoidance/)
+the last separation.`;
 
-export const TRUST = `- **Lean's kernel checks every proof.** There is no \`sorry\`, and \`lake test\` checks that each
-  headline result uses only the axioms \`propext\`, \`Classical.choice\` and \`Quot.sound\`.
-- **The statements are for a reader to check.** Lean checks proofs, not that a definition means
-  what it should. The definitions of the systems
-  ([\`Theories.Basic\`](lean:module:ReverseMath.Theories.Basic)) and of the formula classes
-  ([\`Syntax.Hierarchy\`](lean:module:ReverseMath.Syntax.Hierarchy)) are short, and each names the
-  result of Simpson's book it formalizes.
-- **\`⊨ₛ\` is truth in every model.** It agrees with provability by Gödel's completeness theorem
-  for Henkin semantics, which is not formalized.
+export const PROVED = `The results span Chapters II to X of [Simpson2009].
 
-The guide explains [why the results mean what they say](/guide/trust/).`;
+- **Mathematics in $\\mathsf{RCA}_0$.** Comprehension, induction, the least number principle,
+  bounding and primitive recursion; the integers, rationals and reals as ordered rings and fields
+  (Chapter II). $\\mathsf{RCA}_0$ is equivalent to $\\mathsf{RCA}_0^*$ ($\\mathsf{RCA}_0$ with
+  $\\Sigma^0_1$ induction weakened to $\\Sigma^0_0$ induction plus exponentiation) together with
+  $\\Sigma^0_1$ induction (Chapter X).
+- **Reversals.** A reversal shows that a theorem is equivalent, over $\\mathsf{RCA}_0$, to the axiom
+  used to prove it. Arithmetical comprehension is equivalent to $\\Sigma^0_1$ comprehension, to
+  the existence of the range of every injection, and to König's lemma, monotone convergence,
+  Cauchy completeness, least upper bounds of bounded sequences, Bolzano–Weierstrass and Ramsey's
+  theorem for triples. Weak König's lemma is equivalent to $\\Sigma^0_1$ separation, to the
+  Heine–Borel covering lemma for $[0, 1]$ and to bounded König's lemma (Chapters III and IV).
+- **Between the systems.** $\\Pi^1_1\\text{-}\\mathsf{CA}_0$ proves $\\mathsf{ATR}_0$, and
+  $\\mathsf{ATR}_0$ proves that countable well-orderings are comparable (Chapter V).
+  $\\Sigma^1_2\\text{-}\\mathsf{AC}_0$ proves $\\Pi^1_1\\text{-}\\mathsf{CA}_0$, and $\\Sigma^1_k$
+  dependent choice proves $\\Sigma^1_k$ choice (Chapter VII). Over $\\mathsf{RCA}_0$, $\\Pi^1_k$
+  and $\\Sigma^1_k$ comprehension are equivalent; in $\\mathsf{ACA}_0$, a tree has no path exactly
+  when its Kleene–Brouwer ordering is a well-ordering.
+- **Separations by countermodels.** That $T$ does not prove $P$, written $T \\nvdash P$, is
+  shown by a model of $T$ in which $P$ fails. These countermodels are $\\omega$-models, whose
+  numbers are the standard natural numbers: the computable sets for
+  $\\mathsf{RCA}_0 \\nvdash \\mathsf{WKL}_0$, a model built by cone avoidance that omits the halting
+  set for $\\mathsf{WKL}_0 \\nvdash \\mathsf{ACA}_0$, and the
+  arithmetical sets for $\\mathsf{ACA}_0 \\nvdash \\mathsf{ATR}_0$ and
+  $\\mathsf{ACA}_0 \\nvdash \\Sigma^1_k\\text{-}\\mathsf{AC}_0$. Also proved: the low basis theorem,
+  an $\\omega$-model of $\\mathsf{WKL}_0$ whose sets are all low, and that a set is computable
+  exactly when it lies in every $\\omega$-model of $\\mathsf{WKL}_0$ (Chapter VIII).
+- **Nonstandard models.** $\\mathsf{RCA}_0 \\nvdash \\mathrm{Con}(\\mathsf{I}\\Sigma_1)$ and
+  $\\mathsf{ACA}_0 \\nvdash \\mathrm{Con}(\\mathsf{PA})$ (Chapter IX). Here the countermodel cannot be
+  an $\\omega$-model, because both consistency statements are true in every $\\omega$-model.
+- **Ramsey's theorem.** $\\mathsf{RT}^n_k$ says that every coloring of the $n$-element sets of
+  numbers with $k$ colors has an infinite set on which the color is constant. $\\mathsf{RCA}_0$
+  proves $\\mathsf{RT}^1_k$ for each standard $k$; over $\\mathsf{RCA}_0$, $\\mathsf{RT}^1_{<\\infty}$
+  ($k$ colors for every number $k$ of the model, nonstandard ones included) is equivalent to
+  $\\Sigma^0_2$ bounding, $\\mathsf{B}\\Sigma^0_2$ (Hirst's theorem); $\\mathsf{ACA}_0$ proves
+  $\\mathsf{RT}^2_k$ and $\\mathsf{RT}^3_k$; $\\mathsf{RT}^2_2$ implies the chain–antichain principle,
+  which implies the ascending–descending sequence principle.
+- **Proof calculus.** $\\mathsf{RCA}_0$ and $\\mathsf{ACA}_0$ are also given as sets of
+  sentences, with a proof calculus proved sound, so a countermodel shows that a sentence cannot
+  be derived: $\\mathsf{RCA}_0$ does not derive $\\Sigma^0_1$ comprehension for the halting set.
+
+[\`Theories.Zoo\`](lean:ReverseMath.Theories.Zoo) has the tables of all implications and
+separations between the systems, and the [module \`ReverseMath\`](lean:module:ReverseMath) every
+headline result with its place in Simpson's book. Not yet proved: the reversals to
+$\\mathsf{ATR}_0$, the separation of $\\mathsf{ATR}_0$ from $\\Pi^1_1\\text{-}\\mathsf{CA}_0$,
+completeness of the proof calculus, and the coding of continuous functions; the
+[roadmap](https://github.com/flgrubm/revmat/blob/main/DESIGN.md#8-roadmap) lists the rest.`;
+
+export const TRUST = `- **Lean checks every proof.** Lean's kernel, a small program, checks each proof down to the
+  rules of Lean's logic. The library has no \`sorry\` (Lean's placeholder for a missing proof), and
+  the test run (\`lake test\`) checks that each headline result uses only Lean's three standard
+  axioms, \`propext\`, \`Classical.choice\` and \`Quot.sound\`.
+- **A reader checks the definitions.** Lean checks that a proof proves its statement, not that
+  the statement means what Simpson means. The statements rest on a few short definitions: the
+  systems ([\`Theories.Basic\`](lean:module:ReverseMath.Theories.Basic),
+  [\`Principles.WKL\`](lean:module:ReverseMath.Principles.WKL),
+  [\`Principles.ATR\`](lean:module:ReverseMath.Principles.ATR)) and the formula classes
+  ([\`Syntax.Hierarchy\`](lean:module:ReverseMath.Syntax.Hierarchy)). The docstring of each names
+  the result of Simpson's book it formalizes.
+- **\`T ⊨ₛ P\` is truth in every model.** For an $L_2$ theory $T$ and an $L_2$ sentence or scheme
+  $P$, this is Simpson's "$T$ proves $P$" by Gödel's completeness theorem for two-sorted
+  first-order logic, whose models (Henkin models) need not contain all subsets of their numbers.
+  That theorem is not formalized.
+
+[Why the results mean what they say](/guide/trust/) goes through each point and lists what a
+reader should check by hand.`;
