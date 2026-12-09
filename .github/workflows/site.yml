@@ -1,7 +1,10 @@
-name: API docs
+name: Website
 
-# Builds the doc-gen4 API documentation and publishes it to GitHub Pages
-# (https://flgrubm.github.io/revmat/). Pages source: "GitHub Actions".
+# Builds the website (website/, Astro, in the flake's `website' shell) and
+# the doc-gen4 API documentation, and publishes both to GitHub Pages:
+# the site at https://flgrubm.github.io/revmat/, the API docs under
+# https://flgrubm.github.io/revmat/docs/. Pages source: "GitHub Actions".
+# website/README.md describes the site and its build.
 on:
   push:
     branches: [main]
@@ -59,9 +62,28 @@ jobs:
             echo "::warning::docs build attempt $attempt failed; retrying"
           done
           exit 1
-      - uses: actions/upload-pages-artifact@v4
+      # The website is built in the flake's `website' shell, whose node_modules
+      # Nix builds from website/package-lock.json (modules/website/).
+      - uses: cachix/install-nix-action@v32
+      # Against the API docs just built: the site quotes the library's
+      # declarations at the lines the docs give, and an unknown name fails
+      # the build (REQUIRE_LEAN_DOCS=1).
+      - name: Build the website
+        env:
+          BASE_PATH: /revmat/
+          REQUIRE_LEAN_DOCS: "1"
+        run: nix develop .#website -c build
+      - name: Check the website's Content-Security-Policy
+        run: python3 modules/website/_checks/csp.py website/dist
+      # The site at the root, the API docs at docs/.
+      - name: Assemble the site
+        run: |
+          mkdir site
+          cp -r website/dist/. site/
+          cp -r .lake/build/doc site/docs
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: .lake/build/doc
+          path: site
 
   deploy:
     needs: build
@@ -71,4 +93,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
