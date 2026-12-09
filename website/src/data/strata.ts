@@ -1,0 +1,255 @@
+/**
+ * The data of the `strata` figure (src/figures/strata.ts), the landing
+ * page's picture: the subsystems of second-order arithmetic in order of
+ * strength, each with the ordinary theorems that the library places there,
+ * and beside the chain the choice schemes.
+ *
+ * Exactly what the library proves, no more. Sources, all in the repository:
+ *   - the chain RCA₀* < RCA₀ < WKL₀ < ACA₀ < ATR₀ < Π¹₁-CA₀ < Z₂: the
+ *     landing module's docstring (ReverseMath.lean, "The systems") and
+ *     ReverseMath/Theories/Zoo.lean, "Implications" (with
+ *     `rca₀_entails_rca₀Star`, ReverseMath/Theories/RCA0Star.lean);
+ *   - which steps are strict: Zoo.lean, "Separations". The library separates
+ *     RCA₀ < WKL₀ (REC), WKL₀ < ACA₀ (an ω-model omitting the halting set,
+ *     built by cone avoidance), ACA₀ < ATR₀ (ARITH), and ACA₀ < Σ¹ₖ-AC₀
+ *     (ARITH). "Not covered" there: RCA₀* < RCA₀, ATR₀ < Π¹₁-CA₀,
+ *     Π¹₁-CA₀ < Z₂ and the hierarchy of Σ¹ₖ-AC₀ in k; those are drawn as
+ *     not separated;
+ *   - the choice schemes: Zoo.lean, `Zoo.sigma1DC₀_entails_sigma1AC₀`,
+ *     `Zoo.sigma1AC₀_entails_aca₀`, `Zoo.sigma1AC₀_two_entails_pi11CA₀`.
+ *     ATR₀ ⇒ Σ¹₁-AC₀ ([Simpson2009], §V.8) is not formalized and not drawn;
+ *   - the principles: ReverseMath.lean, "Headline results" (Chapters II–V,
+ *     I and VII), and the README's "What is proved". An `equivalent` mark is
+ *     a reversal, an equivalence over RCA₀ with the system's axiom
+ *     (`RCA₀.kl_iff_aca`); a `proved` mark is one direction only: the system
+ *     proves the principle and the library has no reversal (`ATR₀.cwo`: the
+ *     reversal is on the roadmap, README "Not yet"; `ACA₀.rt2`: RT²₂ is
+ *     strictly weaker than ACA₀, so there is none). In RCA₀ every mark is
+ *     `proved`, which for the base system is the same as equivalent;
+ *   - Hirst's theorem RT¹<∞ ↔ BΣ⁰₂ (`RCA₀.rt1_all_iff_bSigma0_two`) is about
+ *     first-order strength, below the chain's distinctions, and is left out.
+ *
+ * Every `lean` name is a full name; a unit test checks each against the API
+ * docs when they are present (src/figures/figures.test.ts).
+ */
+
+export type MarkKind = "equivalent" | "proved";
+
+export interface Principle {
+  /** The principle's name in plain words (Simpson's), as the mark's label. */
+  label: string;
+  /** The declaration that proves it: the reversal, or the proof in the system. */
+  lean: string;
+  kind: MarkKind;
+  /** Where in [Simpson2009] (or another reference) it is. */
+  reference: string;
+}
+
+export interface Stratum {
+  /** The system's name as Unicode text (an SVG label cannot hold MathML). */
+  name: string;
+  /** The system's declaration. */
+  lean: string;
+  /** Which sets exist, in a few words: the README's table. */
+  sets: string;
+  principles: Principle[];
+  /** The separation from the system below, if the library proves it, with
+   * its countermodel (or the method that builds it) in a word or two. */
+  separation?: { lean: string; countermodel: string };
+}
+
+/** From the weakest system to the strongest. */
+export const STRATA: Stratum[] = [
+  {
+    name: "RCA₀*",
+    lean: "ReverseMath.RCA₀Star",
+    sets: "Δ⁰₁ comprehension; Σ⁰₀ induction and exponentiation",
+    principles: [],
+  },
+  {
+    name: "RCA₀",
+    lean: "ReverseMath.RCA₀",
+    sets: "the computable sets; Σ⁰₁ induction",
+    principles: [
+      {
+        label: "ℚ and ℝ are ordered fields",
+        lean: "ReverseMath.RealQuot.instField",
+        kind: "proved",
+        reference: "§II.4",
+      },
+      {
+        label: "RT¹ₖ for each standard k",
+        lean: "ReverseMath.RCA₀.rt1_nat",
+        kind: "proved",
+        reference: "[Hirschfeldt2014]",
+      },
+    ],
+  },
+  {
+    name: "WKL₀",
+    lean: "ReverseMath.WKL₀",
+    sets: "a path through every infinite binary tree",
+    separation: { lean: "ReverseMath.not_rca₀_entails_wkl₀", countermodel: "REC" },
+    principles: [
+      {
+        label: "Heine–Borel for [0, 1]",
+        lean: "ReverseMath.RCA₀.heineBorel_iff_wkl",
+        kind: "equivalent",
+        reference: "§IV.1",
+      },
+      {
+        label: "Σ⁰₁ separation",
+        lean: "ReverseMath.RCA₀.wkl_iff_sigma01Sep",
+        kind: "equivalent",
+        reference: "Lemma IV.4.4",
+      },
+      {
+        label: "bounded König's lemma",
+        lean: "ReverseMath.RCA₀.boundedKL_iff_wkl",
+        kind: "equivalent",
+        reference: "§IV.1",
+      },
+      {
+        label: "WKL with paths as functions",
+        lean: "ReverseMath.RCA₀.wkl_iff_wklFun",
+        kind: "equivalent",
+        reference: "§IV.1",
+      },
+    ],
+  },
+  {
+    name: "ACA₀",
+    lean: "ReverseMath.ACA₀",
+    sets: "every arithmetically definable set",
+    separation: { lean: "ReverseMath.not_wkl₀_entails_aca", countermodel: "cone avoidance" },
+    principles: [
+      {
+        label: "König's lemma",
+        lean: "ReverseMath.RCA₀.kl_iff_aca",
+        kind: "equivalent",
+        reference: "Theorem III.7.2",
+      },
+      {
+        label: "Bolzano–Weierstrass",
+        lean: "ReverseMath.RCA₀.bolzanoWeierstrass_iff_aca",
+        kind: "equivalent",
+        reference: "§III.2",
+      },
+      {
+        label: "monotone convergence",
+        lean: "ReverseMath.RCA₀.mct_iff_aca",
+        kind: "equivalent",
+        reference: "§III.2",
+      },
+      {
+        label: "Cauchy completeness",
+        lean: "ReverseMath.RCA₀.cauchyComplete_iff_aca",
+        kind: "equivalent",
+        reference: "§III.2",
+      },
+      {
+        label: "least upper bounds",
+        lean: "ReverseMath.RCA₀.seqSup_iff_aca",
+        kind: "equivalent",
+        reference: "§III.2",
+      },
+      {
+        label: "Ramsey's theorem RT³₂",
+        lean: "ReverseMath.RCA₀.rt3_iff_aca",
+        kind: "equivalent",
+        reference: "§III.7",
+      },
+      {
+        label: "Σ⁰₁ comprehension",
+        lean: "ReverseMath.RCA₀.aca_iff_sigma01CA",
+        kind: "equivalent",
+        reference: "Lemma III.1.3",
+      },
+      {
+        label: "ranges of injections",
+        lean: "ReverseMath.RCA₀.aca_iff_rangeInj",
+        kind: "equivalent",
+        reference: "Lemma III.1.3",
+      },
+      {
+        label: "Ramsey's theorem RT²ₖ",
+        lean: "ReverseMath.ACA₀.rt2",
+        kind: "proved",
+        reference: "[Hirschfeldt2014]",
+      },
+    ],
+  },
+  {
+    name: "ATR₀",
+    lean: "ReverseMath.ATR₀",
+    sets: "iterates of arithmetical operators along well-orderings",
+    separation: { lean: "ReverseMath.not_aca₀_entails_atr₀", countermodel: "ARITH" },
+    principles: [
+      {
+        label: "comparability of well-orderings",
+        lean: "ReverseMath.ATR₀.cwo",
+        kind: "proved",
+        reference: "§V.6",
+      },
+    ],
+  },
+  {
+    name: "Π¹₁-CA₀",
+    lean: "ReverseMath.Pi11CA₀",
+    sets: "every Π¹₁-definable set",
+    principles: [
+      {
+        label: "Σ¹₁ comprehension",
+        lean: "ReverseMath.RCA₀.comprehension_pi11_iff_sigma11",
+        kind: "equivalent",
+        reference: "§I.5",
+      },
+    ],
+  },
+  {
+    name: "Z₂",
+    lean: "ReverseMath.Z₂",
+    sets: "every definable set",
+    principles: [],
+  },
+];
+
+/** A system beside the chain. */
+export interface Branch {
+  name: string;
+  lean: string;
+}
+
+/** An implication from a branch to a system of the chain or another
+ * branch, with the separation if the library proves the step strict. */
+export interface Implication {
+  from: string;
+  to: string;
+  /** A condition on k, if the implication needs one. */
+  when?: string;
+  lean: string;
+  strict?: { lean: string; countermodel: string };
+}
+
+/** The choice schemes, beside the chain (Zoo.lean, "Implications"), the
+ * stronger first. */
+export const CHOICE: Branch[] = [
+  { name: "Σ¹ₖ-DC₀", lean: "ReverseMath.Sigma1DC₀" },
+  { name: "Σ¹ₖ-AC₀", lean: "ReverseMath.Sigma1AC₀" },
+];
+
+export const CHOICE_IMPLICATIONS: Implication[] = [
+  { from: "Σ¹ₖ-DC₀", to: "Σ¹ₖ-AC₀", lean: "ReverseMath.Zoo.sigma1DC₀_entails_sigma1AC₀" },
+  {
+    from: "Σ¹ₖ-AC₀",
+    to: "ACA₀",
+    lean: "ReverseMath.Zoo.sigma1AC₀_entails_aca₀",
+    strict: { lean: "ReverseMath.not_aca₀_entails_sigma1AC₀", countermodel: "ARITH" },
+  },
+  {
+    from: "Σ¹ₖ-AC₀",
+    to: "Π¹₁-CA₀",
+    when: "k = 2",
+    lean: "ReverseMath.Zoo.sigma1AC₀_two_entails_pi11CA₀",
+  },
+];

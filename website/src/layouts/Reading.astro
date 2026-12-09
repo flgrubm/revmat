@@ -1,0 +1,93 @@
+---
+// A page of the guide or of the examples: the section's pages in reading
+// order (beside the text on a wide screen, folded above it on a phone),
+// the title and summary, the text, the previous and next page, and on a
+// very wide screen the page's sections in the right margin.
+import Base from "./Base.astro";
+import { type Page, pagesOf, renderPage, SECTIONS } from "../lib/content";
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const pages = await pagesOf(page.section);
+const at = pages.findIndex((p) => p.slug === page.slug);
+const prev = pages[at - 1];
+const next = pages[at + 1];
+const { html, headings } = await renderPage(page);
+const sections = headings.filter((h) => h.depth === 2);
+const sectionTitle = SECTIONS[page.section].title;
+const sectionHref = `${import.meta.env.BASE_URL}${page.section}/`;
+const navSection = page.section === "fixtures" ? undefined : page.section;
+---
+
+<Base title={page.title} description={page.summary} section={navSection}>
+  <div class="reading">
+    <nav class="order-side" aria-label={`${sectionTitle}: the pages in reading order`}>
+      <p class="order-head"><a href={sectionHref}>{sectionTitle}</a></p>
+      <ol class="order-list">
+        {
+          pages.map((p) => (
+            <li>
+              <a href={p.href} aria-current={p.slug === page.slug ? "page" : undefined}><Fragment set:html={p.titleHtml} /></a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <article class="reading-body">
+      <details class="order-fold">
+        <summary>{sectionTitle}, page {at + 1} of {pages.length}</summary>
+        <nav aria-label={`${sectionTitle}: the pages in reading order`}>
+          <ol class="order-list">
+            {
+              pages.map((p) => (
+                <li>
+                  <a href={p.href} aria-current={p.slug === page.slug ? "page" : undefined}><Fragment set:html={p.titleHtml} /></a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </details>
+      <header>
+        <h1 class="page-title" set:html={page.titleHtml} />
+        <p class="page-summary" set:html={page.summaryHtml} />
+      </header>
+      <div class="prose" set:html={html} />
+      <nav class="pager" aria-label="Previous and next page">
+        {
+          prev && (
+            <a href={prev.href} class="pager-prev">
+              <span class="pager-what">Previous</span>
+              <span class="pager-title" set:html={prev.titleHtml} />
+            </a>
+          )
+        }
+        {
+          next && (
+            <a href={next.href} class="pager-next">
+              <span class="pager-what">Next</span>
+              <span class="pager-title" set:html={next.titleHtml} />
+            </a>
+          )
+        }
+      </nav>
+    </article>
+    {
+      sections.length > 1 && (
+        <nav class="toc" aria-label="On this page">
+          <p class="order-head">On this page</p>
+          <ol>
+            {sections.map((h) => (
+              <li>
+                <a href={`#${h.id}`}><Fragment set:html={h.html} /></a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+  </div>
+</Base>

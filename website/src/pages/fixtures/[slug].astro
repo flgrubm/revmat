@@ -1,0 +1,12 @@
+---
+import Reading from "../../layouts/Reading.astro";
+import { type Page, pagesOf } from "../../lib/content";
+
+export async function getStaticPaths() {
+  return (await pagesOf("fixtures")).map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props as { page: Page };
+---
+
+<Reading page={page} />

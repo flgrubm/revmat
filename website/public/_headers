@@ -1,0 +1,22 @@
+# The response headers of the site, in the `_headers' format some static
+# hosts read (a path pattern, then its headers indented). GitHub Pages, the
+# site's host, ignores the file; it is kept so that the site can move to a
+# host that reads it (website/README.md §5.2). The file itself is not
+# served. Paths are written from the site's root; the build prefixes each
+# with the base path (src/integrations/csp-hashes.ts).
+#
+# The Content-Security-Policy is the stack specification's (§4): no inline
+# style, inline code only by hash. $INLINE_SCRIPT_HASHES and
+# $INLINE_STYLE_HASHES are placeholders the build replaces with the hash of
+# every executable inline <script> and inline <style> it emitted; the
+# `website-csp' check recomputes them. Never write a hash here by hand.
+# Every page carries the same policy, but for frame-ancestors, in a <meta>.
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), cross-origin-isolated=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), sync-xhr=(), usb=(), xr-spatial-tracking=(), clipboard-read=(), clipboard-write=(self), gamepad=(), hid=(), idle-detection=(), serial=()
+  Content-Security-Policy: default-src 'none'; script-src 'self' $INLINE_SCRIPT_HASHES; style-src 'self' $INLINE_STYLE_HASHES; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

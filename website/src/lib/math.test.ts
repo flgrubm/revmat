@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { mathml, plainText, texReading } from "./math";
+
+describe("texReading", () => {
+  it("reads the systems' names as Unicode", () => {
+    expect(texReading("\\Pi^1_1\\text{-}\\mathsf{CA}_0")).toBe("Π¹₁-CA₀");
+    expect(texReading("\\mathsf{RCA}_0")).toBe("RCA₀");
+    expect(texReading("\\Sigma^0_1")).toBe("Σ⁰₁");
+  });
+
+  it("replaces the formulas of a text", () => {
+    expect(plainText("Working in $\\mathsf{WKL}_0$")).toBe("Working in WKL₀");
+  });
+});
+
+describe("mathml", () => {
+  it("has no style attribute", () => {
+    for (const tex of [
+      "\\Pi^1_1\\text{-}\\mathsf{CA}_0",
+      "\\forall X \\, \\exists Y",
+      "\\mathsf{RCA}_0 \\nvdash \\mathsf{WKL}_0",
+    ]) {
+      expect(mathml(tex, false)).not.toMatch(/\sstyle=/);
+      expect(mathml(tex, true)).not.toMatch(/\sstyle=/);
+    }
+  });
+});

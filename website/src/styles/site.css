@@ -1,0 +1,1428 @@
+/*
+ * The website's look (website/README.md, "Design"): pale paper and blue-black
+ * ink, a ramp of greens for the strata of second-order arithmetic (RCA₀*
+ * palest, Z₂ darkest), one violet for links. STIX Two Text for prose, STIX
+ * Two Math for formulas, JuliaMono for Lean. Tailwind's own colours are
+ * turned off; every colour is a role below, redefined for the dark scheme.
+ * Every pair of text and background meets WCAG AA (contrasts in the README).
+ */
+@import "tailwindcss";
+
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("../fonts/stix-two-text.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("../fonts/stix-two-text-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "STIX Two Math";
+  src: url("../fonts/stix-two-math.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JuliaMono";
+  src: url("../fonts/julia-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  /* A character missing from STIX Two Text (most mathematical symbols) is
+     taken from STIX Two Math, then from JuliaMono, which has every
+     character of the library's sources. */
+  --font-serif: "STIX Two Text", "STIX Two Math", "JuliaMono", Georgia, serif;
+  --font-mono: "JuliaMono", "STIX Two Math", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --paper: #f1f4f2;
+  --paper-2: #e6ece9;
+  --ink: #13202a;
+  --muted: #4f5e66;
+  --rule: #c9d3d0;
+  /* A border that must be seen (a control, a code block): 3:1 on paper. */
+  --rule-strong: #7c8c8a;
+  --link: #5a3e9e;
+  --link-hover: #3f2878;
+  --focus: #5a3e9e;
+
+  /* The strata, weakest first: RCA₀*, RCA₀, WKL₀, ACA₀, ATR₀, Π¹₁-CA₀, Z₂.
+     ATR₀ is #579188, not the #558F86 of the first sketch, for 4.5:1 with ink. */
+  --stratum-0: #e6eeea;
+  --stratum-1: #dce8e3;
+  --stratum-2: #b7d2c9;
+  --stratum-3: #86b3a8;
+  --stratum-4: #579188;
+  --stratum-5: #2f6a66;
+  --stratum-6: #1c4645;
+  /* The text on each: ink on the pale ones, paper on the dark ones. */
+  --stratum-ink-0: var(--ink);
+  --stratum-ink-1: var(--ink);
+  --stratum-ink-2: var(--ink);
+  --stratum-ink-3: var(--ink);
+  --stratum-ink-4: var(--ink);
+  --stratum-ink-5: var(--paper);
+  --stratum-ink-6: var(--paper);
+
+  /* Lean code. */
+  --code-bg: #e9eeec;
+  --tk-comment: #55636a;
+  --tk-keyword: #6a2c8f;
+  --tk-name: #0e5a73;
+  --tk-string: #7a4a06;
+  --tk-constant: #8a2f2f;
+  --tk-operator: #13202a;
+  --tk-attribute: #5b5f12;
+
+  /* The measure of prose, and the widest a block of code gets. */
+  --measure: 68ch;
+  --code-measure: 52rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10181d;
+    --paper-2: #172227;
+    --ink: #e3eae7;
+    --muted: #a3b1ae;
+    --rule: #2e3d42;
+    --rule-strong: #63777a;
+    --link: #b8a4f2;
+    --link-hover: #d6cbf8;
+    --focus: #b8a4f2;
+
+    --stratum-0: #141f22;
+    --stratum-1: #18272a;
+    --stratum-2: #1e3433;
+    --stratum-3: #26473f;
+    --stratum-4: #2f5f55;
+    --stratum-5: #7fb3a6;
+    --stratum-6: #a9d2c7;
+    --stratum-ink-5: var(--paper);
+    --stratum-ink-6: var(--paper);
+
+    --code-bg: #162127;
+    --tk-comment: #93a3a6;
+    --tk-keyword: #d3a8f0;
+    --tk-name: #8fd0e6;
+    --tk-string: #e6c07b;
+    --tk-constant: #f0a3a3;
+    --tk-operator: #e3eae7;
+    --tk-attribute: #d1d58a;
+  }
+}
+
+/* ------------------------------------------------------------------ base */
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-kerning: normal;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 40rem) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--link-hover);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--link) 25%, transparent);
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+  font-variant-numeric: normal;
+}
+
+:not(pre) > code {
+  font-size: 0.84em;
+  padding: 0.05em 0.2em;
+  border-radius: 3px;
+  background: var(--code-bg);
+  overflow-wrap: anywhere;
+}
+
+a > code {
+  color: inherit;
+}
+
+.skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  padding: 0.4rem 0.8rem;
+  background: var(--paper);
+  z-index: 10;
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+/* ---------------------------------------------------------------- frame */
+
+.frame {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+@media (max-width: 40rem) {
+  .frame {
+    padding-inline: 1rem;
+  }
+}
+
+.site-header {
+  border-bottom: 1px solid var(--rule);
+}
+
+.site-header .frame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-block: 0.8rem;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+}
+
+.wordmark:hover {
+  color: var(--ink);
+}
+
+.wordmark svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  align-self: center;
+}
+
+.wordmark .mark-0 {
+  fill: var(--stratum-2);
+}
+
+.wordmark .mark-1 {
+  fill: var(--stratum-4);
+}
+
+.wordmark .mark-2 {
+  fill: var(--stratum-6);
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+  font-size: 1.02rem;
+}
+
+.site-nav a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.site-nav a[aria-current] {
+  text-decoration-color: var(--stratum-4);
+}
+
+main {
+  flex: 1;
+  padding-block: 2.5rem 4rem;
+}
+
+.site-footer {
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.site-footer .frame {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1.4rem 2rem;
+}
+
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+}
+
+.site-footer a {
+  color: var(--muted);
+}
+
+.site-footer a:hover {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- prose */
+
+/* Prose keeps its measure; code, tables, formulas and figures may be wider. */
+.prose {
+  max-width: var(--code-measure);
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.prose > :is(p, ul, ol, h2, h3, h4, blockquote, hr) {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-top: 1em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-weight: 600;
+  line-height: 1.25;
+  hyphens: manual;
+  text-wrap: balance;
+  scroll-margin-top: 1rem;
+}
+
+.prose h2 {
+  font-size: 1.5rem;
+  margin-top: 2.2em;
+}
+
+.prose h3 {
+  font-size: 1.22rem;
+  margin-top: 1.8em;
+}
+
+.prose h4 {
+  font-size: 1.05rem;
+  font-style: italic;
+  font-weight: 400;
+  margin-top: 1.5em;
+}
+
+.prose h2 + *,
+.prose h3 + *,
+.prose h4 + * {
+  margin-top: 0.6em;
+}
+
+.prose .anchor {
+  margin-left: 0.4em;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 400;
+  opacity: 0;
+}
+
+.prose :is(h2, h3, h4):hover .anchor,
+.prose .anchor:focus-visible {
+  opacity: 1;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose blockquote {
+  border-left: 3px solid var(--stratum-3);
+  padding-left: 1em;
+  color: var(--muted);
+}
+
+.prose strong {
+  font-weight: 650;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin-block: 2em;
+}
+
+.prose .unlinked {
+  color: inherit;
+}
+
+.prose .cite {
+  white-space: nowrap;
+}
+
+.lean-link {
+  text-decoration-style: dotted;
+}
+
+.lean-link:hover {
+  text-decoration-style: solid;
+}
+
+.math-tie {
+  white-space: nowrap;
+}
+
+/* Tables scroll sideways inside a region of their own. */
+.table-wrap {
+  overflow-x: auto;
+  max-width: var(--code-measure);
+}
+
+.prose table {
+  border-collapse: collapse;
+  font-size: 0.95em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.35em 1em 0.35em 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.prose th {
+  font-weight: 600;
+  border-bottom-color: var(--rule-strong);
+}
+
+/* ------------------------------------------------------------------ code */
+
+pre.code {
+  max-width: var(--code-measure);
+  overflow-x: auto;
+  padding: 0.85rem 1rem;
+  background: var(--code-bg);
+  border-radius: 4px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+pre.code .line {
+  white-space: pre;
+}
+
+.tk-comment,
+.tk-doc {
+  color: var(--tk-comment);
+}
+
+.tk-doc {
+  font-style: italic;
+}
+
+.tk-keyword {
+  color: var(--tk-keyword);
+}
+
+.tk-name {
+  color: var(--tk-name);
+}
+
+.tk-string {
+  color: var(--tk-string);
+}
+
+.tk-constant {
+  color: var(--tk-constant);
+}
+
+.tk-operator {
+  color: var(--tk-operator);
+}
+
+.tk-attribute {
+  color: var(--tk-attribute);
+}
+
+/* A declaration quoted from the library: its name and its source lines. */
+.decl {
+  max-width: var(--code-measure);
+}
+
+.prose .decl {
+  margin-top: 1.4em;
+  margin-bottom: 1.4em;
+}
+
+.decl-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  padding: 0.35rem 1rem;
+  border-radius: 4px 4px 0 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-2);
+  font-size: 0.92rem;
+}
+
+.decl-name {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.decl-source {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.decl pre.code {
+  border-radius: 0 0 4px 4px;
+}
+
+.decl-missing {
+  padding: 0.7rem 1rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ------------------------------------------------------------------ math */
+
+math {
+  font-family: "STIX Two Math", math;
+  font-size: 1.04em;
+}
+
+.math-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: var(--code-measure);
+  padding-block: 0.3em;
+}
+
+.formula-long {
+  display: inline-block;
+  padding-bottom: 0.15em;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: bottom;
+}
+
+.math-display math {
+  display: block math;
+}
+
+.tml-pl-0 {
+  padding-left: 0;
+}
+
+.tml-pr-0 {
+  padding-right: 0;
+}
+
+.tml-pl-1 {
+  padding-left: 1em;
+}
+
+/* --------------------------------------------------------------- figures */
+
+.figure {
+  max-width: var(--code-measure);
+}
+
+.prose .figure {
+  margin-block: 2em;
+}
+
+.figure figcaption {
+  margin-top: 0.7rem;
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.fig-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums;
+}
+
+.fig-narrow {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .fig-wide {
+    display: none;
+  }
+
+  .fig-narrow {
+    display: block;
+    max-width: 30rem;
+  }
+}
+
+/* An SVG link's underline is set on its text, never on the <a>, whose
+   decoration every text inside would inherit with no way to drop it. */
+.fig-svg a {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.fig-svg a text {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.fig-svg a:hover text {
+  text-decoration-thickness: 2px;
+}
+
+.fig-svg a .st-name,
+.fig-svg a .st-branch-name {
+  text-decoration: none;
+}
+
+.fig-svg a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* The strata. */
+.st-band {
+  stroke: none;
+}
+
+.st-0 {
+  fill: var(--stratum-0);
+}
+
+.st-1 {
+  fill: var(--stratum-1);
+}
+
+.st-2 {
+  fill: var(--stratum-2);
+}
+
+.st-3 {
+  fill: var(--stratum-3);
+}
+
+.st-4 {
+  fill: var(--stratum-4);
+}
+
+.st-5 {
+  fill: var(--stratum-5);
+}
+
+.st-6 {
+  fill: var(--stratum-6);
+}
+
+.st-layer-0 {
+  --band-ink: var(--stratum-ink-0);
+}
+
+.st-layer-1 {
+  --band-ink: var(--stratum-ink-1);
+}
+
+.st-layer-2 {
+  --band-ink: var(--stratum-ink-2);
+}
+
+.st-layer-3 {
+  --band-ink: var(--stratum-ink-3);
+}
+
+.st-layer-4 {
+  --band-ink: var(--stratum-ink-4);
+}
+
+.st-layer-5 {
+  --band-ink: var(--stratum-ink-5);
+}
+
+.st-layer-6 {
+  --band-ink: var(--stratum-ink-6);
+}
+
+.st-ink text {
+  fill: var(--band-ink);
+}
+
+.st-name {
+  font-weight: 600;
+}
+
+.st-sets,
+.st-none {
+  font-style: italic;
+}
+
+
+
+.st-dot {
+  fill: var(--band-ink);
+}
+
+.st-ring {
+  fill: none;
+  stroke: var(--band-ink);
+  stroke-width: 1.5;
+}
+
+/* A boundary is drawn with the band below it, in that band's text colour. */
+.st-edge {
+  stroke: var(--band-ink);
+  stroke-width: 1.5;
+}
+
+.st-edge-open {
+  stroke-dasharray: 6 5;
+  stroke-width: 1;
+}
+
+.st-branch {
+  fill: var(--paper-2);
+  stroke: var(--rule-strong);
+}
+
+.st-branch-name {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.st-branch-head {
+  fill: var(--muted);
+  font-style: italic;
+}
+
+.st-branch-panel {
+  fill: var(--paper-2);
+}
+
+.st-branch-line {
+  fill: var(--ink);
+}
+
+.st-arrow {
+  stroke: var(--muted);
+  stroke-width: 1.3;
+}
+
+.st-arrowhead {
+  fill: var(--muted);
+}
+
+.st-arrow-text {
+  fill: var(--muted);
+  font-style: italic;
+}
+
+/* The legend under the strata, as HTML. */
+.st-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-right: 1.2em;
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .st-key {
+    display: flex;
+    white-space: normal;
+  }
+}
+
+.st-key-dot,
+.st-key-ring {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  flex: none;
+}
+
+.st-key-dot {
+  background: var(--ink);
+}
+
+.st-key-solid,
+.st-key-dashed {
+  display: inline-block;
+  width: 1.6em;
+  border-top: 1.5px solid var(--ink);
+  flex: none;
+}
+
+.st-key-dashed {
+  border-top: 1px dashed var(--ink);
+}
+
+/* The layers. */
+.ly-box {
+  fill: var(--paper-2);
+  stroke: var(--rule-strong);
+}
+
+.ly-folder {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.ly-count {
+  fill: var(--muted);
+  font-size: 12.5px;
+}
+
+a .ly-folder {
+  fill: var(--link);
+  text-decoration: underline;
+}
+
+.ly-num {
+  fill: var(--muted);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.ly-desc {
+  fill: var(--ink);
+  font-size: 14px;
+}
+
+.ly-rule {
+  stroke: var(--rule);
+}
+
+.ly-base {
+  fill: var(--stratum-2);
+}
+
+.ly-base-text {
+  fill: var(--stratum-ink-2);
+  font-size: 14px;
+  font-style: italic;
+}
+
+.ly-arrow {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.ly-arrowhead {
+  fill: var(--muted);
+}
+
+.ly-arrow-text {
+  fill: var(--muted);
+  font-size: 12.5px;
+  font-style: italic;
+}
+
+/* The pipeline. */
+.pl-box {
+  fill: var(--paper-2);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.pl-box-checked {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 6 4;
+}
+
+.pl-title {
+  fill: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.pl-code-title {
+  font-family: var(--font-mono);
+  font-size: 15.5px;
+  font-weight: 400;
+}
+
+a .pl-title {
+  fill: var(--link);
+  text-decoration: underline;
+}
+
+.pl-trust {
+  fill: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.pl-text {
+  fill: var(--ink);
+  font-size: 14.5px;
+}
+
+.pl-code {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.pl-arrow {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.pl-arrowhead {
+  fill: var(--muted);
+}
+
+.pl-passes {
+  fill: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* The bridge. */
+.br-box {
+  stroke: var(--rule-strong);
+}
+
+.br-foundation {
+  fill: var(--paper-2);
+}
+
+.br-library {
+  fill: var(--stratum-1);
+}
+
+.br-label {
+  fill: var(--ink);
+  font-size: 15px;
+}
+
+a .br-label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.br-head {
+  fill: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.br-via {
+  fill: var(--muted);
+  font-size: 13px;
+}
+
+.br-via-code {
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+a .br-via-code {
+  fill: var(--link);
+  text-decoration: underline;
+}
+
+.br-arrow {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.br-arrowhead {
+  fill: var(--muted);
+}
+
+.br-bracket {
+  fill: none;
+  stroke: var(--stratum-4);
+  stroke-width: 2;
+}
+
+.br-bridge {
+  fill: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* ------------------------------------------------------------- landing */
+
+.hero {
+  display: grid;
+  gap: 2rem 3rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 72rem) {
+  .hero {
+    grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr);
+  }
+}
+
+.hero h1 {
+  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hero .lede {
+  margin-top: 1rem;
+  font-size: 1.3rem;
+  line-height: 1.45;
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+.ways {
+  margin-top: 1.6rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.ways a {
+  display: block;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--rule-strong);
+  border-left: 5px solid var(--stratum-4);
+  border-radius: 3px;
+  color: var(--ink);
+  text-decoration: none;
+  max-width: 26rem;
+}
+
+.ways a:hover {
+  border-color: var(--ink);
+  border-left-color: var(--stratum-6);
+}
+
+.ways strong {
+  display: block;
+  font-weight: 600;
+  color: var(--link);
+}
+
+.ways span {
+  font-size: 0.98rem;
+  color: var(--muted);
+}
+
+.hero .figure {
+  max-width: 72rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .st-layer {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .hero .st-layer-0 {
+    animation-delay: 0s;
+  }
+
+  .hero .st-layer-1 {
+    animation-delay: 0.08s;
+  }
+
+  .hero .st-layer-2 {
+    animation-delay: 0.16s;
+  }
+
+  .hero .st-layer-3 {
+    animation-delay: 0.24s;
+  }
+
+  .hero .st-layer-4 {
+    animation-delay: 0.32s;
+  }
+
+  .hero .st-layer-5 {
+    animation-delay: 0.4s;
+  }
+
+  .hero .st-layer-6 {
+    animation-delay: 0.48s;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.landing-sections {
+  margin-top: 4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.5rem;
+}
+
+.landing-sections > section > h2 {
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.landing-sections > section > :is(.prose, .decl, pre, p) {
+  margin-top: 1rem;
+}
+
+/* ------------------------------------------------------------- reading */
+
+.page-title {
+  font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.7rem);
+  line-height: 1.12;
+  font-weight: 600;
+  text-wrap: balance;
+  max-width: 30ch;
+}
+
+.page-summary {
+  margin-top: 0.8rem;
+  font-size: 1.22rem;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: var(--measure);
+}
+
+.reading {
+  display: grid;
+  gap: 2rem 3.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 64rem) {
+  .reading {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 100rem) {
+  .reading {
+    grid-template-columns: 15rem minmax(0, 54rem) 15rem;
+  }
+}
+
+.reading-body {
+  min-width: 0;
+}
+
+.reading-body .prose {
+  margin-top: 2.2rem;
+}
+
+/* The section's pages in reading order: beside the text on a wide screen,
+   folded above it on a narrow one. Both are in the HTML; one is shown. */
+.order-side {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .order-side {
+    display: block;
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+  }
+
+  .order-fold {
+    display: none;
+  }
+}
+
+.order-fold {
+  margin-bottom: 1.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.5rem 0.9rem;
+}
+
+.order-fold summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.order-fold ol {
+  margin-top: 0.5rem;
+}
+
+.order-head {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.order-head a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.order-head a:hover {
+  text-decoration: underline;
+}
+
+.order-list {
+  margin-top: 0.6rem;
+  counter-reset: page;
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+
+.order-list li {
+  counter-increment: page;
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  padding-block: 0.3rem;
+}
+
+.order-list li::before {
+  content: counter(page);
+  color: var(--muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.order-list a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.order-list a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.order-list a[aria-current="page"] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--stratum-4);
+  text-decoration-thickness: 2px;
+}
+
+.toc {
+  display: none;
+}
+
+@media (min-width: 100rem) {
+  .toc {
+    display: block;
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .toc li {
+    padding-block: 0.25rem;
+  }
+
+  .toc a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+}
+
+.pager {
+  margin-top: 4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  max-width: var(--measure);
+}
+
+.pager a {
+  display: block;
+  text-decoration: none;
+}
+
+.pager a:hover .pager-title {
+  text-decoration: underline;
+}
+
+.pager .pager-what {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.pager .pager-next {
+  text-align: right;
+  margin-left: auto;
+}
+
+/* The index of a section. */
+.page-list {
+  margin-top: 2rem;
+  max-width: var(--measure);
+  counter-reset: page;
+}
+
+.page-list li {
+  counter-increment: page;
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  padding-block: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.page-list li::before {
+  content: counter(page);
+  font-size: 1.4rem;
+  line-height: 1.2;
+  color: var(--muted);
+  font-variant-numeric: lining-nums;
+}
+
+.page-list a {
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.page-list p {
+  margin-top: 0.3rem;
+  color: var(--muted);
+}
+
+/* The references. */
+.references {
+  margin-top: 2rem;
+  max-width: var(--measure);
+}
+
+.references li {
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 1rem;
+}
+
+.references li:target {
+  background: var(--paper-2);
+  box-shadow:
+    -0.6rem 0 0 var(--paper-2),
+    0.6rem 0 0 var(--paper-2);
+}
+
+.references .ref-key {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--muted);
+}

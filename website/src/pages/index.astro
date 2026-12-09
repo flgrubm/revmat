@@ -1,0 +1,64 @@
+---
+// The landing page: the strata of second-order arithmetic with what the
+// library proves in each, the title, one sentence and three ways in; under
+// them a taste of the code, what is proved, and what to trust.
+import Base from "../layouts/Base.astro";
+import { figureContext, renderSiteMarkdown } from "../lib/content";
+import { renderFigure } from "../figures/index";
+import { highlight } from "../lib/highlight";
+import { readRepo, withBase } from "../lib/repo";
+import { smartString } from "../lib/typeset";
+import { PROVED, SENTENCE, TASTE_AFTER, TRUST, WAYS } from "../data/landing";
+
+const base = import.meta.env.BASE_URL;
+const sentence = smartString(SENTENCE);
+const from = "src/data/landing.ts";
+
+// The README's code under "## A taste", which ReverseMathTest.lean compiles.
+const readme = readRepo("README.md");
+const taste = /^## A taste\n+```lean\n([\s\S]*?)\n```/m.exec(readme)?.[1];
+if (!taste) throw new Error("README.md: no ```lean block under \"## A taste\"");
+
+const strata = renderFigure("strata", await figureContext(from));
+const tasteCode = await highlight(taste, "lean");
+const tasteAfter = (await renderSiteMarkdown(TASTE_AFTER, from)).html;
+const proved = (await renderSiteMarkdown(PROVED, from)).html;
+const trust = (await renderSiteMarkdown(TRUST, from)).html;
+---
+
+<Base title="revmat" description={sentence}>
+  <div class="hero">
+    <div>
+      <h1>revmat</h1>
+      <p class="lede">{sentence}</p>
+      <ul class="ways">
+        {
+          WAYS.map((w) => (
+            <li>
+              <a href={withBase(base, w.href)}>
+                <strong>{w.title}</strong>
+                <span>{w.text}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <Fragment set:html={strata} />
+  </div>
+  <div class="landing-sections">
+    <section aria-labelledby="taste">
+      <h2 id="taste">A taste</h2>
+      <Fragment set:html={tasteCode} />
+      <div class="prose" set:html={tasteAfter} />
+    </section>
+    <section aria-labelledby="proved">
+      <h2 id="proved">What is proved</h2>
+      <div class="prose" set:html={proved} />
+    </section>
+    <section aria-labelledby="trust">
+      <h2 id="trust">What to trust</h2>
+      <div class="prose" set:html={trust} />
+    </section>
+  </div>
+</Base>

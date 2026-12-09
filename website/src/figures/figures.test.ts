@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { LAYERS } from "../data/layers";
+import { CHOICE, CHOICE_IMPLICATIONS, STRATA } from "../data/strata";
+import { LeanDocs } from "../lib/lean-docs";
+import { readRepo, repoHas } from "../lib/repo";
+import { FIGURE_NAMES, type FigureContext, renderFigure } from "./index";
+
+const docs = new LeanDocs();
+const ctx = (): FigureContext => ({ base: "/revmat/", docs, examples: new Map(), from: "test" });
+
+describe("every figure", () => {
+  for (const name of FIGURE_NAMES) {
+    it(`${name}: draws without style attributes, with a title and unique ids`, () => {
+      const html = renderFigure(name, ctx());
+      expect(html).not.toMatch(/\sstyle=/);
+      expect(html).toContain("<title");
+      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+  }
+
+  it("gives a figure drawn twice in a page new ids", () => {
+    const c = ctx();
+    const a = renderFigure("strata", c);
+    const b = renderFigure("strata", c);
+    const ids = (s: string) => [...s.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids(a).some((id) => ids(b).includes(id))).toBe(false);
+  });
+});
+
+describe("the strata's data", () => {
+  it("names only declarations of the API docs (when they are built)", () => {
+    if (!docs.available) return;
+    const names = [
+      ...STRATA.flatMap((s) => [
+        s.lean,
+        ...s.principles.map((p) => p.lean),
+        ...(s.separation ? [s.separation.lean] : []),
+      ]),
+      ...CHOICE.map((c) => c.lean),
+      ...CHOICE_IMPLICATIONS.flatMap((i) => [i.lean, ...(i.strict ? [i.strict.lean] : [])]),
+    ];
+    expect(names.filter((n) => !docs.exact(n))).toEqual([]);
+  });
+
+  it("draws as strict only the steps the library separates", () => {
+    expect(STRATA.filter((s) => s.separation).map((s) => s.name)).toEqual(["WKL₀", "ACA₀", "ATR₀"]);
+  });
+
+  it("marks comparability of well-orderings as one direction", () => {
+    const atr = STRATA.find((s) => s.name === "ATR₀");
+    expect(atr?.principles.every((p) => p.kind === "proved")).toBe(true);
+  });
+});
+
+describe("the layers' data", () => {
+  it("agrees with layerOf in ReverseMathTest.lean", () => {
+    const test = readRepo("ReverseMathTest.lean");
+    const zoo = /m == `ReverseMath\.Theories\.Zoo then some (\d+)/.exec(test)?.[1];
+    const arms = [...test.matchAll(/\| ((?:"\w+"(?: \| )?)+) => some (\d+)/g)].flatMap((m) =>
+      [...(m[1] ?? "").matchAll(/"(\w+)"/g)].map((f) => [f[1], Number(m[2])] as const),
+    );
+    const expected = new Map<string, number>([
+      ...arms.map(([f, n]) => [f ?? "", n] as [string, number]),
+      ["Theories.Zoo", Number(zoo)],
+    ]);
+    const drawn = new Map(
+      LAYERS.flatMap((l) => l.folders.map((f) => [f.name, l.layer] as [string, number])),
+    );
+    expect(drawn).toEqual(expected);
+  });
+
+  it("names folders that exist", () => {
+    for (const l of LAYERS)
+      for (const f of l.folders)
+        expect(
+          repoHas(`ReverseMath/${f.name.replace(".", "/")}${f.name.includes(".") ? ".lean" : ""}`),
+        ).toBe(true);
+  });
+});

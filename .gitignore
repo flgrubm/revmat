@@ -16,3 +16,10 @@ result*
 \#*\#
 .\#*
 *~
+
+# website: the build, Astro's generated types, and the links the website
+# shell makes into the Nix store and the repository (modules/website/)
+/website/dist/
+/website/.astro/
+/website/.cache/
+/website/node_modules

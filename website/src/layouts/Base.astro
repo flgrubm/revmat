@@ -1,0 +1,78 @@
+---
+// The frame of every page: the header with the wordmark and the sections,
+// the page, and the footer. No page ships a script.
+import "../styles/site.css";
+import Mark from "../components/Mark.astro";
+import { GITHUB } from "../lib/repo";
+
+interface Props {
+  /** The page's title as plain text; the site's name is added. */
+  title: string;
+  description?: string | undefined;
+  /** The section the page belongs to, for the navigation. */
+  section?: "guide" | "examples" | "references" | undefined;
+}
+
+const { title, description, section } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const nav = [
+  ["guide", "Guide", `${base}guide/`],
+  ["examples", "Examples", `${base}examples/`],
+  ["docs", "API docs", `${base}docs/`],
+  ["references", "References", `${base}references/`],
+] as const;
+const full = title === "revmat" ? "revmat: reverse mathematics in Lean 4" : `${title}, revmat`;
+const here = Astro.url.pathname;
+const current = (id: string, href: string) => (section !== id ? undefined : here === href ? "page" : "true");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f1f4f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10181d" media="(prefers-color-scheme: dark)" />
+    <title>{full}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="site-header">
+      <div class="frame">
+        <a href={base} class="wordmark" aria-label="revmat, the home page"><Mark /><span>revmat</span></a>
+        <nav class="site-nav" aria-label="Sections">
+          <ul>
+            {
+              nav.map(([id, label, href]) => (
+                <li>
+                  <a href={href} aria-current={current(id, href)}>
+                    {label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="frame">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="frame">
+        <p>Reverse mathematics in Lean 4, after Simpson's <cite>Subsystems of Second Order Arithmetic</cite>.</p>
+        <nav aria-label="Elsewhere">
+          <ul>
+            <li><a href={GITHUB}>GitHub</a></li>
+            <li><a href={`${base}docs/`}>API docs</a></li>
+            <li><a href={`${base}references/`}>References</a></li>
+            <li><a href={`${GITHUB}/blob/main/LICENSE`}>Licence: Apache-2.0</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+---
+// The index of the guide or of the examples: its pages in reading order,
+// each with its summary.
+import Base from "./Base.astro";
+import { pagesOf, type Section, SECTIONS } from "../lib/content";
+
+interface Props {
+  section: Exclude<Section, "fixtures">;
+  /** One or two sentences on what the section is for. */
+  intro: string;
+}
+
+const { section, intro } = Astro.props;
+const pages = await pagesOf(section);
+const title = SECTIONS[section].title;
+---
+
+<Base title={title} description={intro} section={section}>
+  <h1 class="page-title">{title}</h1>
+  <p class="page-summary">{intro}</p>
+  <ol class="page-list">
+    {
+      pages.map((p) => (
+        <li>
+          <div>
+            <a href={p.href}><Fragment set:html={p.titleHtml} /></a>
+            <p set:html={p.summaryHtml} />
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</Base>

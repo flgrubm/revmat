@@ -1,0 +1,36 @@
+{
+  "name": "revmat-website",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The website of the reverse-math Lean library: a landing page, the guide, the examples and the references, beside the API documentation",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "typecheck": "astro check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "astro": "7.4.14",
+    "rehype-stringify": "10.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
+    "remark-parse": "11.0.0",
+    "remark-rehype": "11.1.2",
+    "shiki": "4.6.1",
+    "temml": "0.14.1",
+    "unified": "11.0.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/hast": "3.0.5",
+    "@types/node": "24.19.4",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

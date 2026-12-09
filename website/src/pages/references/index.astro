@@ -1,0 +1,57 @@
+---
+// The bibliography, docs/references.bib, which the library's docstrings and
+// the site's pages cite by key; each entry at the anchor of its key.
+import Base from "../../layouts/Base.astro";
+import { authors, bibliography, bibText } from "../../lib/bib";
+import { renderSiteMarkdown } from "../../lib/content";
+
+const from = "docs/references.bib";
+const inline = async (text: string) => (await renderSiteMarkdown(text, from, true)).html;
+const entries = await Promise.all(
+  [...bibliography()]
+    .sort((a, b) => a.key.localeCompare(b.key))
+    .map(async (e) => {
+      const f = (name: string) => (e.fields[name] ? bibText(e.fields[name]) : undefined);
+      const title = await inline(f("title") ?? e.key);
+      const where = [
+        e.type === "article"
+          ? [f("journal"), f("volume"), f("pages") && `pages ${f("pages")}`].filter(Boolean).join(", ")
+          : undefined,
+        e.type === "phdthesis" ? ["PhD thesis", f("school")].filter(Boolean).join(", ") : undefined,
+        e.type === "book"
+          ? [f("edition") && `${f("edition")} edition`, f("series"), f("publisher"), f("address")]
+              .filter(Boolean)
+              .join(", ")
+          : undefined,
+      ].filter((x): x is string => Boolean(x));
+      return {
+        key: e.key,
+        authors: e.fields["author"] ? authors(e.fields["author"]) : "",
+        year: f("year") ?? "",
+        title,
+        italic: e.type !== "article",
+        where: await Promise.all(where.map(inline)),
+      };
+    }),
+);
+---
+
+<Base title="References" description="The works the library and this site cite." section="references">
+  <h1 class="page-title">References</h1>
+  <p class="page-summary">
+    The works the library's documentation and this site cite, by the keys of <code>docs/references.bib</code>.
+  </p>
+  <ol class="references">
+    {
+      entries.map((e) => (
+        <li id={e.key}>
+          <span class="ref-key">{e.key}</span>
+          {e.authors}
+          {e.year && ` (${e.year}).`}{" "}
+          {e.italic ? <cite set:html={e.title} /> : <span set:html={`${e.title}.`} />}
+          {e.where.length > 0 && <span set:html={` ${e.where.join(", ")}.`} />}
+        </li>
+      ))
+    }
+  </ol>
+</Base>

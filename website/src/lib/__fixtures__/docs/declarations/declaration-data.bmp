@@ -1,0 +1,15 @@
+{
+  "declarations": {
+    "ReverseMath.RCA₀.kl_iff_aca": { "docLink": "./ReverseMath/Principles/KL.html#ReverseMath.RCA₀.kl_iff_aca", "kind": "theorem" },
+    "ReverseMath.Model.Definable": { "docLink": "./ReverseMath/Model/Definable.html#ReverseMath.Model.Definable", "kind": "def" },
+    "ReverseMath.IsArithHier.and": { "docLink": "./ReverseMath/Syntax/Hierarchy.html#ReverseMath.IsArithHier.and", "kind": "ctor" },
+    "FFL.FirstOrder.Arithmetic.Seq": { "docLink": "./Foundation/FirstOrder/Arithmetic/HFS/Seq.html#FFL.FirstOrder.Arithmetic.Seq", "kind": "def" }
+  },
+  "instances": {},
+  "instancesFor": {},
+  "modules": {
+    "ReverseMath": { "url": "./ReverseMath.html" },
+    "ReverseMath.Model.Definable": { "url": "./ReverseMath/Model/Definable.html" },
+    "ReverseMath.Principles.KL": { "url": "./ReverseMath/Principles/KL.html" }
+  }
+}
