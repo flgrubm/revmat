@@ -95,6 +95,42 @@
   /* The measure of prose, and the widest a block of code gets. */
   --measure: 68ch;
   --code-measure: 52rem;
+
+  /* The one spacing scale of the layout; prose spaces its own blocks in
+     em, from its type. */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+  /* The frame's margin left and right, and the gap between columns. */
+  --gutter: var(--space-s);
+  --column-gap: var(--space-l);
+  /* The column beside the text: the reading order on a reading page, the
+     headings on the landing page. */
+  --side: 15rem;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gutter: var(--space-m);
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: var(--space-l);
+    --column-gap: var(--space-xl);
+  }
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --side: 18rem;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -176,6 +212,11 @@ a:hover {
   border-radius: 2px;
 }
 
+/* An element jumped to by its anchor keeps a little room above it. */
+:target {
+  scroll-margin-top: var(--space-s);
+}
+
 ::selection {
   background: color-mix(in srgb, var(--link) 25%, transparent);
 }
@@ -201,15 +242,17 @@ a > code {
 
 .skip {
   position: absolute;
-  left: 0.5rem;
-  top: -4rem;
-  padding: 0.4rem 0.8rem;
+  left: var(--gutter);
+  top: -6rem;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
   background: var(--paper);
   z-index: 10;
 }
 
 .skip:focus {
-  top: 0.5rem;
+  top: var(--space-2xs);
 }
 
 /* ---------------------------------------------------------------- frame */
@@ -218,15 +261,12 @@ a > code {
   width: 100%;
   max-width: 96rem;
   margin-inline: auto;
-  padding-inline: 1.5rem;
+  padding-inline: var(--gutter);
 }
 
-@media (max-width: 40rem) {
-  .frame {
-    padding-inline: 1rem;
-  }
-}
-
+/* The header: the wordmark, and the sections on the same line, or on a line
+   of their own under it on a phone. Every link is 2.75rem tall to the
+   touch. */
 .site-header {
   border-bottom: 1px solid var(--rule);
 }
@@ -234,16 +274,17 @@ a > code {
 .site-header .frame {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.25rem 2rem;
-  padding-block: 0.8rem;
+  column-gap: var(--space-l);
+  padding-block: var(--space-2xs);
 }
 
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: var(--space-2xs);
+  min-height: 2.75rem;
   color: var(--ink);
   text-decoration: none;
   font-weight: 600;
@@ -253,6 +294,13 @@ a > code {
 
 .wordmark:hover {
   color: var(--ink);
+}
+
+.wordmark:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--stratum-4);
 }
 
 .wordmark svg {
@@ -276,15 +324,20 @@ a > code {
 .site-nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 1.4rem;
+  column-gap: var(--space-m);
   font-size: 1.02rem;
 }
 
 .site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: var(--ink);
   text-decoration: none;
 }
 
+/* The section the page is in: a bar in the strata's colour; hovering adds
+   the underline that every other link has. */
 .site-nav a:hover,
 .site-nav a[aria-current] {
   text-decoration: underline;
@@ -296,9 +349,36 @@ a > code {
   text-decoration-color: var(--stratum-4);
 }
 
+.site-nav a[aria-current]:hover {
+  text-decoration-color: currentColor;
+}
+
+/* On a phone the sections spread over the width, on a line of their own,
+   with room for four at 320 pixels. */
+@media (max-width: 40rem) {
+  .site-header .frame {
+    padding-block: var(--space-3xs) 0;
+  }
+
+  .site-nav {
+    flex-basis: 100%;
+  }
+
+  .site-nav ul {
+    justify-content: space-between;
+    column-gap: var(--space-xs);
+  }
+}
+
 main {
   flex: 1;
-  padding-block: 2.5rem 4rem;
+  padding-block: var(--space-xl) var(--space-2xl);
+}
+
+@media (max-width: 40rem) {
+  main {
+    padding-block: var(--space-l) var(--space-xl);
+  }
 }
 
 .site-footer {
@@ -310,15 +390,23 @@ main {
 .site-footer .frame {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 2rem;
-  padding-block: 1.4rem 2rem;
+  gap: 0 var(--space-l);
+  padding-block: var(--space-s) var(--space-l);
 }
 
 .site-footer ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 1.4rem;
+  column-gap: var(--space-m);
+}
+
+/* Links 2.75rem tall to the touch, as in the header. */
+.site-footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 
 .site-footer a {
@@ -353,7 +441,7 @@ main {
   line-height: 1.25;
   hyphens: manual;
   text-wrap: balance;
-  scroll-margin-top: 1rem;
+  scroll-margin-top: var(--space-s);
 }
 
 .prose h2 {
@@ -474,12 +562,18 @@ main {
   border-bottom-color: var(--rule-strong);
 }
 
+/* A name in a table is not broken; the table scrolls instead. */
+.prose :is(td, th) code {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
 /* ------------------------------------------------------------------ code */
 
 pre.code {
   max-width: var(--code-measure);
   overflow-x: auto;
-  padding: 0.85rem 1rem;
+  padding: var(--space-xs) var(--space-s);
   background: var(--code-bg);
   border-radius: 4px;
   font-size: 0.82rem;
@@ -539,8 +633,8 @@ pre.code .line {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.2rem 1rem;
-  padding: 0.35rem 1rem;
+  gap: var(--space-3xs) var(--space-s);
+  padding: var(--space-2xs) var(--space-s);
   border-radius: 4px 4px 0 0;
   border-bottom: 1px solid var(--rule);
   background: var(--paper-2);
@@ -562,8 +656,41 @@ pre.code .line {
   border-radius: 0 0 4px 4px;
 }
 
+/* On a phone a block of code takes the whole width, its text in line with
+   the text around it. */
+@media (max-width: 40rem) {
+  pre.code,
+  .decl,
+  .decl-missing {
+    margin-inline: calc(-1 * var(--gutter));
+    max-width: none;
+    border-radius: 0;
+  }
+
+  .decl pre.code {
+    margin-inline: 0;
+  }
+
+  pre.code,
+  .decl-head,
+  .decl-missing {
+    padding-inline: var(--gutter);
+    border-radius: 0;
+  }
+
+  .decl-missing {
+    border-inline: 0;
+  }
+
+  .table-wrap {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    max-width: none;
+  }
+}
+
 .decl-missing {
-  padding: 0.7rem 1rem;
+  padding: var(--space-xs) var(--space-s);
   border: 1px dashed var(--rule-strong);
   border-radius: 4px;
   color: var(--muted);
@@ -611,7 +738,12 @@ math {
 
 /* --------------------------------------------------------------- figures */
 
+/* A figure is drawn at two or three widths (src/figures/index.ts); the one
+   shown is the one that fits the width the figure gets, wherever it stands,
+   so each is a size container. A drawing is never scaled up past its own
+   size, and scaled down little: the narrow one fills a phone. */
 .figure {
+  container-type: inline-size;
   max-width: var(--code-measure);
 }
 
@@ -620,7 +752,7 @@ math {
 }
 
 .figure figcaption {
-  margin-top: 0.7rem;
+  margin-top: var(--space-xs);
   max-width: var(--measure);
   color: var(--muted);
   font-size: 0.95rem;
@@ -629,24 +761,63 @@ math {
 
 .fig-svg {
   display: block;
-  width: 100%;
+  max-width: 100%;
   height: auto;
   font-family: var(--font-serif);
   font-variant-numeric: lining-nums;
 }
 
-.fig-narrow {
+.fig-wide,
+.fig-medium {
   display: none;
 }
 
-@media (max-width: 40rem) {
+.fig-narrow {
+  width: 100%;
+  max-width: 26rem;
+}
+
+/* The layers and the bridge, 860 pixels wide. */
+@container (min-width: 46rem) {
   .fig-wide {
-    display: none;
+    display: block;
   }
 
   .fig-narrow {
+    display: none;
+  }
+}
+
+/* The pipeline, 700 pixels wide. */
+@container (min-width: 38rem) {
+  .figure-pipeline .fig-wide {
     display: block;
-    max-width: 30rem;
+  }
+
+  .figure-pipeline .fig-narrow {
+    display: none;
+  }
+}
+
+/* The strata: 1050 pixels wide with the choice schemes beside them, 720
+   with the choice schemes below. */
+@container (min-width: 38rem) {
+  .figure-strata .fig-medium {
+    display: block;
+  }
+
+  .figure-strata :is(.fig-narrow, .fig-wide) {
+    display: none;
+  }
+}
+
+@container (min-width: 54rem) {
+  .figure-strata .fig-wide {
+    display: block;
+  }
+
+  .figure-strata .fig-medium {
+    display: none;
   }
 }
 
@@ -674,6 +845,12 @@ math {
 .fig-svg a:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 1px;
+}
+
+/* On a band of the strata the ring takes the band's text colour, which
+   stands out from the band as the text does. */
+.fig-svg .st-ink a:focus-visible {
+  outline-color: var(--band-ink);
 }
 
 /* The strata. */
@@ -819,7 +996,7 @@ math {
   white-space: nowrap;
 }
 
-@media (max-width: 40rem) {
+@container (max-width: 37.99rem) {
   .st-key {
     display: flex;
     white-space: normal;
@@ -1045,16 +1222,45 @@ a .br-via-code {
 
 /* ------------------------------------------------------------- landing */
 
+/* The hero: the title, the sentence and the ways in, then the strata. On a
+   wide screen the strata stand beside the text, in the column the text of
+   the sections below starts at; on a tablet the text spreads over two
+   columns above the strata; on a phone everything is one column. */
 .hero {
   display: grid;
-  gap: 2rem 3rem;
+  gap: var(--space-xl) var(--column-gap);
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
 
-@media (min-width: 72rem) {
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+  .hero-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "title ways"
+      "lede ways";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--column-gap);
+  }
+
+  .hero h1 {
+    grid-area: title;
+  }
+
+  .hero .lede {
+    grid-area: lede;
+  }
+
+  .hero .ways {
+    grid-area: ways;
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 80rem) {
   .hero {
-    grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr);
+    grid-template-columns: var(--side) minmax(0, 1fr);
   }
 }
 
@@ -1066,111 +1272,91 @@ a .br-via-code {
 }
 
 .hero .lede {
-  margin-top: 1rem;
+  margin-top: var(--space-s);
   font-size: 1.3rem;
   line-height: 1.45;
   max-width: 34ch;
   text-wrap: pretty;
 }
 
+/* The ways in: a list between rules, as the sections' indexes are. The
+   whole entry is the link; its name is underlined. */
 .ways {
-  margin-top: 1.6rem;
-  display: grid;
-  gap: 0.7rem;
+  margin-top: var(--space-l);
+  max-width: 30rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ways li {
+  border-top: 1px solid var(--rule);
 }
 
 .ways a {
   display: block;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--rule-strong);
-  border-left: 5px solid var(--stratum-4);
-  border-radius: 3px;
-  color: var(--ink);
+  padding-block: var(--space-xs);
+  color: var(--muted);
   text-decoration: none;
-  max-width: 26rem;
-}
-
-.ways a:hover {
-  border-color: var(--ink);
-  border-left-color: var(--stratum-6);
 }
 
 .ways strong {
   display: block;
   font-weight: 600;
   color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.ways a:hover strong {
+  color: var(--link-hover);
+  text-decoration-thickness: 2px;
 }
 
 .ways span {
+  display: block;
+  margin-top: var(--space-3xs);
   font-size: 0.98rem;
-  color: var(--muted);
+  line-height: 1.4;
 }
 
 .hero .figure {
-  max-width: 72rem;
+  max-width: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero .st-layer {
-    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-
-  .hero .st-layer-0 {
-    animation-delay: 0s;
-  }
-
-  .hero .st-layer-1 {
-    animation-delay: 0.08s;
-  }
-
-  .hero .st-layer-2 {
-    animation-delay: 0.16s;
-  }
-
-  .hero .st-layer-3 {
-    animation-delay: 0.24s;
-  }
-
-  .hero .st-layer-4 {
-    animation-delay: 0.32s;
-  }
-
-  .hero .st-layer-5 {
-    animation-delay: 0.4s;
-  }
-
-  .hero .st-layer-6 {
-    animation-delay: 0.48s;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
+/* The sections under the hero: each opens with a rule; on a wide screen
+   its heading stands in the hero text's column and its text in the
+   strata's. */
 .landing-sections {
-  margin-top: 4rem;
+  margin-top: var(--space-2xl);
+}
+
+.landing-sections > section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 3.5rem;
+  gap: var(--space-s) var(--column-gap);
+  align-items: start;
+  padding-top: var(--space-l);
+  border-top: 1px solid var(--rule);
 }
 
-.landing-sections > section > h2 {
+.landing-sections > section + section {
+  margin-top: var(--space-2xl);
+}
+
+@media (min-width: 80rem) {
+  .landing-sections > section {
+    grid-template-columns: var(--side) minmax(0, 1fr);
+  }
+}
+
+.landing-sections h2 {
   font-size: 1.7rem;
   font-weight: 600;
   line-height: 1.2;
 }
 
-.landing-sections > section > :is(.prose, .decl, pre, p) {
-  margin-top: 1rem;
+.landing-body > pre + .prose {
+  margin-top: var(--space-s);
 }
 
 /* ------------------------------------------------------------- reading */
@@ -1184,28 +1370,31 @@ a .br-via-code {
 }
 
 .page-summary {
-  margin-top: 0.8rem;
+  margin-top: var(--space-s);
   font-size: 1.22rem;
   line-height: 1.45;
   color: var(--muted);
   max-width: var(--measure);
 }
 
+/* A reading page: the section's pages in reading order in the side column,
+   the text, and on a very wide screen the page's sections in a column on
+   the right. */
 .reading {
   display: grid;
-  gap: 2rem 3.5rem;
+  gap: var(--space-l) var(--column-gap);
   grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 64rem) {
   .reading {
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-columns: var(--side) minmax(0, 1fr);
   }
 }
 
 @media (min-width: 100rem) {
   .reading {
-    grid-template-columns: 15rem minmax(0, 54rem) 15rem;
+    grid-template-columns: var(--side) minmax(0, 54rem) var(--side);
   }
 }
 
@@ -1214,7 +1403,7 @@ a .br-via-code {
 }
 
 .reading-body .prose {
-  margin-top: 2.2rem;
+  margin-top: var(--space-l);
 }
 
 /* The section's pages in reading order: beside the text on a wide screen,
@@ -1224,13 +1413,20 @@ a .br-via-code {
 }
 
 @media (min-width: 64rem) {
+  .order-side,
+  .toc {
+    position: sticky;
+    top: var(--space-m);
+    align-self: start;
+    max-height: calc(100vh - 2 * var(--space-m));
+    overflow-y: auto;
+    /* Room for the focus ring inside the scrolling box. */
+    padding: var(--space-3xs);
+    margin: calc(-1 * var(--space-3xs));
+  }
+
   .order-side {
     display: block;
-    position: sticky;
-    top: 1.5rem;
-    align-self: start;
-    max-height: calc(100vh - 3rem);
-    overflow-y: auto;
   }
 
   .order-fold {
@@ -1239,19 +1435,48 @@ a .br-via-code {
 }
 
 .order-fold {
-  margin-bottom: 1.8rem;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  padding: 0.5rem 0.9rem;
+  margin-bottom: var(--space-l);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
 }
 
 .order-fold summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 2.75rem;
+  padding-inline: var(--space-xs);
   cursor: pointer;
   font-weight: 600;
+  list-style: none;
 }
 
-.order-fold ol {
-  margin-top: 0.5rem;
+.order-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The fold's marker: a chevron drawn with borders, turned when open. */
+.order-fold summary::before {
+  content: "";
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  margin-right: 0.15em;
+}
+
+.order-fold[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.order-fold[open] summary {
+  border-bottom: 1px solid var(--rule);
+}
+
+.order-fold nav {
+  padding: var(--space-2xs) var(--space-xs) var(--space-xs);
 }
 
 .order-head {
@@ -1269,7 +1494,7 @@ a .br-via-code {
 }
 
 .order-list {
-  margin-top: 0.6rem;
+  margin-top: var(--space-2xs);
   counter-reset: page;
   font-size: 0.98rem;
   line-height: 1.35;
@@ -1279,16 +1504,18 @@ a .br-via-code {
   counter-increment: page;
   display: grid;
   grid-template-columns: 1.6em minmax(0, 1fr);
-  padding-block: 0.3rem;
 }
 
 .order-list li::before {
   content: counter(page);
+  padding-block: var(--space-2xs);
   color: var(--muted);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .order-list a {
+  display: block;
+  padding-block: var(--space-2xs);
   color: var(--ink);
   text-decoration: none;
 }
@@ -1312,20 +1539,17 @@ a .br-via-code {
 @media (min-width: 100rem) {
   .toc {
     display: block;
-    position: sticky;
-    top: 1.5rem;
-    align-self: start;
-    max-height: calc(100vh - 3rem);
-    overflow-y: auto;
     font-size: 0.95rem;
     line-height: 1.35;
   }
 
-  .toc li {
-    padding-block: 0.25rem;
+  .toc ol {
+    margin-top: var(--space-2xs);
   }
 
   .toc a {
+    display: block;
+    padding-block: var(--space-3xs);
     color: var(--muted);
     text-decoration: none;
   }
@@ -1336,58 +1560,78 @@ a .br-via-code {
   }
 }
 
+/* The previous and the next page, in two columns that keep their side when
+   one is missing; one above the other on a phone. */
 .pager {
-  margin-top: 4rem;
-  padding-top: 1.2rem;
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-s);
   border-top: 1px solid var(--rule);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-s) var(--space-l);
   max-width: var(--measure);
 }
 
 .pager a {
   display: block;
+  padding-block: var(--space-2xs);
   text-decoration: none;
 }
 
-.pager a:hover .pager-title {
+.pager-title {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.pager a:hover .pager-title {
+  text-decoration-thickness: 2px;
 }
 
 .pager .pager-what {
   display: block;
+  margin-bottom: var(--space-3xs);
   font-size: 0.92rem;
   color: var(--muted);
 }
 
 .pager .pager-next {
+  grid-column: 2;
   text-align: right;
-  margin-left: auto;
 }
 
-/* The index of a section. */
+@media (max-width: 40rem) {
+  .pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pager .pager-next {
+    grid-column: 1;
+  }
+}
+
+/* The index of a section, and the ways in on the 404 page. */
 .page-list {
-  margin-top: 2rem;
+  margin-top: var(--space-l);
   max-width: var(--measure);
   counter-reset: page;
+  border-bottom: 1px solid var(--rule);
 }
 
 .page-list li {
   counter-increment: page;
   display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr);
-  padding-block: 1rem;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  padding-block: var(--space-s) var(--space-m);
   border-top: 1px solid var(--rule);
 }
 
 .page-list li::before {
   content: counter(page);
-  font-size: 1.4rem;
-  line-height: 1.2;
+  font-size: 1.3rem;
+  line-height: 1.25;
   color: var(--muted);
-  font-variant-numeric: lining-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .page-list a {
@@ -1397,32 +1641,52 @@ a .br-via-code {
 }
 
 .page-list p {
-  margin-top: 0.3rem;
+  margin-top: var(--space-2xs);
   color: var(--muted);
 }
 
-/* The references. */
+/* The references: each key in a column of its own on a wide screen, above
+   its entry on a phone. */
 .references {
-  margin-top: 2rem;
-  max-width: var(--measure);
+  margin-top: var(--space-l);
+  max-width: calc(var(--measure) + 12rem);
+  border-bottom: 1px solid var(--rule);
 }
 
 .references li {
-  padding-block: 0.8rem;
+  padding-block: var(--space-s);
   border-top: 1px solid var(--rule);
-  scroll-margin-top: 1rem;
 }
 
 .references li:target {
   background: var(--paper-2);
   box-shadow:
-    -0.6rem 0 0 var(--paper-2),
-    0.6rem 0 0 var(--paper-2);
+    calc(-1 * var(--space-xs)) 0 0 var(--paper-2),
+    var(--space-xs) 0 0 var(--paper-2);
 }
 
 .references .ref-key {
   display: block;
+  margin-bottom: var(--space-3xs);
   font-family: var(--font-mono);
   font-size: 0.82rem;
   color: var(--muted);
+}
+
+@media (min-width: 48rem) {
+  .references li {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: var(--space-m);
+    align-items: baseline;
+  }
+
+  .references .ref-key {
+    margin-bottom: 0;
+  }
+}
+
+/* The 404 page. */
+.not-found .ways {
+  margin-top: var(--space-xl);
 }

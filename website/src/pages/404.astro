@@ -1,13 +1,33 @@
 ---
+// The page for an address that names none: where to go instead, as the
+// landing page's ways in, and the references.
 import Base from "../layouts/Base.astro";
+import { WAYS } from "../data/landing";
+import { withBase } from "../lib/repo";
 
 const base = import.meta.env.BASE_URL;
+const ways = [
+  { href: "/", title: "Home page", text: "The strata of second-order arithmetic, and what the library proves in each." },
+  ...WAYS,
+  { href: "/references/", title: "References", text: "The works the library and this site cite." },
+];
 ---
 
 <Base title="Not found">
-  <h1 class="page-title">No page here</h1>
-  <p class="page-summary">
-    The address names no page of this site. Start from the <a href={base}>home page</a>, the
-    <a href={`${base}guide/`}>guide</a> or the <a href={`${base}docs/`}>API docs</a>.
-  </p>
+  <div class="not-found">
+    <h1 class="page-title">No page here</h1>
+    <p class="page-summary">The address names no page of this site. One of these may have what you were looking for.</p>
+    <ul class="ways">
+      {
+        ways.map((w) => (
+          <li>
+            <a href={withBase(base, w.href)}>
+              <strong>{w.title}</strong>
+              <span>{w.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </Base>

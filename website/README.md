@@ -81,8 +81,10 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   line of the word before it.
 - **Figures.** Drawn at build time as inline SVG, coloured by classes of `src/styles/site.css` (so
   they follow the dark scheme and the CSP), measured with the fonts' advance widths
-  (`src/fonts/metrics.json`). A figure too wide for a phone is drawn twice, wide and narrow, and
-  CSS shows one. Each figure's data file names its sources:
+  (`src/fonts/metrics.json`). A figure too wide for a phone is drawn twice, wide and narrow (the
+  strata three times, with a medium width between), and a container query in CSS shows the one
+  that fits the width the figure gets. A drawing is never scaled up past its own size, so its text
+  stays near the size it was set at. Each figure's data file names its sources:
 
 | figure | data | from |
 |---|---|---|
@@ -119,12 +121,20 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
 - **Layout.** One left-aligned frame. Prose at about 68 characters; code, tables, formulas and
   figures up to 52rem. Guide and example pages have the section's pages, numbered in reading
   order, beside the text from 64rem, folded above it on smaller screens; from 100rem the page's
-  sections stand in the right margin. Usable from 360px.
+  sections stand in the right margin. The side column is 18rem from 80rem, on reading pages and
+  on the landing page alike, so that the text of both starts at the same edge. Usable from 320px:
+  the header's sections fit on one line, and code and tables take the whole width of a phone.
+- **Spacing.** One scale, `--space-3xs` to `--space-2xl` (0.25rem to 4rem) in `site.css`, for
+  every margin, padding and gap of the layout; prose spaces its own blocks in em. The frame's
+  margin (`--gutter`) and the gap between columns grow with the screen.
+- **Touch and focus.** The links of the header and footer are 2.75rem tall to the touch, the
+  entries of the reading order and of the page's sections at least 24px (WCAG 2.2, 2.5.8). The focus ring is 3px of violet; on a band of the strata it takes the band's text
+  colour. There is no motion.
 - **The landing page.** The strata, large: filled disc = equivalent to the system over RCA₀,
   ring = provable in it with no reversal in the library; a solid boundary where the library
   separates the systems (the countermodel is named), dashed where it does not; the choice
-  schemes beside the chain with the implications the library proves. The bands rise into place
-  once on load, unless the reader asks for reduced motion.
+  schemes beside the chain with the implications the library proves. Beside it the title, one
+  sentence and the ways in; under it three sections, each heading in the column of the title.
 
 ## Versions
 
@@ -216,7 +226,8 @@ website-labs. It ends on 2027-01-15; it is not a standing rule.
 
 Spec §3.7. With no script on the site, there is no behaviour for a browser test to check beyond
 what the unit tests, the build and the CSP check cover. The layout was checked by hand in
-Chromium at 1440 and 375 pixels, light and dark.
+Chromium at 1700, 1440, 1024, 768, 390 and 320 pixels, light and dark, with no page scrolling
+sideways at any width from 320 to 1700.
 
 ### 5.9 Biome from nixpkgs, lint only
 

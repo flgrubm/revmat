@@ -121,8 +121,8 @@ export function arrowMarker(id: string, cls: string): string {
 /**
  * The <svg> element of a figure: sized by its viewBox, scaled down by CSS
  * to the width it gets, with a title and a description that a screen
- * reader reads. `variant` (`wide`, `narrow`) is for figures drawn twice,
- * one shown on a wide screen and one on a phone (site.css).
+ * reader reads. `variant` (`wide`, `medium`, `narrow`) is for figures
+ * drawn more than once, of which site.css shows the one that fits.
  */
 export function svg(
   id: string,

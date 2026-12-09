@@ -46,10 +46,12 @@ const entries = await Promise.all(
       entries.map((e) => (
         <li id={e.key}>
           <span class="ref-key">{e.key}</span>
-          {e.authors}
-          {e.year && ` (${e.year}).`}{" "}
-          {e.italic ? <cite set:html={e.title} /> : <span set:html={`${e.title}.`} />}
-          {e.where.length > 0 && <span set:html={` ${e.where.join(", ")}.`} />}
+          <span>
+            {e.authors}
+            {e.year && ` (${e.year}).`}{" "}
+            {e.italic ? <><cite set:html={e.title} />.</> : <span set:html={`${e.title}.`} />}
+            {e.where.length > 0 && <span set:html={` ${e.where.join(", ")}.`} />}
+          </span>
         </li>
       ))
     }

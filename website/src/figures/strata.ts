@@ -14,9 +14,11 @@
  *
  * Beside the chain stand the choice schemes, with arrows for the
  * implications the library proves (from the stronger system to the
- * weaker). Drawn twice: wide, with the marks flowing in rows beside the
- * system's name and the choice schemes in a column on the right; narrow (a
- * phone), one mark a line and the choice schemes as lines of text below.
+ * weaker). Drawn three times, and site.css shows the one that fits the
+ * width the figure gets: wide, with the marks flowing in rows beside the
+ * system's name and the choice schemes in a column on the right; medium (a
+ * tablet, or the column of a page), the same without the column, the choice
+ * schemes as lines of text below; narrow (a phone), one mark a line.
  */
 import {
   CHOICE,
@@ -45,7 +47,8 @@ interface Layout {
 }
 
 const WIDE: Layout = { width: 800, side: 210, branch: 250, name: 32, label: 18, small: 15 };
-const NARROW: Layout = { width: 340, side: 0, branch: 0, name: 24, label: 15, small: 13 };
+const MEDIUM: Layout = { width: 720, side: 190, branch: 0, name: 30, label: 17, small: 14.5 };
+const NARROW: Layout = { width: 320, side: 0, branch: 0, name: 24, label: 16, small: 13.5 };
 
 const PAD = 16;
 const GAP = 22;
@@ -134,7 +137,17 @@ function drawBand(
     const sep = `${below.name} ⊬ ${s.name}: ${s.separation.countermodel}`;
     const href = linkFor(ctx, s.separation.lean);
     const example = ctx.examples.get(s.separation.lean);
-    const t = text(PAD, hy + l.small * 0.15, sep, "st-sep", { "font-size": l.small });
+    // On two lines, after the colon, if it is wider than the column.
+    const measure = (x: string) => textWidth(x, l.small);
+    const lines =
+      measure(sep) <= sideW
+        ? [sep]
+        : [`${below.name} ⊬ ${s.name}:`, ...wrap(s.separation.countermodel, sideW, measure)];
+    const t = lines
+      .map((words, i) =>
+        text(PAD, hy + l.small * (0.15 + i * 1.3), words, "st-sep", { "font-size": l.small }),
+      )
+      .join("");
     head += href
       ? link(
           href,
@@ -142,7 +155,7 @@ function drawBand(
           t,
         )
       : t;
-    hy += l.small * 1.5;
+    hy += l.small * (1.5 + (lines.length - 1) * 1.3);
   }
   const headH = hy - y - l.small * 0.4;
 
@@ -269,8 +282,7 @@ function drawStrata(ctx: FigureContext, l: Layout, variant: string): string {
     y += band.height;
   }
   // Solid where the upper system is separated from the lower, dashed where
-  // not; each boundary is drawn with the lower band, on its top edge, so
-  // that it rises with it.
+  // not; each boundary is drawn with the lower band, on its top edge.
   const edges = new Map<number, string>();
   for (const band of bands) {
     if (band.index === 0) continue;
@@ -330,7 +342,10 @@ function drawStrata(ctx: FigureContext, l: Layout, variant: string): string {
 
 export function strata(ctx: FigureContext): Drawn {
   return {
-    svg: drawStrata(ctx, WIDE, "wide") + drawStrata(ctx, NARROW, "narrow"),
+    svg:
+      drawStrata(ctx, WIDE, "wide") +
+      drawStrata(ctx, MEDIUM, "medium") +
+      drawStrata(ctx, NARROW, "narrow"),
     caption: LEGEND,
   };
 }

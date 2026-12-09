@@ -7,7 +7,8 @@
  * A figure is coloured and set by classes of site.css only, so it follows
  * the light and the dark scheme and passes the Content-Security-Policy. A
  * figure that is too wide for a phone is drawn twice, a wide and a narrow
- * version, and site.css shows one of them.
+ * version (the strata also at a medium width), and site.css shows the one
+ * that fits the width the figure gets.
  */
 import type { LeanDocs } from "../lib/lean-docs";
 import { REQUIRE_LEAN_DOCS } from "../lib/repo";

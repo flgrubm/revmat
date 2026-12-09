@@ -1,7 +1,8 @@
 ---
-// The landing page: the strata of second-order arithmetic with what the
-// library proves in each, the title, one sentence and three ways in; under
-// them a taste of the code, what is proved, and what to trust.
+// The landing page: the title, one sentence and three ways in, beside them
+// the strata of second-order arithmetic with what the library proves in
+// each; under them a taste of the code, what is proved, and what to trust,
+// each section's heading in the column of the title.
 import Base from "../layouts/Base.astro";
 import { figureContext, renderSiteMarkdown } from "../lib/content";
 import { renderFigure } from "../figures/index";
@@ -28,7 +29,7 @@ const trust = (await renderSiteMarkdown(TRUST, from)).html;
 
 <Base title="revmat" description={sentence}>
   <div class="hero">
-    <div>
+    <div class="hero-text">
       <h1>revmat</h1>
       <p class="lede">{sentence}</p>
       <ul class="ways">
@@ -49,16 +50,18 @@ const trust = (await renderSiteMarkdown(TRUST, from)).html;
   <div class="landing-sections">
     <section aria-labelledby="taste">
       <h2 id="taste">A taste</h2>
-      <Fragment set:html={tasteCode} />
-      <div class="prose" set:html={tasteAfter} />
+      <div class="landing-body">
+        <Fragment set:html={tasteCode} />
+        <div class="prose" set:html={tasteAfter} />
+      </div>
     </section>
     <section aria-labelledby="proved">
       <h2 id="proved">What is proved</h2>
-      <div class="prose" set:html={proved} />
+      <div class="landing-body prose" set:html={proved} />
     </section>
     <section aria-labelledby="trust">
       <h2 id="trust">What to trust</h2>
-      <div class="prose" set:html={trust} />
+      <div class="landing-body prose" set:html={trust} />
     </section>
   </div>
 </Base>
