@@ -107,6 +107,11 @@ headline results below span Simpson's Chapters II to X.
   proofs next to their paper versions, and ends with a template for stating a reversal.
 * *You know Lean but not reverse mathematics:* read "The systems" and "Reading a statement"
   below, then the tables of the [`Theories.Zoo`](##ReverseMath.Theories.Zoo).
+* *You want the ideas before the declarations:* the library's
+  [website](https://flgrubm.github.io/revmat/) has a
+  [guide](https://flgrubm.github.io/revmat/guide/) to how the library is built and why, and
+  [worked examples](https://flgrubm.github.io/revmat/examples/) that set paper proofs beside
+  their Lean versions.
 
 ## The systems
 
@@ -294,7 +299,7 @@ separations between the systems, with their countermodels, are on the
   `kl_iff_aca`.
 * **Source.** The link next to each declaration opens its source code, where the proof is.
 * **References.** Citations such as [Simpson2009] link to the
-  [References](https://flgrubm.github.io/revmat/references.html) page.
+  [References](https://flgrubm.github.io/revmat/docs/references.html) page.
 
 ## Map of the modules
 

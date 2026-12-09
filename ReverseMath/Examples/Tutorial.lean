@@ -12,6 +12,8 @@ An introduction for readers who know [Simpson2009] but have not used Lean. Every
 below is checked by Lean when the file is compiled; each section shows how a textbook statement
 is written, and what a reader can reuse in their own proofs. The overview of the library is the
 [landing page](##ReverseMath); the declarations below carry source links that show the proofs.
+The [worked examples](https://flgrubm.github.io/revmat/examples/) on the library's website treat
+several results of this tour in more depth, with the paper proof beside the Lean proof.
 
 ## Reading this file
 

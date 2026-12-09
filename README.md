@@ -2,10 +2,14 @@
 
 A Lean 4 library for reverse mathematics in second-order arithmetic, following Simpson,
 *Subsystems of Second Order Arithmetic* (2009), on top of
-[Foundation](https://github.com/FormalizedFormalLogic/Foundation). It proves theorems over subsystems such as `RCA₀`, `WKL₀`, `ACA₀`, `ATR₀` and `Π¹₁-CA₀`, proves
-reversals, and proves non-implications by countermodels, in the way these arguments are written
-on paper. Its point is that formalizing reverse mathematics is feasible: the results below are
-checked by Lean, with no `sorry`.
+[Foundation](https://github.com/FormalizedFormalLogic/Foundation). It proves theorems over
+subsystems such as `RCA₀`, `WKL₀`, `ACA₀`, `ATR₀` and `Π¹₁-CA₀`, proves reversals, and proves
+non-implications by countermodels, in the way these arguments are written on paper. Its point is
+that formalizing reverse mathematics is feasible: the results below are checked by Lean, with no
+`sorry`.
+
+The [website](https://flgrubm.github.io/revmat/) introduces the library, with a guide to how it
+is built and worked examples that set paper proofs beside their Lean versions.
 
 ## Reverse mathematics in a minute
 
@@ -36,7 +40,7 @@ states and proves a result; if the file compiles, the proof is correct, so a rea
 the statements. `∀ x, P x` and `∃ x, P x` are the quantifiers, `x ∈ X` is membership, `fun x ↦ t`
 is the function `x ↦ t`, and `[RCA₀ 𝔐]` says that `𝔐` is a model of `RCA₀`. A proof in `RCA₀`
 is a proof about an arbitrary such `𝔐`, possibly with nonstandard numbers. The
-[tutorial](https://flgrubm.github.io/revmat/ReverseMath/Examples/Tutorial.html) explains the
+[tutorial](https://flgrubm.github.io/revmat/docs/ReverseMath/Examples/Tutorial.html) explains the
 notation and shows proofs next to their paper versions.
 
 ## A taste
@@ -95,10 +99,10 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
 - **Deduction:** the axiom systems as sets of sentences, soundness of a proof calculus for
   them, and `𝗥𝗖𝗔₀ ⊬` `Σ⁰₁` comprehension for the halting set.
 
-The [landing page](https://flgrubm.github.io/revmat/ReverseMath.html) lists every headline
-result with its Lean name and its place in Simpson's book; the
-[`Theories.Zoo`](https://flgrubm.github.io/revmat/ReverseMath/Theories/Zoo.html) page has the
-complete tables of implications and separations.
+The [landing page](https://flgrubm.github.io/revmat/docs/ReverseMath.html) of the API docs
+lists every headline result with its Lean name and its place in Simpson's book; the
+[`Theories.Zoo`](https://flgrubm.github.io/revmat/docs/ReverseMath/Theories/Zoo.html) page has
+the complete tables of implications and separations.
 
 ## What you can trust
 
@@ -124,13 +128,22 @@ The roadmap in [DESIGN.md](DESIGN.md) has the complete list.
 
 ## Documentation
 
-- [API documentation](https://flgrubm.github.io/revmat/), starting at the
-  [landing page](https://flgrubm.github.io/revmat/ReverseMath.html): headline results, how to
-  read a statement, a map of all modules.
-- [Tutorial](https://flgrubm.github.io/revmat/ReverseMath/Examples/Tutorial.html), for readers
-  who know Simpson's book but not Lean.
+- [Website](https://flgrubm.github.io/revmat/): the subsystems and what the library proves in
+  each.
+  - [Guide](https://flgrubm.github.io/revmat/guide/): how the library is set up, how a Lean
+    proof becomes a checked proof about formulas of second-order arithmetic, what the results
+    guarantee, what Foundation supplies, and how the subsystems are stated in Lean.
+  - [Worked examples](https://flgrubm.github.io/revmat/examples/): working in `RCA₀`, König's
+    lemma (equivalent to `ACA₀`), Heine–Borel (equivalent to `WKL₀`), cone avoidance
+    (`WKL₀ ⊬ ACA₀`), nonstandard models (`RCA₀ ⊬ Con(𝗜𝚺₁)`) and Hirst's theorem
+    (`RT¹<∞ ↔ BΣ⁰₂`), each with the paper proof beside the Lean proof.
+- [API documentation](https://flgrubm.github.io/revmat/docs/), starting at the
+  [landing page](https://flgrubm.github.io/revmat/docs/ReverseMath.html): headline results, how
+  to read a statement, a map of all modules.
+- [Tutorial](https://flgrubm.github.io/revmat/docs/ReverseMath/Examples/Tutorial.html), for
+  readers who know Simpson's book but not Lean.
 - [DESIGN.md](DESIGN.md): rationale, alternatives, prior art, development setup, roadmap.
-- [References](https://flgrubm.github.io/revmat/references.html).
+- [References](https://flgrubm.github.io/revmat/references/).
 
 ## Building
 
