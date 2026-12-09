@@ -1,7 +1,7 @@
 ---
 
-title: "RCA₀ does not prove Con(IΣ₁): nonstandard models"
-summary: A model of RCA₀ in which the consistency of IΣ₁ fails, built from Gödel's second incompleteness theorem and the Δ₁-definable sets of a model of IΣ₁; likewise ACA₀ does not prove Con(PA).
+title: '$\mathsf{RCA}_0$ does not prove $\mathrm{Con}(\mathsf{I}\Sigma_1)$: nonstandard models'
+summary: A model of $\mathsf{RCA}_0$ in which the sentence $\mathrm{Con}(\mathsf{I}\Sigma_1)$ is false, built from Gödel's second incompleteness theorem and the $\Delta_1$-definable sets of a model of $\mathsf{I}\Sigma_1$; likewise $\mathsf{ACA}_0$ does not prove $\mathrm{Con}(\mathsf{PA})$.
 order: 5
 ---
 

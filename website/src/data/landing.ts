@@ -19,7 +19,7 @@ export const WAYS = [
   {
     href: "/examples/",
     title: "Examples",
-    text: "Six results, each with its paper proof beside its Lean proof: working in RCA₀, König’s lemma, Heine–Borel, cone avoidance (WKL₀ ⊬ ACA₀), nonstandard models (RCA₀ ⊬ Con(IΣ₁)) and Hirst’s theorem.",
+    text: "Six results, each with its paper proof beside its Lean proof: working in $\\mathsf{RCA}_0$, König’s lemma, Heine–Borel, cone avoidance ($\\mathsf{WKL}_0 \\nvdash \\mathsf{ACA}_0$), nonstandard models ($\\mathsf{RCA}_0 \\nvdash \\mathrm{Con}(\\mathsf{I}\\Sigma_1)$) and Hirst’s theorem.",
   },
   {
     href: "/docs/ReverseMath.html",

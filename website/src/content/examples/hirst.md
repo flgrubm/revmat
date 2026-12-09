@@ -1,7 +1,7 @@
 ---
 
-title: "Hirst's theorem: RT¹<∞ is BΣ⁰₂"
-summary: Over RCA₀, Ramsey's theorem for colorings of numbers with any number of colors of the model is equivalent to Σ⁰₂ bounding; both directions, following the paper proof.
+title: 'Hirst''s theorem: $\mathsf{RT}^1_{<\infty}$ is $\mathsf{B}\Sigma^0_2$'
+summary: Over $\mathsf{RCA}_0$, Ramsey's theorem for colorings of numbers with any number of colors of the model is equivalent to $\Sigma^0_2$ bounding; both directions, following the paper proof.
 order: 6
 ---
 

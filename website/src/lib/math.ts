@@ -150,6 +150,7 @@ const SYMBOLS: Record<string, string> = {
   ldots: "…",
   dots: "…",
   cdot: "·",
+  infty: "∞",
   omega: "ω",
   mathbb: "",
 };

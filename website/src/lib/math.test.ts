@@ -6,6 +6,7 @@ describe("texReading", () => {
     expect(texReading("\\Pi^1_1\\text{-}\\mathsf{CA}_0")).toBe("Π¹₁-CA₀");
     expect(texReading("\\mathsf{RCA}_0")).toBe("RCA₀");
     expect(texReading("\\Sigma^0_1")).toBe("Σ⁰₁");
+    expect(texReading("\\mathsf{RT}^1_{<\\infty}")).toBe("RT¹_<∞");
   });
 
   it("replaces the formulas of a text", () => {

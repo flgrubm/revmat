@@ -1,7 +1,7 @@
 ---
 
 title: Heine–Borel and weak König's lemma
-summary: How the library codes the real numbers, proves the Heine–Borel covering lemma for [0, 1] equivalent to weak König's lemma over RCA₀, and shows with the computable sets that RCA₀ alone does not prove it.
+summary: How the library codes the real numbers, proves the Heine–Borel covering lemma for [0, 1] equivalent to weak König's lemma over $\mathsf{RCA}_0$, and shows with the computable sets that $\mathsf{RCA}_0$ alone does not prove it.
 order: 3
 ---
 

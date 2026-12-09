@@ -25,6 +25,9 @@ const tasteCode = await highlight(taste, "lean");
 const tasteAfter = (await renderSiteMarkdown(TASTE_AFTER, from)).html;
 const proved = (await renderSiteMarkdown(PROVED, from)).html;
 const trust = (await renderSiteMarkdown(TRUST, from)).html;
+const ways = await Promise.all(
+  WAYS.map(async (w) => ({ ...w, html: (await renderSiteMarkdown(w.text, from, true)).html })),
+);
 ---
 
 <Base title="revmat" description={sentence}>
@@ -34,11 +37,11 @@ const trust = (await renderSiteMarkdown(TRUST, from)).html;
       <p class="lede">{sentence}</p>
       <ul class="ways">
         {
-          WAYS.map((w) => (
+          ways.map((w) => (
             <li>
               <a href={withBase(base, w.href)}>
                 <strong>{w.title}</strong>
-                <span>{w.text}</span>
+                <span set:html={w.html} />
               </a>
             </li>
           ))

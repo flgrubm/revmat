@@ -1,7 +1,7 @@
 ---
 
-title: "WKL₀ does not prove ACA: a countermodel"
-summary: An ω-model of WKL₀ that omits the halting set, built with the cone-avoidance basis theorem of Jockusch and Soare, with computability read as Δ⁰₁ definability and no oracle machines.
+title: '$\mathsf{WKL}_0$ does not prove $\mathsf{ACA}$: a countermodel'
+summary: An ω-model of $\mathsf{WKL}_0$ that omits the halting set, built with the cone-avoidance basis theorem of Jockusch and Soare, with computability read as $\Delta^0_1$ definability and no oracle machines.
 order: 4
 ---
 

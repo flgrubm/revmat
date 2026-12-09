@@ -1,7 +1,7 @@
 ---
 
-title: Working in RCA₀
-summary: Δ⁰₁ comprehension, the least number principle and primitive recursion, each on paper and in Lean, in a model of RCA₀ that may be nonstandard.
+title: Working in $\mathsf{RCA}_0$
+summary: $\Delta^0_1$ comprehension, the least number principle and primitive recursion, each on paper and in Lean, in a model of $\mathsf{RCA}_0$ that may be nonstandard.
 order: 1
 ---
 
