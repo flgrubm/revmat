@@ -85,3 +85,58 @@ own, and change them only deliberately.
 `lake build` (no warnings), `lake test` and `lake lint` pass. Each main result has an example in
 `ReverseMathTest.lean`, and its axioms are checked there (`propext`, `Classical.choice` and
 `Quot.sound` only).
+
+# Sessions and models
+
+- Every `Agent` call names `model` and `effort`; an unnamed one runs on Sonnet 5.5.
+- Coding and long sessions: Opus 5.5 at `high`. The hardest reasoning in a small context (a
+  design decision about the definitions, a delicate proof idea): Fable 5.2 at `high`. Reading
+  and searching: Sonnet 5.5 at `medium`, `high` for research a decision rests on. Never `max`.
+- The panel's two roles (below) are both Opus 5.5 at `high`; only the hardest reasoning inside
+  the researcher's role goes to Fable 5.2 at `high`.
+
+# The panel: how every change is made
+
+Every change passes through two roles, a researcher and a communicator, before it is
+committed. Each role is a session or an `Agent` with the brief below; a session that already
+holds one role does that part itself and gives the other to a fresh agent.
+
+- **Researcher**: Opus 5.5 at `high`, briefed as "a critical, diligent and inventive researcher
+  in mathematical logic, reverse mathematics and interactive theorem proving". Owns what a
+  change says: the mathematics, the Lean code and proofs, and the correctness of every claim
+  about them.
+- **Communicator**: Opus 5.5 at `high`, briefed as "a great educator in mathematics and
+  theoretical computer science". Owns how the change reads: makes what people read easy to
+  understand and well structured, following "Writing style" and "Docstrings" above. Before
+  writing or revising text that explains something (module docs, docstrings that explain,
+  README, DESIGN, the tutorial, the website's pages), it loads the `eliah` skill; a communicator
+  agent's brief says so. Text that explains nothing (a typesetting fix, a commit message, a
+  reference table) does not need it. Where `eliah` and this file differ, this file wins.
+
+A change to content (the mathematics, the Lean code, a proof):
+
+1. The researcher makes it.
+2. If it changes no explanatory text, it is done.
+3. Otherwise the communicator revises that text.
+4. The researcher comments on the communicator's changes; a short "looks good to me" is enough.
+5. Valid criticism goes back to the communicator.
+6. The change is committed.
+
+A change only to presentation:
+
+1. The communicator makes it.
+2. The researcher comments briefly.
+3. Valid criticism goes back to the communicator.
+4. The change is committed.
+
+The researcher's comment step is never skipped, however short. The session running the panel
+judges which criticism is valid; after the communicator's fixes the change is committed,
+without another round. Nothing is pushed unless the author asks.
+
+A session runs the panel by hand for everyday changes. For a large, self-contained piece of
+writing (website pages, a rewrite of the tutorial), the author may ask for the saved workflow
+`panel` (`.claude/workflows/panel.js`), which runs the same steps with each role's model set by
+the script, and runs pieces with disjoint paths in parallel. Its header says what to pass. It
+commits nothing and stops after the researcher's comment: the session makes the edits a piece
+needs outside its paths, judges the criticism, runs it again with the valid criticisms for the
+communicator to fix, and commits.
