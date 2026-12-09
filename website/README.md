@@ -54,7 +54,7 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
 | CONTENT.md feature | implementation |
 |---|---|
 | frontmatter | `src/content.config.ts`; titles and summaries may hold `$…$` and are rendered inline |
-| `$…$`, `$$…$$` | Temml to MathML (`src/lib/math.ts`); Temml's few inline styles become `tml-*` classes, and an unknown one fails the build |
+| `$…$`, `$$…$$` | Temml to MathML (`src/lib/math.ts`); Temml's few inline styles become `tml-*` classes, and an unknown one fails the build; so does a class of Temml's own stylesheet that `site.css` does not style (it styles those for primes, italic correction and `\underline`) |
 | ` ```lean ` | Shiki's `lean` grammar, tokens as classes `tk-<role>` (`src/lib/highlight.ts`); also `sh`, `nix`, `toml`, `json` |
 | ` ```lean decl=NAME ` | `src/lib/lean-docs.ts`: the declaration's module page in the API docs gives its lines (`#L<start>-L<end>` of its source link); the lines are read from the working tree, and the first declaration in them must have the name's last component, else the build fails with "rebuild the docs (`docs`)". The header links the entry in the API docs and `github.com/flgrubm/revmat/blob/main/<path>#L<start>-L<end>` |
 | `decl=NAME statement` | cut at the first `:=` outside brackets, comments and strings (or at `where`, or a line starting with `\|`) |
@@ -118,9 +118,23 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   inside a band are underlined in the band's text colour, since violet fails on the darker bands.
 - **Type.** STIX Two Text for prose, STIX Two Math for formulas and for symbols STIX Two Text
   lacks, JuliaMono for code; all self-hosted, subset `woff2`.
-- **Layout.** One left-aligned frame. Prose at about 68 characters; code, tables, formulas and
-  figures up to 52rem. Guide and example pages have the section's pages, numbered in reading
-  order, beside the text from 64rem, folded above it on smaller screens; from 100rem the page's
+  - *Scale*: a body of 19px (18px on a phone), line-height 1.55, and steps of 1.2 from it
+    (`--step-*` in `site.css`): small text 15.8px (side columns, captions, footer), lede and
+    summary 20.8px (a half step), h3 22.8px, h2 27.4px, a landing section's heading 32.8px, a
+    page's title 32.8–39.4px, the site's title 39.4–56.7px. Weights 400 and 600 only.
+  - *x-heights*: STIX Two Text and STIX Two Math both 0.473 em, JuliaMono 0.55 em. Formulas are
+    set at 1em, inline code at 0.86em (the same x-height); blocks of code at 0.82rem, so that
+    100 columns fit 52rem. In bold text a formula is drawn with a 0.03em outline, the
+    difference in stem between STIX Two Text's 600 and 400 (STIX Two Math has one weight).
+  - *Text*: lining figures (proportional in text, tabular in tables and counters), since the
+    numbers stand among capitals and formulas; kerning and the standard ligatures in text, no
+    ligatures and no synthesized italic in code; `text-wrap: pretty` for prose and `balance`
+    for headings; hyphenation in prose (`lang="en"`); hanging punctuation where supported.
+  - *Figures*: their text at least 13.5px at their natural size (code 12.5px, whose x-height is
+    larger), which a figure is scaled down from by at most 0.85 (at 320px).
+- **Layout.** One left-aligned frame. Prose at about 70 characters (60ch); code, tables,
+  formulas and figures up to 52rem. Guide and example pages have the section's pages, numbered
+  in reading order, beside the text from 64rem, folded above it on smaller screens; from 100rem the page's
   sections stand in the right margin. The side column is 18rem from 80rem, on reading pages and
   on the landing page alike, so that the text of both starts at the same edge. Usable from 320px:
   the header's sections fit on one line, and code and tables take the whole width of a phone.
@@ -194,8 +208,8 @@ The site reads them at build time from `.cache/lean-docs`; Nix builds the site w
 ### 5.5 Maths as MathML, by Temml
 
 Spec §3.2, §3.3 (KaTeX, HTML and MathML). MathML Core is in every engine, and Temml's output
-needs only a maths font, no stylesheet, and almost no inline styles; the few it writes become
-classes. KaTeX's HTML output would need its CSS, its fonts and the styles-to-classes plugin.
+needs only a maths font, almost no inline styles and a few rules of its stylesheet; the styles it
+writes become classes, and `site.css` has the rules for the classes the pages use. KaTeX's HTML output would need its CSS, its fonts and the styles-to-classes plugin.
 
 ### 5.6 Markdown by the site's own pipeline
 

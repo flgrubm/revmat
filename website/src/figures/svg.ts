@@ -7,6 +7,13 @@
  * with the faces' own advance widths (src/fonts/metrics.json, written by
  * scripts/fonts.py): STIX Two Text at weights 400 and 600, and JuliaMono,
  * whose every glyph has one width.
+ *
+ * The labels name formula classes and systems in Unicode (Π¹₁-CA₀, Σ¹ₖ-AC₀,
+ * RT²ₖ). STIX Two Text has the superscript and subscript digits but no
+ * subscript letters, which would come from JuliaMono, and it sets a
+ * superscript and a subscript side by side. So `text` sets every script as
+ * a formula would: at 70% of the size, raised or lowered, a letter in
+ * italic, a subscript under the superscript before it.
  */
 import metrics from "../fonts/metrics.json" with { type: "json" };
 
@@ -42,13 +49,115 @@ export const g = (a: Attrs, ...children: string[]) => tag("g", a, ...children);
 const TEXT = metrics.text as Record<"400" | "600", Record<string, number>>;
 const MONO = metrics.mono.advance;
 
-/** The width of `content` in STIX Two Text at `size` px; a character the
- * face lacks (set in the fallback) counts as an em. */
+/** Unicode's superscripts and subscripts, as the characters they raise or
+ * lower. */
+const SUPERSCRIPTS: Record<string, string> = Object.fromEntries(
+  [..."⁰¹²³⁴⁵⁶⁷⁸⁹ⁿⁱ⁺⁻"].map((c, i) => [c, "0123456789ni+-"[i] ?? ""]),
+);
+const SUBSCRIPTS: Record<string, string> = Object.fromEntries(
+  [..."₀₁₂₃₄₅₆₇₈₉ₖₙₘᵢⱼₐₛ₊₋"].map((c, i) => [c, "0123456789knmijas+-"[i] ?? ""]),
+);
+
+/** The size of a script, and how far it is raised or lowered, in ems of
+ * the text around it: TeX's in text style, near enough (a subscript goes
+ * lower under a superscript, to keep them apart). */
+const SCRIPT = 0.7;
+const RAISE = 0.36;
+const LOWER = 0.15;
+const LOWER_UNDER = 0.24;
+
+interface Run {
+  base: string;
+  sup: string;
+  sub: string;
+}
+
+/** A label as runs of text, each followed by its scripts, if any. */
+function runs(content: string): Run[] {
+  const out: Run[] = [{ base: "", sup: "", sub: "" }];
+  for (const c of content) {
+    let last = out[out.length - 1] as Run;
+    const sup = SUPERSCRIPTS[c];
+    const sub = SUBSCRIPTS[c];
+    if (sup !== undefined && last.sub === "") last.sup += sup;
+    else if (sub !== undefined) last.sub += sub;
+    else {
+      if (last.sup !== "" || last.sub !== "") {
+        last = { base: "", sup: "", sub: "" };
+        out.push(last);
+      }
+      last.base += c;
+    }
+  }
+  return out;
+}
+
+/** The width of `content` in STIX Two Text at `size` px, its scripts set as
+ * `text` sets them; a character the face lacks counts as an em. */
 export function textWidth(content: string, size: number, weight: 400 | 600 = 400): number {
   const table = TEXT[weight === 600 ? "600" : "400"];
-  let units = 0;
-  for (const c of content) units += table[String(c.codePointAt(0))] ?? 1000;
-  return (units * size) / 1000;
+  const units = (s: string) => {
+    let n = 0;
+    for (const c of s) n += table[String(c.codePointAt(0))] ?? 1000;
+    return n;
+  };
+  let total = 0;
+  for (const r of runs(content)) {
+    total += units(r.base) + SCRIPT * Math.max(units(r.sup), units(r.sub));
+  }
+  return (total * size) / 1000;
+}
+
+/** The advance of `s` in STIX Two Text, in ems. */
+function advance(s: string): number {
+  let n = 0;
+  for (const c of s) n += TEXT["400"][String(c.codePointAt(0))] ?? 1000;
+  return n / 1000;
+}
+
+const em = (n: number) => `${Math.round(n * 1000) / 1000}em`;
+
+/** A script: a letter in italic, a digit or sign upright. */
+function script(s: string, attrs: Attrs): string {
+  return tag(
+    "tspan",
+    { "font-size": `${SCRIPT * 100}%`, ...attrs },
+    /^[a-z]+$/.test(s) ? tag("tspan", { "font-style": "italic" }, esc(s)) : esc(s),
+  );
+}
+
+/** A label's content as SVG: its text, and its scripts as tspans. `dy` and
+ * `dx` are in ems of the element they are on. */
+function scripted(content: string): string {
+  let out = "";
+  // How far the pen is from the baseline, in ems of the text's size.
+  let shift = 0;
+  let pad = 0;
+  for (const r of runs(content)) {
+    if (r.base !== "") {
+      const attrs: Attrs = {};
+      if (shift !== 0) attrs["dy"] = em(-shift);
+      if (pad > 0) attrs["dx"] = em(pad);
+      out += shift !== 0 || pad > 0 ? tag("tspan", attrs, esc(r.base)) : esc(r.base);
+      shift = 0;
+      pad = 0;
+    }
+    if (r.sup !== "") {
+      out += script(r.sup, { dy: em((-RAISE - shift) / SCRIPT) });
+      shift = -RAISE;
+    }
+    if (r.sub !== "") {
+      const back = r.sup !== "" ? advance(r.sup) : 0;
+      const lower = r.sup !== "" ? LOWER_UNDER : LOWER;
+      out += script(r.sub, {
+        dy: em((lower - shift) / SCRIPT),
+        ...(back > 0 ? { dx: em(-back) } : {}),
+      });
+      shift = lower;
+      pad = r.sup !== "" ? SCRIPT * Math.max(0, advance(r.sup) - advance(r.sub)) : 0;
+    }
+  }
+  return out;
 }
 
 /** The width of `content` in JuliaMono at `size` px. */
@@ -56,8 +165,14 @@ export function codeWidth(content: string, size: number): number {
   return ([...content].length * MONO * size) / 1000;
 }
 
-/** A line of text; `cls` picks its face and colour. */
+/** A line of text; `cls` picks its face and colour. Its superscripts and
+ * subscripts are set as in a formula. */
 export function text(x: number, y: number, content: string, cls: string, more: Attrs = {}): string {
+  return tag("text", { x, y, class: cls, ...more }, scripted(content));
+}
+
+/** A line of code, as it is written: JuliaMono has every character. */
+export function code(x: number, y: number, content: string, cls: string, more: Attrs = {}): string {
   return tag("text", { x, y, class: cls, ...more }, esc(content));
 }
 

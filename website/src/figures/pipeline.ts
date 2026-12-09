@@ -8,7 +8,19 @@
 import { STAGES } from "../data/pipeline";
 import type { Drawn, FigureContext } from "./index";
 import { docsLink, uniqueId } from "./index";
-import { arrowMarker, codeWidth, line, link, rect, svg, tag, text, textWidth, wrap } from "./svg";
+import {
+  arrowMarker,
+  code,
+  codeWidth,
+  line,
+  link,
+  rect,
+  svg,
+  tag,
+  text,
+  textWidth,
+  wrap,
+} from "./svg";
 
 interface Layout {
   width: number;
@@ -20,8 +32,8 @@ const WIDE: Layout = { width: 700, contentX: 210 };
 const NARROW: Layout = { width: 340, contentX: 0 };
 
 const TITLE = 17;
-const SMALL = 13;
-const PROSE = 14.5;
+const SMALL = 13.5;
+const PROSE = 15;
 const CODE = 13;
 const PAD = 16;
 const GAP = 40;
@@ -34,12 +46,9 @@ function draw(ctx: FigureContext, l: Layout, variant: string): string {
   STAGES.forEach((stage, i) => {
     let head = "";
     const ty = y + PAD + TITLE * 0.8;
-    const title = text(
-      PAD,
-      ty,
-      stage.title,
-      /^\S+$/.test(stage.title) ? "pl-title pl-code-title" : "pl-title",
-    );
+    const title = /^\S+$/.test(stage.title)
+      ? code(PAD, ty, stage.title, "pl-title pl-code-title")
+      : text(PAD, ty, stage.title, "pl-title");
     const href = stage.lean ? docsLink(ctx, stage.lean) : undefined;
     head += href ? link(href, `${stage.title} in the API docs`, title) : title;
     head += text(PAD, ty + SMALL * 1.5, stage.trust, "pl-trust");
@@ -51,12 +60,12 @@ function draw(ctx: FigureContext, l: Layout, variant: string): string {
     let content = "";
     for (const ln of stage.lines) {
       if (ln.startsWith("`")) {
-        const code = ln.slice(1);
-        if (codeWidth(code, CODE) > cw + 1)
-          throw new Error(`pipeline: a code line is too wide: ${code}`);
+        const source = ln.slice(1);
+        if (codeWidth(source, CODE) > cw + 1)
+          throw new Error(`pipeline: a code line is too wide: ${source}`);
         // Leading spaces as no-break spaces, which SVG text does not collapse.
-        const kept = code.replace(/^ +/, (sp) => "\u00a0".repeat(sp.length));
-        content += text(cx, cy, kept, "pl-code");
+        const kept = source.replace(/^ +/, (sp) => "\u00a0".repeat(sp.length));
+        content += code(cx, cy, kept, "pl-code");
         cy += CODE * 1.5;
       } else {
         for (const t of wrap(ln, cw, (s) => textWidth(s, PROSE))) {

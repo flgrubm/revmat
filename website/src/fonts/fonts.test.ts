@@ -1,6 +1,8 @@
 /**
  * The subset fonts cover what the site sets: JuliaMono every character of
- * the library's Lean sources (quoted in code blocks), and the three fonts
+ * the library's Lean sources (quoted in code blocks) and of the code in the
+ * pages and the README (whose "A taste" the landing page shows), so that no
+ * character of code falls back to another face; and the three fonts
  * together every character of the pages. A failure means a new character:
  * run `nix run .#website-fonts` (website/README.md, "Fonts").
  */
@@ -46,13 +48,30 @@ describe("the fonts' coverage", () => {
   });
 
   it("the fonts together have every character of the pages", () => {
-    const dir = join(process.cwd(), "src", "content");
-    const pages = (readdirSync(dir, { recursive: true }) as string[])
-      .filter((f) => f.endsWith(".md"))
-      .map((f) => readFileSync(join(dir, f), "utf8"))
-      .join("");
     expect(
-      missing(pages, (cp) => covers(TEXT, cp) || covers(MATH, cp) || covers(MONO, cp)),
+      missing(pages().join(""), (cp) => covers(TEXT, cp) || covers(MATH, cp) || covers(MONO, cp)),
     ).toEqual([]);
   });
+
+  it("JuliaMono has every character of the pages' code and the README's", () => {
+    const code = [...pages(), readRepo("README.md")]
+      .flatMap((md) => [
+        ...md.matchAll(/^ *(`{3,})[^\n]*\n([\s\S]*?)^ *\1/gm).map((m) => m[2] ?? ""),
+        ...md
+          .replace(/^ *(`{3,})[^\n]*\n[\s\S]*?^ *\1/gm, "")
+          .matchAll(/(`+)([^`]+?)\1/g)
+          .map((m) => m[2] ?? ""),
+      ])
+      .join("");
+    expect(code).toContain("⊨ₛ");
+    expect(missing(code, (cp) => covers(MONO, cp))).toEqual([]);
+  });
 });
+
+/** The text of the guide's and the examples' pages. */
+function pages(): string[] {
+  const dir = join(process.cwd(), "src", "content");
+  return (readdirSync(dir, { recursive: true }) as string[])
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => readFileSync(join(dir, f), "utf8"));
+}

@@ -14,6 +14,7 @@ import type { Drawn, FigureContext } from "./index";
 import { docsLink, uniqueId } from "./index";
 import {
   arrowMarker,
+  code,
   codeWidth,
   g,
   line,
@@ -49,8 +50,8 @@ const WIDE: Layout = { width: 860, descX: 470 };
 const NARROW: Layout = { width: 340, descX: 0 };
 
 const CODE = 14;
-const SMALL = 12.5;
-const DESC = 14;
+const SMALL = 13.5;
+const DESC = 15;
 const BOX_H = 30;
 const NUM_X = 52;
 const FOLDERS_X = 64;
@@ -61,7 +62,7 @@ function folderBox(ctx: FigureContext, name: string, start: string, x: number, y
   const w = codeWidth(name, CODE) + (countText ? textWidth(countText, SMALL) + 12 : 0) + 22;
   const body =
     rect(x, y, w, BOX_H, "ly-box", { rx: 4 }) +
-    text(x + 11, y + BOX_H / 2 + CODE * 0.36, name, "ly-folder") +
+    code(x + 11, y + BOX_H / 2 + CODE * 0.36, name, "ly-folder") +
     (countText
       ? text(
           x + 11 + codeWidth(name, CODE) + 12,

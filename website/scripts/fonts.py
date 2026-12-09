@@ -19,7 +19,7 @@ The characters kept: Latin with its first extension, Greek, punctuation,
 super- and subscripts, arrows and mathematical operators, and every
 character of the repository's Lean sources, its README and DESIGN, and the
 site's pages and sources (website/src). A face keeps those it has. The unit
-tests (src/lib/fonts.test.ts) fail when the Lean sources or the pages use a
+tests (src/fonts/fonts.test.ts) fail when the Lean sources or the pages use a
 character no face covers; run this again then.
 
 metrics.json holds, per face and weight, the advance width of each kept
@@ -168,7 +168,9 @@ def main() -> None:
     kept_text = write(TTFont(roman), out / "stix-two-text.woff2", TEXT_FEATURES, text_set)
     write(TTFont(italic), out / "stix-two-text-italic.woff2", TEXT_FEATURES, text_set)
 
-    math_features = ["kern", "ccmp", "locl", "mark", "mkmk", "ssty", "dtls", "flac"]
+    # ssty: the script forms; ss04: the prime drawn for a superscript, which
+    # Temml's primes ask for (site.css, `mo.tml-prime`).
+    math_features = ["kern", "ccmp", "locl", "mark", "mkmk", "ssty", "dtls", "flac", "ss04"]
     kept_math = write(
         TTFont(stix / "STIXTwoMath-Regular.ttf"),
         out / "stix-two-math.woff2",

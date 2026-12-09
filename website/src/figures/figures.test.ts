@@ -4,6 +4,7 @@ import { CHOICE, CHOICE_IMPLICATIONS, STRATA } from "../data/strata";
 import { LeanDocs } from "../lib/lean-docs";
 import { readRepo, repoHas } from "../lib/repo";
 import { FIGURE_NAMES, type FigureContext, renderFigure } from "./index";
+import { code, text, textWidth } from "./svg";
 
 const docs = new LeanDocs();
 const ctx = (): FigureContext => ({ base: "/revmat/", docs, examples: new Map(), from: "test" });
@@ -25,6 +26,20 @@ describe("every figure", () => {
     const b = renderFigure("strata", c);
     const ids = (s: string) => [...s.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     expect(ids(a).some((id) => ids(b).includes(id))).toBe(false);
+  });
+});
+
+describe("a label's scripts", () => {
+  it("sets a superscript over a subscript, a letter in italic", () => {
+    const t = text(0, 0, "Σ¹ₖ-AC₀", "x");
+    expect(t).not.toMatch(/[¹ₖ₀]/u);
+    expect(t).toMatch(/dy="-0\.514em">1</);
+    expect(t).toMatch(/dx="-0\.\d+em"><tspan font-style="italic">k</);
+    expect(textWidth("Π¹₁", 20)).toBeLessThan(textWidth("Π¹", 20) + 1);
+  });
+
+  it("leaves code as it is written", () => {
+    expect(code(0, 0, "RCA₀.wkl", "x")).toContain(">RCA₀.wkl<");
   });
 });
 

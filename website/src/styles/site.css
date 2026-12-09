@@ -92,8 +92,38 @@
   --tk-operator: #13202a;
   --tk-attribute: #5b5f12;
 
-  /* The measure of prose, and the widest a block of code gets. */
-  --measure: 68ch;
+  /* The type scale: the body size and its steps at a ratio of 1.2 (a minor
+     third), with one half step for the lede. Every size of the site is a
+     step, so that its levels differ by a ratio the eye reads as a level:
+       -1  15.8px  small text: the side columns, captions, the ways' notes,
+                   the footer, the header's sections
+        0  19px    body
+     +1/2  20.8px  the lede, a page's summary
+       +1  22.8px  h3, an entry of a section's index
+       +2  27.4px  h2
+       +3  32.8px  a landing section's heading; a page's title on a phone
+       +4  39.4px  a page's title on a wide screen
+       +6  56.7px  the site's title on a wide screen
+     (pixels at the 19px body; 18px on a phone.) */
+  --text: 1.1875rem;
+  --step--1: calc(var(--text) / 1.2);
+  --step-half: calc(var(--text) * 1.0954);
+  --step-1: calc(var(--text) * 1.2);
+  --step-2: calc(var(--text) * 1.44);
+  --step-3: calc(var(--text) * 1.728);
+  --step-4: calc(var(--text) * 2.0736);
+  --step-6: calc(var(--text) * 2.986);
+  /* The body's line: 1.55 suits STIX Two Text's x-height (0.473 em). */
+  --leading: 1.55;
+  --line: calc(var(--text) * var(--leading));
+  /* JuliaMono's x-height is 0.55 em, STIX Two Text's and STIX Two Math's
+     0.473 em: code at 0.86 of the text's size has the text's x-height. */
+  --mono: 0.86;
+
+  /* The measure of prose, and the widest a block of code gets. STIX Two
+     Text averages 0.42 em a character in English and its "0" (the `ch`)
+     is 0.495 em wide, so 60ch holds about 70 characters. */
+  --measure: 60ch;
   --code-measure: 52rem;
 
   /* The one spacing scale of the layout; prose spaces its own blocks in
@@ -177,20 +207,25 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Lining figures throughout, proportional in text: the pages' numbers sit
+   among capitals and formulas ("Theorem II.3.4", "case 1 fails"), and
+   the formulas' figures are lining. Tables and counters take tabular figures,
+   STIX Two Text's default. */
 body {
-  font-size: 1.1875rem;
-  line-height: 1.55;
+  font-size: var(--text);
+  line-height: var(--leading);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-variant-numeric: lining-nums proportional-nums;
   font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
   overflow-wrap: break-word;
 }
 
 @media (max-width: 40rem) {
-  body {
-    font-size: 1.125rem;
+  :root {
+    --text: 1.125rem;
   }
 }
 
@@ -221,15 +256,25 @@ a:hover {
   background: color-mix(in srgb, var(--link) 25%, transparent);
 }
 
+/* Code has no ligatures and no contextual forms: every character of Lean
+   stays what it is. */
 code,
 kbd,
 pre {
   font-family: var(--font-mono);
   font-variant-numeric: normal;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  hyphens: manual;
+  hanging-punctuation: none;
+  font-synthesis: weight;
 }
 
+/* Inline code at the text's x-height; its line-height of 1 keeps its
+   taller face (ascent 0.95 em) from spreading the lines. */
 :not(pre) > code {
-  font-size: 0.84em;
+  font-size: calc(var(--mono) * 1em);
+  line-height: 1;
   padding: 0.05em 0.2em;
   border-radius: 3px;
   background: var(--code-bg);
@@ -288,8 +333,7 @@ a > code {
   color: var(--ink);
   text-decoration: none;
   font-weight: 600;
-  font-size: 1.15rem;
-  letter-spacing: 0.01em;
+  font-size: var(--text);
 }
 
 .wordmark:hover {
@@ -325,7 +369,7 @@ a > code {
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--space-m);
-  font-size: 1.02rem;
+  font-size: var(--step--1);
 }
 
 .site-nav a {
@@ -384,7 +428,8 @@ main {
 .site-footer {
   border-top: 1px solid var(--rule);
   color: var(--muted);
-  font-size: 0.98rem;
+  font-size: var(--step--1);
+  line-height: 1.45;
 }
 
 .site-footer .frame {
@@ -419,21 +464,35 @@ main {
 
 /* ---------------------------------------------------------------- prose */
 
-/* Prose keeps its measure; code, tables, formulas and figures may be wider. */
+/* Prose keeps its measure; code, tables, formulas and figures may be
+   wider. Words break at hyphenation points (the pages are lang="en"), at
+   least six letters long and keeping three on each side; lines are
+   balanced for the paragraph, not filled greedily; opening quotes hang
+   into the margin where the browser can do it (Safari). */
 .prose {
   max-width: var(--code-measure);
   hyphens: auto;
   -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+  hanging-punctuation: first allow-end;
+}
+
+.prose :is(p, li, blockquote, dd, figcaption, td) {
+  text-wrap: pretty;
 }
 
 .prose > :is(p, ul, ol, h2, h3, h4, blockquote, hr) {
   max-width: var(--measure);
 }
 
+/* The blocks of prose are a body-size em apart, whatever their own size
+   (a block of code is smaller). */
 .prose > * + * {
-  margin-top: 1em;
+  margin-top: var(--text);
 }
 
+/* Headings: steps +2, +1 and 0 of the scale; more room above them than
+   below, in lines of the body (29.5px). */
 .prose h2,
 .prose h3,
 .prose h4 {
@@ -445,26 +504,27 @@ main {
 }
 
 .prose h2 {
-  font-size: 1.5rem;
-  margin-top: 2.2em;
+  font-size: var(--step-2);
+  line-height: 1.2;
+  margin-top: calc(2 * var(--line));
 }
 
 .prose h3 {
-  font-size: 1.22rem;
-  margin-top: 1.8em;
+  font-size: var(--step-1);
+  margin-top: calc(1.5 * var(--line));
 }
 
 .prose h4 {
-  font-size: 1.05rem;
+  font-size: var(--text);
   font-style: italic;
   font-weight: 400;
-  margin-top: 1.5em;
+  margin-top: var(--line);
 }
 
 .prose h2 + *,
 .prose h3 + *,
 .prose h4 + * {
-  margin-top: 0.6em;
+  margin-top: calc(0.4 * var(--line));
 }
 
 .prose .anchor {
@@ -508,7 +568,7 @@ main {
 }
 
 .prose strong {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .prose hr {
@@ -545,8 +605,8 @@ main {
 
 .prose table {
   border-collapse: collapse;
-  font-size: 0.95em;
   font-variant-numeric: lining-nums tabular-nums;
+  hanging-punctuation: none;
 }
 
 .prose th,
@@ -570,6 +630,10 @@ main {
 
 /* ------------------------------------------------------------------ code */
 
+/* A block of code: 0.82rem (13.1px), so that a line of 100 columns
+   (Mathlib's limit, which the library's linters keep) fits the widest
+   block (52rem); its x-height (7.2px) is about that of small text (step
+   -1, 7.5px). */
 pre.code {
   max-width: var(--code-measure);
   overflow-x: auto;
@@ -577,7 +641,7 @@ pre.code {
   background: var(--code-bg);
   border-radius: 4px;
   font-size: 0.82rem;
-  line-height: 1.55;
+  line-height: 1.5;
   tab-size: 2;
 }
 
@@ -585,14 +649,13 @@ pre.code .line {
   white-space: pre;
 }
 
+/* A doc comment is a comment: JuliaMono has no italic here, and a slanted
+   roman would be a fake one. */
 .tk-comment,
 .tk-doc {
   color: var(--tk-comment);
 }
 
-.tk-doc {
-  font-style: italic;
-}
 
 .tk-keyword {
   color: var(--tk-keyword);
@@ -638,18 +701,19 @@ pre.code .line {
   border-radius: 4px 4px 0 0;
   border-bottom: 1px solid var(--rule);
   background: var(--paper-2);
-  font-size: 0.92rem;
+  font-size: var(--step--1);
+  line-height: 1.4;
 }
 
 .decl-name {
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-variant-ligatures: none;
+  font-size: calc(var(--mono) * 1em);
   overflow-wrap: anywhere;
 }
 
 .decl-source {
   color: var(--muted);
-  font-size: 0.9rem;
 }
 
 .decl pre.code {
@@ -694,34 +758,64 @@ pre.code .line {
   border: 1px dashed var(--rule-strong);
   border-radius: 4px;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--step--1);
 }
 
 /* ------------------------------------------------------------------ math */
 
+/* Formulas at the size of the text: STIX Two Math has STIX Two Text's
+   x-height (0.473 em), so 1em matches them, and font-size-adjust keeps a
+   fallback maths face (before STIX Two Math has loaded) at that x-height
+   too. Lining figures, as in the text. */
 math {
   font-family: "STIX Two Math", math;
-  font-size: 1.04em;
+  font-size: 1em;
+  font-size-adjust: ex-height 0.473;
+  font-variant-numeric: normal;
+  hanging-punctuation: none;
 }
 
+/* A display formula: with the blocks' spacing, about a line of the body
+   above and below it; it scrolls sideways when it is wider than the
+   column (on a phone). */
 .math-display {
   overflow-x: auto;
   overflow-y: hidden;
   max-width: var(--code-measure);
-  padding-block: 0.3em;
+  padding-block: 0.4em;
 }
 
+/* A long inline formula scrolls sideways rather than overflow a phone's
+   line. It stands on the line's baseline (its first line's, by
+   baseline-source), with room above and below for its scripts that does
+   not count towards the line's height, so the lines keep their spacing. */
 .formula-long {
   display: inline-block;
-  padding-bottom: 0.15em;
+  padding-block: 0.2em;
+  margin-block: -0.2em;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   vertical-align: bottom;
 }
 
+@supports (baseline-source: first) {
+  .formula-long {
+    vertical-align: baseline;
+    baseline-source: first;
+  }
+}
+
 .math-display math {
   display: block math;
+}
+
+/* A formula in bold text (a heading, a lead-in in bold, the page one is
+   on): STIX Two Math has one weight, so its glyphs are drawn with an
+   outline of 0.03 em, the difference between the stems of STIX Two Text
+   at 600 and at 400, as \boldmath would set them. */
+:is(h1, h2, h3, strong, b, th, .page-list a, .order-list a[aria-current]) math {
+  -webkit-text-stroke: 0.03em currentColor;
 }
 
 .tml-pl-0 {
@@ -734,6 +828,45 @@ math {
 
 .tml-pl-1 {
   padding-left: 1em;
+}
+
+/* Temml's own classes (src/lib/math.ts), as its Temml-STIX2.css sets
+   them. A prime is set as a superscript; STIX Two Math's ss04 gives the
+   prime drawn for that place, not the one drawn to be raised already. */
+mo.tml-prime {
+  font-feature-settings: "ss04";
+}
+
+/* Chromium and WebKit: the italic correction before a superscript, and
+   \underline and \overline drawn as a border, since they do not stretch
+   the line character (Firefox does). */
+@supports not (-moz-appearance: none) {
+  .tml-sml-pad {
+    padding-left: 0.05em;
+  }
+
+  .tml-med-pad {
+    padding-left: 0.1em;
+  }
+
+  .tml-lrg-pad {
+    padding-left: 0.15em;
+  }
+
+  .tml-overline {
+    padding: 0.1em 0 0;
+    border-top: 0.065em solid;
+  }
+
+  .tml-underline {
+    padding: 0 0 0.1em;
+    border-bottom: 0.065em solid;
+  }
+
+  .tml-overline > mo:last-child,
+  .tml-underline > mo:last-child {
+    display: none;
+  }
 }
 
 /* --------------------------------------------------------------- figures */
@@ -755,7 +888,7 @@ math {
   margin-top: var(--space-xs);
   max-width: var(--measure);
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--step--1);
   line-height: 1.45;
 }
 
@@ -1043,7 +1176,7 @@ math {
 
 .ly-count {
   fill: var(--muted);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 a .ly-folder {
@@ -1059,7 +1192,7 @@ a .ly-folder {
 
 .ly-desc {
   fill: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .ly-rule {
@@ -1072,7 +1205,7 @@ a .ly-folder {
 
 .ly-base-text {
   fill: var(--stratum-ink-2);
-  font-size: 14px;
+  font-size: 15px;
   font-style: italic;
 }
 
@@ -1087,7 +1220,7 @@ a .ly-folder {
 
 .ly-arrow-text {
   fill: var(--muted);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-style: italic;
 }
 
@@ -1124,13 +1257,13 @@ a .pl-title {
 
 .pl-trust {
   fill: var(--muted);
-  font-size: 13px;
+  font-size: 13.5px;
   font-style: italic;
 }
 
 .pl-text {
   fill: var(--ink);
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .pl-code {
@@ -1150,7 +1283,7 @@ a .pl-title {
 
 .pl-passes {
   fill: var(--muted);
-  font-size: 13px;
+  font-size: 13.5px;
   font-style: italic;
 }
 
@@ -1185,7 +1318,7 @@ a .br-label {
 
 .br-via {
   fill: var(--muted);
-  font-size: 13px;
+  font-size: 13.5px;
 }
 
 .br-via-code {
@@ -1216,7 +1349,7 @@ a .br-via-code {
 
 .br-bridge {
   fill: var(--muted);
-  font-size: 13px;
+  font-size: 13.5px;
   font-style: italic;
 }
 
@@ -1264,8 +1397,10 @@ a .br-via-code {
   }
 }
 
+/* The site's title, steps +4 to +6; the lede a half step above the
+   body. */
 .hero h1 {
-  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
+  font-size: clamp(var(--step-4), 1.6rem + 2.4vw, var(--step-6));
   line-height: 1.05;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -1273,7 +1408,7 @@ a .br-via-code {
 
 .hero .lede {
   margin-top: var(--space-s);
-  font-size: 1.3rem;
+  font-size: var(--step-half);
   line-height: 1.45;
   max-width: 34ch;
   text-wrap: pretty;
@@ -1301,6 +1436,7 @@ a .br-via-code {
 .ways strong {
   display: block;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -1312,11 +1448,14 @@ a .br-via-code {
   text-decoration-thickness: 2px;
 }
 
+/* The note under each way in: small text (step -1), muted, set close
+   under its name, to which it belongs. */
 .ways span {
   display: block;
-  margin-top: var(--space-3xs);
-  font-size: 0.98rem;
-  line-height: 1.4;
+  margin-top: 0.15em;
+  font-size: var(--step--1);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .hero .figure {
@@ -1349,10 +1488,14 @@ a .br-via-code {
   }
 }
 
+/* A section's heading, step +3: halfway, on the scale, between the
+   site's title (+6) and the text (0), and a step above the h2 of a
+   reading page, whose sections are a level lower. */
 .landing-sections h2 {
-  font-size: 1.7rem;
+  font-size: var(--step-3);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .landing-body > pre + .prose {
@@ -1361,8 +1504,10 @@ a .br-via-code {
 
 /* ------------------------------------------------------------- reading */
 
+/* A page's title, steps +3 to +4; its summary a half step above the
+   body, as the landing page's lede. */
 .page-title {
-  font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.7rem);
+  font-size: clamp(var(--step-3), 1.5rem + 1.6vw, var(--step-4));
   line-height: 1.12;
   font-weight: 600;
   text-wrap: balance;
@@ -1371,10 +1516,11 @@ a .br-via-code {
 
 .page-summary {
   margin-top: var(--space-s);
-  font-size: 1.22rem;
+  font-size: var(--step-half);
   line-height: 1.45;
   color: var(--muted);
   max-width: var(--measure);
+  text-wrap: pretty;
 }
 
 /* A reading page: the section's pages in reading order in the side column,
@@ -1440,6 +1586,8 @@ a .br-via-code {
   border-radius: 3px;
 }
 
+/* The fold's line is a control, not a heading: small text at the regular
+   weight, so that the page's title stays the first thing read. */
 .order-fold summary {
   display: flex;
   align-items: center;
@@ -1447,7 +1595,7 @@ a .br-via-code {
   min-height: 2.75rem;
   padding-inline: var(--space-xs);
   cursor: pointer;
-  font-weight: 600;
+  font-size: var(--step--1);
   list-style: none;
 }
 
@@ -1479,9 +1627,13 @@ a .br-via-code {
   padding: var(--space-2xs) var(--space-xs) var(--space-xs);
 }
 
+/* The side columns: small text (step -1), the heading at the same size
+   in the bold weight; 1.4 lines, so that a title of two lines holds
+   together and stands apart from the next. */
 .order-head {
   font-weight: 600;
-  font-size: 1rem;
+  font-size: var(--step--1);
+  line-height: 1.4;
 }
 
 .order-head a {
@@ -1496,8 +1648,8 @@ a .br-via-code {
 .order-list {
   margin-top: var(--space-2xs);
   counter-reset: page;
-  font-size: 0.98rem;
-  line-height: 1.35;
+  font-size: var(--step--1);
+  line-height: 1.4;
 }
 
 .order-list li {
@@ -1539,8 +1691,8 @@ a .br-via-code {
 @media (min-width: 100rem) {
   .toc {
     display: block;
-    font-size: 0.95rem;
-    line-height: 1.35;
+    font-size: var(--step--1);
+    line-height: 1.4;
   }
 
   .toc ol {
@@ -1591,7 +1743,7 @@ a .br-via-code {
 .pager .pager-what {
   display: block;
   margin-bottom: var(--space-3xs);
-  font-size: 0.92rem;
+  font-size: var(--step--1);
   color: var(--muted);
 }
 
@@ -1626,23 +1778,27 @@ a .br-via-code {
   border-top: 1px solid var(--rule);
 }
 
+/* An entry: its number and title at step +1, its summary in the text's
+   size. */
 .page-list li::before {
   content: counter(page);
-  font-size: 1.3rem;
+  font-size: var(--step-1);
   line-height: 1.25;
   color: var(--muted);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .page-list a {
-  font-size: 1.3rem;
+  font-size: var(--step-1);
   font-weight: 600;
   line-height: 1.25;
+  text-wrap: balance;
 }
 
 .page-list p {
   margin-top: var(--space-2xs);
   color: var(--muted);
+  text-wrap: pretty;
 }
 
 /* The references: each key in a column of its own on a wide screen, above
@@ -1656,6 +1812,7 @@ a .br-via-code {
 .references li {
   padding-block: var(--space-s);
   border-top: 1px solid var(--rule);
+  text-wrap: pretty;
 }
 
 .references li:target {
@@ -1665,11 +1822,13 @@ a .br-via-code {
     var(--space-xs) 0 0 var(--paper-2);
 }
 
+/* The key in code at the x-height of small text (step -1). */
 .references .ref-key {
   display: block;
   margin-bottom: var(--space-3xs);
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: calc(var(--mono) * var(--step--1));
+  font-variant-ligatures: none;
   color: var(--muted);
 }
 

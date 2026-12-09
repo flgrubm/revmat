@@ -24,4 +24,13 @@ describe("mathml", () => {
       expect(mathml(tex, true)).not.toMatch(/\sstyle=/);
     }
   });
+
+  it("keeps the classes of Temml's that site.css styles", () => {
+    expect(mathml("s'", false)).toMatch(/class="tml-prime/);
+    expect(mathml("\\underline{n}", false)).toMatch(/class="tml-underline"/);
+  });
+
+  it("fails on a class of Temml's that site.css lacks", () => {
+    expect(() => mathml("\\mathscr{A}", false)).toThrow(/mathscr/);
+  });
 });

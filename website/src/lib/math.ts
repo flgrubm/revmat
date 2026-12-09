@@ -7,7 +7,11 @@
  * Temml writes a few inline styles, which the site's Content-Security-Policy
  * would make browsers ignore: each becomes a class of site.css that does
  * the same, and a declaration without a class fails the build, naming the
- * formula. A formula Temml cannot read fails the build too.
+ * formula. Temml also marks some elements with classes of its own
+ * stylesheet (a prime's glyph, the italic correction of a superscript, an
+ * underline), which the site does not load: site.css styles those the
+ * pages use, and any other fails the build. A formula Temml cannot read
+ * fails the build too.
  */
 import temml from "temml";
 
@@ -21,15 +25,35 @@ const STYLE_CLASSES: Record<string, string> = {
   "padding-left:1em": "tml-pl-1",
 };
 
+/** Temml's own classes that site.css styles, as Temml-STIX2.css does
+ * (`tml-display` by `.math-display math`; `mathcal` needs no style, being
+ * STIX Two Math's own script letters). */
+const TEMML_CLASSES = new Set([
+  "mathcal",
+  "tml-display",
+  "tml-prime",
+  "tml-sml-pad",
+  "tml-med-pad",
+  "tml-lrg-pad",
+  "tml-overline",
+  "tml-underline",
+]);
+
 /** A run of sans-serif letters (`\mathsf{RCA}`): Temml writes one <mi> a
  * letter, which reads as a product of variables; one <mi> holds the word. */
 const SANS_RUN = /(?:<mi>[\u{1D5A0}-\u{1D5D3}\u{1D7E2}-\u{1D7EB}]<\/mi>){2,}/gu;
 
-/** Temml's output with its inline styles turned into classes. */
+/** Temml's output with its inline styles turned into classes; a class of
+ * Temml's that site.css lacks fails. */
 export function tidy(out: string, tex: string): string {
   return out
     .replace(SANS_RUN, (run) => `<mi>${run.replace(/<\/?mi>/g, "")}</mi>`)
     .replace(/<([a-z]+)([^>]*)>/g, (tag, name: string, attrs: string) => {
+      for (const c of /\sclass="([^"]*)"/.exec(attrs)?.[1]?.split(" ") ?? []) {
+        if (c !== "" && !TEMML_CLASSES.has(c)) {
+          throw new Error(`the formula needs Temml's class ${c}, which site.css lacks: ${tex}`);
+        }
+      }
       const style = /\sstyle="([^"]*)"/.exec(attrs);
       if (!style) return tag;
       const added = (style[1] ?? "")

@@ -12,6 +12,7 @@ import type { Drawn, FigureContext } from "./index";
 import { docsLink, uniqueId } from "./index";
 import {
   arrowMarker,
+  code,
   codeWidth,
   line,
   link,
@@ -34,7 +35,7 @@ const WIDE: Layout = { width: 860, side: 250 };
 const NARROW: Layout = { width: 340, side: 0 };
 
 const LABEL = 15;
-const SMALL = 13;
+const SMALL = 13.5;
 const CODE = 12.5;
 const PAD = 12;
 
@@ -62,7 +63,7 @@ function viaText(label: string, x: number, y: number, w: number, anchor: "start"
   }
   if (name) {
     if (codeWidth(name, CODE) > w + 2) throw new Error(`bridge: ${name} is too wide`);
-    out += text(x, ly, name, "br-via-code", { "text-anchor": anchor });
+    out += code(x, ly, name, "br-via-code", { "text-anchor": anchor });
     ly += SMALL * 1.3;
   }
   return { svg: out, bottom: ly - SMALL * 1.3 };
