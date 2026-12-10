@@ -17,7 +17,7 @@ cited as "spec §n"), with the departures in [§5](#5-departures-from-the-stack-
 | `/guide/`, `/guide/<slug>/` | the guide | `src/content/guide/<slug>.md` |
 | `/examples/`, `/examples/<slug>/` | worked examples | `src/content/examples/<slug>.md` |
 | `/references/` | the bibliography, each entry at the anchor of its key | `docs/references.bib` |
-| `/docs/` | the API documentation | `.lake/build/doc`, copied in by the workflow |
+| `/docs/` | the API documentation, in the site's look | `.lake/build/doc`, copied in by the workflow; its stylesheet ends in `docs-theme/theme.css` |
 | `/fixtures/<slug>/` | a test page of every feature, only with `SITE_FIXTURES=1` | `src/lib/__fixtures__/guide/` |
 
 ## Commands
@@ -30,7 +30,7 @@ In the `website` dev shell: `cd website` with direnv (`direnv allow` once), or
 |---|---|
 | `dev` | Astro's dev server |
 | `build` | `astro build` into `dist/`, with the API docs if `docs` has built them (`.cache/lean-docs` → `../.lake/build/doc`) |
-| `preview [PORT]` | serves `dist/` under `/revmat/`, with the API docs at `/revmat/docs/`, as GitHub Pages will; build with `BASE_PATH=/revmat/` first |
+| `preview [PORT]` | serves `dist/` under `/revmat/`, with the API docs in the site's look at `/revmat/docs/`, as GitHub Pages will; build with `BASE_PATH=/revmat/` first |
 | `tests` | Vitest |
 | `lint` | Biome, then `astro check` |
 | `check-site` | Vitest, Biome, `astro check`, then the CSP check on `dist/` |
@@ -98,6 +98,31 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   its own inline scripts and styles (there are none today); `public/_headers` is filled with the
   union. `modules/website/_checks/csp.py` checks all of it again, and that no element has a
   `style` attribute.
+- **The API docs' look** (`docs-theme/theme.css`, `scripts/docs_theme.py`). doc-gen4 has no
+  setting for a theme, but every page it writes, and the list of modules it shows in a frame,
+  loads one stylesheet: `style.css` at the root of the docs. The site restyles the docs by
+  replacing that file and rewrites no page. `python3 scripts/docs_theme.py DOCS OUT` writes
+  `OUT/style.css`, which is doc-gen4's stylesheet without its `@import`s of fonts from a CDN,
+  followed by the theme, and copies the site's fonts to `OUT/fonts/`. The workflow runs it on its
+  copy of the docs. `preview` runs it into its own directory, so `.lake/build/doc` stays as Lake
+  wrote it.
+  - *What the theme sets*: the site's colours in both schemes, and in the scheme a reader picks
+    in the docs' settings; its fonts, type scale, measure and links; no motion. A declaration
+    has a bar beside it in the colour of its kind: green for a theorem, the blue of names for a
+    structure, inductive type or class, the red of constants for an axiom, grey for a
+    definition. Names in a signature are coloured as in the site's Lean and break where they
+    must on a phone.
+  - *What it cannot change*: what is in doc-gen4's HTML. That covers the layout (a fixed header,
+    the modules on the left, the page's declarations on the right), the header (it says
+    "Documentation" and has no link to the site) and the search. It also covers the formulas of
+    docstrings, typeset by MathJax from a CDN; the library's own docstrings have none.
+  - *When doc-gen4 changes*: the theme styles doc-gen4's classes and ids. The script looks each
+    one up in doc-gen4's stylesheet, its scripts and the library's pages, and fails if one is
+    missing. A doc-gen4 update that renames a class then stops the workflow instead of
+    deploying half-styled docs.
+  - The theme copies the site's tokens (colours, scale, spacing) from `src/styles/site.css`;
+    change them in both. The site's fonts are subset to this repository's characters, so a page
+    of Mathlib or Lean's core may take a symbol from the reader's own fonts.
 - **Fonts.** `scripts/fonts.py` (run by `nix run .#website-fonts`) subsets nixpkgs' STIX Two
   Text (roman, italic), STIX Two Math and JuliaMono to the ranges the site needs plus every
   character of the repository's Lean sources, README, DESIGN and pages, and writes their metrics.
@@ -184,7 +209,7 @@ Spec §1.5, §3.10 (Cloudflare, no CI). The library's API docs were already on G
 by GitHub Actions, because the docs need the Lean toolchain, Mathlib's cache and about 16 GB of
 memory with swap. The site joins them: `.github/workflows/site.yml` builds the docs, then the
 site in the flake's `website` shell with `BASE_PATH=/revmat/` and `REQUIRE_LEAN_DOCS=1`, checks
-its CSP, puts the docs at `docs/`, and deploys with `actions/upload-pages-artifact` and
+its CSP, puts the docs at `docs/` with the site's stylesheet (§How it works), and deploys with `actions/upload-pages-artifact` and
 `actions/deploy-pages`. The Pages source must be "GitHub Actions".
 
 ### 5.2 The CSP in a `<meta>` on each page

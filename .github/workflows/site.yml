@@ -75,12 +75,15 @@ jobs:
         run: nix develop .#website -c build
       - name: Check the website's Content-Security-Policy
         run: python3 modules/website/_checks/csp.py website/dist
-      # The site at the root, the API docs at docs/.
+      # The site at the root, the API docs at docs/, in the site's look
+      # (website/docs-theme/); the theme fails here when it no longer
+      # matches doc-gen4's markup.
       - name: Assemble the site
         run: |
           mkdir site
           cp -r website/dist/. site/
           cp -r .lake/build/doc site/docs
+          python3 website/scripts/docs_theme.py site/docs site/docs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

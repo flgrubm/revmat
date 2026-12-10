@@ -122,7 +122,10 @@
           {
             category = "website";
             name = "preview";
-            help = "Serve website/dist as GitHub Pages will, under /revmat/ with the API docs at /revmat/docs/, on http://localhost:8000/revmat/ (build with BASE_PATH=/revmat/ first)";
+            help = "Serve website/dist as GitHub Pages will, under /revmat/ with the API docs in the site's look at /revmat/docs/, on http://localhost:8000/revmat/ (build with BASE_PATH=/revmat/ first)";
+            # The API docs are linked entry by entry, as the site is, but
+            # for the themed stylesheet and its fonts, which are written into
+            # the preview, so that doc-gen4's output stays as Lake wrote it.
             command = ''
               set -e
               root="$PRJ_ROOT/website/.cache/preview"
@@ -132,7 +135,17 @@
               for entry in "$PRJ_ROOT/website/dist"/* "$PRJ_ROOT/website/dist"/.[!.]*; do
                 [ -e "$entry" ] && ln -s "$entry" "$root/revmat/''${entry##*/}"
               done
-              [ -e "$PRJ_ROOT/.lake/build/doc" ] && ln -sfn "$PRJ_ROOT/.lake/build/doc" "$root/revmat/docs"
+              docs="$PRJ_ROOT/.lake/build/doc"
+              if [ -e "$docs" ]; then
+                mkdir "$root/revmat/docs"
+                for entry in "$docs"/*; do
+                  case "''${entry##*/}" in
+                    style.css | fonts) ;;
+                    *) ln -s "$entry" "$root/revmat/docs/''${entry##*/}" ;;
+                  esac
+                done
+                python3 "$PRJ_ROOT/website/scripts/docs_theme.py" "$docs" "$root/revmat/docs"
+              fi
               exec python3 -m http.server -d "$root" "''${1:-8000}"
             '';
           }
