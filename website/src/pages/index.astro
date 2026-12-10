@@ -41,7 +41,7 @@ const ways = await Promise.all(
             <li>
               <a href={withBase(base, w.href)}>
                 <strong>{w.title}</strong>
-                <span set:html={w.html} />
+                <span class="way-note" set:html={w.html} />
               </a>
             </li>
           ))

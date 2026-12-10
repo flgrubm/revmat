@@ -1555,7 +1555,7 @@ a .br-via-code {
 
 /* The note under each way in: small text (step -1), muted, set close
    under its name, to which it belongs. */
-.ways span {
+.ways .way-note {
   display: block;
   margin-top: 0.15em;
   font-size: var(--step--1);
