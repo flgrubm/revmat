@@ -1428,6 +1428,11 @@ example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, IntermediateValue 𝔐
 example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, BaireCategory 𝔐 :=
   fun _ h ↦ ⟨h, RCA₀.baireCategory⟩
 
+/-- In every model of `RCA₀`, no sequence lists all reals, or all points of a complete separable
+metric space without isolated points. -/
+example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RealUncountable 𝔐 ∧ PerfectUncountable 𝔐 :=
+  fun _ h ↦ ⟨h, RCA₀.realUncountable, RCA₀.perfectUncountable⟩
+
 example : CompactHeineBorel 𝔐 ↔ WKL 𝔐 := RCA₀.compactHeineBorel_iff_wkl
 example : WKL₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, CompactHeineBorel 𝔐 := wkl₀_iff_compactHeineBorel 𝔐
 example : CompactSeqCompact 𝔐 ↔ ACA 𝔐 := RCA₀.compactSeqCompact_iff_aca
@@ -1472,6 +1477,20 @@ info: 'ReverseMath.RCA₀.baireCategory' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.baireCategory
+
+/--
+info: 'ReverseMath.RCA₀.realUncountable' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.realUncountable
+
+/--
+info: 'ReverseMath.RCA₀.perfectUncountable' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.perfectUncountable
 
 /--
 info: 'ReverseMath.RCA₀.compactHeineBorel_iff_wkl' depends on axioms:

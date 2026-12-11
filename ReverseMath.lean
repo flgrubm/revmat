@@ -82,6 +82,7 @@ public import ReverseMath.Principles.SlowUniformContinuity
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.IntermediateValue
 public import ReverseMath.Principles.BaireCategory
+public import ReverseMath.Principles.Uncountable
 public import ReverseMath.Principles.FanTheorem
 public import ReverseMath.Principles.MetricHeineBorel
 public import ReverseMath.Principles.SequentialCompactness
@@ -289,6 +290,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | The rationals, and the reals modulo `=ℝ`, of a model of `RCA₀` form ordered fields (Mathlib's `ring`, `field_simp`, `linarith` apply) | [`QCode.instField`](##ReverseMath.QCode.instField), [`RealQuot.instField`](##ReverseMath.RealQuot.instField) | Theorems II.4.2 and II.4.5 |
 | A continuous function between complete separable metric spaces, given by a code, has exactly one value at every point of its domain, up to equality of points | [`MetricCode.ContCode.Defined.exists_hasValue`](##ReverseMath.MetricCode.ContCode.Defined.exists_hasValue), [`MetricCode.ContCode.HasValue.unique`](##ReverseMath.MetricCode.ContCode.HasValue.unique) | §II.6 |
 | Intermediate value theorem | [`RCA₀.intermediateValue`](##ReverseMath.RCA₀.intermediateValue) | Theorem II.6.6 |
+| The reals are uncountable: every sequence of reals misses some real; the same for the points of a complete separable metric space without isolated points | [`RCA₀.realUncountable`](##ReverseMath.RCA₀.realUncountable), [`RCA₀.perfectUncountable`](##ReverseMath.RCA₀.perfectUncountable) | Theorem II.4.9, Corollary II.5.9 |
 | Baire category theorem: in a complete separable metric space, the intersection of a sequence of dense open sets is dense | [`RCA₀.baireCategory`](##ReverseMath.RCA₀.baireCategory) | Theorem II.5.8 |
 
 ### Chapter III: `ACA₀`
@@ -639,6 +641,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.HeineBorel`](##ReverseMath.Principles.HeineBorel): the Heine–Borel covering lemma for `[0, 1]` is equivalent to `WKL`.
 * [`Principles.IntermediateValue`](##ReverseMath.Principles.IntermediateValue): `RCA₀` proves the intermediate value theorem.
 * [`Principles.BaireCategory`](##ReverseMath.Principles.BaireCategory): `RCA₀` proves the Baire category theorem for complete separable metric spaces.
+* [`Principles.Uncountable`](##ReverseMath.Principles.Uncountable): `RCA₀` proves that the reals, and the complete separable metric spaces without isolated points, are uncountable.
 * [`Principles.FanTheorem`](##ReverseMath.Principles.FanTheorem): `WKL` proves the fan theorem, the combinatorial core of compactness: if every function below a given bound has a marked initial segment, then one length suffices for all of them.
 * [`Principles.MetricHeineBorel`](##ReverseMath.Principles.MetricHeineBorel): the Heine–Borel theorem for compact metric spaces is equivalent to `WKL`.
 * [`Principles.SequentialCompactness`](##ReverseMath.Principles.SequentialCompactness): the convergence of Cauchy sequences in complete separable metric spaces, and convergent subsequences in compact ones, are each equivalent to `ACA`.
