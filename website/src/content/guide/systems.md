@@ -256,6 +256,7 @@ itself too.
 | ----------------------- | -------------------------------------------------------------------------- | ------------- |
 | `RCA₀.toRCA₀Star`       | $\mathsf{RCA}_0$ proves $\mathsf{RCA}_0^*$                                 | §X.4          |
 | `ACA₀.toWKL₀`           | $\mathsf{ACA}_0$ proves weak König's lemma                                 | §III.7        |
+| `ATR₀.toSigma1AC₀`      | $\mathsf{ATR}_0$ proves $\Sigma^1_1\text{-}\mathsf{AC}_0$                  | §V.8          |
 | `Pi11CA₀.toATR₀`        | $\Pi^1_1\text{-}\mathsf{CA}_0$ proves $\mathsf{ATR}_0$                     | —             |
 | `Sigma1AC₀.toPi11CA₀`   | $\Sigma^1_2\text{-}\mathsf{AC}_0$ proves $\Pi^1_1\text{-}\mathsf{CA}_0$    | §VII.6        |
 | `Sigma1DC₀.toSigma1AC₀` | $\Sigma^1_k\text{-}\mathsf{DC}_0$ proves $\Sigma^1_k\text{-}\mathsf{AC}_0$ | §VII.6        |
@@ -294,6 +295,18 @@ variable defines. The model `𝔐` is a variable of the surrounding section:
 
 ```lean decl=ReverseMath.ATR
 ```
+
+Over $\mathsf{RCA}_0$ this scheme is equivalent to each of the following principles
+([Simpson2009], Chapter V). A $\Sigma^1_1$ formula says that a set with an arithmetical property
+exists.
+
+| principle                                 | statement                                                                                                                                          | Lean                           |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| comparability of countable well-orderings | of any two, one is isomorphic to an initial segment of the other                                                                                   | `RCA₀.atr_iff_cwo`             |
+| $\Sigma^1_1$ separation                   | if no number satisfies both of two $\Sigma^1_1$ formulas, some set contains all numbers that satisfy the first and none that satisfy the second    | `RCA₀.atr_iff_sigma11Sep`      |
+| $\Sigma^1_1$ bounding                     | for every $\Sigma^1_1$ class of countable well-orderings there is one well-ordering such that all of them are isomorphic to initial segments of it | `RCA₀.atr_iff_sigma11Bounding` |
+| $\Sigma^0_1$ determinacy                  | in every infinite game of two players with a $\Sigma^0_1$ winning condition for the first, one of them has a winning strategy                      | `RCA₀.atr_iff_sigma01Det`      |
+| $\Delta^0_1$ determinacy                  | the same for $\Delta^0_1$ winning conditions; every play is then decided after finitely many moves                                                 | `RCA₀.atr_iff_delta01Det`      |
 
 ## Where instances come from
 
@@ -392,8 +405,9 @@ Reading `⊨ₛ` as provability needs three remarks:
   \mathsf{ACA}_0 \Rightarrow \mathsf{WKL}_0 \Rightarrow \mathsf{RCA}_0 \Rightarrow
   \mathsf{RCA}_0^*$; $\Sigma^1_k\text{-}\mathsf{DC}_0 \Rightarrow
   \Sigma^1_k\text{-}\mathsf{AC}_0 \Rightarrow \mathsf{ACA}_0$; $\Sigma^1_2\text{-}\mathsf{AC}_0
-  \Rightarrow \Pi^1_1\text{-}\mathsf{CA}_0$; and each $\Sigma^1_k$ system implies the same system
-  for smaller $k$.
+  \Rightarrow \Pi^1_1\text{-}\mathsf{CA}_0$; $\mathsf{ATR}_0 \Rightarrow
+  \Sigma^1_1\text{-}\mathsf{AC}_0$; and each $\Sigma^1_k$ system implies the same system for
+  smaller $k$.
 - **Separations.** $\mathsf{RCA}_0 \nvdash \mathsf{WKL}_0$ (`Model.REC`), $\mathsf{WKL}_0
   \nvdash \mathsf{ACA}_0$ (the cone-avoiding ω-model), $\mathsf{ACA}_0 \nvdash \mathsf{ACA}_0'$ (a
   nonstandard model), $\mathsf{ACA}_0' \nvdash \mathsf{ACA}_0^+$, $\mathsf{ACA}_0 \nvdash
@@ -414,7 +428,7 @@ example : ¬(WKL₀ ⊨ₛ ATR₀) := Zoo.not_wkl₀_entails_atr₀
 - $\mathsf{ACA}_0^+ \nvdash \mathsf{ATR}_0$, $\mathsf{ATR}_0 \nvdash
   \Pi^1_1\text{-}\mathsf{CA}_0$, $\Pi^1_1\text{-}\mathsf{CA}_0 \nvdash \mathsf{Z}_2$, and the
   strictness of the $\Sigma^1_k\text{-}\mathsf{AC}_0$ hierarchy.
-- $\mathsf{ATR}_0 \vdash \Sigma^1_1\text{-}\mathsf{AC}_0$ ([Simpson2009], §V.8): it needs the normal
-  form theorem for $\Sigma^1_1$ formulas.
+- $\Sigma^1_1\text{-}\mathsf{AC}_0 \nvdash \mathsf{ATR}_0$ ([Simpson2009], Remark V.8.4): the
+  countermodel is the ω-model of the hyperarithmetical sets.
 - Sentence forms of the systems other than $\mathsf{RCA}_0$ and $\mathsf{ACA}_0$, and the
   completeness of the proof calculus, which would turn `⊨ₛ` into derivability.

@@ -69,9 +69,9 @@ describe("the strata's data", () => {
     expect(STRATA.filter((s) => s.separation).map((s) => s.name)).toEqual(["WKL₀", "ACA₀", "ATR₀"]);
   });
 
-  it("marks comparability of well-orderings as one direction", () => {
+  it("marks comparability of well-orderings as a reversal", () => {
     const atr = STRATA.find((s) => s.name === "ATR₀");
-    expect(atr?.principles.every((p) => p.kind === "proved")).toBe(true);
+    expect(atr?.principles.find((p) => p.lean.endsWith("_iff_cwo"))?.kind).toBe("equivalent");
   });
 });
 

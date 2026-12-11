@@ -68,16 +68,32 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   rings with $0 \\ne 1$, and to that of torsion subgroups of abelian groups; weak König's lemma is
   equivalent to the existence of prime ideals in such rings, and to that of orderings of formally
   real fields, those in which $-1$ is not a sum of squares (Chapters III and IV).
+- **Reversals to $\\mathsf{ATR}_0$.** Arithmetical transfinite recursion, the axiom of
+  $\\mathsf{ATR}_0$, iterates arithmetical operations along countable well-orderings. Over
+  $\\mathsf{RCA}_0$ it is equivalent to each of five statements (Chapter V). *Comparability of
+  countable well-orderings*: of any two, one is isomorphic to an initial segment of the other. Two
+  concern $\\Sigma^1_1$ formulas, which say that a set with an arithmetical property exists.
+  *$\\Sigma^1_1$ separation*: if no number satisfies both of two $\\Sigma^1_1$ formulas, then some set
+  contains all numbers that satisfy the first and none that satisfy the second. *$\\Sigma^1_1$
+  bounding*: for every $\\Sigma^1_1$ class of countable well-orderings there is one well-ordering such
+  that all of them are isomorphic to initial segments of it. The last two concern infinite games, in
+  which two players choose numbers in turn. *$\\Sigma^0_1$ determinacy*: if the plays that the first
+  player wins are given by a $\\Sigma^0_1$ formula, then one of the players has a winning strategy.
+  *$\\Delta^0_1$ determinacy*: the same for $\\Delta^0_1$ conditions, where every play is decided
+  after finitely many moves.
 - **Between the systems.** $\\Pi^1_1\\text{-}\\mathsf{CA}_0$ proves $\\mathsf{ATR}_0$, and
-  $\\mathsf{ATR}_0$ proves that countable well-orderings are comparable (Chapter V). Two systems
-  between $\\mathsf{ACA}_0$ and $\\mathsf{ATR}_0$ iterate the Turing jump: $\\mathsf{ACA}_0'$ says that
-  for every set and every number $n$ of the model, nonstandard ones included, the first $n$ jumps of
-  the set exist together, and $\\mathsf{ACA}_0^+$ that all its jumps exist together.
+  $\\mathsf{ATR}_0$ proves $\\Sigma^1_1$ choice: if for every number $n$ there is a set $X$ with
+  $\\theta(n, X)$, where $\\theta$ is a $\\Sigma^1_1$ formula, then one set has such sets $X$ for all
+  $n$ as its columns (Chapter V). Two systems between $\\mathsf{ACA}_0$ and $\\mathsf{ATR}_0$
+  iterate the Turing jump: $\\mathsf{ACA}_0'$ says that for every set and every number $n$ of the
+  model, nonstandard ones included, the first $n$ jumps of the set exist together, and
+  $\\mathsf{ACA}_0^+$ that all its jumps exist together.
   $\\mathsf{ATR}_0$ proves $\\mathsf{ACA}_0^+$, which proves $\\mathsf{ACA}_0'$.
   $\\Sigma^1_2\\text{-}\\mathsf{AC}_0$ proves $\\Pi^1_1\\text{-}\\mathsf{CA}_0$, and $\\Sigma^1_k$
   dependent choice proves $\\Sigma^1_k$ choice (Chapter VII). Over $\\mathsf{RCA}_0$, $\\Pi^1_k$
-  and $\\Sigma^1_k$ comprehension are equivalent; in $\\mathsf{ACA}_0$, a tree has no path exactly
-  when its Kleene–Brouwer ordering is a well-ordering.
+  and $\\Sigma^1_k$ comprehension are equivalent. In $\\mathsf{ACA}_0$, every $\\Sigma^1_1$
+  formula says that a tree has a path, a tree has no path exactly when its Kleene–Brouwer ordering
+  is a well-ordering, and no $\\Sigma^1_1$ formula defines the well-orderings (Chapter V).
 - **Separations by countermodels.** That $T$ does not prove $P$, written $T \\nvdash P$, is
   shown by a model of $T$ in which $P$ fails. These countermodels are $\\omega$-models, whose
   numbers are the standard natural numbers: the computable sets for
@@ -112,9 +128,9 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   sentences, with a proof calculus proved sound, so a countermodel shows that a sentence cannot
   be derived: $\\mathsf{RCA}_0$ does not derive $\\Sigma^0_1$ comprehension for the halting set.
 
-[\`Theories.Zoo\`](lean:ReverseMath.Theories.Zoo) has the tables of all implications and
-separations between the systems, and the [module \`ReverseMath\`](lean:module:ReverseMath) every
-headline result with its place in Simpson's book. Not yet proved: the reversals to
+[\`Theories.Zoo\`](lean:ReverseMath.Theories.Zoo) has the tables of all implications and separations
+between the systems, and the [module \`ReverseMath\`](lean:module:ReverseMath) every headline result
+with its place in Simpson's book. Not yet proved: the perfect set theorem and its equivalence to
 $\\mathsf{ATR}_0$, the separations of $\\mathsf{ACA}_0^+$ from $\\mathsf{ATR}_0$ and of
 $\\mathsf{ATR}_0$ from $\\Pi^1_1\\text{-}\\mathsf{CA}_0$, completeness of the proof calculus, and
 algebraic and real closures of countable fields; the

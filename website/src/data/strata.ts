@@ -17,14 +17,14 @@
  *     not separated;
  *   - the choice schemes: Zoo.lean, `Zoo.sigma1DC₀_entails_sigma1AC₀`,
  *     `Zoo.sigma1AC₀_entails_aca₀`, `Zoo.sigma1AC₀_two_entails_pi11CA₀`.
- *     ATR₀ ⇒ Σ¹₁-AC₀ ([Simpson2009], §V.8) is not formalized and not drawn;
+ *     `Zoo.atr₀_entails_sigma1AC₀` (ATR₀ ⇒ Σ¹₁-AC₀) is not drawn: the figure
+ *     has arrows only from the choice schemes;
  *   - the principles: ReverseMath.lean, "Headline results" (Chapters II–V,
  *     I and VII), and the README's "What is proved". An `equivalent` mark is
  *     a reversal, an equivalence over RCA₀ with the system's axiom
  *     (`RCA₀.kl_iff_aca`); a `proved` mark is one direction only: the system
- *     proves the principle and the library has no reversal (`ATR₀.cwo`: the
- *     reversal is on the roadmap, README "Not yet"; `ACA₀.rt2`: RT²₂ is
- *     strictly weaker than ACA₀, so there is none). In RCA₀ every mark is
+ *     proves the principle and the library has no reversal (`ACA₀.rt2`: RT²₂
+ *     is strictly weaker than ACA₀, so there is none). In RCA₀ every mark is
  *     `proved`, which for the base system is the same as equivalent;
  *   - Hirst's theorem RT¹<∞ ↔ BΣ⁰₂ (`RCA₀.rt1_all_iff_bSigma0_two`) is about
  *     first-order strength, below the chain's distinctions, and is left out.
@@ -187,9 +187,27 @@ export const STRATA: Stratum[] = [
     principles: [
       {
         label: "comparability of well-orderings",
-        lean: "ReverseMath.ATR₀.cwo",
-        kind: "proved",
-        reference: "§V.6",
+        lean: "ReverseMath.RCA₀.atr_iff_cwo",
+        kind: "equivalent",
+        reference: "Theorem V.6.8",
+      },
+      {
+        label: "Σ¹₁ separation",
+        lean: "ReverseMath.RCA₀.atr_iff_sigma11Sep",
+        kind: "equivalent",
+        reference: "Theorem V.5.1",
+      },
+      {
+        label: "Σ⁰₁ determinacy",
+        lean: "ReverseMath.RCA₀.atr_iff_sigma01Det",
+        kind: "equivalent",
+        reference: "Theorem V.8.7",
+      },
+      {
+        label: "Δ⁰₁ determinacy",
+        lean: "ReverseMath.RCA₀.atr_iff_delta01Det",
+        kind: "equivalent",
+        reference: "Theorem V.8.7",
       },
     ],
   },
