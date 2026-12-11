@@ -13,11 +13,11 @@ cited as "spec §n"), with the departures in [§5](#5-departures-from-the-stack-
 
 | address | page | source |
 |---|---|---|
-| `/` | landing: the strata, a taste, what is proved, what to trust | `src/pages/index.astro`, `src/data/landing.ts`, the README's code under "A taste" |
+| `/` | landing: some theorems and the systems they are equivalent to, statements in Lean, topics, what to check | `src/pages/index.astro`, `src/data/landing.ts`, `src/data/strata.ts` |
 | `/guide/`, `/guide/<slug>/` | the guide | `src/content/guide/<slug>.md` |
 | `/examples/`, `/examples/<slug>/` | worked examples | `src/content/examples/<slug>.md` |
 | `/references/` | the bibliography, each entry at the anchor of its key | `docs/references.bib` |
-| `/docs/` | the API documentation, in the site's look | `.lake/build/doc`, copied in by the workflow; its stylesheet ends in `docs-theme/theme.css` |
+| `/docs/` | the API documentation, in the site's look | `.lake/build/doc`, copied in by the workflow; `scripts/docs_theme.py` adds the site's header and the stylesheet `docs-theme/theme.css` |
 | `/fixtures/<slug>/` | a test page of every feature, only with `SITE_FIXTURES=1` | `src/lib/__fixtures__/guide/` |
 
 ## Commands
@@ -46,7 +46,8 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
 ## How it works
 
 - **Collections.** `src/content.config.ts` loads both directories with Astro's `glob` loader and
-  checks the frontmatter (`title`, `summary`, `order`). Astro does not render the Markdown
+  checks the frontmatter (`title`, `summary`, `order`, and optionally `group`, a heading of the
+  section's index). Astro does not render the Markdown
   (`deferRender`); `src/lib/markdown.ts` does, from the entry's body.
 - **The pipeline** (`src/lib/markdown.ts`): remark-parse, remark-gfm, remark-math, remark-rehype,
   then steps on the HTML tree, then rehype-stringify.
@@ -58,6 +59,7 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
 | ` ```lean ` | Shiki's `lean` grammar, tokens as classes `tk-<role>` (`src/lib/highlight.ts`); also `sh`, `nix`, `toml`, `json` |
 | ` ```lean decl=NAME ` | `src/lib/lean-docs.ts`: the declaration's module page in the API docs gives its lines (`#L<start>-L<end>` of its source link); the lines are read from the working tree, and the first declaration in them must have the name's last component, else the build fails with "rebuild the docs (`docs`)". The header links the entry in the API docs and `github.com/flgrubm/revmat/blob/main/<path>#L<start>-L<end>` |
 | `decl=NAME statement` | cut at the first `:=` outside brackets, comments and strings (or at `where`, or a line starting with `\|`) |
+| `decl=NAME signature` | the statement without the docstring and the attributes above it |
 | `[text](lean:NAME)` | the declaration's entry; if no declaration has the name, the module's page |
 | `[text](lean:module:NAME)` | the module's page. For the names that are both a module and a declaration (`ReverseMath.Model.Definable`, `ReverseMath.Model.DefinableFn`), `lean:NAME` is the declaration |
 | inline code equal to a name | links the declaration (constructors included) or module, full or without `ReverseMath.`; Foundation, Mathlib and Lean core names too |
@@ -84,7 +86,9 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   (`src/fonts/metrics.json`). A figure too wide for a phone is drawn twice, wide and narrow (the
   strata three times, with a medium width between), and a container query in CSS shows the one
   that fits the width the figure gets. A drawing is never scaled up past its own size, and scaled
-  down by at most 0.85, so its text stays near the size it was set at. Each figure's data file names its sources:
+  down by at most 0.85, so its text stays near the size it was set at. Labels are Unicode
+  (`Π¹₁-CA₀`): `text` in `src/figures/svg.ts` sets their scripts and the sans-serif names of systems
+  as the formulas of the pages do. Each figure's data file names its sources:
 
 | figure | data | from |
 |---|---|---|
@@ -100,25 +104,25 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   `style` attribute.
 - **The API docs' look** (`docs-theme/theme.css`, `scripts/docs_theme.py`). doc-gen4 has no
   setting for a theme, but every page it writes, and the list of modules it shows in a frame,
-  loads one stylesheet: `style.css` at the root of the docs. The site restyles the docs by
-  replacing that file and rewrites no page. `python3 scripts/docs_theme.py DOCS OUT` writes
-  `OUT/style.css`, which is doc-gen4's stylesheet without its `@import`s of fonts from a CDN,
-  followed by the theme, and copies the site's fonts to `OUT/fonts/`. The workflow runs it on its
-  copy of the docs. `preview` runs it into its own directory, so `.lake/build/doc` stays as Lake
-  wrote it.
+  loads one stylesheet: `style.css` at the root of the docs. `python3 scripts/docs_theme.py DOCS
+  OUT` writes `OUT/style.css`, which is doc-gen4's stylesheet without its `@import`s of fonts from a
+  CDN, followed by the theme, and copies the site's fonts to `OUT/fonts/`. It also puts the site's
+  name and its sections at the top of the header of every page in `OUT`, so that a reader can go back
+  to the guide and the examples; `src/data/sections.json` lists the sections for both headers. The
+  workflow and `preview` run it on a copy of the docs, so `.lake/build/doc` stays as Lake wrote
+  it.
   - *What the theme sets*: the site's colours in both schemes, and in the scheme a reader picks
     in the docs' settings; its fonts, type scale, measure and links; no motion. A declaration
     has a bar beside it in the colour of its kind: green for a theorem, the blue of names for a
     structure, inductive type or class, the red of constants for an axiom, grey for a
     definition. Names in a signature are coloured as in the site's Lean and break where they
     must on a phone.
-  - *What it cannot change*: what is in doc-gen4's HTML. That covers the layout (a fixed header,
-    the modules on the left, the page's declarations on the right), the header (it says
-    "Documentation" and has no link to the site) and the search. It also covers the formulas of
+  - *What stays doc-gen4's*: the layout (a fixed header, the modules on the left, the page's
+    declarations on the right), the module's name and the search in the header, and the formulas of
     docstrings, typeset by MathJax from a CDN; the library's own docstrings have none.
-  - *When doc-gen4 changes*: the theme styles doc-gen4's classes and ids. The script looks each
-    one up in doc-gen4's stylesheet, its scripts and the library's pages, and fails if one is
-    missing. A doc-gen4 update that renames a class then stops the workflow instead of
+  - *When doc-gen4 changes*: the script fails if a page lacks the header it extends, or if a class
+    or id that the theme styles no longer occurs in doc-gen4's stylesheet, its scripts or the
+    library's pages. So a doc-gen4 update that renames a class stops the workflow instead of
     deploying half-styled docs.
   - The theme copies the site's tokens (colours, scale, spacing) from `src/styles/site.css`;
     change them in both. The site's fonts are subset to this repository's characters, so a page
@@ -144,9 +148,9 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
 - **Type.** STIX Two Text for prose, STIX Two Math for formulas and for symbols STIX Two Text
   lacks, JuliaMono for code; all self-hosted, subset `woff2`.
   - *Scale*: a body of 19px (18px on a phone), line-height 1.55, and steps of 1.2 from it
-    (`--step-*` in `site.css`): small text 15.8px (side columns, captions, footer), lede and
-    summary 20.8px (a half step), h3 22.8px, h2 27.4px, a landing section's heading 32.8px, a
-    page's title 32.8–39.4px, the site's title 39.4–56.7px. Weights 400 and 600 only.
+    (`--step-*` in `site.css`): small text 15.8px (side columns, captions, tables, footer), lede
+    and summary 20.8px (a half step), h3 22.8px, h2 27.4px, a page's title 32.8–39.4px. Weights
+    400 and 600 only.
   - *x-heights*: STIX Two Text and STIX Two Math both 0.473 em, JuliaMono 0.55 em. Formulas are
     set at 1em, inline code at 0.86em (the same x-height); blocks of code at 0.82rem, so that
     100 columns fit 52rem. In bold text a formula is drawn with a 0.03em outline, the
@@ -159,23 +163,44 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
     larger), which a figure is scaled down from by at most 0.85: the container queries switch at
     0.85 of the wider drawing's width or more, and the narrow drawings (320 and 336px) fit the
     288px a figure gets on a 320px screen at 0.857 or more.
-- **Layout.** One left-aligned frame. Prose at about 70 characters (60ch); code, tables,
-  formulas and figures up to 52rem. Guide and example pages have the section's pages, numbered
-  in reading order, beside the text from 64rem, folded above it on smaller screens; from 100rem the page's
-  sections stand in the right margin. The side column is 18rem from 80rem, on reading pages and
-  on the landing page alike, so that the text of both starts at the same edge. Usable from 320px:
-  the header's sections fit on one line, and code and tables take the whole width of a phone.
+  - *Links*: underlined. A browser breaks the underline at a formula, so a link with a formula has
+    its line as a background; a linked label with scripts in a figure has a drawn line.
+- **Layout.** One left-aligned frame.
+  - *Widths*: a page's summary, headings and prose have one measure, about 70 characters
+    (`--measure`); code, formulas and figures take up to 52rem, tables and the strata the whole
+    column.
+  - *Reading pages*: from 64rem the section's pages stand beside the text, numbered in reading
+    order, with the sections of the open page under its entry; from 100rem those sections stand in
+    the right margin. On smaller screens both lists are folded above the text.
+  - *One left edge*: the side column is 18rem from 80rem, on the reading pages, the indexes of the
+    guide and the examples, and the landing page, so that their text starts at the same edge.
+  - *Tables*: on a phone the cells of a row are stacked. In a table of three or more columns each
+    cell names its column, except in the columns "Lean" and "place", which need no name
+    (`tableCells` in `src/lib/markdown.ts`).
+  - *Phones*: usable from 320px; the header's sections fit on one line, and blocks of code take the
+    whole width.
 - **Spacing.** One scale, `--space-3xs` to `--space-2xl` (0.25rem to 4rem) in `site.css`, for
   every margin, padding and gap of the layout; prose spaces its own blocks in em. The frame's
   margin (`--gutter`) and the gap between columns grow with the screen.
 - **Touch and focus.** The links of the header and footer are 2.75rem tall to the touch, the
-  entries of the reading order and of the page's sections at least 24px (WCAG 2.2, 2.5.8). The focus ring is 3px of violet; on a band of the strata it takes the band's text
-  colour. There is no motion.
-- **The landing page.** The strata, large: filled disc = equivalent to the system over RCA₀,
-  ring = provable in it with no reversal in the library; a solid boundary where the library
-  separates the systems (the countermodel is named), dashed where it does not; the choice
-  schemes beside the chain with the implications the library proves. Beside it the title, one
-  sentence and the ways in; under it three sections, each heading in the column of the title.
+  entries of the reading order and of the page's sections at least 24px (WCAG 2.2, 2.5.8). The
+  focus ring is 3px of violet; on a band of the strata it takes the band's text colour.
+- **The landing page** is for readers who know the basics of reverse mathematics but not
+  necessarily Lean. Its tone is that of a paper's abstract: it explains the Lean notation, not the
+  systems or what a reversal is.
+  - *Content*: a page title like every other, two sentences, then a list of theorems beside a column
+    of the systems. The bands of the column fill up to the system of the theorem picked; a disc marks
+    an equivalence, a ring a theorem that is only proved there, as in the strata figure. A panel
+    gives the statement, its strength, the Lean name and, for an equivalence, the model of the system
+    below in which the theorem fails. Below 64rem the panel stands above the column, so that a click
+    in the list and its answer are seen together.
+  - *Mechanism*: the theorems are radio buttons, so the column works with the keyboard and without
+    scripts (`:has()` in `site.css` reads which one is checked). A theorem's level comes from its
+    mark in `src/data/strata.ts`, so the column cannot disagree with the strata figure on
+    `/guide/results/`.
+- **Motion.** Only the column moves: it fills once when the page opens, in under a second, and again
+  when the reader picks a theorem. It is CSS, and with `prefers-reduced-motion` nothing moves. The
+  other pages and the API docs have no motion.
 
 ## Versions
 

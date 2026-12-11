@@ -13,7 +13,9 @@
  * subscript letters, which would come from JuliaMono, and it sets a
  * superscript and a subscript side by side. So `text` sets every script as
  * a formula would: at 70% of the size, raised or lowered, a letter in
- * italic, a subscript under the superscript before it.
+ * italic, a subscript under the superscript before it (and the star of RCA₀*
+ * over the 0). The names of systems, principles and models are in STIX Two
+ * Math's sans-serif, as \mathsf sets them in the pages.
  */
 import metrics from "../fonts/metrics.json" with { type: "json" };
 
@@ -47,6 +49,8 @@ export function tag(name: string, a: Attrs, ...children: string[]): string {
 export const g = (a: Attrs, ...children: string[]) => tag("g", a, ...children);
 
 const TEXT = metrics.text as Record<"400" | "600", Record<string, number>>;
+/** What the labels take from STIX Two Math: sans-serif capitals and signs. */
+const MATH = metrics.figures as Record<string, number>;
 const MONO = metrics.mono.advance;
 
 /** Unicode's superscripts and subscripts, as the characters they raise or
@@ -66,6 +70,16 @@ const RAISE = 0.36;
 const LOWER = 0.15;
 const LOWER_UNDER = 0.24;
 
+/** The names that the pages write with \mathsf. */
+const NAMES = /(?<!\p{L})(?:RCA|WKL|ACA|ATR|CA|AC|DC|SRT|RT|COH|CAC|ADS|REC|ARITH|PA|Z)(?!\p{L})/gu;
+
+/** `s` with its names in the sans-serif capitals of STIX Two Math. */
+function sansNames(s: string): string {
+  return s.replace(NAMES, (name) =>
+    String.fromCodePoint(...[...name].map((c) => c.charCodeAt(0) - 0x41 + 0x1d5a0)),
+  );
+}
+
 interface Run {
   base: string;
   sup: string;
@@ -81,6 +95,7 @@ function runs(content: string): Run[] {
     const sub = SUBSCRIPTS[c];
     if (sup !== undefined && last.sub === "") last.sup += sup;
     else if (sub !== undefined) last.sub += sub;
+    else if (c === "*" && last.sub !== "" && last.sup === "") last.sup = "∗";
     else {
       if (last.sup !== "" || last.sub !== "") {
         last = { base: "", sup: "", sub: "" };
@@ -89,7 +104,7 @@ function runs(content: string): Run[] {
       last.base += c;
     }
   }
-  return out;
+  return out.map((r) => ({ ...r, base: sansNames(r.base) }));
 }
 
 /** The width of `content` in STIX Two Text at `size` px, its scripts set as
@@ -98,7 +113,10 @@ export function textWidth(content: string, size: number, weight: 400 | 600 = 400
   const table = TEXT[weight === 600 ? "600" : "400"];
   const units = (s: string) => {
     let n = 0;
-    for (const c of s) n += table[String(c.codePointAt(0))] ?? 1000;
+    for (const c of s) {
+      const cp = String(c.codePointAt(0));
+      n += table[cp] ?? MATH[cp] ?? 1000;
+    }
     return n;
   };
   let total = 0;
@@ -108,10 +126,13 @@ export function textWidth(content: string, size: number, weight: 400 | 600 = 400
   return (total * size) / 1000;
 }
 
-/** The advance of `s` in STIX Two Text, in ems. */
+/** The advance of a script `s`, in ems of its size. */
 function advance(s: string): number {
   let n = 0;
-  for (const c of s) n += TEXT["400"][String(c.codePointAt(0))] ?? 1000;
+  for (const c of s) {
+    const cp = String(c.codePointAt(0));
+    n += TEXT["400"][cp] ?? MATH[cp] ?? 1000;
+  }
   return n / 1000;
 }
 
@@ -168,11 +189,24 @@ export function codeWidth(content: string, size: number): number {
 /** A line of text; `cls` picks its face and colour. Its superscripts and
  * subscripts are set as in a formula; their tspans hold plain characters
  * ("Π", "1", "1"), so a line with scripts is an image named by its Unicode
- * text ("Π¹₁-CA₀"), which is what a screen reader reads. */
+ * text ("Π¹₁-CA₀"), which is what a screen reader reads.
+ *
+ * A browser underlines each script at its own height, so such a line gets a
+ * rule of its own, under its subscripts, which site.css shows in a link. */
 export function text(x: number, y: number, content: string, cls: string, more: Attrs = {}): string {
   const body = scripted(content);
-  const named = body === esc(content) ? {} : { role: "img", "aria-label": content };
-  return tag("text", { x, y, class: cls, ...named, ...more }, body);
+  if (body === esc(content)) return tag("text", { x, y, class: cls, ...more }, body);
+  const line = tag(
+    "text",
+    { x, y, class: `${cls} scripted`, role: "img", "aria-label": content, ...more },
+    body,
+  );
+  const size = more["font-size"];
+  if (typeof size !== "number") return line;
+  const width = textWidth(content, size);
+  const left = more["text-anchor"] === "middle" ? x - width / 2 : x;
+  const depth = y + size * 0.32;
+  return line + tag("line", { x1: left, y1: depth, x2: left + width, y2: depth, class: "under" });
 }
 
 /** A line of code, as it is written: JuliaMono has every character. */

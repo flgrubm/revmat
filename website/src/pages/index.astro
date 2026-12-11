@@ -1,70 +1,188 @@
 ---
-// The landing page: the title, one sentence and three ways in, beside them
-// the strata of second-order arithmetic with what the library proves in
-// each; under them a taste of the code, what is proved, and what to trust,
-// each section's heading in the column of the title.
+// The landing page: what the library is, some theorems with the systems they
+// are equivalent to, how the results are stated in Lean, the topics, and what
+// a reader has to check. The column of systems fills up to the level of the
+// theorem the reader picks. It needs no script: the theorems are radio
+// buttons, and site.css ("landing") reads which one is checked.
+
+import {
+  ACTIONS,
+  DESCRIPTION,
+  FIELDS,
+  FIELDS_AFTER,
+  LEDE,
+  LEVELS,
+  placeOf,
+  STATEMENTS,
+  STATEMENTS_AFTER,
+  STATEMENTS_INTRO,
+  THEOREMS,
+  TITLE,
+  TRUST,
+} from "../data/landing";
+import { STRATA } from "../data/strata";
+import { docsLink, linkFor } from "../figures/index";
 import Base from "../layouts/Base.astro";
 import { figureContext, renderSiteMarkdown } from "../lib/content";
-import { renderFigure } from "../figures/index";
-import { highlight } from "../lib/highlight";
-import { readRepo, withBase } from "../lib/repo";
-import { smartString } from "../lib/typeset";
-import { PROVED, SENTENCE, TASTE_AFTER, TRUST, WAYS } from "../data/landing";
+import { withBase } from "../lib/repo";
 
 const base = import.meta.env.BASE_URL;
-const sentence = smartString(SENTENCE);
 const from = "src/data/landing.ts";
+const block = async (markdown: string) => (await renderSiteMarkdown(markdown, from)).html;
+const inline = async (markdown: string) => (await renderSiteMarkdown(markdown, from, true)).html;
 
-// The README's code under "## A taste", which ReverseMathTest.lean compiles.
-const readme = readRepo("README.md");
-const taste = /^## A taste\n+```lean\n([\s\S]*?)\n```/m.exec(readme)?.[1];
-if (!taste) throw new Error("README.md: no ```lean block under \"## A taste\"");
+const ctx = await figureContext(from);
 
-const strata = renderFigure("strata", await figureContext(from));
-const tasteCode = await highlight(taste, "lean");
-const tasteAfter = (await renderSiteMarkdown(TASTE_AFTER, from)).html;
-const proved = (await renderSiteMarkdown(PROVED, from)).html;
-const trust = (await renderSiteMarkdown(TRUST, from)).html;
-const ways = await Promise.all(
-  WAYS.map(async (w) => ({ ...w, html: (await renderSiteMarkdown(w.text, from, true)).html })),
+const levels = await Promise.all(
+  LEVELS.map(async (l, i) => ({
+    i,
+    name: await inline(`$${l.tex}$`),
+    says: await inline(l.says),
+  })),
+);
+
+const theorems = await Promise.all(
+  THEOREMS.map(async (t) => {
+    const { level, kind } = placeOf(t);
+    const at = LEVELS[level];
+    const below = LEVELS[level - 1];
+    if (!at) throw new Error(`${from}: no level ${level}`);
+    const over = level === 1 ? LEVELS[0]?.tex : LEVELS[1]?.tex;
+    const separation = STRATA[level]?.separation;
+    const verdict =
+      kind === "equivalent"
+        ? `Equivalent to $${at.tex}$ over $${over}$.`
+        : `Provable in $${at.tex}$.`;
+    const why =
+      kind === "equivalent" && below && at.fails
+        ? `Not provable in $${below.tex}$: it fails ${at.fails}.`
+        : "";
+    const example = ctx.examples.get(t.lean);
+    return {
+      name: t.name,
+      kind,
+      level,
+      statement: await inline(t.statement),
+      verdict: await inline(verdict),
+      why: why && (await inline(why)),
+      whyHref: kind === "equivalent" && separation ? linkFor(ctx, separation.lean) : undefined,
+      lean: t.lean.replace(/^ReverseMath\./, ""),
+      leanHref: docsLink(ctx, t.lean),
+      example,
+    };
+  }),
+);
+
+const statements = await Promise.all(
+  STATEMENTS.map(async (a) => ({
+    title: a.title,
+    html: await block(a.text),
+    code: await block(`\`\`\`lean decl=${a.decl} signature\n\`\`\``),
+  })),
+);
+const fields = await Promise.all(
+  FIELDS.map(async (f) => ({ title: f.title, html: await inline(f.text) })),
 );
 ---
 
-<Base title="revmat" description={sentence}>
-  <div class="hero">
-    <div class="hero-text">
-      <h1>revmat</h1>
-      <p class="lede">{sentence}</p>
-      <ul class="ways">
+<Base title="revmat" description={DESCRIPTION}>
+  <div class="opening">
+    <h1 class="page-title">{TITLE}</h1>
+    <p class="page-summary" set:html={await inline(LEDE)} />
+    <ul class="actions">
+      {ACTIONS.map((a) => <li><a href={a.href.startsWith("/") ? withBase(base, a.href) : a.href}>{a.text}</a></li>)}
+    </ul>
+  </div>
+
+  <section class="probe" aria-label="Theorems and their systems">
+    <fieldset class="probe-theorems">
+      <legend>Theorem</legend>
+      <div class="probe-list">
         {
-          ways.map((w) => (
-            <li>
-              <a href={withBase(base, w.href)}>
-                <strong>{w.title}</strong>
-                <span class="way-note" set:html={w.html} />
-              </a>
+          theorems.map((t, i) => (
+            <label class="probe-theorem">
+              <input type="radio" name="theorem" data-level={t.level} data-kind={t.kind} checked={i === 0} />
+              <span>{t.name}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <div class="column">
+      <ol class="column-bands" aria-label="The systems, the strongest first">
+        {
+          [...levels].reverse().map((l) => (
+            <li class={`band band-${l.i}`}>
+              <span class="band-name" set:html={l.name} />
+              <span class="band-says" set:html={l.says} />
             </li>
           ))
         }
-      </ul>
+      </ol>
+      <span class="level-mark" aria-hidden="true"></span>
     </div>
-    <Fragment set:html={strata} />
-  </div>
+    <div class="answers" aria-live="polite">
+      {
+        theorems.map((t) => (
+          <div class="answer">
+            <h2>{t.name}</h2>
+            <p class="answer-statement" set:html={t.statement} />
+            <p class="answer-verdict">
+              <span class={t.kind === "equivalent" ? "st-key-dot" : "st-key-ring"} aria-hidden="true" />
+              <span set:html={t.verdict} />
+            </p>
+            {t.why && <p class="answer-why" set:html={t.why} />}
+            <p class="answer-source">
+              {t.leanHref ? <a href={t.leanHref}><code>{t.lean}</code></a> : <code>{t.lean}</code>}
+              {t.whyHref && <a href={t.whyHref}>Countermodel</a>}
+              {t.example && <a href={t.example.href}>Example</a>}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
   <div class="landing-sections">
-    <section aria-labelledby="taste">
-      <h2 id="taste">A taste</h2>
+    <section aria-labelledby="statements">
+      <h2 id="statements">Statements in Lean</h2>
       <div class="landing-body">
-        <Fragment set:html={tasteCode} />
-        <div class="prose" set:html={tasteAfter} />
+        <div class="prose" set:html={await block(STATEMENTS_INTRO)} />
+        <div class="statements">
+          {
+            statements.map((a) => (
+              <div class="statement">
+                <div class="prose">
+                  <h3>{a.title}</h3>
+                  <Fragment set:html={a.html} />
+                </div>
+                <Fragment set:html={a.code} />
+              </div>
+            ))
+          }
+        </div>
+        <div class="prose" set:html={await block(STATEMENTS_AFTER)} />
       </div>
     </section>
-    <section aria-labelledby="proved">
-      <h2 id="proved">What is proved</h2>
-      <div class="landing-body prose" set:html={proved} />
+    <section aria-labelledby="topics">
+      <h2 id="topics">Topics</h2>
+      <div class="landing-body">
+        <dl class="fields">
+          {
+            fields.map((f) => (
+              <div>
+                <dt>{f.title}</dt>
+                <dd set:html={f.html} />
+              </div>
+            ))
+          }
+        </dl>
+        <div class="prose fields-after" set:html={await block(FIELDS_AFTER)} />
+      </div>
     </section>
     <section aria-labelledby="trust">
-      <h2 id="trust">What to trust</h2>
-      <div class="landing-body prose" set:html={trust} />
+      <h2 id="trust">What to check</h2>
+      <div class="landing-body prose" set:html={await block(TRUST)} />
     </section>
   </div>
 </Base>

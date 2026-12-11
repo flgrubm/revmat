@@ -1,33 +1,29 @@
 ---
-// The page for an address that names none: where to go instead, as the
-// landing page's ways in, and the references.
+// The page for an address that names none: where to go instead.
 import Base from "../layouts/Base.astro";
-import { WAYS } from "../data/landing";
-import { renderSiteMarkdown } from "../lib/content";
 import { withBase } from "../lib/repo";
 
 const base = import.meta.env.BASE_URL;
-// The notes may hold formulas ($…$), rendered as on the landing page.
-const ways = await Promise.all(
-  [
-    { href: "/", title: "Home page", text: "The strata of second-order arithmetic, and what the library proves in each." },
-    ...WAYS,
-    { href: "/references/", title: "References", text: "The works the library and this site cite." },
-  ].map(async (w) => ({ ...w, html: (await renderSiteMarkdown(w.text, "src/data/landing.ts", true)).html })),
-);
+const ways = [
+  { href: "/", title: "Home page", text: "An overview of the library." },
+  { href: "/guide/", title: "Guide", text: "What the library proves, how it is built, and which definitions have to be checked by hand." },
+  { href: "/examples/", title: "Examples", text: "Single results, each with its paper proof beside its Lean proof." },
+  { href: "/docs/ReverseMath.html", title: "API docs", text: "Every definition and theorem, with its source." },
+  { href: "/references/", title: "References", text: "The works the library and this site cite." },
+];
 ---
 
 <Base title="Not found">
   <div class="not-found">
-    <h1 class="page-title">No page here</h1>
-    <p class="page-summary">The address names no page of this site. One of these may have what you were looking for.</p>
+    <h1 class="page-title">Page not found</h1>
+    <p class="page-summary">This site has no page at this address. Its main pages are the following.</p>
     <ul class="ways">
       {
         ways.map((w) => (
           <li>
             <a href={withBase(base, w.href)}>
               <strong>{w.title}</strong>
-              <span class="way-note" set:html={w.html} />
+              <span class="way-note">{w.text}</span>
             </a>
           </li>
         ))

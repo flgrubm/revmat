@@ -45,6 +45,21 @@ describe("a label's scripts", () => {
     expect(text(0, 0, "no scripts", "x")).not.toMatch(/aria-label|role=/);
   });
 
+  it("sets the names of systems as the formulas do, and the star of RCA₀* over the 0", () => {
+    const t = text(0, 0, "RCA₀* ⊬ RCA₀", "x");
+    expect(t).toContain("𝖱𝖢𝖠");
+    expect(t).not.toContain("*<");
+    expect(textWidth("RCA₀*", 20)).toBeLessThan(textWidth("RCA₀", 20) + 2);
+    expect(text(0, 0, "Cauchy completeness", "x")).toContain(">Cauchy completeness<");
+  });
+
+  it("draws the line under a linked label with scripts itself", () => {
+    expect(text(0, 0, "Σ¹₁ separation", "x", { "font-size": 17 })).toMatch(
+      /<line [^>]*class="under"/,
+    );
+    expect(text(0, 0, "separation", "x", { "font-size": 17 })).not.toContain("<line");
+  });
+
   it("leaves code as it is written", () => {
     expect(code(0, 0, "RCA₀.wkl", "x")).toContain(">RCA₀.wkl<");
   });

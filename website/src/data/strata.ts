@@ -1,8 +1,9 @@
 /**
- * The data of the `strata` figure (src/figures/strata.ts), the landing
- * page's picture: the subsystems of second-order arithmetic in order of
- * strength, each with the ordinary theorems that the library places there,
- * and beside the chain the choice schemes.
+ * The data of the `strata` figure (src/figures/strata.ts), on the page "What
+ * is proved" of the guide: the subsystems of second-order arithmetic in order
+ * of strength, each with the ordinary theorems that the library places there,
+ * and beside the chain the choice schemes. The landing page takes the levels
+ * of its theorems from here (src/data/landing.ts).
  *
  * Exactly what the library proves, no more. Sources, all in the repository:
  *   - the chain RCA₀* < RCA₀ < WKL₀ < ACA₀ < ATR₀ < Π¹₁-CA₀ < Z₂: the
@@ -91,6 +92,30 @@ export const STRATA: Stratum[] = [
         reference: "§II.4",
       },
       {
+        label: "intermediate value theorem",
+        lean: "ReverseMath.RCA₀.intermediateValue",
+        kind: "proved",
+        reference: "Theorem II.6.6",
+      },
+      {
+        label: "Baire category theorem",
+        lean: "ReverseMath.RCA₀.baireCategory",
+        kind: "proved",
+        reference: "Theorem II.5.8",
+      },
+      {
+        label: "Tietze extension theorem",
+        lean: "ReverseMath.RCA₀.tietzeExtension",
+        kind: "proved",
+        reference: "Theorem II.7.5",
+      },
+      {
+        label: "divisible closures of abelian groups",
+        lean: "ReverseMath.RCA₀.exists_isDivisibleClosure",
+        kind: "proved",
+        reference: "Theorem III.6.4",
+      },
+      {
         label: "RT¹ₖ for each standard k",
         lean: "ReverseMath.RCA₀.rt1_nat",
         kind: "proved",
@@ -117,13 +142,31 @@ export const STRATA: Stratum[] = [
         reference: "§IV.1",
       },
       {
+        label: "maxima of continuous functions on [0, 1]",
+        lean: "ReverseMath.RCA₀.unitMaximum_iff_wkl",
+        kind: "equivalent",
+        reference: "from Theorem IV.2.3",
+      },
+      {
+        label: "prime ideals of countable rings",
+        lean: "ReverseMath.RCA₀.primeIdeal_iff_wkl",
+        kind: "equivalent",
+        reference: "Theorem IV.6.4",
+      },
+      {
+        label: "orderings of formally real fields",
+        lean: "ReverseMath.RCA₀.realFieldOrderable_iff_wkl",
+        kind: "equivalent",
+        reference: "Theorem IV.4.5",
+      },
+      {
         label: "Σ⁰₁ separation",
         lean: "ReverseMath.RCA₀.wkl_iff_sigma01Sep",
         kind: "equivalent",
         reference: "Lemma IV.4.4",
       },
       {
-        label: "bounded König's lemma",
+        label: "bounded König’s lemma",
         lean: "ReverseMath.RCA₀.boundedKL_iff_wkl",
         kind: "equivalent",
         reference: "§IV.1",
@@ -143,7 +186,7 @@ export const STRATA: Stratum[] = [
     separation: { lean: "ReverseMath.not_wkl₀_entails_aca", countermodel: "cone avoidance" },
     principles: [
       {
-        label: "König's lemma",
+        label: "König’s lemma",
         lean: "ReverseMath.RCA₀.kl_iff_aca",
         kind: "equivalent",
         reference: "Theorem III.7.2",
@@ -167,13 +210,13 @@ export const STRATA: Stratum[] = [
         reference: "§III.2",
       },
       {
-        label: "least upper bounds",
+        label: "least upper bounds of sequences",
         lean: "ReverseMath.RCA₀.seqSup_iff_aca",
         kind: "equivalent",
         reference: "§III.2",
       },
       {
-        label: "Ramsey's theorem RT³₂",
+        label: "Ramsey’s theorem RT³₂",
         lean: "ReverseMath.RCA₀.rt3_iff_aca",
         kind: "equivalent",
         reference: "§III.7",
@@ -191,7 +234,19 @@ export const STRATA: Stratum[] = [
         reference: "Lemma III.1.3",
       },
       {
-        label: "Ramsey's theorem RT²ₖ",
+        label: "bases of countable vector spaces",
+        lean: "ReverseMath.RCA₀.vectorSpaceBasis_iff_aca",
+        kind: "equivalent",
+        reference: "Theorem III.4.3",
+      },
+      {
+        label: "maximal ideals of countable rings",
+        lean: "ReverseMath.RCA₀.maximalIdeal_iff_aca",
+        kind: "equivalent",
+        reference: "Theorem III.5.5",
+      },
+      {
+        label: "Ramsey’s theorem RT²ₖ",
         lean: "ReverseMath.ACA₀.rt2",
         kind: "proved",
         reference: "[Hirschfeldt2014]",

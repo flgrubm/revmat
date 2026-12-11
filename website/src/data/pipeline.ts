@@ -67,7 +67,7 @@ export const STAGES: Stage[] = [
     passes: "proof term",
   },
   {
-    title: "Lean's kernel",
+    title: "Lean’s kernel",
     trust: "trusted",
     checked: false,
     lines: [

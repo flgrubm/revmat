@@ -101,9 +101,8 @@
      +1/2  20.8px  the lede, a page's summary
        +1  22.8px  h3, an entry of a section's index
        +2  27.4px  h2
-       +3  32.8px  a landing section's heading; a page's title on a phone
+       +3  32.8px  a page's title on a phone
        +4  39.4px  a page's title on a wide screen
-       +6  56.7px  the site's title on a wide screen
      (pixels at the 19px body; 18px on a phone.) */
   --text: 1.1875rem;
   --step--1: calc(var(--text) / 1.2);
@@ -112,7 +111,6 @@
   --step-2: calc(var(--text) * 1.44);
   --step-3: calc(var(--text) * 1.728);
   --step-4: calc(var(--text) * 2.0736);
-  --step-6: calc(var(--text) * 2.986);
   /* The body's line: 1.55 suits STIX Two Text's x-height (0.473 em). */
   --leading: 1.55;
   --line: calc(var(--text) * var(--leading));
@@ -121,9 +119,10 @@
   --mono: 0.86;
 
   /* The measure of prose, and the widest a block of code gets. STIX Two
-     Text averages 0.42 em a character in English and its "0" (the `ch`)
-     is 0.495 em wide, so 60ch holds about 70 characters. */
-  --measure: 60ch;
+     Text averages 0.42 em a character in English, so 29.7 em hold about 70.
+     In the body's size, so that a page's summary, its headings and its text
+     have one right edge. */
+  --measure: calc(29.7 * var(--text));
   --code-measure: 52rem;
 
   /* The one spacing scale of the layout; prose spaces its own blocks in
@@ -230,6 +229,7 @@ body {
 }
 
 a {
+  --under: 1px;
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -237,6 +237,7 @@ a {
 }
 
 a:hover {
+  --under: 2px;
   color: var(--link-hover);
   text-decoration-thickness: 2px;
 }
@@ -245,6 +246,19 @@ a:hover {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
   border-radius: 2px;
+}
+
+/* An underline stops at a formula (a <math> is a box of its own), so a link
+   with one gets its line as a background, at the same depth. The lists below
+   have rules of their own. */
+a:not(:is(.order-list, .order-sections, .toc, .pager) a):has(math),
+.pager-title:has(math) {
+  padding-block: 0.1em;
+  background:
+    linear-gradient(currentColor, currentColor) 0 calc(50% + 0.56em) / 100% var(--under) no-repeat;
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* An element jumped to by its anchor keeps a little room above it. */
@@ -264,7 +278,9 @@ pre {
   font-family: var(--font-mono);
   font-variant-numeric: normal;
   font-variant-ligatures: none;
-  font-feature-settings: "liga" 0, "calt" 0;
+  font-feature-settings:
+    "liga" 0,
+    "calt" 0;
   hyphens: manual;
   hanging-punctuation: none;
   font-synthesis: weight;
@@ -275,10 +291,20 @@ pre {
 :not(pre) > code {
   font-size: calc(var(--mono) * 1em);
   line-height: 1;
+  margin-inline: -0.1em;
   padding: 0.05em 0.2em;
   border-radius: 3px;
   background: var(--code-bg);
   overflow-wrap: anywhere;
+}
+
+/* A name that is a link, or that stands in a table, needs no ground: it
+   begins at its column's edge, and punctuation follows it closely. */
+a > code,
+:is(td, th) code {
+  margin-inline: 0;
+  padding-inline: 0;
+  background: none;
 }
 
 a > code {
@@ -309,8 +335,8 @@ a > code {
   padding-inline: var(--gutter);
 }
 
-/* The header: the wordmark, and the sections on the same line, or on a line
-   of their own under it on a phone. Every link is 2.75rem tall to the
+/* The header: the wordmark, and the sections after it, as in the API docs'
+   header, or on a line of their own under it on a phone. Every link is 2.75rem tall to the
    touch. */
 .site-header {
   border-bottom: 1px solid var(--rule);
@@ -320,7 +346,6 @@ a > code {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   column-gap: var(--space-l);
   padding-block: var(--space-2xs);
 }
@@ -470,7 +495,6 @@ main {
    balanced for the paragraph, not filled greedily; opening quotes hang
    into the margin where the browser can do it (Safari). */
 .prose {
-  max-width: var(--code-measure);
   hyphens: auto;
   -webkit-hyphens: auto;
   hyphenate-limit-chars: 6 3 3;
@@ -597,14 +621,16 @@ main {
   white-space: nowrap;
 }
 
-/* Tables scroll sideways inside a region of their own. */
+/* Tables are set in small text over the whole column, and scroll sideways
+   inside a region of their own when they are wider still. */
 .table-wrap {
   overflow-x: auto;
-  max-width: var(--code-measure);
 }
 
 .prose table {
   border-collapse: collapse;
+  font-size: var(--step--1);
+  line-height: 1.45;
   font-variant-numeric: lining-nums tabular-nums;
   hanging-punctuation: none;
 }
@@ -613,8 +639,12 @@ main {
 .prose td {
   text-align: left;
   vertical-align: top;
-  padding: 0.35em 1em 0.35em 0;
+  padding: 0.5em 1.25em 0.5em 0;
   border-bottom: 1px solid var(--rule);
+}
+
+.prose :is(th, td):last-child {
+  padding-right: 0;
 }
 
 .prose th {
@@ -622,10 +652,72 @@ main {
   border-bottom-color: var(--rule-strong);
 }
 
-/* A name in a table is not broken; the table scrolls instead. */
-.prose :is(td, th) code {
-  overflow-wrap: normal;
-  white-space: nowrap;
+/* The first column, which the reader goes through, keeps a width that can be
+   read. On a wide screen a name in a table is not broken, unless the table has
+   four columns or more. */
+@media (min-width: 40rem) {
+  .prose tr:has(:nth-child(3)) td:first-child {
+    min-width: 13rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .prose tr:not(:has(:nth-child(4))) code {
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+
+  .prose tr:has(:nth-child(3)):not(:has(:nth-child(4))) td:first-child {
+    min-width: 17rem;
+  }
+}
+
+/* On a phone the cells of a row stand one under the other, each after the
+   first with its column's name where the table has three columns or more
+   (src/lib/markdown.ts, `tableCells`). The head is left to screen readers. */
+@media (max-width: 39.99rem) {
+  .prose :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  .prose thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .prose tr {
+    padding-block: var(--space-2xs);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .prose tbody tr:first-child {
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .prose td {
+    padding: 0;
+    border: 0;
+  }
+
+  .prose td:first-child {
+    font-size: var(--text);
+  }
+
+  .prose td + td {
+    margin-top: 0.2em;
+  }
+
+  .prose td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--muted);
+  }
+
+  .prose td:empty {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------------ code */
@@ -655,7 +747,6 @@ pre.code .line {
 .tk-doc {
   color: var(--tk-comment);
 }
-
 
 .tk-keyword {
   color: var(--tk-keyword);
@@ -745,12 +836,6 @@ pre.code .line {
   .decl-missing {
     border-inline: 0;
   }
-
-  .table-wrap {
-    margin-inline: calc(-1 * var(--gutter));
-    padding-inline: var(--gutter);
-    max-width: none;
-  }
 }
 
 .decl-missing {
@@ -785,6 +870,12 @@ math {
   padding-block: 0.4em;
 }
 
+@media (min-width: 40rem) {
+  .math-display {
+    padding-inline-start: 2em;
+  }
+}
+
 /* A long inline formula scrolls sideways rather than overflow a phone's
    line. It stands on the line's baseline (its first line's, by
    baseline-source), with room above and below for its scripts that does
@@ -814,7 +905,7 @@ math {
    on): STIX Two Math has one weight, so its glyphs are drawn with an
    outline of 0.03 em, the difference between the stems of STIX Two Text
    at 600 and at 400, as \boldmath would set them. */
-:is(h1, h2, h3, strong, b, th, .page-list a, .order-list a[aria-current]) math {
+:is(h1, h2, h3, strong, b, th, .page-list a, .order-list a[aria-current], .answer-verdict) math {
   -webkit-text-stroke: 0.03em currentColor;
 }
 
@@ -989,13 +1080,18 @@ mtable.tml-small mtd {
   max-width: var(--code-measure);
 }
 
+/* The strata's wide drawing takes the whole column. */
+.figure-strata {
+  max-width: none;
+}
+
 .prose .figure {
   margin-block: 2em;
 }
 
 .figure figcaption {
   margin-top: var(--space-xs);
-  max-width: var(--measure);
+  max-width: 60ch;
   color: var(--muted);
   font-size: var(--step--1);
   line-height: 1.45;
@@ -1075,9 +1171,35 @@ mtable.tml-small mtd {
   text-decoration-thickness: 2px;
 }
 
-.fig-svg a .st-name,
-.fig-svg a .st-branch-name {
+.fig-svg a :is(.st-name, .st-branch-name, .scripted) {
   text-decoration: none;
+}
+
+/* The line under a linked label with scripts (src/figures/svg.ts). */
+.fig-svg .under {
+  display: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.fig-svg .st-arrow-text + .under {
+  stroke: var(--muted);
+}
+
+.fig-svg a .under {
+  display: inline;
+}
+
+.fig-svg a :is(.st-name, .st-branch-name) + .under {
+  display: none;
+}
+
+.fig-svg a:hover .under {
+  stroke-width: 2;
+}
+
+.fig-svg .st-ink .under {
+  stroke: var(--band-ink);
 }
 
 .fig-svg a:focus-visible {
@@ -1164,8 +1286,6 @@ mtable.tml-small mtd {
 .st-none {
   font-style: italic;
 }
-
-
 
 .st-dot {
   fill: var(--band-ink);
@@ -1460,116 +1580,458 @@ a .br-via-code {
 
 /* ------------------------------------------------------------- landing */
 
-/* The hero: the title, the sentence and the ways in, then the strata. On a
-   wide screen the strata stand beside the text, in the column the text of
-   the sections below starts at; on a tablet the text spreads over two
-   columns above the strata; on a phone everything is one column. */
-.hero {
-  display: grid;
-  gap: var(--space-xl) var(--column-gap);
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+/* The opening is a page's title and summary, with the links that the header
+   does not have. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-m);
+  margin-top: var(--space-2xs);
 }
 
-@media (min-width: 48rem) and (max-width: 79.99rem) {
-  .hero-text {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "title ways"
-      "lede ways";
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* The column. The reader picks a theorem (radio buttons); the bands up to
+   the theorem's level fill with their colours, the others stay outlines, and
+   a mark stands at the level: a disc where the theorem is equivalent to the
+   system and a ring where it is only provable in it, the marks of the strata
+   figure, in the colour of the band's text. `--level` is the checked
+   theorem's level, 0 to 6; a band's `--i` is its own, and its `--on` is 1
+   when it is filled and 0 when not. */
+.probe {
+  --level: 3;
+  --mark: var(--stratum-ink-3);
+  --band: 3.9rem;
+  --mark-inset: 1.4rem;
+  --step-time: 40ms;
+  margin-top: var(--space-l);
+  display: grid;
+  gap: var(--space-s) var(--column-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* On a narrow screen the answer stands over the column, so that the list, the
+   answer and the column are seen together. On a phone the chip that is
+   checked names the theorem already. */
+.answers {
+  order: 1;
+}
+
+.column {
+  order: 2;
+}
+
+@media (max-width: 47.99rem) {
+  .answer h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (min-width: 30rem) {
+  .probe {
+    --band: 3.4rem;
+    --mark-inset: 2rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .probe {
+    row-gap: var(--space-m);
+    grid-template-columns: var(--side) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    column-gap: var(--column-gap);
   }
 
-  .hero h1 {
-    grid-area: title;
+  .probe-theorems {
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (min-width: 64rem) {
+  .probe {
+    --band: 3.9rem;
+    --mark-inset: 1.4rem;
+    column-gap: var(--space-l);
+    grid-template-columns: var(--side) minmax(0, 1fr) 19rem;
+    grid-template-rows: auto;
   }
 
-  .hero .lede {
-    grid-area: lede;
+  .probe-theorems {
+    grid-row: auto;
   }
 
-  .hero .ways {
-    grid-area: ways;
-    margin-top: 0;
+  .column {
+    order: 1;
+  }
+
+  .answers {
+    order: 2;
   }
 }
 
 @media (min-width: 80rem) {
-  .hero {
-    grid-template-columns: var(--side) minmax(0, 1fr);
+  .probe {
+    --band: 3.4rem;
+    --mark-inset: 2rem;
+    column-gap: var(--column-gap);
+    grid-template-columns: var(--side) minmax(0, 1fr) 22rem;
   }
 }
 
-/* The site's title, steps +4 to +6; the lede a half step above the
-   body. */
-.hero h1 {
-  font-size: clamp(var(--step-4), 1.6rem + 2.4vw, var(--step-6));
-  line-height: 1.05;
+.probe:has([data-level="0"]:checked) {
+  --level: 0;
+  --mark: var(--stratum-ink-0);
+}
+
+.probe:has([data-level="1"]:checked) {
+  --level: 1;
+  --mark: var(--stratum-ink-1);
+}
+
+.probe:has([data-level="2"]:checked) {
+  --level: 2;
+  --mark: var(--stratum-ink-2);
+}
+
+.probe:has([data-level="3"]:checked) {
+  --level: 3;
+  --mark: var(--stratum-ink-3);
+}
+
+.probe:has([data-level="4"]:checked) {
+  --level: 4;
+  --mark: var(--stratum-ink-4);
+}
+
+.probe:has([data-level="5"]:checked) {
+  --level: 5;
+  --mark: var(--stratum-ink-5);
+}
+
+.probe:has([data-level="6"]:checked) {
+  --level: 6;
+  --mark: var(--stratum-ink-6);
+}
+
+/* The theorems: a list beside the column; on a phone a row that scrolls
+   sideways, so that the column is seen with them. */
+.probe-theorems {
+  min-inline-size: 0;
+}
+
+.probe-theorems legend {
   font-weight: 600;
-  letter-spacing: -0.01em;
+  padding-bottom: var(--space-2xs);
 }
 
-.hero .lede {
-  margin-top: var(--space-s);
-  font-size: var(--step-half);
-  line-height: 1.45;
-  max-width: 34ch;
-  text-wrap: pretty;
+.probe-list {
+  display: flex;
+  gap: var(--space-2xs);
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 4px var(--gutter) var(--space-2xs);
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
 }
 
-/* The ways in: a list between rules, as the sections' indexes are. The
-   whole entry is the link; its name is underlined. */
-.ways {
-  margin-top: var(--space-l);
-  max-width: 30rem;
+.probe-theorem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-height: 2.75rem;
+  padding-inline: var(--space-xs);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  font-size: var(--step--1);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+/* The button itself is not drawn; it fills its label, so that a click, the
+   keyboard and a screen reader find it where it is seen. */
+.probe-theorem input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.probe-theorem:has(:checked) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.probe-theorem:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 48rem) {
+  .probe-list {
+    display: block;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+
+  .probe-theorem {
+    min-height: 2.3rem;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-radius: 0;
+  }
+
+  .probe-theorem:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .probe-theorem:hover {
+    background: var(--paper-2);
+  }
+
+  .probe-theorem:has(:checked) {
+    border-color: transparent;
+  }
+}
+
+/* The bands. */
+.column {
+  position: relative;
+  align-self: start;
+}
+
+.band {
+  --on: clamp(0, var(--level) - var(--i) + 1, 1);
+  --wait: calc((var(--on) * var(--i) + (1 - var(--on)) * (6 - var(--i))) * var(--step-time));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  align-items: baseline;
+  align-content: center;
+  gap: var(--space-xs);
+  height: var(--band);
+  padding-inline: var(--space-xs) calc(2 * var(--mark-inset));
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  color: color-mix(in srgb, var(--band-ink) calc(var(--on) * 100%), var(--muted));
+  transition: color 250ms ease-out var(--wait);
+}
+
+.band:last-child {
   border-bottom: 1px solid var(--rule);
 }
 
-.ways li {
-  border-top: 1px solid var(--rule);
+.band::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--band-fill);
+  transform: scaleY(var(--on));
+  transform-origin: bottom;
+  transition: transform 320ms cubic-bezier(0.3, 0, 0.2, 1) var(--wait);
 }
 
-.ways a {
-  display: block;
-  padding-block: var(--space-xs);
-  color: var(--muted);
-  text-decoration: none;
+@media (min-width: 30rem) and (max-width: 63.99rem), (min-width: 80rem) {
+  .band {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-s);
+    padding-inline-start: var(--space-s);
+  }
 }
 
-.ways strong {
-  display: block;
+.band-0 {
+  --i: 0;
+  --band-fill: var(--stratum-0);
+  --band-ink: var(--stratum-ink-0);
+}
+
+.band-1 {
+  --i: 1;
+  --band-fill: var(--stratum-1);
+  --band-ink: var(--stratum-ink-1);
+}
+
+.band-2 {
+  --i: 2;
+  --band-fill: var(--stratum-2);
+  --band-ink: var(--stratum-ink-2);
+}
+
+.band-3 {
+  --i: 3;
+  --band-fill: var(--stratum-3);
+  --band-ink: var(--stratum-ink-3);
+}
+
+.band-4 {
+  --i: 4;
+  --band-fill: var(--stratum-4);
+  --band-ink: var(--stratum-ink-4);
+}
+
+.band-5 {
+  --i: 5;
+  --band-fill: var(--stratum-5);
+  --band-ink: var(--stratum-ink-5);
+}
+
+.band-6 {
+  --i: 6;
+  --band-fill: var(--stratum-6);
+  --band-ink: var(--stratum-ink-6);
+}
+
+.band-name {
+  font-size: var(--step-1);
   font-weight: 600;
-  line-height: 1.3;
-  color: var(--link);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  white-space: nowrap;
 }
 
-.ways a:hover strong {
-  color: var(--link-hover);
-  text-decoration-thickness: 2px;
-}
-
-/* The note under each way in: small text (step -1), muted, set close
-   under its name, to which it belongs. */
-.ways .way-note {
-  display: block;
-  margin-top: 0.15em;
+.band-says {
   font-size: var(--step--1);
-  line-height: 1.45;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* The mark, in the middle of the theorem's band. It moves with the filling,
+   and takes the colour for the band's ground once that is filled. */
+.level-mark {
+  position: absolute;
+  top: calc(var(--band) / 2 - 0.4rem);
+  right: calc(var(--mark-inset) - 0.4rem);
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--mark);
+  border-radius: 50%;
+  background: var(--mark);
+  transform: translateY(calc((6 - var(--level)) * var(--band)));
+  transition:
+    transform 320ms cubic-bezier(0.3, 0, 0.2, 1) calc(var(--level) * var(--step-time)),
+    background-color 150ms calc(var(--level) * var(--step-time) + 160ms),
+    border-color 150ms calc(var(--level) * var(--step-time) + 160ms);
+}
+
+.probe:has([data-kind="proved"]:checked) .level-mark {
+  background: transparent;
+}
+
+/* The answers lie on top of each other, so that the page keeps its height
+   when another is shown. */
+.answers {
+  display: grid;
+  align-self: start;
+}
+
+.answer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.probe:has(.probe-theorem:nth-child(1) :checked) .answer:nth-child(1),
+.probe:has(.probe-theorem:nth-child(2) :checked) .answer:nth-child(2),
+.probe:has(.probe-theorem:nth-child(3) :checked) .answer:nth-child(3),
+.probe:has(.probe-theorem:nth-child(4) :checked) .answer:nth-child(4),
+.probe:has(.probe-theorem:nth-child(5) :checked) .answer:nth-child(5),
+.probe:has(.probe-theorem:nth-child(6) :checked) .answer:nth-child(6),
+.probe:has(.probe-theorem:nth-child(7) :checked) .answer:nth-child(7),
+.probe:has(.probe-theorem:nth-child(8) :checked) .answer:nth-child(8),
+.probe:has(.probe-theorem:nth-child(9) :checked) .answer:nth-child(9),
+.probe:has(.probe-theorem:nth-child(10) :checked) .answer:nth-child(10) {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 150ms ease-out;
+}
+
+.answer h2 {
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.answer-statement {
+  margin-top: var(--space-2xs);
   text-wrap: pretty;
 }
 
-.hero .figure {
-  max-width: none;
+.answer-verdict {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2xs);
+  margin-top: var(--space-m);
+  font-weight: 600;
 }
 
-/* The sections under the hero: each opens with a rule; on a wide screen
-   its heading stands in the hero text's column and its text in the
-   strata's. */
+.answer-why {
+  margin-top: var(--space-3xs);
+  text-wrap: pretty;
+}
+
+.answer-source {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-m);
+  margin-top: var(--space-s);
+  font-size: var(--step--1);
+}
+
+.answer-source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+}
+
+/* The Lean name has a line of its own. */
+.answer-source > :first-child {
+  flex-basis: 100%;
+}
+
+/* When the page opens, the column fills once to the first theorem's level. */
+@keyframes band-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes band-ink {
+  from {
+    color: var(--muted);
+  }
+}
+
+@keyframes mark-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.band {
+  animation: band-ink 250ms ease-out calc(150ms + var(--i) * 110ms) backwards;
+}
+
+.band::before {
+  animation: band-fill 280ms cubic-bezier(0.3, 0, 0.2, 1) calc(150ms + var(--i) * 110ms) backwards;
+}
+
+.level-mark {
+  animation: mark-in 200ms ease-out 700ms backwards;
+}
+
+/* The sections under the column: each opens with a rule; on a wide screen
+   its heading stands in the column of the theorems. */
 .landing-sections {
   margin-top: var(--space-2xl);
 }
@@ -1593,18 +2055,77 @@ a .br-via-code {
   }
 }
 
-/* A section's heading, step +3: halfway, on the scale, between the
-   site's title (+6) and the text (0), and a step above the h2 of a
-   reading page, whose sections are a level lower. */
+/* A section's heading, the size of an h2 on a reading page. */
 .landing-sections h2 {
-  font-size: var(--step-3);
+  font-size: var(--step-2);
   font-weight: 600;
   line-height: 1.15;
   text-wrap: balance;
 }
 
-.landing-body > pre + .prose {
-  margin-top: var(--space-s);
+/* The kinds of result: the words, and beside them the Lean. */
+.statements {
+  margin-block: var(--space-m);
+}
+
+.statement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xs) var(--column-gap);
+  align-items: start;
+  padding-block: var(--space-m);
+  border-top: 1px solid var(--rule);
+}
+
+.statement:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.statement h3 {
+  margin-top: 0;
+}
+
+@media (min-width: 64rem) {
+  .statement {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+/* The topics: a term and its text, in two columns where there is room. */
+.fields {
+  display: grid;
+  gap: var(--space-l) var(--column-gap);
+}
+
+.fields dt {
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.fields dd {
+  margin-top: var(--space-3xs);
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+.fields-after {
+  margin-top: var(--space-l);
+}
+
+@media (min-width: 56rem) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .probe *,
+  .probe *::before {
+    animation: none;
+    transition: none;
+  }
 }
 
 /* ------------------------------------------------------------- reading */
@@ -1661,6 +2182,41 @@ a .br-via-code {
    folded above it on a narrow one. Both are in the HTML; one is shown. */
 .order-side {
   display: none;
+}
+
+/* The page's sections: under its entry in the side column, or, on a narrow
+   screen, in a fold above the text. */
+.order-sections {
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.order-sections a {
+  display: block;
+  padding-block: var(--space-3xs);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.order-sections a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.order-side .order-sections {
+  grid-column: 2;
+  margin-bottom: var(--space-2xs);
+  padding-left: var(--space-xs);
+  border-left: 1px solid var(--rule);
+}
+
+.order-fold .order-sections a {
+  padding-block: var(--space-2xs);
+  color: var(--ink);
+}
+
+.toc-fold {
+  margin-block: var(--space-m) 0;
 }
 
 @media (min-width: 64rem) {
@@ -1757,27 +2313,27 @@ a .br-via-code {
   line-height: 1.4;
 }
 
-.order-list li {
+.order-list > li {
   counter-increment: page;
   display: grid;
   grid-template-columns: 1.6em minmax(0, 1fr);
 }
 
-.order-list li::before {
+.order-list > li::before {
   content: counter(page);
   padding-block: var(--space-2xs);
   color: var(--muted);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.order-list a {
+.order-list > li > a {
   display: block;
   padding-block: var(--space-2xs);
   color: var(--ink);
   text-decoration: none;
 }
 
-.order-list a:hover {
+.order-list > li > a:hover {
   color: var(--link);
   text-decoration: underline;
 }
@@ -1794,6 +2350,10 @@ a .br-via-code {
 }
 
 @media (min-width: 100rem) {
+  .order-side .order-sections {
+    display: none;
+  }
+
   .toc {
     display: block;
     font-size: var(--step--1);
@@ -1867,12 +2427,90 @@ a .br-via-code {
   }
 }
 
-/* The index of a section, and the ways in on the 404 page. */
-.page-list {
+/* The ways in on the 404 page: a list between rules, as the sections'
+   indexes are. The whole entry is the link; its name is underlined. */
+.ways {
   margin-top: var(--space-l);
-  max-width: var(--measure);
-  counter-reset: page;
+  max-width: 30rem;
   border-bottom: 1px solid var(--rule);
+}
+
+.ways li {
+  border-top: 1px solid var(--rule);
+}
+
+.ways a {
+  display: block;
+  padding-block: var(--space-xs);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.ways strong {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.ways a:hover strong {
+  color: var(--link-hover);
+  text-decoration-thickness: 2px;
+}
+
+.ways .way-note {
+  display: block;
+  margin-top: 0.15em;
+  font-size: var(--step--1);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* The index of a section: its pages, in groups with a heading each. The
+   numbers run through all groups. On a wide screen the headings stand in the
+   side column and the entries where the text of a page stands. */
+.page-groups {
+  margin-top: var(--space-l);
+  counter-reset: page;
+}
+
+.page-groups section + section {
+  margin-top: var(--space-xl);
+}
+
+.page-groups h2 {
+  margin-bottom: var(--space-s);
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.page-list {
+  max-width: var(--measure);
+  border-bottom: 1px solid var(--rule);
+}
+
+@media (min-width: 64rem) {
+  .page-groups section {
+    display: grid;
+    grid-template-columns: var(--side) minmax(0, 1fr);
+    column-gap: var(--column-gap);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--rule);
+  }
+
+  .page-groups .page-list {
+    grid-column: 2;
+    border-bottom: 0;
+  }
+
+  .page-groups .page-list li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
 }
 
 .page-list li {

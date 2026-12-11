@@ -24,7 +24,9 @@ character no face covers; run this again then.
 
 metrics.json holds, per face and weight, the advance width of each kept
 character in thousandths of an em, which the figures use to measure their
-labels (src/figures/svg.ts), and the code points JuliaMono covers.
+labels (src/figures/svg.ts), and the code points the faces cover. Of STIX Two
+Math it holds the widths of what the figures take from it: the sans-serif
+capitals, for the names of systems, and the signs FIGURE_SIGNS.
 """
 
 import json
@@ -70,6 +72,9 @@ MATH_RANGES = RANGES + [
 # The code face: the text ranges, box drawing and geometric shapes (▸),
 # and every character of the sources.
 MONO_RANGES = RANGES + [(0x2500, 0x25FF), (0x27C0, 0x27FF), (0x2980, 0x29FF)]
+
+# The signs of the figures' labels that STIX Two Text lacks.
+FIGURE_SIGNS = {ord(c) for c in "∗⊬⇒"}
 
 TEXT_FEATURES = [
     "kern",
@@ -192,6 +197,11 @@ def main() -> None:
             "400": advances(roman, kept_text, 400),
             "600": advances(roman, kept_text, 600),
         },
+        "figures": advances(
+            stix / "STIXTwoMath-Regular.ttf",
+            expand([(0x1D5A0, 0x1D5B9)]) | FIGURE_SIGNS,
+            None,
+        ),
         "math": ranges_of(kept_math),
         "mono": {"advance": advances(mono, {ord("M")}, None)[str(ord("M"))], "covers": ranges_of(kept_mono)},
         "textCovers": ranges_of(kept_text),

@@ -1,8 +1,10 @@
 ---
 // A page of the guide or of the examples: the section's pages in reading
 // order (beside the text on a wide screen, folded above it on a phone),
-// the title and summary, the text, the previous and next page, and on a
-// very wide screen the page's sections in the right margin.
+// the title and summary, the text, and the previous and next page. The
+// page's sections are in the right margin on a very wide screen, under the
+// page's entry in the reading order on a wide one, and folded above the text
+// on a phone; site.css shows one of the three.
 import Base from "./Base.astro";
 import { type Page, pagesOf, renderPage, SECTIONS } from "../lib/content";
 
@@ -19,6 +21,7 @@ const { html, headings } = await renderPage(page);
 const sections = headings.filter((h) => h.depth === 2);
 const sectionTitle = SECTIONS[page.section].title;
 const sectionHref = `${import.meta.env.BASE_URL}${page.section}/`;
+const contents = sections.length > 1 ? sections : [];
 const navSection = page.section === "fixtures" ? undefined : page.section;
 ---
 
@@ -31,6 +34,11 @@ const navSection = page.section === "fixtures" ? undefined : page.section;
           pages.map((p) => (
             <li>
               <a href={p.href} aria-current={p.slug === page.slug ? "page" : undefined}><Fragment set:html={p.titleHtml} /></a>
+              {p.slug === page.slug && contents.length > 0 && (
+                <ol class="order-sections" aria-label="On this page">
+                  {contents.map((h) => <li><a href={`#${h.id}`}><Fragment set:html={h.html} /></a></li>)}
+                </ol>
+              )}
             </li>
           ))
         }
@@ -55,6 +63,18 @@ const navSection = page.section === "fixtures" ? undefined : page.section;
         <h1 class="page-title" set:html={page.titleHtml} />
         <p class="page-summary" set:html={page.summaryHtml} />
       </header>
+      {
+        contents.length > 0 && (
+          <details class="order-fold toc-fold">
+            <summary>On this page</summary>
+            <nav aria-label="On this page">
+              <ol class="order-sections">
+                {contents.map((h) => <li><a href={`#${h.id}`}><Fragment set:html={h.html} /></a></li>)}
+              </ol>
+            </nav>
+          </details>
+        )
+      }
       <div class="prose" set:html={html} />
       <nav class="pager" aria-label="Previous and next page">
         {
@@ -76,11 +96,11 @@ const navSection = page.section === "fixtures" ? undefined : page.section;
       </nav>
     </article>
     {
-      sections.length > 1 && (
+      contents.length > 0 && (
         <nav class="toc" aria-label="On this page">
           <p class="order-head">On this page</p>
           <ol>
-            {sections.map((h) => (
+            {contents.map((h) => (
               <li>
                 <a href={`#${h.id}`}><Fragment set:html={h.html} /></a>
               </li>
