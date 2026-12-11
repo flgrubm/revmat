@@ -9,6 +9,7 @@ public import ReverseMath.OmegaModel.IteratedOmegaJump
 public import ReverseMath.OmegaModel.Separation
 public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.OmegaModel.LowCohesive
+public import ReverseMath.OmegaModel.StableOrdering
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.EffectiveRecursion
@@ -127,7 +128,8 @@ Chaining with `Entails.trans` gives the others:
 All countermodels but two are ω-models (the set variables range over a family of subsets of `ℕ`):
 
 * `REC`, the computable sets ([`Model.REC`](##ReverseMath.Model.REC)): a model of `RCA₀` without
-  `WKL₀` ([`Model.not_wkl₀_rec`](##ReverseMath.Model.not_wkl₀_rec)).
+  `WKL₀` ([`Model.not_wkl₀_rec`](##ReverseMath.Model.not_wkl₀_rec)) and without `SADS`
+  ([`Model.not_sads_rec`](##ReverseMath.Model.not_sads_rec)).
 * A family closed under Turing reducibility and omitting the halting set, a model of `WKL₀`
   ([`Model.exists_wkl₀_not_mem`](##ReverseMath.Model.exists_wkl₀_not_mem)).
 * An ω-model of `WKL₀` all of whose sets are low (their Turing jump is computable from the halting
@@ -158,12 +160,12 @@ The other two have nonstandard numbers, because the systems that they separate h
   ([`Model.exists_rca₀Star_not_iSigma0_one`](##ReverseMath.Model.exists_rca₀Star_not_iSigma0_one)).
 
 Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base cases
-are the first two rows for `RCA₀*`, `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`,
-`ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺`, `ACA₀⁺ ⊭ ATR₀`, `ATR₀ ⊭ Π¹₁-CA₀` and the four rows marked (‡),
-together with the `Σ¹ₖ` rows, which use `ARITH` or `omegaJumpSets` directly. The other rows follow
-with [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
-implication of the tables above. The rows for monotone convergence, Cauchy completeness, least upper
-bounds and Bolzano–Weierstrass follow from the equivalences of
+are the first two rows for `RCA₀*`, `RCA₀ ⊭ WKL₀`, `RCA₀ ⊭ SADS`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`,
+`ACA₀ ⊭ ATR₀`, `ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺`, `ACA₀⁺ ⊭ ATR₀`, `ATR₀ ⊭ Π¹₁-CA₀` and the four rows
+marked (‡), together with the `Σ¹ₖ` rows, which use `ARITH` or `omegaJumpSets` directly. The other
+rows follow with [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case
+and an implication of the tables above. The rows for monotone convergence, Cauchy completeness,
+least upper bounds and Bolzano–Weierstrass follow from the equivalences of
 [`Principles.Analysis`](##ReverseMath.Principles.Analysis) with `ACA` over `RCA₀` and from
 `RCA₀ ⊬ ACA`. The rows for the Heine–Borel theorem for compact spaces and for uniform continuity,
 boundedness and maxima on `[0, 1]` follow from the equivalences with `WKL` in
@@ -276,6 +278,7 @@ ring has a maximal ideal.
 | `RCA₀` | `CAC` | `not_rca₀_entails_cac` | low sets |
 | `RCA₀` | `RT²₂` | `not_rca₀_entails_rt2` | low sets |
 | `RCA₀` | `RTⁿₖ` (`n, k ≥ 2`) | `not_rca₀_entails_rt` | low sets |
+| `RCA₀` | `SADS` | `not_rca₀_entails_sads` | `REC` |
 
 (*) [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) is in
 [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails `Σ¹ₖ-AC` for every
@@ -671,6 +674,12 @@ open FFL.FirstOrder.Arithmetic in
 theorem not_rca₀_entails_rt {n k : ℕ} (hn : 2 ≤ n) (hk : 2 ≤ k) :
     ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT 𝔐 n k) :=
   not_entails_of_entails (not_wkl₀_entails_rt hn hk) wkl₀_entails_rca₀ fun _ h ↦ h
+
+/-- **`RCA₀` does not prove `SADS`** ([Hirschfeldt2014], Theorem 9.11 and Exercise 9.12):
+Tennenbaum's ordering is a computable stable linear ordering without a computable infinite
+ascending or descending sequence, so `SADS` fails in `REC`, a model of `RCA₀`. -/
+theorem not_rca₀_entails_sads : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, SADS 𝔐) := fun h ↦
+  Model.not_sads_rec (h Model.REC inferInstance).2
 
 /-- `WKL₀` does not prove `ATR₀`, as `ATR₀` proves `ACA₀`. -/
 theorem not_wkl₀_entails_atr₀ : ¬(WKL₀ ⊨ₛ ATR₀) :=

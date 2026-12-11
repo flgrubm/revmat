@@ -2231,6 +2231,16 @@ example (h : COH 𝔐) : CADS 𝔐 := h.cads
 example {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (h : Model.PO X) :
     ∃ L ∈ 𝔐.sets, Model.LO L ∧ Model.field L = Model.field X ∧ X ⊆ L :=
   RCA₀.exists_linearExtension hX h
+example : Model.tennenbaumOrder ∈ Model.recSets := Model.tennenbaumOrder_mem_recSets
+example : Model.LO (𝔐 := Model.REC) Model.tennenbaumOrder ∧
+    Model.IsStableLO (𝔐 := Model.REC) Model.tennenbaumOrder :=
+  ⟨Model.lo_tennenbaumOrder, Model.isStableLO_tennenbaumOrder⟩
+example {H : Set ℕ} (hH : REPred (· ∈ H)) (hinf : IsInfinite (V := ℕ) H) :
+    ∃ a ∈ H, ∃ b ∈ H, Model.IsSmall (𝔐 := Model.REC) Model.tennenbaumOrder a ∧
+      Model.IsLarge (𝔐 := Model.REC) Model.tennenbaumOrder b :=
+  Model.exists_isSmall_isLarge hH hinf
+example : ¬SADS Model.REC := Model.not_sads_rec
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, SADS 𝔐) := Zoo.not_rca₀_entails_sads
 
 /--
 info: 'ReverseMath.RCA₀.ads_iff_sads_and_cads' depends on axioms:
@@ -2280,6 +2290,20 @@ info: 'ReverseMath.RCA₀.exists_linearExtension' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.exists_linearExtension
+
+/--
+info: 'ReverseMath.Model.exists_isSmall_isLarge' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.exists_isSmall_isLarge
+
+/--
+info: 'ReverseMath.Zoo.not_rca₀_entails_sads' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_rca₀_entails_sads
 
 end StableOrdering
 
