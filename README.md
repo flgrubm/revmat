@@ -80,12 +80,15 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
 ## What is proved
 
 - **`RCA₀`:** the toolkit (comprehension, induction, least number, bounding, primitive
-  recursion), `RCA₀*`, and the integers, rationals and reals as ordered rings and fields
-  (Simpson, Chapter II).
+  recursion), `RCA₀*`, the integers, rationals and reals as ordered rings and fields, complete
+  separable metric spaces, continuous functions, and the intermediate value theorem (Simpson,
+  Chapter II).
 - **Reversals over `RCA₀`:** `ACA` ↔ `Σ⁰₁` comprehension ↔ ranges of injections ↔ König's
   lemma ↔ monotone convergence ↔ Cauchy completeness ↔ least upper bounds ↔ Bolzano–Weierstrass
-  ↔ Ramsey's theorem for any standard exponent `n ≥ 3`; `WKL` ↔ `Σ⁰₁` separation ↔ the
-  Heine–Borel covering lemma for `[0, 1]` ↔ bounded König's lemma (Chapters III and IV).
+  ↔ sequential compactness of compact metric spaces ↔ Ramsey's theorem for any standard exponent
+  `n ≥ 3`; `WKL` ↔ `Σ⁰₁` separation ↔ bounded König's lemma ↔ the Heine–Borel theorem, for `[0, 1]`
+  or for compact metric spaces ↔ each of the statements that every continuous function
+  `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum (Chapters III and IV).
 - **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀`; `ATR₀` proves that countable well-orderings are
   comparable; the `Σ¹ₖ` choice schemes and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`; `Π¹ₖ-CA ↔ Σ¹ₖ-CA`; in `ACA₀`, a
   tree has no path iff its Kleene–Brouwer ordering is a well-ordering.
@@ -123,8 +126,8 @@ the complete tables of implications and separations.
 - The reversals to `ATR₀` (comparability of well-orderings implies `ATR₀`, `Σ¹₁` separation) and
   the separations above `ACA₀` (`ATR₀` versus `Π¹₁-CA₀`).
 - The Turing jump in arbitrary models, hence `ACA₀⁺`.
-- Coding of continuous functions and metric spaces, hence the reversals of Chapters IV and V
-  about continuous functions, such as boundedness on `[0, 1]` ↔ `WKL`.
+- Coding of countable algebraic structures, hence the algebraic equivalences of Chapters III
+  and IV; the Ascoli lemma, fixed point theorems and the Hahn–Banach theorem.
 
 The roadmap in [DESIGN.md](DESIGN.md) has the complete list.
 

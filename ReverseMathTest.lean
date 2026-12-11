@@ -1408,6 +1408,20 @@ info: 'ReverseMath.RCA₀.unitMaximum_iff_wkl' depends on axioms:
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.unitMaximum_iff_wkl
 
+/--
+info: 'ReverseMath.Zoo.not_rca₀_entails_unitMaximum' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_rca₀_entails_unitMaximum
+
+/--
+info: 'ReverseMath.Zoo.not_wkl₀_entails_compactSeqCompact' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_wkl₀_entails_compactSeqCompact
+
 section RamseyTriples
 
 /-! `RT²₂` implies `CAC` and `ADS`; `RT³₂ ↔ ACA` over `RCA₀`; `ACA₀` proves `RT³`. -/

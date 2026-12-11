@@ -286,14 +286,15 @@ What is not formalized, with what each item needs. Everything else is on the lan
    strictness of the `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies.
 4. **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `BΣ⁰ₙ₊₁ ⊬ IΣ⁰ₙ₊₁`,
    `RCA₀* ⊬ IΣ⁰₁`): each needs a further family of nonstandard models.
-5. **Codings**: continuous functions, complete separable metric spaces, countable algebraic
-   structures. The integers, rationals, reals and sequences of reals are done, with the analysis
-   of sequences (monotone convergence, Cauchy completeness, least upper bounds,
-   Bolzano–Weierstrass) and Heine–Borel for coverings of `[0, 1]` by sequences of rational
-   intervals.
-6. **More equivalences**: the reversals about continuous functions (boundedness and attained
-   maxima on `[0, 1]` `↔ WKL`, …), about metric spaces, and the algebraic ones of Chapters III
-   and IV (bases of vector spaces, maximal and prime ideals); they need item 5.
+5. **Codings**: countable algebraic structures; products of metric spaces and sequences of
+   continuous functions; theorems about closed sets (complements of open sets), such as those on
+   continuous functions defined on a closed set. Done: the number systems, sequences of reals,
+   complete separable metric spaces, open sets and continuous functions.
+6. **More equivalences**: the algebraic ones of Chapters III and IV (bases of vector spaces,
+   maximal and prime ideals), and in analysis the Ascoli lemma, the fixed point theorems, the
+   Hahn–Banach theorem and the Riemann integral; they need item 5. Done: convergence of sequences
+   of reals and of points, the Heine–Borel theorem, and the theorems about continuous functions on
+   `[0, 1]` (uniform continuity, boundedness, suprema, maxima).
 7. **Analytical automation**: `rm_definability` for `↔` over set quantifiers, for a `∀` number
    quantifier before an `∃` set quantifier (which needs choice) and for substitution of set
    families that depend on number variables; a `#rm_level`-style command reporting the classes

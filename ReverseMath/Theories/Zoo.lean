@@ -10,6 +10,8 @@ public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.HeineBorel
+public import ReverseMath.Principles.ContinuousReversals
+public import ReverseMath.Principles.SequentialCompactness
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.RamseyTriples
@@ -83,7 +85,13 @@ which use `ARITH` directly. The other rows follow with
 implication of the tables above. The rows for monotone convergence, Cauchy completeness, least
 upper bounds and Bolzano–Weierstrass follow from the equivalences of
 [`Principles.Analysis`](##ReverseMath.Principles.Analysis) with `ACA` over `RCA₀` and from
-`RCA₀ ⊬ ACA`.
+`RCA₀ ⊬ ACA`. The rows for the Heine–Borel theorem for compact spaces and for uniform continuity,
+boundedness and maxima on `[0, 1]` follow from the equivalences with `WKL` in
+[`Principles.MetricHeineBorel`](##ReverseMath.Principles.MetricHeineBorel) and
+[`Principles.ContinuousReversals`](##ReverseMath.Principles.ContinuousReversals) and from
+`RCA₀ ⊬ WKL₀`. The row for sequential compactness follows from the equivalence with `ACA` in
+[`Principles.SequentialCompactness`](##ReverseMath.Principles.SequentialCompactness) and from
+`WKL₀ ⊬ ACA₀`.
 
 | `T` | `P` | theorem | countermodel |
 |---|---|---|---|
@@ -110,6 +118,11 @@ upper bounds and Bolzano–Weierstrass follow from the equivalences of
 | `RCA₀` | least upper bounds (`SeqSup`) | `not_rca₀_entails_seqSup` | `REC` |
 | `RCA₀` | Bolzano–Weierstrass | `not_rca₀_entails_bolzanoWeierstrass` | `REC` |
 | `RCA₀` | Heine–Borel covering lemma | `not_rca₀_entails_heineBorel` | `REC` |
+| `RCA₀` | Heine–Borel for compact spaces | `not_rca₀_entails_compactHeineBorel` | `REC` |
+| `RCA₀` | uniform continuity on `[0, 1]` | `not_rca₀_entails_unitUniformContinuity` | `REC` |
+| `RCA₀` | boundedness on `[0, 1]` | `not_rca₀_entails_unitBoundedness` | `REC` |
+| `RCA₀` | maximum principle on `[0, 1]` | `not_rca₀_entails_unitMaximum` | `REC` |
+| `WKL₀` | sequential compactness | `not_wkl₀_entails_compactSeqCompact` | `WKL₀` model |
 | `WKL₀` | `RT³ₖ` (`k ≥ 2`) | `not_wkl₀_entails_rt3` | `WKL₀` model |
 | `RCA₀` | `RT³ₖ` (`k ≥ 2`) | `not_rca₀_entails_rt3` | `REC` |
 | `WKL₀` | `COH` | [`not_wkl₀_entails_coh`](##ReverseMath.not_wkl₀_entails_coh) | low sets |
@@ -235,6 +248,32 @@ theorem not_rca₀_entails_heineBorel : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RC
     obtain ⟨hR', hh⟩ := h 𝔐 hR
     exact (wkl₀_iff 𝔐).2 ⟨hR', RCA₀.heineBorel_iff_wkl.1 hh⟩
 
+/-- `RCA₀` does not prove the Heine–Borel theorem for compact metric spaces: every sequence of open
+sets covering such a space has a finite subcover. -/
+theorem not_rca₀_entails_compactHeineBorel :
+    ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CompactHeineBorel 𝔐) :=
+  not_entails_of_entails not_rca₀_entails_wkl₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (wkl₀_iff_compactHeineBorel 𝔐).2 h
+
+/-- `RCA₀` does not prove that every continuous function `[0, 1] → ℝ` is uniformly
+continuous. -/
+theorem not_rca₀_entails_unitUniformContinuity :
+    ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, UnitUniformContinuity 𝔐) :=
+  not_entails_of_entails not_rca₀_entails_wkl₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (wkl₀_iff_unitUniformContinuity 𝔐).2 h
+
+/-- `RCA₀` does not prove that every continuous function `[0, 1] → ℝ` is bounded. -/
+theorem not_rca₀_entails_unitBoundedness :
+    ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, UnitBoundedness 𝔐) :=
+  not_entails_of_entails not_rca₀_entails_wkl₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (wkl₀_iff_unitBoundedness 𝔐).2 h
+
+/-- `RCA₀` does not prove that every continuous function `[0, 1] → ℝ` has a maximum. -/
+theorem not_rca₀_entails_unitMaximum :
+    ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, UnitMaximum 𝔐) :=
+  not_entails_of_entails not_rca₀_entails_wkl₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (wkl₀_iff_unitMaximum 𝔐).2 h
+
 /-- `RCA₀` does not prove sequential completeness of the reals. -/
 theorem not_rca₀_entails_cauchyComplete :
     ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CauchyComplete 𝔐) := fun h ↦
@@ -259,6 +298,14 @@ theorem not_rca₀_entails_bolzanoWeierstrass :
 principle, which fails in some model of `WKL₀`. -/
 theorem not_wkl₀_entails_aca₀ : ¬(WKL₀ ⊨ₛ ACA₀) :=
   fun h ↦ not_wkl₀_entails_aca fun 𝔐 hw ↦ (h 𝔐 hw).arith_comprehension
+
+/-- `WKL₀` does not prove that every sequence of points of a compact metric space has a convergent
+subsequence, although it proves that every sequence of open sets covering such a space has a finite
+subcover. -/
+theorem not_wkl₀_entails_compactSeqCompact :
+    ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CompactSeqCompact 𝔐) :=
+  not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (aca₀_iff_compactSeqCompact 𝔐).2 h
 
 /-- `RCA₀` does not prove `ACA₀`, as `ACA₀` proves `WKL₀`. -/
 theorem not_rca₀_entails_aca₀ : ¬(RCA₀ ⊨ₛ ACA₀) :=
