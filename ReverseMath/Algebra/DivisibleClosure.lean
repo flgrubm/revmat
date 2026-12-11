@@ -107,6 +107,25 @@ structure IsDivisibleClosure {A D : AbGroupCode 𝔐} (h : A.Elem →+ D.Elem) :
   /-- Every `d ≠ 0` has a multiple that is the image of some `a ≠ 0`. -/
   exists_nmul_eq : ∀ d : D.Elem, d ≠ 0 → ∃ n, ∃ a : A.Elem, a ≠ 0 ∧ D.nmul n d = h a
 
+/-- Let `h : A → D` be a divisible closure. Every `d` in `D` with `d + d = 0` is in the image of
+`h`. This is clear for `d = 0`. If `d ≠ 0`, some multiple of `d` other than `0` is in the image,
+because `h` is a divisible closure. But the only multiples of `d` are `0` and `d`, so this multiple
+is `d` itself. -/
+lemma IsDivisibleClosure.mem_range_of_add_self_eq_zero {A D : AbGroupCode 𝔐}
+    {h : A.Elem →+ D.Elem} (hh : IsDivisibleClosure h) {d : D.Elem} (hd : d + d = 0) :
+    d ∈ h.range := by
+  by_cases hd0 : d = 0
+  · exact hd0 ▸ h.range.zero_mem
+  obtain ⟨n, a, ha, hn⟩ := hh.exists_nmul_eq d hd0
+  have hmul : D.nmul n d = 0 ∨ D.nmul n d = d := by
+    refine RCA₀.induction (P := fun n ↦ D.nmul n d = 0 ∨ D.nmul n d = d) (.inl (zero_nmul d))
+      (fun n ih ↦ ?_) n
+    rw [succ_nmul]
+    exact ih.elim (fun h ↦ .inr (by rw [h, _root_.zero_add])) fun h ↦ .inl (by rw [h, hd])
+  rcases hmul with h0 | h1
+  · exact absurd (hh.injective (hn.symm.trans (h0.trans (map_zero h).symm))) ha
+  · exact ⟨a, hn.symm.trans h1⟩
+
 /-- A quotient of a divisible group is divisible: if `φ : G → H` is surjective and `G` is divisible,
 then `H` is divisible. -/
 lemma IsDivisible.of_surjective {G H : AbGroupCode 𝔐} {φ : G.Elem →+ H.Elem} (hφ : IsCodedHom φ)

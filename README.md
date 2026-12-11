@@ -91,9 +91,10 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     completeness, least upper bounds and Bolzano–Weierstrass; sequential compactness of compact
     metric spaces; the existence of bases of countable vector spaces, of maximal ideals in
     countable commutative rings, and of torsion subgroups of countable abelian groups; the
-    uniqueness of divisible closures, and the statement that countable divisible abelian groups are
-    injective; Ramsey's theorem for any standard exponent `n ≥ 3`; the statement that the ordinal
-    power `ω^X` is a well-ordering for every well-ordering `X`.
+    uniqueness of divisible closures, the existence of divisible closures in which the copy of the
+    group is a set, and the statement that countable divisible abelian groups are injective;
+    Ramsey's theorem for any standard exponent `n ≥ 3`; the statement that the ordinal power `ω^X`
+    is a well-ordering for every well-ordering `X`.
   - Implies `ACA`: the statement that every *weak well-ordering*, that is, every linear ordering in
     which no initial segment embeds in a proper initial segment of itself, is a well-ordering. The
     proof shows that a linear ordering `X` is a well-ordering iff `ω^X` is a weak well-ordering.

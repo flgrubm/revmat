@@ -2,6 +2,7 @@ module
 
 public import ReverseMath.Algebra.DivisibleClosure
 public import ReverseMath.Principles.ACA
+import ReverseMath.Algebra.InjectionGroup
 import ReverseMath.Algebra.MaximalSubgroup
 
 /-!
@@ -28,6 +29,9 @@ divisible closures are the same group `D` with two different embeddings of `A`, 
 condition the identity of `D` would be an isomorphism between them.
 
 The converse of the first theorem, that every injective group is divisible, is provable in `RCA₀`.
+If the copy of `A` is required to be a set, the existence of divisible closures is also equivalent
+to `ACA`
+([`Principles.StrongDivisibleClosure`](##ReverseMath.Principles.StrongDivisibleClosure)).
 
 ## The proof
 
@@ -65,8 +69,9 @@ every `d` in `D₂`. So `e` is surjective, hence an isomorphism.
 **Uniqueness proves `ACA`** (the *reversal*). It is enough that the range of every injective
 function `f` exists, because this is equivalent to `ACA`
 ([`RCA₀.aca_iff_rangeInj`](##ReverseMath.RCA₀.aca_iff_rangeInj)). `RCA₀` constructs from `f` a group
-`A` with two divisible closures such that every isomorphism between them that is the identity on `A`
-computes the range of `f`. The docstring of `RCA₀.rangeInj_of_divisibleClosureUnique` explains how.
+`A` ([`Algebra.InjectionGroup`](##ReverseMath.Algebra.InjectionGroup)) with two divisible closures
+such that every isomorphism between them that is the identity on `A` computes the range of `f`. The
+docstring of `RCA₀.rangeInj_of_divisibleClosureUnique` explains how.
 
 ## Main definitions
 
@@ -96,6 +101,12 @@ computes the range of `f`. The docstring of `RCA₀.rangeInj_of_divisibleClosure
   the relations `x = y_(i,0) = z_(i,0)`, `y_(i,j) = p y_(i,j+1)` and `z_(i,j) = p z_(i,j+1)`, where
   `p` is the prime number with the index `f i`. The group used here is different and needs no prime
   numbers.
+
+## See also
+
+* [`Algebra.InjectionGroup`](##ReverseMath.Algebra.InjectionGroup): the group of the reversal.
+* [`Principles.StrongDivisibleClosure`](##ReverseMath.Principles.StrongDivisibleClosure): divisible
+  closures in which the copy of `A` is a set.
 
 ## References
 
@@ -415,175 +426,17 @@ end Unique
 /-! ### The reversal
 
 The docstring of `RCA₀.rangeInj_of_divisibleClosureUnique` at the end of this section explains the
-proof and its notation:
-
-* `V` is the group of the rational vectors, with the basis `x₀, x₁, …`.
-* `T` is the quotient of `V` by the integer vectors, with the projection `π : V → T`.
-* `V'` is the group of the rational vectors whose coordinate at `k` is an integer unless `k` is a
-  value of `f`.
-* `κ : V' → T` is the homomorphism that takes `v` to the class of a vector whose coordinate at `m`
-  is that of `v` at `f m`.
-* `A` is the group with the two divisible closures: the triples `(v, κ v, u)` with `v` in `V'` and
-  `u` in `T`. -/
+proof. The notation `V`, `T`, `π`, `V'`, `κ` and `A` is that of
+[`Algebra.InjectionGroup`](##ReverseMath.Algebra.InjectionGroup). In short, `V` is the group of the
+rational vectors, `T` its quotient by the integer vectors, `κ` a homomorphism with values in `T`
+that encodes `f`, `V'` its domain, and `A` the group of the triples `(v, κ v, u)` with `v` in `V'`
+and `u` in `T`. -/
 
 section Reversal
 
-variable [RCA₀ 𝔐] {f : 𝔐.N → 𝔐.N} {v w c d : (ratSpace 𝔐).Elem}
+open InjectionGroup
 
-/-- The relation that defines the homomorphism `κ` of the reversal. For rational vectors `v` and
-`c`, it says that `v` is in the domain `V'` of `κ` and that `κ v` is the class of `c` modulo the
-integer vectors:
-
-* for every `m`, the coordinate of `c` at `m` is that of `v` at `f m`, up to an integer;
-* for every `k`, the coordinate of `v` at `k` is an integer, or `k` is a value of `f`. -/
-private def IsKappa (f : 𝔐.N → 𝔐.N) (v c : (ratSpace 𝔐).Elem) : Prop :=
-  (∀ m, coord c m - coord v (f m) ∈ ratInt 𝔐) ∧ ∀ k, coord v k ∈ ratInt 𝔐 ∨ ∃ m, f m = k
-
-/-- If the coordinate of `c` at `m` is not an integer, then `m` is below the bound of `c`. -/
-private lemma lt_coordBound {m : 𝔐.N} (h : coord c m ∉ ratInt 𝔐) : m < coordBound c :=
-  not_le.1 fun h' ↦ h (by rw [coord_of_bound_le h']; exact (ratInt 𝔐).zero_mem)
-
-/-- `IsKappa` is decidable, because all quantifiers in it can be bounded. The only difficulty is the
-search for an `m` with `f m = k`. It is needed only if the coordinate of `v` at `k` is not an
-integer. But then the coordinate of `c` at `m` is not an integer either, so `m` is below the bound
-of `c`. -/
-private lemma isKappa_iff (hf : Function.Injective f) : IsKappa f v c ↔
-    (∀ m < coordBound c, coord c m - coord v (f m) ∈ ratInt 𝔐) ∧
-      ∀ k < coordBound v, coord v k ∈ ratInt 𝔐 ∨ ∃ m < coordBound c, f m = k := by
-  refine ⟨fun ⟨h₁, h₂⟩ ↦ ⟨fun m _ ↦ h₁ m, fun k _ ↦ ?_⟩, fun ⟨h₁, h₂⟩ ↦ ⟨fun m ↦ ?_, fun k ↦ ?_⟩⟩
-  · refine or_iff_not_imp_left.2 fun hk ↦ ?_
-    obtain ⟨m, rfl⟩ := (h₂ k).resolve_left hk
-    exact ⟨m, lt_coordBound fun hc ↦ hk (by simpa using (ratInt 𝔐).sub_mem hc (h₁ m)), rfl⟩
-  · by_cases hm : m < coordBound c
-    · exact h₁ m hm
-    · rw [coord_of_bound_le (not_lt.1 hm), _root_.zero_sub, neg_mem_iff]
-      by_contra hv
-      obtain ⟨m', hm', h⟩ := (h₂ _ (lt_coordBound hv)).resolve_left hv
-      exact hm (hf h ▸ hm')
-  · by_cases hk : coord v k ∈ ratInt 𝔐
-    · exact .inl hk
-    · exact (h₂ k (lt_coordBound hk)).imp_right fun ⟨m, _, h⟩ ↦ ⟨m, h⟩
-
-private lemma IsKappa.add (h : IsKappa f v c) (h' : IsKappa f w d) :
-    IsKappa f (v + w) (c + d) := by
-  refine ⟨fun m ↦ ?_, fun k ↦ ?_⟩
-  · convert (ratInt 𝔐).add_mem (h.1 m) (h'.1 m) using 1
-    rw [coord_add, coord_add]
-    abel
-  · rcases h.2 k with hv | hv
-    · rcases h'.2 k with hw | hw
-      · exact .inl (by rw [coord_add]; exact (ratInt 𝔐).add_mem hv hw)
-      · exact .inr hw
-    · exact .inr hv
-
-private lemma IsKappa.neg (h : IsKappa f v c) : IsKappa f (-v) (-c) := by
-  refine ⟨fun m ↦ ?_, fun k ↦ ?_⟩
-  · convert (ratInt 𝔐).neg_mem (h.1 m) using 1
-    rw [coord_neg, coord_neg]
-    abel
-  · rw [coord_neg, neg_mem_iff]
-    exact h.2 k
-
-/-- `κ v = 0` for integer vectors `v`: the class `κ v` is that of every integer vector `c`. -/
-private lemma IsKappa.of_mem_intVec (hv : v ∈ intVec 𝔐) (hc : c ∈ intVec 𝔐) : IsKappa f v c :=
-  ⟨fun m ↦ (ratInt 𝔐).sub_mem (hc m) (hv _), fun k ↦ .inl (hv k)⟩
-
-/-- If `κ v` is the class of `c`, it is also the class of every `d` that differs from `c` by an
-integer vector. -/
-private lemma IsKappa.congr (h : IsKappa f v c) (hd : d - c ∈ intVec 𝔐) : IsKappa f v d := by
-  simpa using h.add (IsKappa.of_mem_intVec (intVec 𝔐).zero_mem hd)
-
-/-- `κ (x_k / 2) = x_m / 2` if `k = f m`. -/
-private lemma isKappa_half (hf : Function.Injective f) (m : 𝔐.N) :
-    IsKappa f ((ratOf (2 : 𝔐.N))⁻¹ • basisVec (f m)) ((ratOf (2 : 𝔐.N))⁻¹ • basisVec m) := by
-  refine ⟨fun m' ↦ ?_, fun k ↦ ?_⟩
-  · rcases eq_or_ne m' m with rfl | h
-    · simp [(ratInt 𝔐).zero_mem]
-    · simp [coord_basisVec_of_ne h, coord_basisVec_of_ne (hf.ne h), (ratInt 𝔐).zero_mem]
-  · rcases eq_or_ne k (f m) with rfl | h
-    · exact .inr ⟨m, rfl⟩
-    · simp [coord_basisVec_of_ne h, (ratInt 𝔐).zero_mem]
-
-/-! #### The group `A` and its two divisible closures
-
-The group `A` of the triples `(v, κ v, u)` is a subgroup of `V × (T × T)`. -/
-
-variable {T : AbGroupCode 𝔐} {π : (ratSpace 𝔐).Elem →+ T.Elem}
-
-/-- The first component `v` of a triple `(v, t, u)` in `V × (T × T)`. -/
-private noncomputable def fstV (T : AbGroupCode 𝔐) :
-    ((ratSpace 𝔐).prod (T.prod T)).Elem →+ (ratSpace 𝔐).Elem :=
-  (AddMonoidHom.fst _ _).comp (prodEquiv _ _).toAddMonoidHom
-
-/-- The second component `t` of a triple `(v, t, u)`. -/
-private noncomputable def sndT (T : AbGroupCode 𝔐) :
-    ((ratSpace 𝔐).prod (T.prod T)).Elem →+ T.Elem :=
-  ((AddMonoidHom.fst _ _).comp (prodEquiv _ _).toAddMonoidHom).comp
-    ((AddMonoidHom.snd _ _).comp (prodEquiv _ _).toAddMonoidHom)
-
-/-- The third component `u` of a triple `(v, t, u)`. -/
-private noncomputable def thdT (T : AbGroupCode 𝔐) :
-    ((ratSpace 𝔐).prod (T.prod T)).Elem →+ T.Elem :=
-  ((AddMonoidHom.snd _ _).comp (prodEquiv _ _).toAddMonoidHom).comp
-    ((AddMonoidHom.snd _ _).comp (prodEquiv _ _).toAddMonoidHom)
-
-/-- The triple `(v, t, u)`. -/
-private noncomputable def triple (v : (ratSpace 𝔐).Elem) (t u : T.Elem) :
-    ((ratSpace 𝔐).prod (T.prod T)).Elem :=
-  (prodEquiv _ _).symm (v, (prodEquiv _ _).symm (t, u))
-
-@[simp] private lemma fstV_triple (t u : T.Elem) : fstV T (triple v t u) = v := by
-  simp [fstV, triple]
-
-@[simp] private lemma sndT_triple (t u : T.Elem) : sndT T (triple v t u) = t := by
-  simp [sndT, triple]
-
-@[simp] private lemma thdT_triple (t u : T.Elem) : thdT T (triple v t u) = u := by
-  simp [thdT, triple]
-
-private lemma triple_ext {p q : ((ratSpace 𝔐).prod (T.prod T)).Elem} (h₁ : fstV T p = fstV T q)
-    (h₂ : sndT T p = sndT T q) (h₃ : thdT T p = thdT T q) : p = q :=
-  (prodEquiv _ _).injective (Prod.ext h₁ ((prodEquiv _ _).injective (Prod.ext h₂ h₃)))
-
-private lemma isCodedHom_fstV : IsCodedHom (fstV T) :=
-  .of_definable (.code_prodEquiv_fst (.code_ofCode (.var 0)))
-
-private lemma isCodedHom_sndT : IsCodedHom (sndT T) :=
-  .of_definable (.code_prodEquiv_fst (.code_prodEquiv_snd (.code_ofCode (.var 0))))
-
-private lemma isCodedHom_thdT : IsCodedHom (thdT T) :=
-  .of_definable (.code_prodEquiv_snd (.code_prodEquiv_snd (.code_ofCode (.var 0))))
-
-/-- The subgroup `A` of `V × (T × T)`: the triples `(v, κ v, u)`, where `v` is in the domain `V'` of
-`κ`. -/
-private def kappaSubgroup (f : 𝔐.N → 𝔐.N) (π : (ratSpace 𝔐).Elem →+ T.Elem) :
-    AddSubgroup ((ratSpace 𝔐).prod (T.prod T)).Elem where
-  carrier := {p | ∃ c, π c = sndT T p ∧ IsKappa f (fstV T p) c}
-  zero_mem' := ⟨0, by simp, by
-    simpa using IsKappa.of_mem_intVec (intVec 𝔐).zero_mem (intVec 𝔐).zero_mem⟩
-  add_mem' := by
-    rintro p q ⟨c, hc, h⟩ ⟨d, hd, h'⟩
-    exact ⟨c + d, by rw [map_add, map_add, hc, hd], by rw [map_add]; exact h.add h'⟩
-  neg_mem' := by
-    rintro p ⟨c, hc, h⟩
-    exact ⟨-c, by rw [map_neg, map_neg, hc], by rw [map_neg]; exact h.neg⟩
-
-private lemma mem_kappaSubgroup {p : ((ratSpace 𝔐).prod (T.prod T)).Elem} :
-    p ∈ kappaSubgroup f π ↔ ∃ c, π c = sndT T p ∧ IsKappa f (fstV T p) c := Iff.rfl
-
-/-- The group `A` of the reversal is a set of the model: whether `(v, t, u)` is in `A` is decided by
-`IsKappa`, applied to `v` and a vector of the class `t`. -/
-private lemma codeSet_kappaSubgroup_mem (hf' : f ∈ 𝔐.funs) (hf : Function.Injective f)
-    (hπs : ∀ t, π ((ratSpace 𝔐).ofCode t.code) = t) (hπ0 : ∀ v, π v = 0 ↔ v ∈ intVec 𝔐) :
-    codeSet (kappaSubgroup f π) ∈ 𝔐.sets := by
-  have hint := codeSet_ratInt_mem (𝔐 := 𝔐)
-  have h₁ := isCodedHom_fstV (T := T)
-  have h₂ := isCodedHom_sndT (T := T)
-  have h (p : ((ratSpace 𝔐).prod (T.prod T)).Elem) : p ∈ kappaSubgroup f π ↔
-      IsKappa f (fstV T p) ((ratSpace 𝔐).ofCode (sndT T p).code) :=
-    ⟨fun ⟨c, hc, h⟩ ↦ h.congr ((hπ0 _).1 (by rw [map_sub, hπs, hc, _root_.sub_self])),
-      fun h ↦ ⟨_, hπs _, h⟩⟩
-  refine codeSet_mem ?_ ?_ <;> simp only [h, isKappa_iff hf] <;> rm_definability
+variable [RCA₀ 𝔐] {f : 𝔐.N → 𝔐.N} {T : AbGroupCode 𝔐} {π : (ratSpace 𝔐).Elem →+ T.Elem}
 
 /-- Let `φ` be a homomorphism from `V × (T × T)` to `V × T` that is injective on `A` and takes
 `(v, 0, u)` to `(v, u)` for all `v` and `u`. Then its restriction to `A` is a divisible closure of
@@ -707,11 +560,10 @@ be checked.
 
 **The group `A` is a set of the model.** This needs an argument, because `V'` need not be one: to
 decide whether `x_k / 2` is in `V'` is to decide whether `k` is in the range of `f`, and in general
-`RCA₀` alone cannot do this. So the elements of `A` are given not as the pairs `(v, u)` but as the
-triples `(v, κ v, u)`. It is decidable whether `(v, t, u)` is such a triple. The only difficulty is
-to decide whether `v` is in `V'`: for every `k` at which the coordinate of `v` is not an integer,
-one has to find an `m` with `f m = k`. If `t = κ v`, every vector of the class `t` has a coordinate
-other than `0` at this `m`. So the search for `m` is bounded, as before. -/
+`RCA₀` alone cannot do this. So the formal proof represents the pair `(v, u)` by the triple
+`(v, κ v, u)`. The class `κ v` bounds the search for an `m` with `f m = k`, in the same way as `c`
+does above. The construction of `A` in
+[`Algebra.InjectionGroup`](##ReverseMath.Algebra.InjectionGroup) gives the details. -/
 theorem RCA₀.rangeInj_of_divisibleClosureUnique (h : DivisibleClosureUnique 𝔐) : RangeInj 𝔐 := by
   intro f hf' hf
   obtain ⟨T, π, hπ, hπs, hπ0⟩ := exists_quotient (codeSet_intVec_mem (𝔐 := 𝔐))

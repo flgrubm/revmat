@@ -31,6 +31,7 @@ public import ReverseMath.Principles.RealFieldReversal
 public import ReverseMath.Principles.StableOrdering
 public import ReverseMath.Principles.Torsion
 public import ReverseMath.Principles.DivisibleClosure
+public import ReverseMath.Principles.StrongDivisibleClosure
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.WeakWellOrder
@@ -184,9 +185,11 @@ groups in them are countable, and the rings and groups are commutative.
   ([`Principles.Basis`](##ReverseMath.Principles.Basis)) and of torsion subgroups
   ([`Principles.Torsion`](##ReverseMath.Principles.Torsion)) is equivalent to `ACA`, and
   `WKL₀ ⊬ ACA₀`.
-* The uniqueness of divisible closures and the injectivity of divisible groups
-  ([`Principles.DivisibleClosure`](##ReverseMath.Principles.DivisibleClosure)) are each equivalent
-  to `ACA`, and `WKL₀ ⊬ ACA₀`.
+* The uniqueness of divisible closures, the injectivity of divisible groups
+  ([`Principles.DivisibleClosure`](##ReverseMath.Principles.DivisibleClosure)) and the existence of
+  strong divisible closures
+  ([`Principles.StrongDivisibleClosure`](##ReverseMath.Principles.StrongDivisibleClosure)) are each
+  equivalent to `ACA`, and `WKL₀ ⊬ ACA₀`.
 
 So `WKL₀` proves that every countable commutative ring has a prime ideal, but not that every such
 ring has a maximal ideal.
@@ -260,6 +263,7 @@ ring has a maximal ideal.
 | `WKL₀` | torsion subgroups of abelian groups | `not_wkl₀_entails_torsionSubgroup` | `WKL₀` model |
 | `WKL₀` | divisible groups are injective | `not_wkl₀_entails_divisibleInjective` | `WKL₀` model |
 | `WKL₀` | unique divisible closures | `not_wkl₀_entails_divisibleClosureUnique` | `WKL₀` model |
+| `WKL₀` | strong divisible closures | `not_wkl₀_entails_strongDivisibleClosure` | `WKL₀` model |
 | `WKL₀` | `RT³ₖ` (`k ≥ 2`) | `not_wkl₀_entails_rt3` | `WKL₀` model |
 | `RCA₀` | `RT³ₖ` (`k ≥ 2`) | `not_rca₀_entails_rt3` | `REC` |
 | `WKL₀` | `COH` | [`not_wkl₀_entails_coh`](##ReverseMath.not_wkl₀_entails_coh) | low sets |
@@ -605,6 +609,12 @@ theorem not_wkl₀_entails_divisibleClosureUnique :
     ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, DivisibleClosureUnique 𝔐) :=
   not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h)
     fun 𝔐 h ↦ (aca₀_iff_divisibleClosureUnique 𝔐).2 h
+
+/-- `WKL₀` does not prove that every countable abelian group has a strong divisible closure. -/
+theorem not_wkl₀_entails_strongDivisibleClosure :
+    ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, StrongDivisibleClosure 𝔐) :=
+  not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (aca₀_iff_strongDivisibleClosure 𝔐).2 h
 
 /-- `RCA₀` does not prove `ACA₀`, as `ACA₀` proves `WKL₀`. -/
 theorem not_rca₀_entails_aca₀ : ¬(RCA₀ ⊨ₛ ACA₀) :=
