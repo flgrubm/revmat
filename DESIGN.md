@@ -300,7 +300,8 @@ What is not formalized, with what each item needs. Everything else is on the lan
    `Σ¹₁` bounding, `Σ⁰₁` determinacy and `Δ⁰₁` determinacy.
 3. **Separations above `ACA₀`**: `ACA₀⁺` versus `ATR₀`, `ATR₀` versus `Π¹₁-CA₀` and the
    hyperarithmetic ω-models; strictness of the `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies.
-   Done: `ACA₀ ⊬ ACA₀′`, `ACA₀′ ⊬ ACA₀⁺` and `Π¹₁-CA₀ ⊬ Σ¹₂-CA`, hence `Π¹₁-CA₀ ⊬ Z₂`.
+   Done: `ACA₀ ⊬ ACA₀′`, `ACA₀′ ⊬ ACA₀⁺` and `Π¹₁-CA₀ ⊬ Δ¹₂-CA`, hence `Π¹₁-CA₀ ⊬ Σ¹₂-AC₀`,
+   `Π¹₁-CA₀ ⊬ Z₂` and `Σ¹₁-AC₀ ⊬ Σ¹₂-AC₀`.
 4. **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `BΣ⁰ₙ₊₁ ⊬ IΣ⁰ₙ₊₁`): each needs a
    further family of nonstandard models. Done: the case `n = 0` of the second
    (`RCA₀* + BΣ⁰₁ ⊬ IΣ⁰₁`), hence `RCA₀* ⊬ RCA₀`.

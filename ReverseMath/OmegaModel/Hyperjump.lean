@@ -4,14 +4,20 @@ public import ReverseMath.OmegaModel.DeltaClosure
 public import ReverseMath.OmegaModel.Full
 public import ReverseMath.Principles.Analytic
 public import ReverseMath.Principles.AnalyticNormalForm
+public import ReverseMath.Principles.Choice
 
 /-!
 # The ω-model of iterated hyperjumps: `Π¹₁-CA₀` does not prove `Z₂`
 
-[`Π¹₁-CA₀`](##ReverseMath.Pi11CA₀) proves neither `Σ¹₂` comprehension nor
-[`Z₂`](##ReverseMath.Z₂), full second-order arithmetic. The countermodel is an ω-model: its numbers
-are the standard ones, and its set variables range over a family of subsets of `ℕ`. Here the family
-consists of the sets that are computable from some iterated hyperjump of `∅`.
+[`Π¹₁-CA₀`](##ReverseMath.Pi11CA₀) does not prove `Δ¹₂` comprehension
+([`Delta1CA`](##ReverseMath.Delta1CA)): that a set of numbers exists if it is defined both by a
+`Σ¹₂` formula `∃ X ∀ Y, θ` and by a `Π¹₂` formula `∀ X ∃ Y, θ'`, with `θ` and `θ'` arithmetical.
+Hence `Π¹₁-CA₀` proves none of the stronger principles: `Σ¹₂` comprehension, `Σ¹₂` choice
+([`Σ¹₂-AC₀`](##ReverseMath.Sigma1AC₀)) and full second-order arithmetic [`Z₂`](##ReverseMath.Z₂).
+
+The countermodel is an ω-model: its numbers are the standard ones, and its set variables range over
+a family of subsets of `ℕ`. Here the family consists of the sets that are computable from some
+iterated hyperjump of `∅`.
 
 **Why the hyperjump.** `Π¹₁` comprehension is equivalent to `Σ¹₁` comprehension, by taking
 complements. A `Σ¹₁` formula `φ(n)` says that a tree `Tₙ` of finite sequences has an infinite path.
@@ -21,8 +27,8 @@ is to `Σ¹₁` definitions what the Turing jump is to `Σ⁰₁` definitions.
 
 **Why its iterates.** Let `HJ(0, ∅) = ∅`, and let `HJ(n + 1, ∅)` be the hyperjump of `HJ(n, ∅)`. The
 model contains every `HJ(n, ∅)`, and this gives `Π¹₁-CA₀`. It does not contain the sequence of all
-`HJ(n, ∅)` as one set, although a `Σ¹₂` formula defines this sequence over the model. So `Σ¹₂`
-comprehension fails.
+`HJ(n, ∅)` as one set, although both a `Σ¹₂` formula and a `Π¹₂` formula define this sequence over
+the model. So `Δ¹₂` comprehension fails.
 
 ## Main definitions
 
@@ -36,11 +42,15 @@ comprehension fails.
 * `Model.empty_mem_pathNodes_iff`: if `pathNodes T` is in an ω-model of `RCA₀` and `T` has a path,
   then `T` has a path in the model (a form of the Kleene basis theorem).
 * `Model.hyperSets_pi11CA₀`: `hyperSets` is a model of `Π¹₁-CA₀`.
-* `Model.hyperjumpIter_definable`: over `hyperSets`, the sequence of the `HJ(n, ∅)` is `Σ¹₂`.
+* `Model.hyperjumpIter_definable`, `Model.hyperjumpIter_definable_pi`: over `hyperSets`, the
+  sequence of the `HJ(n, ∅)` is both `Σ¹₂` and `Π¹₂`.
 * `Model.notMem_hyperSets_of_column`: this sequence is not in `hyperSets`.
-* `Model.not_sigma12_comprehension_hyperSets`, `Model.not_z₂_hyperSets`: `hyperSets` satisfies
-  neither `Σ¹₂` comprehension nor `Z₂`.
-* `not_pi11CA₀_entails_sigma12_comprehension`, `not_pi11CA₀_entails_z₂`: the separations.
+* `Model.not_delta1CA_two_hyperSets`: `hyperSets` does not satisfy `Δ¹₂` comprehension. Hence it
+  satisfies none of `Σ¹₂` comprehension, `Σ¹₂-AC₀` and `Z₂`
+  (`Model.not_sigma12_comprehension_hyperSets`, `Model.not_sigma1AC₀_two_hyperSets`,
+  `Model.not_z₂_hyperSets`).
+* `not_pi11CA₀_entails_delta1CA_two`, `not_pi11CA₀_entails_sigma12_comprehension`,
+  `not_pi11CA₀_entails_sigma1AC₀_two`, `not_pi11CA₀_entails_z₂`: the separations.
 
 ## Implementation notes
 
@@ -61,13 +71,18 @@ that has one. For this model the two questions have the same answer:
 Hence `φ(n)` holds in the model iff `Tₙ` has a path, and `HJ(k + 1, ∅)` computes the set of these
 `n`.
 
-**The sequence of all `HJ(n, ∅)` is `Σ¹₂` over the model.** Call a set of nodes of `T` *pruned* if
-every node in it has a child in it. This is an arithmetical condition, and `pathNodes T` is the
-largest pruned set of nodes of `T`. If `pathNodes T` is in the model, it is enough to compare with
-the pruned sets of the model, and this takes one universal set quantifier. So for `W = HJ(i, ∅)`,
-"`Z` is the hyperjump of `W`" is a `Π¹₁` condition over the model. Now `x ∈ HJ(n, ∅)` holds iff
-there is a set `Y` of the model whose columns `0, …, n` are `HJ(0, ∅), …, HJ(n, ∅)` and whose column
-`n` contains `x`. This is an existential set quantifier in front of a `Π¹₁` condition.
+**The sequence of all `HJ(n, ∅)` is `Σ¹₂` and `Π¹₂` over the model.** Call a set of nodes of `T`
+*pruned* if every node in it has a child in it. This is an arithmetical condition, and `pathNodes T`
+is the largest pruned set of nodes of `T`. If `pathNodes T` is in the model, it is enough to compare
+with the pruned sets of the model, and this takes one universal set quantifier. So for
+`W = HJ(i, ∅)`, "`Z` is the hyperjump of `W`" is a `Π¹₁` condition over the model.
+
+* *`Σ¹₂`:* `x ∈ HJ(n, ∅)` holds iff there is a set `Y` of the model whose columns `0, …, n` are
+  `HJ(0, ∅), …, HJ(n, ∅)` and whose column `n` contains `x`. This is an existential set quantifier
+  in front of a `Π¹₁` condition.
+* *`Π¹₂`:* for every `n` the model contains such a set `Y`, and all such `Y` have the same column
+  `n`. So `x ∉ HJ(n, ∅)` holds iff there is such a `Y` whose column `n` does not contain `x`. Hence
+  the complement of the sequence is `Σ¹₂` too.
 
 **The sequence is not in the model.** Otherwise it is computable in one `HJ(n, ∅)`, and so is its
 column `HJ(n + 1, ∅)`. This is impossible, because `HJ(n + 1, ∅)` computes the Turing jump of
@@ -378,21 +393,32 @@ private lemma exists_hyperSeq (n : ℕ) :
     · ext x
       simp
 
-/-- `x ∈ HJ(n, ∅)`, for `q = ⟪n, x⟫`, iff `q` is in some set of the model whose columns `0, …, n`
-are the first iterated hyperjumps. The right-hand side is `Σ¹₂` over the model. -/
-private lemma mem_hyperjumpIter_iff (q : ℕ) : π₂ q ∈ hyperjumpIter (π₁ q) ↔ ∃ Y ∈ hyperSets,
-    ∀ F ∈ hyperSets, IsHyperSeq Y (π₁ q) ∧ HyperSeqContains Y F (π₁ q) ∧ q ∈ Y := by
+/-- Two statements in one, for `q = ⟪n, x⟫`. Let `Y` range over the sets of the model with the
+columns `HJ(0, ∅), …, HJ(n, ∅)`.
+
+* If `C` is the identity: `x ∈ HJ(n, ∅)` holds iff `q ∈ Y` for some such `Y`.
+* If `C` is the negation: `x ∉ HJ(n, ∅)` holds iff `q ∉ Y` for some such `Y`.
+
+In both cases the right-hand side is `Σ¹₂` over the model.
+
+Proof: the model contains such a `Y`, and `x ∈ HJ(n, ∅)` and `q ∈ Y` are equivalent for each of
+them. -/
+private lemma mem_hyperjumpIter_iff (C : Prop → Prop) (q : ℕ) :
+    C (π₂ q ∈ hyperjumpIter (π₁ q)) ↔ ∃ Y ∈ hyperSets,
+      ∀ F ∈ hyperSets, IsHyperSeq Y (π₁ q) ∧ HyperSeqContains Y F (π₁ q) ∧ C (q ∈ Y) := by
   have hne : (∅ : Set ℕ) ∈ hyperSets := hyperjumpIter_mem 0
+  have key {Y : Set ℕ} (h : ∀ i ≤ π₁ q, {x | ⟪i, x⟫ ∈ Y} = hyperjumpIter i) :
+      (π₂ q ∈ hyperjumpIter (π₁ q)) = (q ∈ Y) := by
+    rw [← h _ le_rfl]
+    simp
   constructor
   · intro hq
     obtain ⟨Y, hY, h⟩ := exists_hyperSeq (π₁ q)
     obtain ⟨h1, h2⟩ := isHyperSeq_iff.2 h
-    refine ⟨Y, hY, fun F hF ↦ ⟨h1, h2 F hF, ?_⟩⟩
-    rw [← h _ le_rfl] at hq
-    simpa using hq
+    exact ⟨Y, hY, fun F hF ↦ ⟨h1, h2 F hF, key h ▸ hq⟩⟩
   · rintro ⟨Y, -, h⟩
-    rw [← isHyperSeq_iff.1 ⟨(h ∅ hne).1, fun F hF ↦ (h F hF).2.1⟩ _ le_rfl]
-    simpa using (h ∅ hne).2.2
+    rw [key (isHyperSeq_iff.1 ⟨(h ∅ hne).1, fun F hF ↦ (h F hF).2.1⟩)]
+    exact (h ∅ hne).2.2
 
 section Definability
 
@@ -439,7 +465,21 @@ lemma hyperjumpIter_definable :
         IsHyperSeq Y (π₁ q) ∧ HyperSeqContains Y F (π₁ q) ∧ q ∈ Y := by
     unfold IsHyperSeq HyperSeqContains
     rm_definability
-  exact this.of_iff fun v ↦ (mem_hyperjumpIter_iff (v 0)).symm
+  exact this.of_iff fun v ↦ (mem_hyperjumpIter_iff id (v 0)).symm
+
+/-- Over `hyperSets`, the sequence of the iterated hyperjumps `HJ(n, ∅)`, coded as in
+`hyperjumpIter_definable`, is also `Π¹₂`, because its complement is `Σ¹₂`. -/
+lemma hyperjumpIter_definable_pi :
+    (omega hyperSets).DefinablePred (𝚷¹ 2) fun q ↦ π₂ q ∈ hyperjumpIter (π₁ q) := by
+  have h1 := hyperjumpPruned_definableFamily (𝓢 := hyperSets)
+  have h2 := hyperjumpContains_definableFamily (𝓢 := hyperSets)
+  have : (omega hyperSets).DefinablePred (𝚷¹ 2) fun q ↦ ¬∃ Y ∈ (omega hyperSets).sets,
+      ∀ F ∈ (omega hyperSets).sets,
+        IsHyperSeq Y (π₁ q) ∧ HyperSeqContains Y F (π₁ q) ∧ q ∉ Y := by
+    unfold IsHyperSeq HyperSeqContains
+    rm_definability
+  exact this.of_iff fun v ↦ by
+    simpa using not_congr (mem_hyperjumpIter_iff Not (v 0)).symm
 
 /-- A set `J` whose columns are the iterated hyperjumps is not in `hyperSets`.
 
@@ -457,12 +497,21 @@ theorem notMem_hyperSets_of_column {J : Set ℕ}
   exact RCA₀.not_jump_turingLE (hu _)
     (RCA₀.turingLE_trans (hu _) (RCA₀.turingLE_trans (hu _) h2 h1) hn)
 
-/-- **`hyperSets` does not satisfy `Σ¹₂` comprehension**: the sequence of the iterated hyperjumps
-is `Σ¹₂` over it, but not in it. -/
+/-- **`hyperSets` does not satisfy `Δ¹₂` comprehension**: the sequence of the iterated hyperjumps
+is both `Σ¹₂` and `Π¹₂` over it, but not in it. -/
+theorem not_delta1CA_two_hyperSets : ¬Delta1CA (omega hyperSets) 2 := fun h ↦
+  notMem_hyperSets_of_column (fun n ↦ by ext x; exact iff_of_eq (by simp [column]))
+    (h _ hyperjumpIter_definable hyperjumpIter_definable_pi)
+
+/-- `hyperSets` does not satisfy `Σ¹₂` comprehension, because `Σ¹₂` comprehension includes `Δ¹₂`
+comprehension. -/
 theorem not_sigma12_comprehension_hyperSets :
     ¬(omega hyperSets).ComprehensionScheme (𝚺¹ 2) := fun h ↦
-  notMem_hyperSets_of_column (fun n ↦ by ext x; exact iff_of_eq (by simp [column]))
-    (h _ hyperjumpIter_definable)
+  not_delta1CA_two_hyperSets fun P hP _ ↦ h P hP
+
+/-- `hyperSets` is not a model of `Σ¹₂-AC₀`, because `Σ¹₂-AC₀` proves `Δ¹₂` comprehension. -/
+theorem not_sigma1AC₀_two_hyperSets : ¬Sigma1AC₀ 2 (omega hyperSets) := fun _ ↦
+  not_delta1CA_two_hyperSets Sigma1AC₀.delta1CA
 
 /-- `hyperSets` is not a model of `Z₂`, because `Z₂` includes `Σ¹₂` comprehension. -/
 theorem not_z₂_hyperSets : ¬Z₂ (omega hyperSets) := fun _ ↦
@@ -476,6 +525,18 @@ theorem not_pi11CA₀_entails_sigma12_comprehension :
     ¬(Pi11CA₀ ⊨ₛ fun 𝔐 ↦ 𝔐.ComprehensionScheme (𝚺¹ 2)) :=
   not_entails_of_model (Model.omega Model.hyperSets) inferInstance
     Model.not_sigma12_comprehension_hyperSets
+
+/-- **`Π¹₁-CA₀` does not prove `Δ¹₂` comprehension**: some model of `Π¹₁-CA₀`
+([`Model.hyperSets`](##ReverseMath.Model.hyperSets)) does not satisfy it. -/
+theorem not_pi11CA₀_entails_delta1CA_two : ¬(Pi11CA₀ ⊨ₛ fun 𝔐 ↦ Delta1CA 𝔐 2) :=
+  not_entails_of_model (Model.omega Model.hyperSets) inferInstance Model.not_delta1CA_two_hyperSets
+
+/-- **`Π¹₁-CA₀` does not prove `Σ¹₂` choice**: some model of `Π¹₁-CA₀`
+([`Model.hyperSets`](##ReverseMath.Model.hyperSets)) is not a model of `Σ¹₂-AC₀`. Conversely,
+`Σ¹₂-AC₀` does prove `Π¹₁-CA₀`
+([`Sigma1AC₀.toPi11CA₀`](##ReverseMath.Sigma1AC₀.toPi11CA₀)), so it is strictly stronger. -/
+theorem not_pi11CA₀_entails_sigma1AC₀_two : ¬(Pi11CA₀ ⊨ₛ Sigma1AC₀ 2) :=
+  not_entails_of_model (Model.omega Model.hyperSets) inferInstance Model.not_sigma1AC₀_two_hyperSets
 
 /-- **`Π¹₁-CA₀` does not prove `Z₂`**: some model of `Π¹₁-CA₀`
 ([`Model.hyperSets`](##ReverseMath.Model.hyperSets)) is not a model of `Z₂`. -/

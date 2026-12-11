@@ -105,7 +105,7 @@ All countermodels but two are ω-models (the set variables range over a family o
   without `ATR₀` ([`Model.not_atr₀_arith`](##ReverseMath.Model.not_atr₀_arith)), and a model of
   `ACA₀′` without `ACA₀⁺`.
 * `hyperSets`, the sets computable from some iterated hyperjump of `∅`
-  ([`Model.hyperSets`](##ReverseMath.Model.hyperSets)): a model of `Π¹₁-CA₀` without `Σ¹₂`
+  ([`Model.hyperSets`](##ReverseMath.Model.hyperSets)): a model of `Π¹₁-CA₀` without `Δ¹₂`
   comprehension. The hyperjump of `W` decides which trees computable in `W` have a path.
 
 The other two have nonstandard numbers, because the systems that they separate have the same
@@ -119,8 +119,8 @@ The other two have nonstandard numbers, because the systems that they separate h
 
 Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base
 cases are the two rows for `RCA₀*`, `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`,
-`ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺` and the two rows for `Π¹₁-CA₀`, together with the `Σ¹ₖ` rows, which
-use `ARITH` directly. The other rows follow with
+`ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺` and the four rows with `Π¹₁-CA₀` as `T`, together with the `Σ¹ₖ`
+rows, which use `ARITH` directly. The other rows follow with
 [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
 implication of the tables above. The rows for monotone convergence, Cauchy completeness, least
 upper bounds and Bolzano–Weierstrass follow from the equivalences of
@@ -174,8 +174,12 @@ ring has a maximal ideal.
 | `ACA₀` | `Z₂` | `not_aca₀_entails_z₂` | `ARITH` |
 | `WKL₀` | `Z₂` | `not_wkl₀_entails_z₂` | `WKL₀` model |
 | `RCA₀` | `Z₂` | `not_rca₀_entails_z₂` | `REC` |
+| `Π¹₁-CA₀` | `Δ¹₂` comprehension | `not_pi11CA₀_entails_delta1CA_two` (‡) | `hyperSets` |
 | `Π¹₁-CA₀` | `Σ¹₂` comprehension | `not_pi11CA₀_entails_sigma12_comprehension` (‡) | `hyperSets` |
+| `Π¹₁-CA₀` | `Σ¹₂-AC₀` | `not_pi11CA₀_entails_sigma1AC₀_two` (‡) | `hyperSets` |
 | `Π¹₁-CA₀` | `Z₂` | `not_pi11CA₀_entails_z₂` (‡) | `hyperSets` |
+| `Σ¹₁-AC₀` | `Σ¹₂-AC₀` | `not_sigma1AC₀_one_entails_sigma1AC₀_two` | `hyperSets` |
+| `ATR₀` | `Σ¹₂-AC₀` | `not_atr₀_entails_sigma1AC₀_two` | `hyperSets` |
 | `ATR₀` | `Z₂` | `not_atr₀_entails_z₂` | `hyperSets` |
 | `ACA₀` | `Σ¹ₖ-AC₀` | `not_aca₀_entails_sigma1AC₀` (*) | `ARITH` |
 | `WKL₀` | `Σ¹ₖ-AC₀` | `not_wkl₀_entails_sigma1AC₀` | `ARITH` |
@@ -226,7 +230,7 @@ Not covered:
 
 * `¬(ACA₀⁺ ⊨ₛ ATR₀)` and `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)`.
 * Separations between `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`.
-* Strictness of the `Σ¹ₖ-AC₀` hierarchy: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)`.
+* Strictness of the `Σ¹ₖ-AC₀` hierarchy beyond `k = 1`: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)` for `k ≥ 2`.
 
 ## Main results
 
@@ -585,6 +589,15 @@ theorem not_wkl₀_entails_z₂ : ¬(WKL₀ ⊨ₛ Z₂) :=
 /-- `RCA₀` does not prove `Z₂`. -/
 theorem not_rca₀_entails_z₂ : ¬(RCA₀ ⊨ₛ Z₂) :=
   not_entails_of_entails not_rca₀_entails_atr₀ (fun _ h ↦ h) z₂_entails_atr₀
+
+/-- `ATR₀` does not prove `Σ¹₂` choice, as even the stronger `Π¹₁-CA₀` does not. -/
+theorem not_atr₀_entails_sigma1AC₀_two : ¬(ATR₀ ⊨ₛ Sigma1AC₀ 2) :=
+  not_entails_of_entails not_pi11CA₀_entails_sigma1AC₀_two pi11CA₀_entails_atr₀ fun _ h ↦ h
+
+/-- `Σ¹₁-AC₀` does not prove `Σ¹₂` choice, because `ATR₀` proves `Σ¹₁-AC₀` but not `Σ¹₂-AC₀`. So the
+step from `k = 1` to `k = 2` in the hierarchy of the systems `Σ¹ₖ-AC₀` is strict. -/
+theorem not_sigma1AC₀_one_entails_sigma1AC₀_two : ¬(Sigma1AC₀ 1 ⊨ₛ Sigma1AC₀ 2) :=
+  not_entails_of_entails not_atr₀_entails_sigma1AC₀_two atr₀_entails_sigma1AC₀ fun _ h ↦ h
 
 /-- `ATR₀` does not prove `Z₂`, as even the stronger `Π¹₁-CA₀` does not. -/
 theorem not_atr₀_entails_z₂ : ¬(ATR₀ ⊨ₛ Z₂) :=
