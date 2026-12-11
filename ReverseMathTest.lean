@@ -1618,6 +1618,47 @@ info: 'ReverseMath.Zoo.not_rca₀_entails_rt2' depends on axioms:
 
 end RamseyExponents
 
+section RamseyAll
+
+/-! Ramsey's theorem `RT` for all exponents of the model, standard or not, is equivalent to `ACA₀′`
+over `RCA₀`, so `ACA₀` does not prove it. For a standard exponent `n`, the statement `RTInternal`
+used in `RT` is equivalent to `RTⁿₖ`. -/
+
+example (𝔐 : Model) [RCA₀ 𝔐] : RTAll 𝔐 ↔ ACA₀Prime 𝔐 := RCA₀.rtAll_iff_aca₀Prime
+example (𝔐 : Model) [RCA₀ 𝔐] (n : ℕ) (k : 𝔐.N) : RTInternal 𝔐 (n : 𝔐.N) k ↔ RT 𝔐 n k :=
+  RCA₀.rtInternal_natCast_iff n k
+example : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RTAll 𝔐) := Zoo.not_aca₀_entails_rtAll
+
+/-- `RT` written out, as proved in `ACA₀′`: for all numbers `n` and `k` of the model, every coloring
+of the increasing sequences of length `n` with `k` colors has an infinite homogeneous set. -/
+example (𝔐 : Model) [ACA₀Prime 𝔐] (n k : 𝔐.N) (c : 𝔐.N → 𝔐.N) (hc : c ∈ 𝔐.funs)
+    (hk : ∀ s, Model.IsIncTuple n Set.univ s → c s < k) :
+    ∃ H ∈ 𝔐.sets, (∀ m, ∃ x ∈ H, m < x) ∧ ∃ a, ∀ s, Model.IsIncTuple n H s → c s = a :=
+  ACA₀Prime.rtAll n k c hc hk
+
+/--
+info: 'ReverseMath.RCA₀.rtAll_iff_aca₀Prime' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.rtAll_iff_aca₀Prime
+
+/--
+info: 'ReverseMath.RCA₀.rtInternal_natCast_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.rtInternal_natCast_iff
+
+/--
+info: 'ReverseMath.Zoo.not_aca₀_entails_rtAll' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_aca₀_entails_rtAll
+
+end RamseyAll
+
 section RamseyDecomposition
 
 /-! `ADS → COH`, the decomposition of `RT²₂`, bounding from `SRT²₂`, and `WKL₀ ⊬ RT²₂`. -/

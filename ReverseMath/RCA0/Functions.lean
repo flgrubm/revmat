@@ -25,6 +25,7 @@ set-coded function in Simpson's sense is `graph f` for exactly one such `f`.
 * `RCA₀.fun_mem`: a function with a `Σ⁰₁`-definable graph is a function of the model
   ([Simpson2009], §II.3: `Δ⁰₁` comprehension for graphs).
 * `RCA₀.exists_seq`: the values of a definable function below `l` form a finite sequence.
+* `RCA₀.exists_seq_prepend`: putting a number in front of a finite sequence.
 * `RCA₀.primrec`: definition by primitive recursion ([Simpson2009], Theorem II.3.4).
 * `RCA₀.exists_rec₂`: primitive recursion on the second coordinate of a pair, with a parameter.
 * `RCA₀.exists_strictMono_mem`: a strictly increasing function whose graph runs through a set
@@ -222,6 +223,14 @@ private lemma definableFn_sub {k : ℕ} {f g : (Fin k → 𝔐.N) → 𝔐.N} (h
     hf hg
 
 attribute [local rm_definability] definableFn_sub
+
+/-- Putting a number `x` in front of a finite sequence `t = ⟨t₀, t₁, …⟩`: the sequence
+`⟨x, t₀, t₁, …⟩` exists. -/
+theorem exists_seq_prepend (x t : 𝔐.N) : ∃ s, Seq s ∧ lh s = lh t + 1 ∧ znth s 0 = x ∧
+    ∀ i < lh t, znth s (i + 1) = znth t i := by
+  classical
+  obtain ⟨s, hs, hl, h⟩ := exists_seq (f := fun i ↦ if i = 0 then x else znth t (i - 1)) (lh t + 1)
+  exact ⟨s, hs, hl, by simpa using h 0, fun i hi ↦ by simpa using h (i + 1) (by simpa using hi)⟩
 
 /-- **Recursion on the second coordinate with a parameter**: the function `S ⟪n, k⟫` with
 `S ⟪n, 0⟫ = a n` and `S ⟪n, k + 1⟫ = g n k (S ⟪n, k⟫)` for `g` with a definable graph. It is

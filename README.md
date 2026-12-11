@@ -90,6 +90,8 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     metric spaces; the existence of bases of countable vector spaces, of maximal ideals in
     countable commutative rings, and of torsion subgroups of countable abelian groups; Ramsey's
     theorem for any standard exponent `n ≥ 3`.
+  - Equivalent to `ACA₀′` (the first `n` Turing jumps of every set exist, for every number `n` of
+    the model): Ramsey's theorem for all exponents of the model, nonstandard ones included.
   - Equivalent to `WKL`: `Σ⁰₁` separation; bounded König's lemma; the Heine–Borel theorem, for
     `[0, 1]` or for compact metric spaces; each of the statements that every continuous function
     `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum; the existence of prime
@@ -101,10 +103,11 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   well-ordering.
 - **Separations:** `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀′ ⊬ ACA₀⁺`, `ACA₀ ⊬ ATR₀`,
   `ACA₀ ⊬ Σ¹ₖ-AC₀`, with the computable sets, an ω-model omitting the halting set (cone
-  avoidance), and the arithmetical sets as countermodels; the low basis theorem and an ω-model of `WKL₀` of low sets; a set is
-  computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no minimum ω-model.
-- **Nonstandard models:** `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)` and `ACA₀ ⊬ ACA₀′`, which no ω-model
-  can show.
+  avoidance), and the arithmetical sets as countermodels; the low basis theorem and an ω-model of
+  `WKL₀` of low sets; a set is computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no
+  minimum ω-model.
+- **Nonstandard models:** `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)` and `ACA₀ ⊬ ACA₀′`; hence `ACA₀`
+  does not prove Ramsey's theorem for all exponents of the model. No ω-model can show any of these.
 - **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RTⁿₖ`
   for every standard exponent `n`, `RTⁿ₂ ↔ ACA` for every standard `n ≥ 3`,
   `RT²₂ → CAC → ADS → COH`, the decomposition `RT²₂ ↔ SRT²₂ + COH` into a stable and a cohesive

@@ -100,6 +100,8 @@ public import ReverseMath.Principles.RamseyACA
 public import ReverseMath.Principles.RamseyOrdering
 public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.RamseyTriples
+public import ReverseMath.Principles.RamseyAll
+public import ReverseMath.Principles.RamseyJump
 public import ReverseMath.Principles.LimitHomogeneous
 public import ReverseMath.Principles.Cohesiveness
 public import ReverseMath.OmegaModel.Basic
@@ -261,6 +263,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | from Theorem III.7.2 |
 | Ramsey's theorem for triples: `RT³₂ ↔ ACA`, and `ACA₀ ⊢ RT³ₖ` for every `k` of the model | [`RCA₀.rt3_iff_aca`](##ReverseMath.RCA₀.rt3_iff_aca), [`ACA₀.rt3`](##ReverseMath.ACA₀.rt3) | Theorem III.7.6 and Lemma III.7.4 (Simpson, after [Jockusch1972]) |
 | Ramsey's theorem for every standard exponent `n`: `RTⁿ₂ ↔ ACA` and `(∀ k, RTⁿₖ) ↔ ACA` for `n ≥ 3`, and `ACA₀ ⊢ RTⁿₖ` for every `n` and every `k` of the model | [`RCA₀.rt_iff_aca`](##ReverseMath.RCA₀.rt_iff_aca), [`RCA₀.rt_all_iff_aca`](##ReverseMath.RCA₀.rt_all_iff_aca), [`ACA₀.rt`](##ReverseMath.ACA₀.rt) | Theorem III.7.6 and Lemma III.7.4 (Simpson, after [Jockusch1972]) |
+| Ramsey's theorem `RT` for all exponents of the model, standard or not: `RT ↔ ACA₀′`, where `ACA₀′` is `ACA₀` plus the existence of the first `n` Turing jumps of every set, for every number `n` of the model; hence `ACA₀ ⊬ RT` | [`RCA₀.rtAll_iff_aca₀Prime`](##ReverseMath.RCA₀.rtAll_iff_aca₀Prime), [`Zoo.not_aca₀_entails_rtAll`](##ReverseMath.Zoo.not_aca₀_entails_rtAll) | [Hirschfeldt2014], Theorem 6.27 and Corollary 6.24 |
 
 ### Chapter IV: `WKL₀`
 
@@ -524,6 +527,8 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `CAC` and `ADS`.
 * [`Principles.RamseyTriples`](##ReverseMath.Principles.RamseyTriples): `RT³₂ ↔ ACA` over `RCA₀`, and `ACA₀` proves `RT³`.
 * [`Principles.RamseyExponents`](##ReverseMath.Principles.RamseyExponents): `ACA₀` proves `RTⁿ` for every standard `n`, and `RTⁿ₂ ↔ ACA` over `RCA₀` for `n ≥ 3`.
+* [`Principles.RamseyAll`](##ReverseMath.Principles.RamseyAll): `RT`, Ramsey's theorem for all exponents of the model, standard or not; `ACA₀′` proves it.
+* [`Principles.RamseyJump`](##ReverseMath.Principles.RamseyJump): `RT ↔ ACA₀′` over `RCA₀`.
 * [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous): `SRT²₂ ↔ D²₂ + BΣ⁰₂`.
 * [`Principles.Cohesiveness`](##ReverseMath.Principles.Cohesiveness): `ADS → COH` and `RT²₂ ↔ SRT²₂ + COH`.
 

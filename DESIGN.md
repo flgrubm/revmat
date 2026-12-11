@@ -176,6 +176,7 @@ mathematics is stated, so upstreaming needs a conversation with the maintainers 
 | `ARITH ⊭ ATR` by iterating satisfaction of prenex formulas along `(ℕ, ≤)` | Foundation's `PrenexSatisfied` makes the operator arithmetical; the diagonal argument for the strictness of the arithmetical hierarchy then shows the hierarchy is not arithmetical. No oracle machines or jumps are needed. |
 | The universal `Σ⁰₁` formula from coded first-order truth and the use principle (`Model.Sigma01Satisfied`) | Foundation has a truth predicate inside the model for coded `Σ₁` formulas of first-order arithmetic, but these have no set variable, and adding atoms `t ∈ X` to the coding would mean redoing it. Instead, a `Σ⁰₁` fact about `X` is expressed as a `Σ₁` fact about a finite initial segment of `X`, which is coded by a number (the use principle). Number parameters are part of the index. So the formula is universal also for nonstandard parameters, and the index of a family is an explicit function of its parameters (the s-m-n theorem). |
 | `ACA₀′` and `ACA₀⁺` by the columns of one set (`Model.IsJumpSeq`, `Model.IsOmegaJump`) | Iterating `Model.jump` by recursion in Lean defines the `n`-th jump only for standard `n`, but in `ACA₀′` the number `n` may be nonstandard. So "the first `n` jumps of `X` exist" says that some set of the model has the columns `X, X′, …, X⁽ⁿ⁾`. Both systems iterate every arithmetical operator (`ACA₀Prime.exists_iterate`, `ACA₀Plus.exists_iterate`), in particular the jump defined from any other universal `Σ⁰₁` formula. In Simpson's `ω`-jump, each column is the jump of all earlier columns together, not of the previous one alone. |
+| Two forms of Ramsey's theorem for `n`-tuples: `RT 𝔐 n k` for `n : ℕ`, and `RTInternal 𝔐 n k` for a number `n` of the model (`Principles/RamseyAll.lean`) | In `RT`, an `n`-tuple is a map `Fin n → 𝔐.N`. This is convenient for a fixed exponent, but `n` is then standard. In the single statement "for all `n`, `RTⁿ`", which is equivalent to `ACA₀′`, the exponent also takes nonstandard values. So in `RTInternal` an `n`-tuple is a sequence coded by a number of the model. `RCA₀.rtInternal_natCast_iff` proves that the two forms are equivalent for standard `n`. |
 
 ### Tactic performance
 
@@ -320,6 +321,5 @@ What is not formalized, with what each item needs. Everything else is on the lan
    computable and Weihrauch reductions. These need computability-theoretic constructions beyond
    the low basis theorem. `D²₂ → BΣ⁰₂` over `RCA₀` (Chong, Lempp and Yang) would simplify
    `SRT²₂ ↔ D²₂ + BΣ⁰₂` to `SRT²₂ ↔ D²₂`; it needs their analysis of cuts in models without
-   `BΣ⁰₂`. Ramsey's theorem is done for each standard exponent `n`. The single statement
-   `∀ n, RTⁿ`, with `n` ranging over the numbers of the model, is not provable in `ACA₀`
-   (Simpson, Remark III.7.7); stating it needs tuples of nonstandard length.
+   `BΣ⁰₂`. Done: Ramsey's theorem for each standard exponent (`RTⁿ₂ ↔ ACA` for `n ≥ 3`), and for
+   all exponents of the model (`RT ↔ ACA₀′`).

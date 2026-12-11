@@ -37,6 +37,7 @@ numbers and `𝔐.sets`, `𝔐.funs` are the sets and the functions of the model
 * `IsPath T X`: the set `X` is a path through `T`: its characteristic function has every
   initial segment in `T`. `IsFunPath T f`: likewise for a function `f`, Simpson's paths.
 * `IsLeftmost T s`, `leftmostPath T`: the leftmost path through the extendible nodes.
+* `IsLeftmostNode E s`: `s` is an initial segment of the path that always takes the least child.
 
 ## Main results
 
@@ -49,6 +50,8 @@ numbers and `𝔐.sets`, `𝔐.funs` are the sets and the functions of the model
   length has a common path.
 * `RCA₀.exists_primrecPath`, `RCA₀.exists_isFunPath`: in `RCA₀`, paths built by primitive
   recursion.
+* `RCA₀.exists_leftmost_isFunPath`: if every node has a child, the leftmost path exists in `RCA₀`,
+  and its range has an arithmetical definition from the set of nodes.
 
 ## Implementation notes
 
@@ -114,6 +117,14 @@ def IsPath (T : Set V) (X : Set V) : Prop :=
 `f` is in `T`. -/
 def IsFunPath (T : Set V) (f : V → V) : Prop :=
   ∀ n, ∃ s ∈ T, lh s = n ∧ ∀ i < n, znth s i = f i
+
+/-- `s` is a node on the leftmost function path through the set `E` of sequences, the path that
+always takes the least child: for each `i < lh s`, the initial segment `t` of `s` of length `i` is
+in `E`, and the next entry of `s` is the least `x` with `t ⁀' x ∈ E`. The condition is arithmetical
+in `E`. -/
+def IsLeftmostNode (E : Set V) (s : V) : Prop :=
+  Seq s ∧ ∀ i < lh s, ∃ t ∈ E, Seq t ∧ lh t = i ∧ t ⁀' znth s i ⊆ s ∧ t ⁀' znth s i ∈ E ∧
+    ∀ y < znth s i, t ⁀' y ∉ E
 
 /-- The entries of `s` are the bits of `X`: `s` is an initial segment of the characteristic
 function of `X`. -/
@@ -466,11 +477,15 @@ theorem exists_primrecPath (g : 𝔐.N → 𝔐.N)
   · rw [hs.znth_seqCons_of_lt (hi.trans_eq hl.symm), ih i hi]
   · exact (congrArg (znth _) hl.symm).trans hs.znth_seqCons_lh
 
-/-- In `RCA₀`, a set `E` of sequences that contains the root and in which every node has a child
-has a function path: the leftmost one, built by primitive recursion, appending to each node its
-least child. -/
-theorem exists_isFunPath {E : Set 𝔐.N} (hE : E ∈ 𝔐.sets)
-    (hroot : ∅ ∈ E) (hchild : ∀ s ∈ E, ∃ x, s ⁀' x ∈ E) : ∃ f ∈ 𝔐.funs, IsFunPath E f := by
+/-- In `RCA₀`, let `E` be a set of sequences that contains the root and in which every node has a
+child. Then there are a function `f` of the model and a map `p` such that `p i ∈ E` is the sequence
+`⟨f 0, …, f (i - 1)⟩` and `f i` is the least `x` with `p i ⁀' x ∈ E`. They are built by primitive
+recursion: `p (i + 1)` is the least child of `p i`. -/
+private lemma exists_leastChild_path {E : Set 𝔐.N} (hE : E ∈ 𝔐.sets)
+    (hroot : ∅ ∈ E) (hchild : ∀ s ∈ E, ∃ x, s ⁀' x ∈ E) :
+    ∃ f ∈ 𝔐.funs, ∃ p : 𝔐.N → 𝔐.N, (∀ i, p i ∈ E) ∧ (∀ i, Seq (p i) ∧ lh (p i) = i) ∧
+      (∀ n, ∀ i < n, znth (p n) i = f i) ∧ (∀ i, p (i + 1) = p i ⁀' f i) ∧
+      ∀ i, ∀ y < f i, p i ⁀' y ∉ E := by
   -- `μ s` is the least `x` with `s ⁀' x ∈ E` if `s ∈ E`, and `0` otherwise
   let P (s x : 𝔐.N) : Prop := s ⁀' x ∈ E ∨ s ∉ E
   have hex (s : 𝔐.N) : ∃ x, P s x ∧ ∀ y < x, ¬P s y := by
@@ -489,7 +504,51 @@ theorem exists_isFunPath {E : Set 𝔐.N} (hE : E ∈ 𝔐.sets)
       exact hroot
     · rw [hpS]
       exact (hμ _).resolve_right (not_not.2 h)
-  exact ⟨fun i ↦ μ (p i), RCA₀.fun_mem, fun n ↦ ⟨p n, hpE n, (hpl n).2, hpz n⟩⟩
+  exact ⟨fun i ↦ μ (p i), RCA₀.fun_mem, p, hpE, hpl, hpz, hpS,
+    fun i y hy h ↦ hμmin _ y hy (.inl h)⟩
+
+/-- **The leftmost function path**, in `RCA₀`: a set `E` of sequences that contains the root and in
+which every node has a child has a function path `f` whose values are exactly the entries of the
+leftmost nodes of `E` ([`IsLeftmostNode`](##ReverseMath.IsLeftmostNode)). So the range of `f` has an
+arithmetical definition from `E`, the same one for every `E`.
+
+Proof: `f` is the path that takes the least child at each node (`exists_leastChild_path`). Its
+initial segments are leftmost nodes. Conversely, by strong induction on `i`, entry `i` of every
+leftmost node is `f i`. -/
+theorem exists_leftmost_isFunPath {E : Set 𝔐.N} (hE : E ∈ 𝔐.sets)
+    (hroot : ∅ ∈ E) (hchild : ∀ s ∈ E, ∃ x, s ⁀' x ∈ E) :
+    ∃ f ∈ 𝔐.funs, IsFunPath E f ∧
+      ∀ x, (∃ i, f i = x) ↔ ∃ s, IsLeftmostNode E s ∧ ∃ i < lh s, znth s i = x := by
+  obtain ⟨f, hf, p, hpE, hpl, hpz, hpS, hmin⟩ := exists_leastChild_path hE hroot hchild
+  have hfd := Model.DefinableFn.of_mem_funs hf
+  refine ⟨f, hf, fun n ↦ ⟨p n, hpE n, (hpl n).2, hpz n⟩, fun x ↦ ⟨?_, ?_⟩⟩
+  · rintro ⟨i, rfl⟩
+    refine ⟨p (i + 1), ⟨(hpl _).1, fun j hj ↦ ?_⟩, i, by simp [(hpl _).2], hpz _ _ (by simp)⟩
+    rw [(hpl _).2] at hj
+    rw [hpz _ _ hj]
+    refine ⟨p j, hpE j, (hpl j).1, (hpl j).2, ?_, hpS j ▸ hpE _, hmin j⟩
+    rw [← hpS, Seq.subset_iff (hpl _).1 (hpl _).1, (hpl _).2, (hpl _).2]
+    exact ⟨succ_le_iff_lt.2 hj, fun k hk ↦
+      (hpz _ _ hk).trans (hpz _ _ (hk.trans_le (succ_le_iff_lt.2 hj))).symm⟩
+  · rintro ⟨s, ⟨hs, hleft⟩, i, hi, rfl⟩
+    suffices key : ∀ i < lh s, znth s i = f i from ⟨i, (key i hi).symm⟩
+    refine RCA₀.strong_induction (P := fun i ↦ i < lh s → znth s i = f i) fun i ih hi ↦ ?_
+    obtain ⟨t, -, ht, hl, hsub, hmem, hlt⟩ := hleft i hi
+    obtain rfl : t = p i := by
+      refine Seq.ext_znth ht (hpl i).1 (hl.trans (hpl i).2.symm) fun j hj ↦ ?_
+      have := ((ht.seqCons _).subset_iff hs).1 hsub |>.2 j
+        (by rw [ht.lh_seqCons]; exact hj.trans (lt_add_one _))
+      rw [ht.znth_seqCons_of_lt hj] at this
+      rw [this, hpz i j (hl ▸ hj)]
+      exact ih j (hl ▸ hj) ((hl ▸ hj : j < i).trans hi)
+    exact eq_of_le_of_not_lt (not_lt.1 fun h ↦ hlt _ h (hpS i ▸ hpE _)) fun h ↦ hmin _ _ h hmem
+
+/-- In `RCA₀`, a set `E` of sequences that contains the root and in which every node has a child
+has a function path, for example the leftmost one (`exists_leftmost_isFunPath`). -/
+theorem exists_isFunPath {E : Set 𝔐.N} (hE : E ∈ 𝔐.sets)
+    (hroot : ∅ ∈ E) (hchild : ∀ s ∈ E, ∃ x, s ⁀' x ∈ E) : ∃ f ∈ 𝔐.funs, IsFunPath E f :=
+  let ⟨f, hf, hpath, _⟩ := exists_leftmost_isFunPath hE hroot hchild
+  ⟨f, hf, hpath⟩
 
 end RCA₀
 

@@ -63,6 +63,9 @@ Theorem III.7.6, due to Simpson after [Jockusch1972]).
 
 * [`Principles.RamseyTriples`](##ReverseMath.Principles.RamseyTriples): `RT³₂ ↔ ACA`, with a direct
   proof of `RT³` in `ACA₀`.
+* [`Principles.RamseyAll`](##ReverseMath.Principles.RamseyAll) and
+  [`Principles.RamseyJump`](##ReverseMath.Principles.RamseyJump): Ramsey's theorem for all exponents
+  of the model, standard or not, which is equivalent to `ACA₀′`.
 * [`Principles.Cohesiveness`](##ReverseMath.Principles.Cohesiveness): `COH`.
 
 ## References

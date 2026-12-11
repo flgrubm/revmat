@@ -20,6 +20,7 @@ public import ReverseMath.Principles.Torsion
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.RamseyTriples
+public import ReverseMath.Principles.RamseyJump
 public import ReverseMath.NonstandardModel.IteratedJump
 public import ReverseMath.Theories.RCA0Star
 
@@ -59,6 +60,8 @@ or Ramsey's theorem, are theorems proved in `Principles`.
 | `RCA₀` + `RT³₂` | `ACA₀` | `rt3_entails_aca₀` |
 | `ACA₀` | Ramsey's theorem `RTⁿₖ` for every standard exponent `n` | `aca₀_entails_rt` |
 | `RCA₀` + `RTⁿ₂` (`n ≥ 3`) | `ACA₀` | `rt_entails_aca₀` |
+| `ACA₀′` | Ramsey's theorem `RT` for all exponents of the model | `aca₀Prime_entails_rtAll` |
+| `RCA₀` + `RT` | `ACA₀′` | `rtAll_entails_aca₀Prime` |
 | `RCA₀` + `RT²₂` | chain–antichain principle (`CAC`) | `rt2_entails_cac` |
 | `RCA₀` + `CAC` | ascending or descending sequences (`ADS`) | `cac_entails_ads` |
 | `RCA₀` + `ADS` | cohesive sets (`COH`) | `ads_entails_coh` |
@@ -89,7 +92,8 @@ Each countermodel but one is an ω-model (the set variables range over a family 
   `ACA₀′` without `ACA₀⁺`.
 
 The exception is the countermodel for `ACA₀ ⊭ ACA₀′`. These two systems have the same ω-models, so
-it is nonstandard: it consists of a nonstandard model of `𝗣𝗔` and its first-order definable sets.
+it is nonstandard: it consists of a nonstandard model of `𝗣𝗔` and its first-order definable sets. It
+is also the countermodel for `ACA₀ ⊭ RT`, as `RT` implies `ACA₀′`.
 
 Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base
 cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`, `ACA₀ ⊭ ACA₀′` and
@@ -131,6 +135,7 @@ ring has a maximal ideal.
 | `ACA₀′` | `ACA₀⁺` | `not_aca₀Prime_entails_aca₀Plus` (†) | `ARITH` |
 | `ACA₀` | `ACA₀⁺` | `not_aca₀_entails_aca₀Plus` | `ARITH` |
 | `ACA₀′` | `ATR₀` | `not_aca₀Prime_entails_atr₀` | `ARITH` |
+| `ACA₀` | `RT` | `not_aca₀_entails_rtAll` | nonstandard |
 | `RCA₀` | `ACA₀` | `not_rca₀_entails_aca₀` | `REC` |
 | `WKL₀` | `ATR₀` | `not_wkl₀_entails_atr₀` | `WKL₀` model |
 | `RCA₀` | `ATR₀` | `not_rca₀_entails_atr₀` | `REC` |
@@ -450,6 +455,12 @@ theorem not_rca₀_entails_atr₀ : ¬(RCA₀ ⊨ₛ ATR₀) :=
 /-- `ACA₀` does not prove `ACA₀⁺`, as even the stronger `ACA₀′` does not. -/
 theorem not_aca₀_entails_aca₀Plus : ¬(ACA₀ ⊨ₛ ACA₀Plus) :=
   not_entails_of_entails not_aca₀Prime_entails_aca₀Plus aca₀Prime_entails_aca₀ fun _ h ↦ h
+
+/-- `ACA₀` does not prove Ramsey's theorem `RT` for all exponents of the model ([Hirschfeldt2014],
+Corollary 6.24), as `RT` implies `ACA₀′`. By contrast, `ACA₀` proves `RTⁿₖ` for each standard `n`
+([`ACA₀.rt`](##ReverseMath.ACA₀.rt)). -/
+theorem not_aca₀_entails_rtAll : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RTAll 𝔐) :=
+  not_entails_of_entails not_aca₀_entails_aca₀Prime (fun _ h ↦ h) rtAll_entails_aca₀Prime
 
 /-- `ACA₀′` does not prove `ATR₀`, as `ATR₀` proves `ACA₀⁺`. -/
 theorem not_aca₀Prime_entails_atr₀ : ¬(ACA₀Prime ⊨ₛ ATR₀) :=
