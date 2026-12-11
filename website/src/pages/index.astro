@@ -20,8 +20,7 @@ import {
   TITLE,
   TRUST,
 } from "../data/landing";
-import { STRATA } from "../data/strata";
-import { docsLink, linkFor } from "../figures/index";
+import { docsLink } from "../figures/index";
 import Base from "../layouts/Base.astro";
 import { figureContext, renderSiteMarkdown } from "../lib/content";
 import { withBase } from "../lib/repo";
@@ -45,18 +44,12 @@ const theorems = await Promise.all(
   THEOREMS.map(async (t) => {
     const { level, kind } = placeOf(t);
     const at = LEVELS[level];
-    const below = LEVELS[level - 1];
     if (!at) throw new Error(`${from}: no level ${level}`);
     const over = level === 1 ? LEVELS[0]?.tex : LEVELS[1]?.tex;
-    const separation = STRATA[level]?.separation;
     const verdict =
       kind === "equivalent"
         ? `Equivalent to $${at.tex}$ over $${over}$.`
         : `Provable in $${at.tex}$.`;
-    const why =
-      kind === "equivalent" && below && at.fails
-        ? `Not provable in $${below.tex}$: it fails ${at.fails}.`
-        : "";
     const example = ctx.examples.get(t.lean);
     return {
       name: t.name,
@@ -64,8 +57,6 @@ const theorems = await Promise.all(
       level,
       statement: await inline(t.statement),
       verdict: await inline(verdict),
-      why: why && (await inline(why)),
-      whyHref: kind === "equivalent" && separation ? linkFor(ctx, separation.lean) : undefined,
       lean: t.lean.replace(/^ReverseMath\./, ""),
       leanHref: docsLink(ctx, t.lean),
       example,
@@ -128,13 +119,11 @@ const fields = await Promise.all(
             <h2>{t.name}</h2>
             <p class="answer-statement" set:html={t.statement} />
             <p class="answer-verdict">
-              <span class={t.kind === "equivalent" ? "st-key-dot" : "st-key-ring"} aria-hidden="true" />
+              <span class={t.kind === "equivalent" ? "mark-dot" : "mark-ring"} aria-hidden="true" />
               <span set:html={t.verdict} />
             </p>
-            {t.why && <p class="answer-why" set:html={t.why} />}
             <p class="answer-source">
               {t.leanHref ? <a href={t.leanHref}><code>{t.lean}</code></a> : <code>{t.lean}</code>}
-              {t.whyHref && <a href={t.whyHref}>Countermodel</a>}
               {t.example && <a href={t.example.href}>Example</a>}
             </p>
           </div>

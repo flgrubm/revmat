@@ -29,9 +29,6 @@ The statement is in [`Principles.KL`](lean:ReverseMath.Principles.KL), trees and
 [`Principles.Trees`](lean:ReverseMath.Principles.Trees), ranges of injections in
 [`Principles.ACA`](lean:ReverseMath.Principles.ACA).
 
-```figure strata
-```
-
 ## Reading the Lean statements
 
 `[RCA₀ 𝔐]` says that `𝔐` is a model of $\mathsf{RCA}_0$. A proof "in $\mathsf{RCA}_0$" is a

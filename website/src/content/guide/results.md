@@ -12,10 +12,24 @@ implications between the systems. Three themes that run across the systems follo
 well-ordering principles, and real numbers without a rate of convergence. The countermodels come
 next; they show that a system does _not_ prove a theorem. The last section lists what is missing.
 
-The figure shows the main chain of systems, each with some of the theorems that the library places
-there.
+The figure shows how the systems are related, and where Ramsey's theorem for pairs and some of its
+consequences lie between $\mathsf{RCA}_0$ and $\mathsf{ACA}_0$. An arrow leads down from a system to
+one that it proves. Only the lines compare two systems: a higher box need not be the stronger one.
 
-```figure strata
+Take $\mathsf{ACA}_0$ and $\mathsf{WKL}_0$. The arrow between them is heavy, because
+$\mathsf{ACA}_0$ proves $\mathsf{WKL}_0$, but not conversely. The label says which _countermodel_
+shows this: a model of $\mathsf{WKL}_0$ in which $\mathsf{ACA}_0$ fails, because the halting set is
+not among its sets. The arrow from $\mathsf{ACA}_0$ to Ramsey's theorem $\mathsf{RT}^2_2$ is light,
+because the library does not settle whether $\mathsf{RT}^2_2$ proves $\mathsf{ACA}_0$. This does not
+mean that the question is open: by Seetapun's theorem, $\mathsf{RT}^2_2$ does not prove
+$\mathsf{ACA}_0$, but the library has [not proved it yet](#not-proved-yet).
+
+In the labels, $\mathsf{REC}$ is the model of the computable sets and $\mathsf{ARITH}$ that of the
+arithmetical sets. The [section on separations](#separations-and-their-countermodels) describes all
+the countermodels. Boxes link to the sections with their theorems, arrows and labels to the proofs
+in Lean.
+
+```figure systems
 ```
 
 ## How to read the tables
@@ -272,8 +286,8 @@ page](/examples/least-upper-bounds/) explains the difference and the proof.
 
 ## Implications between the systems
 
-Each system of the main chain proves the one before it, and two more systems lie between
-$\mathsf{ACA}_0$ and $\mathsf{ATR}_0$. The system $\mathsf{ACA}_0'$
+The systems of the sections above form a chain, in which each proves the next weaker one. Two more
+systems lie between $\mathsf{ACA}_0$ and $\mathsf{ATR}_0$. The system $\mathsf{ACA}_0'$
 ([`ACA₀Prime`](lean:ReverseMath.ACA₀Prime)) says that for every set and every number $n$ of the
 model, the first $n$ Turing jumps of the set exist together in one set. The system
 $\mathsf{ACA}_0^+$ ([`ACA₀Plus`](lean:ReverseMath.ACA₀Plus)) says the same about the sequence of
@@ -497,7 +511,7 @@ have nonstandard numbers.
 | $\mathsf{RCA}_0 \nvdash \mathrm{Con}(\mathsf{I}\Sigma_1)$ | a model of $\mathsf{I}\Sigma_1$ in which $\mathrm{Con}(\mathsf{I}\Sigma_1)$ is false, with its $\Delta_1$-definable sets | `not_rca₀_entails_con_isigma1` | from Corollary IX.1.11                    |
 | $\mathsf{ACA}_0 \nvdash \mathrm{Con}(\mathsf{PA})$        | a model of $\mathsf{PA}$ in which $\mathrm{Con}(\mathsf{PA})$ is false, with all its definable sets                      | `not_aca₀_entails_con_peano`   | from Corollary IX.1.6                     |
 | $\mathsf{ACA}_0 \nvdash \mathsf{ACA}_0'$                  | a nonstandard model of $\mathsf{PA}$ with all its definable sets                                                         | `not_aca₀_entails_aca₀Prime`   | [DzhafarovMummert2022], Proposition 5.6.6 |
-| $\mathsf{RCA}_0^* \nvdash \mathsf{RCA}_0$                 | an initial segment of a nonstandard model of $\mathsf{RCA}_0$, closed under $2^x$                                        | `not_rca₀Star_entails_rca₀`    | [SimpsonSmith1986]; §X.4                  |
+| $\mathsf{RCA}_0^* \nvdash \mathsf{RCA}_0$                 | an initial segment of a nonstandard model of $\mathsf{RCA}_0$, closed under $2^x$ (an _exponential cut_)                 | `not_rca₀Star_entails_rca₀`    | [SimpsonSmith1986]; §X.4                  |
 
 The models in the first two rows exist by Gödel's second incompleteness theorem ([an example
 page](/examples/nonstandard/) explains the construction). The two systems in each of the last two

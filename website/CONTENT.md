@@ -94,13 +94,13 @@ built. The names of systems and formula classes in running text are TeX: `$\math
 A figure of the site is a fenced block with its name:
 
 ````
-```figure strata
+```figure systems
 ```
 ````
 
 | name | shows |
 |---|---|
-| `strata` | the subsystems in order of strength, each with the principles equivalent to it over `RCA₀` |
+| `systems` | a graph of the subsystems and of the principles about pairs: which proves which, which step is strict, and by which countermodel |
 | `layers` | the layers of the library's modules and which may import which |
 | `pipeline` | what a user types, what the elaborator makes of it, and what the kernel checks |
 | `bridge` | what the library takes from Foundation, and the first-order bridge between them |

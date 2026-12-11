@@ -3,7 +3,7 @@
  * (src/content.config.ts) and rendered by the site's pipeline
  * (src/lib/markdown.ts), each once per build. Every page needs the same
  * context: the base path, the API docs, the bibliography's keys, and which
- * example quotes which declaration (for the strata figure's marks).
+ * example quotes which declaration (for the links of the graph of systems).
  */
 import { getCollection } from "astro:content";
 import { LEVELS } from "../data/landing";

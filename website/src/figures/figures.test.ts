@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LAYERS } from "../data/layers";
-import { CHOICE, CHOICE_IMPLICATIONS, STRATA } from "../data/strata";
+import { STRATA } from "../data/strata";
+import { ARROWS, NODES, NOT } from "../data/systems";
 import { LeanDocs } from "../lib/lean-docs";
 import { readRepo, repoHas } from "../lib/repo";
 import { FIGURE_NAMES, type FigureContext, renderFigure } from "./index";
@@ -22,8 +23,8 @@ describe("every figure", () => {
 
   it("gives a figure drawn twice in a page new ids", () => {
     const c = ctx();
-    const a = renderFigure("strata", c);
-    const b = renderFigure("strata", c);
+    const a = renderFigure("systems", c);
+    const b = renderFigure("systems", c);
     const ids = (s: string) => [...s.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     expect(ids(a).some((id) => ids(b).includes(id))).toBe(false);
   });
@@ -68,32 +69,39 @@ describe("a label's scripts", () => {
 describe("the strata's data", () => {
   it("names only declarations of the API docs (when they are built)", () => {
     if (!docs.available) return;
-    const names = [
-      ...STRATA.flatMap((s) => [
-        s.lean,
-        ...s.principles.map((p) => p.lean),
-        ...(s.separation ? [s.separation.lean] : []),
-      ]),
-      ...CHOICE.map((c) => c.lean),
-      ...CHOICE_IMPLICATIONS.flatMap((i) => [i.lean, ...(i.strict ? [i.strict.lean] : [])]),
-    ];
+    const names = [...STRATA.flatMap((s) => [s.lean, ...s.theorems.map((t) => t.lean)])];
     expect(names.filter((n) => !docs.exact(n))).toEqual([]);
-  });
-
-  it("draws as strict only the steps the library separates", () => {
-    expect(STRATA.filter((s) => s.separation).map((s) => s.name)).toEqual([
-      "RCA₀",
-      "WKL₀",
-      "ACA₀",
-      "ATR₀",
-      "Π¹₁-CA₀",
-      "Z₂",
-    ]);
   });
 
   it("marks comparability of well-orderings as a reversal", () => {
     const atr = STRATA.find((s) => s.name === "ATR₀");
-    expect(atr?.principles.find((p) => p.lean.endsWith("_iff_cwo"))?.kind).toBe("equivalent");
+    expect(atr?.theorems.find((t) => t.lean.endsWith("_iff_cwo"))?.kind).toBe("equivalent");
+  });
+});
+
+describe("the systems' graph", () => {
+  const row = new Map(NODES.map((n) => [n.id, n.row]));
+
+  it("names only declarations of the API docs (when they are built)", () => {
+    if (!docs.available) return;
+    const names = [
+      ...NODES.map((n) => n.lean),
+      ...[...ARROWS, ...NOT].flatMap((a) => [a.lean, a.strict?.lean]),
+    ].filter((n) => n !== undefined);
+    expect(names.filter((n) => !docs.exact(n))).toEqual([]);
+  });
+
+  it("has every arrow lead down, between two of its nodes", () => {
+    for (const a of [...ARROWS, ...NOT])
+      expect(row.get(a.from), `${a.from} to ${a.to}`).toBeLessThan(row.get(a.to) ?? -Infinity);
+  });
+
+  it("leaves a proof out only where RCA₀ is part of the principle", () => {
+    expect(ARROWS.filter((a) => !a.lean).every((a) => a.to === "rca")).toBe(true);
+  });
+
+  it("names a theorem for each thing that is not proved", () => {
+    expect(NOT.every((a) => a.strict)).toBe(true);
   });
 });
 

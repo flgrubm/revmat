@@ -2,7 +2,7 @@
  * The landing page's text, in the site's Markdown (website/CONTENT.md), so
  * that names are checked against the API docs and formulas set like every
  * page's. The facts are the README's, the landing module's (ReverseMath.lean,
- * "Headline results") and the strata figure's (src/data/strata.ts); the page
+ * "Headline results") and the main chain's (src/data/strata.ts); the page
  * /guide/results/ has them in full. src/data/landing.test.ts checks the
  * names and that each theorem's level agrees with the figure.
  */
@@ -26,15 +26,12 @@ export const ACTIONS = [
 
 /** A system of the column: its band, from the weakest (level 0). */
 export interface Level {
-  /** The system's name, as the strata figure has it. */
+  /** The system's name, as the main chain has it. */
   system: string;
   /** Its name as a formula. */
   tex: string;
   /** Its characteristic axioms, in a few words. */
   says: string;
-  /** Where every theorem equivalent to the system fails: in the countermodel
-   * of the separation, a model of the system below. Completes "it fails …". */
-  fails?: string;
 }
 
 export const LEVELS: Level[] = [
@@ -47,43 +44,36 @@ export const LEVELS: Level[] = [
     system: "RCA₀",
     tex: "\\mathsf{RCA}_0",
     says: "$\\Delta^0_1$ comprehension, $\\Sigma^0_1$ induction",
-    fails: "in an exponential cut of a nonstandard model of $\\mathsf{RCA}_0$",
   },
   {
     system: "WKL₀",
     tex: "\\mathsf{WKL}_0",
     says: "weak König's lemma",
-    fails: "in the ω-model $\\mathsf{REC}$ of the computable sets",
   },
   {
     system: "ACA₀",
     tex: "\\mathsf{ACA}_0",
     says: "arithmetical comprehension",
-    fails: "in an ω-model of $\\mathsf{WKL}_0$ that omits the halting set",
   },
   {
     system: "ATR₀",
     tex: "\\mathsf{ATR}_0",
     says: "arithmetical transfinite recursion",
-    fails: "in the ω-model $\\mathsf{ARITH}$ of the arithmetical sets",
   },
   {
     system: "Π¹₁-CA₀",
     tex: "\\Pi^1_1\\text{-}\\mathsf{CA}_0",
     says: "$\\Pi^1_1$ comprehension",
-    fails:
-      "in a β-model coded by a set in the minimum β-model of $\\Pi^1_1\\text{-}\\mathsf{CA}_0$",
   },
   {
     system: "Z₂",
     tex: "\\mathsf{Z}_2",
     says: "full second‑order comprehension",
-    fails: "in the minimum β-model of $\\Pi^1_1\\text{-}\\mathsf{CA}_0$",
   },
 ];
 
 /** A theorem of the list. Its level and whether it is equivalent to
- * the system come from the strata figure, where `lean` is a mark. */
+ * the system come from the main chain, which lists `lean`. */
 export interface Theorem {
   name: string;
   statement: string;
@@ -148,11 +138,11 @@ export const THEOREMS: Theorem[] = [
   },
 ];
 
-/** A theorem's level and kind, as the strata figure has them. */
+/** A theorem's level and kind, as the main chain has them. */
 export function placeOf(t: Theorem): { level: number; kind: "equivalent" | "proved" } {
-  const level = STRATA.findIndex((s) => s.principles.some((p) => p.lean === t.lean));
-  const mark = STRATA[level]?.principles.find((p) => p.lean === t.lean);
-  if (!mark) throw new Error(`src/data/landing.ts: ${t.lean} is not a mark of src/data/strata.ts`);
+  const level = STRATA.findIndex((s) => s.theorems.some((p) => p.lean === t.lean));
+  const mark = STRATA[level]?.theorems.find((p) => p.lean === t.lean);
+  if (!mark) throw new Error(`src/data/landing.ts: ${t.lean} is not in src/data/strata.ts`);
   return { level, kind: mark.kind };
 }
 

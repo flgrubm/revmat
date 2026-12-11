@@ -42,7 +42,7 @@ example : KL 𝔐 ↔ ACA 𝔐 := RCA₀.kl_iff_aca
 
 ## The figures
 
-```figure strata
+```figure systems
 ```
 
 ```figure layers

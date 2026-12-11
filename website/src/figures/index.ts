@@ -7,7 +7,7 @@
  * A figure is coloured and set by classes of site.css only, so it follows
  * the light and the dark scheme and passes the Content-Security-Policy. A
  * figure that is too wide for a phone is drawn twice, a wide and a narrow
- * version (the strata also at a medium width), and site.css shows the one
+ * version (the systems also at a medium width), and site.css shows the one
  * that fits the width the figure gets.
  */
 import type { LeanDocs } from "../lib/lean-docs";
@@ -16,7 +16,7 @@ import { bridge } from "./bridge";
 import { layers } from "./layers";
 import { pipeline } from "./pipeline";
 import { esc } from "./svg";
-import { strata } from "./strata";
+import { systems } from "./systems";
 
 export interface FigureContext {
   base: string;
@@ -36,7 +36,7 @@ export interface Drawn {
 }
 
 const FIGURES: Record<string, (ctx: FigureContext) => Drawn> = {
-  strata: (ctx) => strata(ctx),
+  systems,
   layers,
   pipeline,
   bridge,
@@ -44,7 +44,7 @@ const FIGURES: Record<string, (ctx: FigureContext) => Drawn> = {
 
 export const FIGURE_NAMES = Object.keys(FIGURES);
 
-/** An id unique in the page: `strata`, then `strata-2`, … */
+/** An id unique in the page: `systems`, then `systems-2`, … */
 export function uniqueId(ctx: FigureContext, name: string): string {
   ctx.ids ??= new Map();
   const n = (ctx.ids.get(name) ?? 0) + 1;

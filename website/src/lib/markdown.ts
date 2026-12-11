@@ -59,7 +59,7 @@ export interface RenderContext {
   docs: LeanDocs;
   /** The keys of docs/references.bib. */
   citations: ReadonlySet<string>;
-  /** The examples that quote a declaration, by its full name (the strata
+  /** The examples that quote a declaration, by its full name (the graph
    * figure links a principle to its example). */
   examples?: ReadonlyMap<string, { href: string; title: string }>;
   /** Fail on an unknown name (default: REQUIRE_LEAN_DOCS). */

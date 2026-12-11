@@ -69,9 +69,15 @@ const SCRIPT = 0.7;
 const RAISE = 0.36;
 const LOWER = 0.15;
 const LOWER_UNDER = 0.24;
+/** A prime is drawn at the size of the text, since its glyph is small and
+ * high already, and raised a little. */
+const PRIME = "′";
+const RAISE_PRIME = 0.08;
+const supSize = (s: string) => (s === PRIME ? 1 : SCRIPT);
 
 /** The names that the pages write with \mathsf. */
-const NAMES = /(?<!\p{L})(?:RCA|WKL|ACA|ATR|CA|AC|DC|SRT|RT|COH|CAC|ADS|REC|ARITH|PA|Z)(?!\p{L})/gu;
+const NAMES =
+  /(?<!\p{L})(?:(?:RCA|WKL|ACA|ATR|CA|AC|DC|SRT|RT|COH|S?CAC|[CS]?ADS|REC|ARITH|PA|Z)(?!\p{L})|B(?=Σ))/gu;
 
 /** `s` with its names in the sans-serif capitals of STIX Two Math. */
 function sansNames(s: string): string {
@@ -96,6 +102,8 @@ function runs(content: string): Run[] {
     if (sup !== undefined && last.sub === "") last.sup += sup;
     else if (sub !== undefined) last.sub += sub;
     else if (c === "*" && last.sub !== "" && last.sup === "") last.sup = "∗";
+    else if (c === "⁺" && last.sub !== "" && last.sup === "") last.sup = "+";
+    else if (c === PRIME && last.sub !== "" && last.sup === "") last.sup = PRIME;
     else {
       if (last.sup !== "" || last.sub !== "") {
         last = { base: "", sup: "", sub: "" };
@@ -121,7 +129,7 @@ export function textWidth(content: string, size: number, weight: 400 | 600 = 400
   };
   let total = 0;
   for (const r of runs(content)) {
-    total += units(r.base) + SCRIPT * Math.max(units(r.sup), units(r.sub));
+    total += units(r.base) + Math.max(supSize(r.sup) * units(r.sup), SCRIPT * units(r.sub));
   }
   return (total * size) / 1000;
 }
@@ -164,18 +172,21 @@ function scripted(content: string): string {
       pad = 0;
     }
     if (r.sup !== "") {
-      out += script(r.sup, { dy: em((-RAISE - shift) / SCRIPT) });
-      shift = -RAISE;
+      const size = supSize(r.sup);
+      const raise = r.sup === PRIME ? RAISE_PRIME : RAISE;
+      out += script(r.sup, { "font-size": `${size * 100}%`, dy: em((-raise - shift) / size) });
+      shift = -raise;
     }
     if (r.sub !== "") {
-      const back = r.sup !== "" ? advance(r.sup) : 0;
+      const back = r.sup !== "" ? (advance(r.sup) * supSize(r.sup)) / SCRIPT : 0;
       const lower = r.sup !== "" ? LOWER_UNDER : LOWER;
       out += script(r.sub, {
         dy: em((lower - shift) / SCRIPT),
         ...(back > 0 ? { dx: em(-back) } : {}),
       });
       shift = lower;
-      pad = r.sup !== "" ? SCRIPT * Math.max(0, advance(r.sup) - advance(r.sub)) : 0;
+      pad =
+        r.sup !== "" ? Math.max(0, supSize(r.sup) * advance(r.sup) - SCRIPT * advance(r.sub)) : 0;
     }
   }
   return out;
@@ -204,8 +215,10 @@ export function text(x: number, y: number, content: string, cls: string, more: A
   const size = more["font-size"];
   if (typeof size !== "number") return line;
   const width = textWidth(content, size);
-  const left = more["text-anchor"] === "middle" ? x - width / 2 : x;
-  const depth = y + size * 0.32;
+  const anchor = more["text-anchor"];
+  const left = anchor === "middle" ? x - width / 2 : anchor === "end" ? x - width : x;
+  const scripts = runs(content).some((r) => r.sup !== "" || r.sub !== "");
+  const depth = y + size * (scripts ? 0.32 : 0.15);
   return line + tag("line", { x1: left, y1: depth, x2: left + width, y2: depth, class: "under" });
 }
 
@@ -254,17 +267,18 @@ export function link(href: string, label: string, ...children: string[]): string
   return tag("a", { href, "aria-label": label }, ...children);
 }
 
-/** An arrowhead marker, `id` unique in the page, coloured by `cls`. */
-export function arrowMarker(id: string, cls: string): string {
+/** An arrowhead marker, `id` unique in the page, coloured by `cls`, `size`
+ * times as large as its line is thick. */
+export function arrowMarker(id: string, cls: string, size = 7): string {
   return tag(
     "marker",
     {
       id,
       viewBox: "0 0 10 10",
-      refX: 9,
+      refX: 8,
       refY: 5,
-      markerWidth: 7,
-      markerHeight: 7,
+      markerWidth: size,
+      markerHeight: size,
       orient: "auto-start-reverse",
     },
     path("M 0 0 L 10 5 L 0 10 z", cls),

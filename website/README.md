@@ -76,7 +76,7 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   - `decl=` quotes only the library's own declarations (modules under `ReverseMath`); Foundation's
     sources are not in the repository.
   - A first-level heading in a page's body fails the build: the title is the only one.
-  - A strata mark links to the example that quotes its declaration (a ` ```lean decl=NAME `
+  - An arrow of the graph of systems links to the example that quotes its declaration (a ` ```lean decl=NAME `
     block, the first example in reading order), otherwise to the API docs.
 - **Typesetting** (`src/lib/typeset.ts`): curly quotes and dashes, a no-break space after
   "Theorem", "Section", "§" and between initials, and a formula of one or two symbols kept on the
@@ -84,7 +84,7 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
 - **Figures.** Drawn at build time as inline SVG, coloured by classes of `src/styles/site.css` (so
   they follow the dark scheme and the CSP), measured with the fonts' advance widths
   (`src/fonts/metrics.json`). A figure too wide for a phone is drawn twice, wide and narrow (the
-  strata three times, with a medium width between), and a container query in CSS shows the one
+  systems three times, with a medium width between), and a container query in CSS shows the one
   that fits the width the figure gets. A drawing is never scaled up past its own size, and scaled
   down by at most 0.85, so its text stays near the size it was set at. Labels are Unicode
   (`Π¹₁-CA₀`): `text` in `src/figures/svg.ts` sets their scripts and the sans-serif names of systems
@@ -143,8 +143,9 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   `#302F1A`, to light, `#A8CDE8`, with light text on the five dark bands and dark text on the two
   light ones.
   - *A colour of the ramp means its system, and nothing else*: in the landing page's column, in the
-    strata figure, and in the bands and chips of the examples. The system's name stands in every
-    band, so the colour is never the only sign. Only the wordmark and the favicon use three of the
+    graph of systems, and in the bands and chips of the examples. The system's name stands in every
+    band, so the colour is never the only sign. A system between two levels, which only the graph
+    shows, has a mixture of their colours; a principle is an outline. Only the wordmark and the favicon use three of the
     colours, as a picture of the whole.
   - *Examples* (`place` in the frontmatter, `src/components/Place.astro`, `Chips.astro`): a page has
     under its summary a band for each system it is about, the strongest on top. A band is filled for
@@ -177,8 +178,8 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
     its line as a background; a linked label with scripts in a figure has a drawn line.
 - **Layout.** One left-aligned frame.
   - *Widths*: a page's summary, headings and prose have one measure, about 70 characters
-    (`--measure`); code, formulas and figures take up to 52rem, tables and the strata the whole
-    column.
+    (`--measure`); code, formulas and figures take up to 52rem, tables and the graph of systems the
+    whole column.
   - *Reading pages*: from 64rem the section's pages stand beside the text, numbered in reading
     order, with the sections of the open page under its entry; from 100rem those sections stand in
     the right margin. On smaller screens both lists are folded above the text.
@@ -194,20 +195,19 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   margin (`--gutter`) and the gap between columns grow with the screen.
 - **Touch and focus.** The links of the header and footer are 2.75rem tall to the touch, the
   entries of the reading order and of the page's sections at least 24px (WCAG 2.2, 2.5.8). The
-  focus ring is 3px of violet; on a band of the strata it takes the band's text colour.
+  focus ring is 3px of violet.
 - **The landing page** is for readers who know the basics of reverse mathematics but not
   necessarily Lean. Its tone is that of a paper's abstract: it explains the Lean notation, not the
   systems or what a reversal is.
   - *Content*: a page title like every other, two sentences, then a list of theorems beside a column
     of the systems. The bands of the column fill up to the system of the theorem picked; a disc marks
-    an equivalence, a ring a theorem that is only proved there, as in the strata figure. A panel
-    gives the statement, its strength, the Lean name and, for an equivalence, the model of the system
-    below in which the theorem fails. Below 64rem the panel stands above the column, so that a click
+    an equivalence, a ring a theorem that is only proved there. A panel
+    gives the statement, its strength and the Lean name. Which step of the column is strict, and by
+    which countermodel, is left to the graph in the guide. Below 64rem the panel stands above the column, so that a click
     in the list and its answer are seen together.
   - *Mechanism*: the theorems are radio buttons, so the column works with the keyboard and without
-    scripts (`:has()` in `site.css` reads which one is checked). A theorem's level comes from its
-    mark in `src/data/strata.ts`, so the column cannot disagree with the strata figure on
-    `/guide/results/`.
+    scripts (`:has()` in `site.css` reads which one is checked). A theorem's level is
+    where `src/data/strata.ts` lists it.
 - **Motion.** Only the column moves: it fills once when the page opens, in under a second, and again
   when the reader picks a theorem. It is CSS, and with `prefers-reduced-motion` nothing moves. The
   other pages and the API docs have no motion.

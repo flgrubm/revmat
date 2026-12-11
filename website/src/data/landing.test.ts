@@ -3,11 +3,11 @@ import { LEVELS, placeOf, THEOREMS } from "./landing";
 import { STRATA } from "./strata";
 
 describe("the landing page's column", () => {
-  it("has the systems of the strata figure, in its order", () => {
+  it("has the systems of the main chain, in its order", () => {
     expect(LEVELS.map((l) => l.system)).toEqual(STRATA.map((s) => s.name));
   });
 
-  it("takes each theorem's level from the figure", () => {
+  it("takes each theorem's level from the chain", () => {
     const system = (name: string) => {
       const t = THEOREMS.find((x) => x.name === name);
       return t && STRATA[placeOf(t).level]?.name;
@@ -15,12 +15,6 @@ describe("the landing page's column", () => {
     expect(system("Bolzano–Weierstrass")).toBe("ACA₀");
     expect(system("Heine–Borel")).toBe("WKL₀");
     expect(system("Least upper bound principle")).toBe("Z₂");
-  });
-
-  it("says why fewer axioms do not suffice, wherever the library separates", () => {
-    for (const [i, l] of LEVELS.entries()) {
-      expect(l.fails !== undefined, l.system).toBe(STRATA[i]?.separation !== undefined);
-    }
   });
 
   it("has a rule in site.css for each theorem's answer", () => {
