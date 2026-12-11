@@ -299,8 +299,9 @@ What is not formalized, with what each item needs. Everything else is on the lan
    computable and Weihrauch reductions. These need computability-theoretic constructions beyond
    the low basis theorem. `D²₂ → BΣ⁰₂` over `RCA₀` (Chong, Lempp and Yang) would simplify
    `SRT²₂ ↔ D²₂ + BΣ⁰₂` to `SRT²₂ ↔ D²₂`; it needs their analysis of cuts in models without
-   `BΣ⁰₂`. `RTⁿₖ` for every standard `n` would follow the construction of `RT³ₖ`
-   (pre-homogeneous paths, `Principles.PreHomogeneous`).
+   `BΣ⁰₂`. Ramsey's theorem is done for each standard exponent `n`. The single statement
+   `∀ n, RTⁿ`, with `n` ranging over the numbers of the model, is not provable in `ACA₀`
+   (Simpson, Remark III.7.7); stating it needs tuples of nonstandard length.
 9. **The Turing jump in arbitrary models**: a universal `Σ⁰₁` formula with a set parameter
    inside the model (from Foundation's coded `Σ₁` truth, extended by a membership atom); the
    library has one for ω-models only. It gives `ACA₀⁺`, with `ATR₀ ⊢ ACA₀⁺` and

@@ -84,8 +84,8 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   (Simpson, Chapter II).
 - **Reversals over `RCA₀`:** `ACA` ↔ `Σ⁰₁` comprehension ↔ ranges of injections ↔ König's
   lemma ↔ monotone convergence ↔ Cauchy completeness ↔ least upper bounds ↔ Bolzano–Weierstrass
-  ↔ Ramsey's theorem for triples; `WKL` ↔ `Σ⁰₁` separation ↔ the Heine–Borel covering lemma for
-  `[0, 1]` ↔ bounded König's lemma (Chapters III and IV).
+  ↔ Ramsey's theorem for any standard exponent `n ≥ 3`; `WKL` ↔ `Σ⁰₁` separation ↔ the
+  Heine–Borel covering lemma for `[0, 1]` ↔ bounded König's lemma (Chapters III and IV).
 - **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀`; `ATR₀` proves that countable well-orderings are
   comparable; the `Σ¹ₖ` choice schemes and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`; `Π¹ₖ-CA ↔ Σ¹ₖ-CA`; in `ACA₀`, a
   tree has no path iff its Kleene–Brouwer ordering is a well-ordering.
@@ -94,9 +94,10 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   sets as countermodels; the low basis theorem and an ω-model of `WKL₀` of low sets; a set is
   computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no minimum ω-model.
 - **Nonstandard models:** `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`, which no ω-model can show.
-- **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RT²ₖ`
-  and `RT³ₖ`, `RT³₂ ↔ ACA`, `RT²₂ → CAC → ADS → COH`, the decomposition `RT²₂ ↔ SRT²₂ + COH` into
-  a stable and a cohesive part, `SRT²₂ → BΣ⁰₂`, and `WKL₀ ⊬ COH`, hence `WKL₀ ⊬ RT²₂`.
+- **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RTⁿₖ`
+  for every standard exponent `n`, `RTⁿ₂ ↔ ACA` for every standard `n ≥ 3`,
+  `RT²₂ → CAC → ADS → COH`, the decomposition `RT²₂ ↔ SRT²₂ + COH` into a stable and a cohesive
+  part, `SRT²₂ → BΣ⁰₂`, and `WKL₀ ⊬ COH`, hence `WKL₀ ⊬ RT²₂`.
 - **Deduction:** the axiom systems as sets of sentences, soundness of a proof calculus for
   them, and `𝗥𝗖𝗔₀ ⊬` `Σ⁰₁` comprehension for the halting set.
 

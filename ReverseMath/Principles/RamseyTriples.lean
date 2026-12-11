@@ -44,6 +44,8 @@ the model.
 
 * [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT3`.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
+* [`Principles.RamseyExponents`](##ReverseMath.Principles.RamseyExponents): `RTⁿ` for every standard
+  exponent `n`, and `RTⁿ₂ ↔ ACA` for `n ≥ 3`.
 * [`Principles.ACA`](##ReverseMath.Principles.ACA): `RangeInj` and `ACA`.
 
 ## References

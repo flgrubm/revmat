@@ -1368,6 +1368,68 @@ info: 'ReverseMath.Zoo.not_rca₀_entails_rt3' depends on axioms:
 
 end RamseyTriples
 
+section RamseyExponents
+
+/-! `RTⁿₖ` for `n = 1, 2, 3` is `RT1`, `RT2`, `RT3`; over `RCA₀`, `RTⁿ₂ ↔ ACA` for every standard
+`n ≥ 3`; `ACA₀` proves `RTⁿ` for every standard `n`; `WKL₀` and `RCA₀` do not prove `RTⁿₖ` for
+`n, k ≥ 2`. -/
+
+example (𝔐 : Model) [RCA₀ 𝔐] (k : 𝔐.N) :
+    (RT 𝔐 1 k ↔ RT1 𝔐 k) ∧ (RT 𝔐 2 k ↔ RT2 𝔐 k) ∧ (RT 𝔐 3 k ↔ RT3 𝔐 k) :=
+  ⟨RCA₀.rt_one_iff, RCA₀.rt_two_iff, RCA₀.rt_three_iff⟩
+example (𝔐 : Model) [RCA₀ 𝔐] : RT 𝔐 4 2 ↔ ACA 𝔐 := RCA₀.rt_iff_aca (by decide)
+example (𝔐 : Model) [RCA₀ 𝔐] : (∀ k, RT 𝔐 5 k) ↔ ACA 𝔐 := RCA₀.rt_all_iff_aca (by decide)
+example (𝔐 : Model) [ACA₀ 𝔐] (n : ℕ) (k : 𝔐.N) : RT 𝔐 n k := ACA₀.rt n k
+example : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT 𝔐 4 2) ⊨ₛ ACA₀ := rt_entails_aca₀ (by decide)
+example (n : ℕ) : ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ∀ k, RT 𝔐 n k := aca₀_entails_rt_all n
+example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT 𝔐 4 (2 : ℕ)) :=
+  Zoo.not_wkl₀_entails_rt (by decide) le_rfl
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 2) := Zoo.not_rca₀_entails_rt2
+
+/--
+info: 'ReverseMath.RCA₀.rt_three_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.rt_three_iff
+
+/--
+info: 'ReverseMath.ACA₀.rt' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.rt
+
+/--
+info: 'ReverseMath.RCA₀.rt_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.rt_iff_aca
+
+/--
+info: 'ReverseMath.RCA₀.rt_all_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.rt_all_iff_aca
+
+/--
+info: 'ReverseMath.Zoo.not_wkl₀_entails_rt' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_wkl₀_entails_rt
+
+/--
+info: 'ReverseMath.Zoo.not_rca₀_entails_rt2' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_rca₀_entails_rt2
+
+end RamseyExponents
+
 section RamseyDecomposition
 
 /-! `ADS → COH`, the decomposition of `RT²₂`, bounding from `SRT²₂`, and `WKL₀ ⊬ RT²₂`. -/

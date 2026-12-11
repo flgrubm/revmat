@@ -58,6 +58,7 @@ public import ReverseMath.Principles.RamseyBounding
 public import ReverseMath.Principles.PreHomogeneous
 public import ReverseMath.Principles.RamseyACA
 public import ReverseMath.Principles.RamseyOrdering
+public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.RamseyTriples
 public import ReverseMath.Principles.LimitHomogeneous
 public import ReverseMath.Principles.Cohesiveness
@@ -210,6 +211,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | König's lemma `KL ↔ ACA` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
 | `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | from Theorem III.7.2 |
 | Ramsey's theorem for triples: `RT³₂ ↔ ACA`, and `ACA₀ ⊢ RT³ₖ` for every `k` of the model | [`RCA₀.rt3_iff_aca`](##ReverseMath.RCA₀.rt3_iff_aca), [`ACA₀.rt3`](##ReverseMath.ACA₀.rt3) | Theorem III.7.6 and Lemma III.7.4 (Simpson, after [Jockusch1972]) |
+| Ramsey's theorem for every standard exponent `n`: `RTⁿ₂ ↔ ACA` and `(∀ k, RTⁿₖ) ↔ ACA` for `n ≥ 3`, and `ACA₀ ⊢ RTⁿₖ` for every `n` and every `k` of the model | [`RCA₀.rt_iff_aca`](##ReverseMath.RCA₀.rt_iff_aca), [`RCA₀.rt_all_iff_aca`](##ReverseMath.RCA₀.rt_all_iff_aca), [`ACA₀.rt`](##ReverseMath.ACA₀.rt) | Theorem III.7.6 and Lemma III.7.4 (Simpson, after [Jockusch1972]) |
 
 ### Chapter IV: `WKL₀`
 
@@ -411,6 +413,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 * [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `CAC` and `ADS`.
 * [`Principles.RamseyTriples`](##ReverseMath.Principles.RamseyTriples): `RT³₂ ↔ ACA` over `RCA₀`, and `ACA₀` proves `RT³`.
+* [`Principles.RamseyExponents`](##ReverseMath.Principles.RamseyExponents): `ACA₀` proves `RTⁿ` for every standard `n`, and `RTⁿ₂ ↔ ACA` over `RCA₀` for `n ≥ 3`.
 * [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous): `SRT²₂ ↔ D²₂ + BΣ⁰₂`.
 * [`Principles.Cohesiveness`](##ReverseMath.Principles.Cohesiveness): `ADS → COH` and `RT²₂ ↔ SRT²₂ + COH`.
 

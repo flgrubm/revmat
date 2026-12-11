@@ -73,6 +73,8 @@ is infinite if it is unbounded ([`IsInfinite`](##ReverseMath.IsInfinite)).
   `RT²₂ ↔ SRT²₂ + COH`.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 * [`Principles.RamseyTriples`](##ReverseMath.Principles.RamseyTriples): `RT³₂ ↔ ACA` over `RCA₀`.
+* [`Principles.RamseyExponents`](##ReverseMath.Principles.RamseyExponents): `RTⁿ` for every standard
+  exponent `n`, and `RTⁿ₂ ↔ ACA` for `n ≥ 3`.
 * [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `CAC`
   and `ADS`.
 

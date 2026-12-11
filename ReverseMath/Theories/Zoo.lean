@@ -11,6 +11,7 @@ public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.Choice
+public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.RamseyTriples
 public import ReverseMath.Theories.RCA0Star
 
@@ -45,6 +46,8 @@ or Ramsey's theorem, are theorems proved in `Principles`.
 | `ATR₀` | comparability of countable well-orderings (`CWO`) | `atr₀_entails_cwo` |
 | `ACA₀` | Ramsey's theorem for triples `RT³ₖ` | `aca₀_entails_rt3` |
 | `RCA₀` + `RT³₂` | `ACA₀` | `rt3_entails_aca₀` |
+| `ACA₀` | Ramsey's theorem `RTⁿₖ` for every standard exponent `n` | `aca₀_entails_rt` |
+| `RCA₀` + `RTⁿ₂` (`n ≥ 3`) | `ACA₀` | `rt_entails_aca₀` |
 | `RCA₀` + `RT²₂` | chain–antichain principle (`CAC`) | `rt2_entails_cac` |
 | `RCA₀` + `CAC` | ascending or descending sequences (`ADS`) | `cac_entails_ads` |
 | `RCA₀` + `ADS` | cohesive sets (`COH`) | `ads_entails_coh` |
@@ -113,6 +116,12 @@ upper bounds and Bolzano–Weierstrass follow from the equivalences of
 | `WKL₀` | `ADS` | `not_wkl₀_entails_ads` | low sets |
 | `WKL₀` | `CAC` | `not_wkl₀_entails_cac` | low sets |
 | `WKL₀` | `RT²₂` | `not_wkl₀_entails_rt2` | low sets |
+| `WKL₀` | `RTⁿₖ` (`n, k ≥ 2`) | `not_wkl₀_entails_rt` | low sets |
+| `RCA₀` | `COH` | `not_rca₀_entails_coh` | low sets |
+| `RCA₀` | `ADS` | `not_rca₀_entails_ads` | low sets |
+| `RCA₀` | `CAC` | `not_rca₀_entails_cac` | low sets |
+| `RCA₀` | `RT²₂` | `not_rca₀_entails_rt2` | low sets |
+| `RCA₀` | `RTⁿₖ` (`n, k ≥ 2`) | `not_rca₀_entails_rt` | low sets |
 
 (*) [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) is in
 [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails `Σ¹ₖ-AC` for every
@@ -139,6 +148,8 @@ Not covered:
 
 ## References
 
+* [Hirschfeldt2014]
+* [JockuschStephan1993]
 * [Simpson2009]
 -/
 
@@ -267,6 +278,39 @@ theorem not_rca₀_entails_rt3 {k : ℕ} (hk : 2 ≤ k) :
     ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT3 𝔐 k) :=
   not_entails_of_entails not_rca₀_entails_aca₀ (fun _ h ↦ h)
     fun _ ⟨h, hk'⟩ ↦ rt3_entails_aca₀ _ ⟨h, hk'.mono (by exact_mod_cast hk)⟩
+
+open FFL.FirstOrder.Arithmetic in
+/-- `WKL₀` does not prove `RTⁿₖ` for any standard `n, k ≥ 2`: over `RCA₀`, `RTⁿₖ` implies `RT²₂`
+([`RT.of_le`](##ReverseMath.RT.of_le) for the exponent, [`RT.mono`](##ReverseMath.RT.mono) for the
+colors), which `WKL₀` does not prove. -/
+theorem not_wkl₀_entails_rt {n k : ℕ} (hn : 2 ≤ n) (hk : 2 ≤ k) :
+    ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT 𝔐 n k) :=
+  not_entails_of_entails not_wkl₀_entails_rt2 (fun _ h ↦ h) fun _ ⟨h, hr⟩ ↦
+    ⟨h, RCA₀.rt_two_iff.1 ((hr.mono (by exact_mod_cast hk)).of_le hn)⟩
+
+/-- `RCA₀` does not prove `COH` ([JockuschStephan1993]; [Hirschfeldt2014], Exercise 6.33), as the
+stronger system `WKL₀` does not. -/
+theorem not_rca₀_entails_coh : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, COH 𝔐) :=
+  not_entails_of_entails not_wkl₀_entails_coh wkl₀_entails_rca₀ fun _ h ↦ h
+
+/-- `RCA₀` does not prove `ADS`, as `WKL₀` does not. -/
+theorem not_rca₀_entails_ads : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ADS 𝔐) :=
+  not_entails_of_entails not_wkl₀_entails_ads wkl₀_entails_rca₀ fun _ h ↦ h
+
+/-- `RCA₀` does not prove `CAC`, as `WKL₀` does not. -/
+theorem not_rca₀_entails_cac : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CAC 𝔐) :=
+  not_entails_of_entails not_wkl₀_entails_cac wkl₀_entails_rca₀ fun _ h ↦ h
+
+open FFL.FirstOrder.Arithmetic in
+/-- `RCA₀` does not prove `RT²₂`, as `WKL₀` does not. -/
+theorem not_rca₀_entails_rt2 : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 2) :=
+  not_entails_of_entails not_wkl₀_entails_rt2 wkl₀_entails_rca₀ fun _ h ↦ h
+
+open FFL.FirstOrder.Arithmetic in
+/-- `RCA₀` does not prove `RTⁿₖ` for any standard `n, k ≥ 2`, as `WKL₀` does not. -/
+theorem not_rca₀_entails_rt {n k : ℕ} (hn : 2 ≤ n) (hk : 2 ≤ k) :
+    ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT 𝔐 n k) :=
+  not_entails_of_entails (not_wkl₀_entails_rt hn hk) wkl₀_entails_rca₀ fun _ h ↦ h
 
 /-- `WKL₀` does not prove `ATR₀`, as `ATR₀` proves `ACA₀`. -/
 theorem not_wkl₀_entails_atr₀ : ¬(WKL₀ ⊨ₛ ATR₀) :=
