@@ -66,7 +66,13 @@ describe("the strata's data", () => {
   });
 
   it("draws as strict only the steps the library separates", () => {
-    expect(STRATA.filter((s) => s.separation).map((s) => s.name)).toEqual(["WKL₀", "ACA₀", "ATR₀"]);
+    expect(STRATA.filter((s) => s.separation).map((s) => s.name)).toEqual([
+      "RCA₀",
+      "WKL₀",
+      "ACA₀",
+      "ATR₀",
+      "Z₂",
+    ]);
   });
 
   it("marks comparability of well-orderings as a reversal", () => {

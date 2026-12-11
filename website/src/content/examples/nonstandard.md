@@ -281,6 +281,13 @@ countermodel again has a nonstandard element
   such a set for $X = \emptyset$ contains all standard jumps $\emptyset^{(q)}$, and then it is not
   first-order definable over `M`. Here too no ω-model can serve: in an ω-model every $n$ is standard,
   and $\mathsf{ACA}_0$ proves the existence of the first $n$ jumps for each standard $n$.
+- **A separation about induction.** $\mathsf{RCA}_0^*$ is $\mathsf{RCA}_0$ with $\Sigma^0_1$
+  induction weakened to induction for bounded formulas and the totality of $2^x$. It does not prove
+  $\mathsf{RCA}_0$ ([`not_rca₀Star_entails_rca₀`](lean:ReverseMath.not_rca₀Star_entails_rca₀)), and
+  no ω-model shows this, because in an ω-model induction holds for every formula. The countermodel
+  is cut out of a nonstandard model of $\mathsf{RCA}_0$: take a nonstandard number $a$ and keep only
+  the numbers below one of $a, 2^a, 2^{2^a}, \dots$, with standardly many exponentiations. Then the
+  tower over $a$ can always be raised by one step, but not to the height $a$.
 - **Non-derivability in the proof calculus.** Show that the formal calculus `𝗥𝗖𝗔₀` of the library
   does not derive the $L_2$ translation of `conISigma1`. Apply
   [`Deduction.rca₀_sound`](lean:ReverseMath.Deduction.rca₀_sound) to `Model.ofFirstOrder M` and
@@ -295,6 +302,9 @@ countermodel again has a nonstandard element
   `exists_model_not_con` asks for.
 - **Strictness of the induction hierarchy.** The library proves
   $\mathsf{I}\Sigma^0_{n+1} \to \mathsf{B}\Sigma^0_{n+1} \to \mathsf{I}\Sigma^0_n$
-  ([`Theories.Collection`](lean:ReverseMath.Theories.Collection)) but not that these
-  implications are strict. Each separation needs a further family of nonstandard models; the
-  construction `Model.ofFirstOrder` reduces it to a model of first-order arithmetic.
+  ([`Theories.Collection`](lean:ReverseMath.Theories.Collection)) but only one of these implications
+  is proved strict: over $\mathsf{RCA}_0^*$, $\mathsf{B}\Sigma^0_1$ does not imply
+  $\mathsf{I}\Sigma^0_1$, by the cut above
+  ([`not_rca₀Star_and_bSigma0_one_entails_iSigma0_one`](lean:ReverseMath.not_rca₀Star_and_bSigma0_one_entails_iSigma0_one)).
+  Each further separation needs its own family of nonstandard models; the construction
+  `Model.ofFirstOrder` reduces it to a model of first-order arithmetic.

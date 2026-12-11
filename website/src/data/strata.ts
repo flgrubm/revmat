@@ -10,11 +10,14 @@
  *     ReverseMath/Theories/Zoo.lean, "Implications" (with
  *     `rca₀_entails_rca₀Star`, ReverseMath/Theories/RCA0Star.lean);
  *   - which steps are strict: Zoo.lean, "Separations". The library separates
- *     RCA₀ < WKL₀ (REC), WKL₀ < ACA₀ (an ω-model omitting the halting set,
- *     built by cone avoidance), ACA₀ < ATR₀ (ARITH), and ACA₀ < Σ¹ₖ-AC₀
- *     (ARITH). "Not covered" there: RCA₀* < RCA₀, ATR₀ < Π¹₁-CA₀,
- *     Π¹₁-CA₀ < Z₂ and the hierarchy of Σ¹ₖ-AC₀ in k; those are drawn as
- *     not separated;
+ *     RCA₀* < RCA₀ (an initial segment, closed under 2ˣ, of a nonstandard
+ *     model), RCA₀ < WKL₀ (REC), WKL₀ < ACA₀ (an ω-model omitting the
+ *     halting set, built by cone avoidance), ACA₀ < ATR₀ (ARITH),
+ *     Π¹₁-CA₀ < Z₂ (the sets computable from an iterated hyperjump of ∅),
+ *     and ACA₀ < Σ¹ₖ-AC₀ (ARITH). "Not covered" there: ATR₀ < Π¹₁-CA₀, drawn
+ *     as not separated, and Σ¹ₖ-AC₀ < Σ¹ₖ₊₁-AC₀ for k ≥ 2. Separated but not
+ *     drawn: Π¹₁-CA₀ < Σ¹₂-AC₀ (`not_pi11CA₀_entails_sigma1AC₀_two`) and
+ *     Σ¹₁-AC₀ < Σ¹₂-AC₀, since one box stands for Σ¹ₖ-AC₀ for all k;
  *   - the choice schemes: Zoo.lean, `Zoo.sigma1DC₀_entails_sigma1AC₀`,
  *     `Zoo.sigma1AC₀_entails_aca₀`, `Zoo.sigma1AC₀_two_entails_pi11CA₀`.
  *     `Zoo.atr₀_entails_sigma1AC₀` (ATR₀ ⇒ Σ¹₁-AC₀) is not drawn: the figure
@@ -70,6 +73,10 @@ export const STRATA: Stratum[] = [
     name: "RCA₀",
     lean: "ReverseMath.RCA₀",
     sets: "the computable sets; Σ⁰₁ induction",
+    separation: {
+      lean: "ReverseMath.not_rca₀Star_entails_rca₀",
+      countermodel: "an exponential cut",
+    },
     principles: [
       {
         label: "ℚ and ℝ are ordered fields",
@@ -228,6 +235,10 @@ export const STRATA: Stratum[] = [
     name: "Z₂",
     lean: "ReverseMath.Z₂",
     sets: "every definable set",
+    separation: {
+      lean: "ReverseMath.not_pi11CA₀_entails_z₂",
+      countermodel: "iterated hyperjumps",
+    },
     principles: [],
   },
 ];

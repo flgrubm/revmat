@@ -110,7 +110,9 @@ What the library proves about them:
 - Under $\mathsf{I}\Sigma^0_n$ the numbers of the model satisfy Foundation's
   [$\mathsf{I}\Sigma_n$](lean:FFL.FirstOrder.Arithmetic.ISigma) (`ISigma0.models_ISigma`).
 
-That these implications are strict is not formalized: it needs further nonstandard models.
+One of these implications is proved strict: over $\mathsf{RCA}_0^*$, $\mathsf{B}\Sigma^0_1$ does not
+imply $\mathsf{I}\Sigma^0_1$ (`not_rca₀Star_and_bSigma0_one_entails_iSigma0_one`). That the others
+are strict is not formalized: it needs further nonstandard models.
 
 ## Formula classes are syntax
 
@@ -149,10 +151,10 @@ example formulas has that form. The arithmetical formulas are the same in both c
 **Level 1: the same models.** In a model of $\mathsf{RCA}_0$, every generalized $\Sigma^0_1$
 predicate with parameters is defined by a strict one (`RCA₀.sigma01_normalForm`). `StrictRCA₀` is
 $\mathsf{RCA}_0$ with Simpson's strict classes, and it has the same models as `RCA₀`
-(`rca₀_iff_strictRCA₀`). $\mathsf{WKL}_0$ adds a single axiom to $\mathsf{RCA}_0$, so it too has
-the same models in both conventions. $\mathsf{RCA}_0^*$ states $\Delta^0_1$ comprehension with the
-generalized classes too; without $\mathsf{B}\Sigma^0_1$ the normal form is not available, and
-whether this matches Simpson's $\mathsf{RCA}_0^*$ is not formalized.
+(`rca₀_iff_strictRCA₀`). $\mathsf{WKL}_0$ adds a single axiom to $\mathsf{RCA}_0$, so it too has the
+same models in both conventions. $\mathsf{RCA}_0^*$ states $\Delta^0_1$ comprehension with the
+generalized classes too. The library proves the normal form only in $\mathsf{RCA}_0$, so whether
+this matches Simpson's $\mathsf{RCA}_0^*$ is not formalized.
 
 **Level 2 and above: the generalized classes are larger.** To bring a formula such as
 $\forall x < a\ \exists y\ \forall z\ \theta$ into strict form, the unbounded quantifiers have to
@@ -315,19 +317,29 @@ an instance such as `RCA₀ 𝔐` is to prove its fields for `𝔐`. `lake test`
 `#print axioms` that the headline results use only Lean's standard axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
-The library proves the fields for the following models. The first five are ω-models,
+The library proves the fields for the following models. The first six are ω-models,
 `Model.omega 𝓢`: their numbers are the natural numbers, and only the collection `𝓢` of sets
 varies.
 
-| model                                                           | its sets                                                                                | satisfies                                                           | fails                                                                                                                                     |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `Model.full`                                                    | all subsets of $\mathbb{N}$                                                             | `Z₂`, `WKL₀`, `ATR₀`, `Sigma1AC₀ k` and `Sigma1DC₀ k` for every `k` |                                                                                                                                           |
-| `Model.REC`                                                     | the computable sets                                                                     | `RCA₀` (`Model.rec_rca₀`)                                           | `WKL₀` (`Model.not_wkl₀_rec`), `ACA₀` (`Model.not_aca₀_rec`)                                                                              |
-| `Model.ARITH`                                                   | the arithmetical sets                                                                   | `ACA₀`, `ACA₀Prime` (`Model.aca₀Prime_omega`)                       | `ACA₀Plus` (`not_aca₀Prime_entails_aca₀Plus`), `ATR₀` (`Model.not_atr₀_arith`), `Sigma1AC₀ k` for every `k` (`Model.not_sigma1AC₀_arith`) |
-| an ω-model from cone avoidance                                  | a collection that omits a given non-computable set                                      | `WKL₀` (`Model.exists_wkl₀_not_mem`)                                | arithmetical comprehension, when the omitted set is the halting set (`not_wkl₀_entails_aca`)                                              |
-| an ω-model of low sets                                          | a collection of low sets: every set that is $\Sigma^0_1$ in one of them is $\Delta^0_2$ | `WKL₀` (`Model.exists_wkl₀_low`)                                    | `ACA₀` (`Model.not_aca₀_of_low`); $\mathsf{COH}$ (`Model.not_coh_of_low`), hence $\mathsf{ADS}$, $\mathsf{CAC}$ and $\mathsf{RT}^2_2$     |
-| `Model.ofFirstOrder M`, for `M` a model of $\mathsf{I}\Sigma_1$ | the $\Delta_1$-definable subsets of `M`                                                 | `RCA₀` (`Model.ofFirstOrder_rca₀`)                                  |                                                                                                                                           |
-| `Model.ofFirstOrderArith M`, for `M` a model of $\mathsf{PA}$   | the definable subsets of `M`                                                            | `ACA₀` (`Model.ofFirstOrderArith_aca₀`)                             | `ACA₀Prime`, when `M` is nonstandard (`not_aca₀_entails_aca₀Prime`)                                                                       |
+| model                                                                        | its sets                                                                                | satisfies                                                           | fails                                                                                                                                                 |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Model.full`                                                                 | all subsets of $\mathbb{N}$                                                             | `Z₂`, `WKL₀`, `ATR₀`, `Sigma1AC₀ k` and `Sigma1DC₀ k` for every `k` |                                                                                                                                                       |
+| `Model.REC`                                                                  | the computable sets                                                                     | `RCA₀` (`Model.rec_rca₀`)                                           | `WKL₀` (`Model.not_wkl₀_rec`), `ACA₀` (`Model.not_aca₀_rec`)                                                                                          |
+| `Model.ARITH`                                                                | the arithmetical sets                                                                   | `ACA₀`, `ACA₀Prime` (`Model.aca₀Prime_omega`)                       | `ACA₀Plus` (`not_aca₀Prime_entails_aca₀Plus`), `ATR₀` (`Model.not_atr₀_arith`), `Sigma1AC₀ k` for every `k` (`Model.not_sigma1AC₀_arith`)             |
+| `Model.hyperSets`                                                            | the sets computable from some iterated hyperjump of $\emptyset$                         | `Pi11CA₀` (`Model.hyperSets_pi11CA₀`)                               | $\Delta^1_2$ comprehension (`Model.not_delta1CA_two_hyperSets`), `Sigma1AC₀ 2` (`Model.not_sigma1AC₀_two_hyperSets`), `Z₂` (`Model.not_z₂_hyperSets`) |
+| an ω-model from cone avoidance                                               | a collection that omits a given non-computable set                                      | `WKL₀` (`Model.exists_wkl₀_not_mem`)                                | arithmetical comprehension, when the omitted set is the halting set (`not_wkl₀_entails_aca`)                                                          |
+| an ω-model of low sets                                                       | a collection of low sets: every set that is $\Sigma^0_1$ in one of them is $\Delta^0_2$ | `WKL₀` (`Model.exists_wkl₀_low`)                                    | `ACA₀` (`Model.not_aca₀_of_low`); $\mathsf{COH}$ (`Model.not_coh_of_low`), hence $\mathsf{ADS}$, $\mathsf{CAC}$ and $\mathsf{RT}^2_2$                 |
+| `Model.ofFirstOrder M`, for `M` a model of $\mathsf{I}\Sigma_1$              | the $\Delta_1$-definable subsets of `M`                                                 | `RCA₀` (`Model.ofFirstOrder_rca₀`)                                  |                                                                                                                                                       |
+| `Model.ofFirstOrderArith M`, for `M` a model of $\mathsf{PA}$                | the definable subsets of `M`                                                            | `ACA₀` (`Model.ofFirstOrderArith_aca₀`)                             | `ACA₀Prime`, when `M` is nonstandard (`not_aca₀_entails_aca₀Prime`)                                                                                   |
+| `Model.IsExpCut.model`, a cut of a nonstandard model `𝔐` of $\mathsf{RCA}_0$ | the sets of `𝔐`, restricted to the cut                                                  | `RCA₀Star` (`Model.IsExpCut.rca₀Star`)                              | $\mathsf{I}\Sigma^0_1$ and `RCA₀`, for a suitable cut (`Model.exists_rca₀Star_not_iSigma0_one`)                                                       |
+
+The _hyperjump_ of a set $W$ is a single set that decides, for every tree computable in $W$, whether
+the tree has an infinite path. It is to $\Sigma^1_1$ definitions what the Turing jump is to
+$\Sigma^0_1$ definitions. `Model.hyperSets` contains each iterate of the hyperjump, and this gives
+$\Pi^1_1$ comprehension. It does not contain the sequence of all iterates as one set, although both
+a $\Sigma^1_2$ and a $\Pi^1_2$ formula define this sequence over the model. So even $\Delta^1_2$
+comprehension fails, and with it $\Sigma^1_2$ choice, which implies it
+([`OmegaModel.Hyperjump`](lean:ReverseMath.OmegaModel.Hyperjump), [Simpson2009], §VII.1).
 
 $\mathsf{RT}^2_2$ is Ramsey's theorem for pairs and two colors; $\mathsf{CAC}$, $\mathsf{ADS}$ and
 $\mathsf{COH}$ are consequences of it, explained on the page on
@@ -337,7 +349,7 @@ In an ω-model induction holds for every formula
 (`Model.omega_inductionScheme`), so $\mathsf{RCA}_0$ and $\mathsf{ACA}_0$ reduce to closure
 properties of `𝓢` (`Model.rca₀_omega_iff`, `Model.aca₀_omega_iff`).
 
-The last two models can be nonstandard
+The two models built from `M` can be nonstandard
 ([`NonstandardModel.Basic`](lean:ReverseMath.NonstandardModel.Basic), [Simpson2009], §IX.1).
 Together with Gödel's second incompleteness theorem they show that $\mathsf{RCA}_0$ does not prove
 $\mathrm{Con}(\mathsf{I}\Sigma_1)$ (`not_rca₀_entails_con_isigma1`) and that $\mathsf{ACA}_0$ does
@@ -348,6 +360,17 @@ That $\mathsf{ACA}_0$ does not prove $\mathsf{ACA}_0'$ also needs a nonstandard 
 every $n$ is standard, and for standard $n$ the first $n$ jumps exist by $\mathsf{ACA}_0$, so the two
 systems have the same ω-models. The countermodel consists of a nonstandard model of $\mathsf{PA}$ and
 its definable sets.
+
+$\mathsf{RCA}_0^*$ and $\mathsf{RCA}_0$ have the same ω-models too, because they differ only in
+induction, which holds for every formula in an ω-model. So the countermodel that separates them is
+nonstandard as well: a *cut* of a nonstandard model `𝔐` of $\mathsf{RCA}_0$, which here means a
+proper initial segment of the numbers of `𝔐` that is closed under $2^x$
+([`NonstandardModel.ExponentialCut`](lean:ReverseMath.NonstandardModel.ExponentialCut),
+[SimpsonSmith1986]). Every such cut satisfies $\mathsf{RCA}_0^*$. For the separation, take a
+nonstandard number $a$ and the tower $f(0) = a$, $f(n+1) = 2^{f(n)}$, and let the cut consist of the
+numbers below $f(n)$ for some standard $n$. It satisfies $\mathsf{B}\Sigma^0_1$. But in the cut, the
+$\Sigma^0_1$ statement "$f(n)$ exists" holds for $n = 0$ and passes from $n$ to $n + 1$, and it
+fails for $n = a$. So $\Sigma^0_1$ induction fails.
 
 For $\mathsf{ACA}_0$, from `ReverseMathTest.lean`, with `open ReverseMath Model`:
 
@@ -408,11 +431,17 @@ Reading `⊨ₛ` as provability needs three remarks:
   \Rightarrow \Pi^1_1\text{-}\mathsf{CA}_0$; $\mathsf{ATR}_0 \Rightarrow
   \Sigma^1_1\text{-}\mathsf{AC}_0$; and each $\Sigma^1_k$ system implies the same system for
   smaller $k$.
-- **Separations.** $\mathsf{RCA}_0 \nvdash \mathsf{WKL}_0$ (`Model.REC`), $\mathsf{WKL}_0
-  \nvdash \mathsf{ACA}_0$ (the cone-avoiding ω-model), $\mathsf{ACA}_0 \nvdash \mathsf{ACA}_0'$ (a
-  nonstandard model), $\mathsf{ACA}_0' \nvdash \mathsf{ACA}_0^+$, $\mathsf{ACA}_0 \nvdash
-  \mathsf{ATR}_0$ and $\mathsf{ACA}_0 \nvdash \Sigma^1_k\text{-}\mathsf{AC}_0$ (`Model.ARITH`). The
-  remaining separations between the systems follow by `not_entails_of_entails`.
+- **Separations.** $\mathsf{RCA}_0^* \nvdash \mathsf{RCA}_0$ (a cut of a nonstandard model),
+  $\mathsf{RCA}_0 \nvdash \mathsf{WKL}_0$ (`Model.REC`), $\mathsf{WKL}_0 \nvdash \mathsf{ACA}_0$
+  (the cone-avoiding ω-model), $\mathsf{ACA}_0 \nvdash \mathsf{ACA}_0'$ (a nonstandard model),
+  $\mathsf{ACA}_0' \nvdash \mathsf{ACA}_0^+$, $\mathsf{ACA}_0 \nvdash \mathsf{ATR}_0$ and
+  $\mathsf{ACA}_0 \nvdash \Sigma^1_k\text{-}\mathsf{AC}_0$ (`Model.ARITH`), and
+  $\Pi^1_1\text{-}\mathsf{CA}_0 \nvdash \Sigma^1_2\text{-}\mathsf{AC}_0$ and
+  $\Pi^1_1\text{-}\mathsf{CA}_0 \nvdash \mathsf{Z}_2$, since $\Pi^1_1\text{-}\mathsf{CA}_0$ does not
+  even prove $\Delta^1_2$ comprehension (`Model.hyperSets`). The other separations that the library
+  proves between the systems, such as
+  $\Sigma^1_1\text{-}\mathsf{AC}_0 \nvdash \Sigma^1_2\text{-}\mathsf{AC}_0$, follow by
+  `not_entails_of_entails`.
 
 From `ReverseMathTest.lean`:
 
@@ -423,11 +452,11 @@ example : ¬(WKL₀ ⊨ₛ ATR₀) := Zoo.not_wkl₀_entails_atr₀
 
 ## Not formalized
 
-- $\mathsf{RCA}_0^* \nvdash \mathsf{RCA}_0$, and the strictness of the hierarchy of
-  $\mathsf{I}\Sigma^0_n$ and $\mathsf{B}\Sigma^0_n$: they need further nonstandard models.
-- $\mathsf{ACA}_0^+ \nvdash \mathsf{ATR}_0$, $\mathsf{ATR}_0 \nvdash
-  \Pi^1_1\text{-}\mathsf{CA}_0$, $\Pi^1_1\text{-}\mathsf{CA}_0 \nvdash \mathsf{Z}_2$, and the
-  strictness of the $\Sigma^1_k\text{-}\mathsf{AC}_0$ hierarchy.
+- The strictness of the hierarchy of $\mathsf{I}\Sigma^0_n$ and $\mathsf{B}\Sigma^0_n$, beyond
+  $\mathsf{B}\Sigma^0_1 \nvdash \mathsf{I}\Sigma^0_1$ over $\mathsf{RCA}_0^*$: it needs further
+  nonstandard models.
+- $\mathsf{ACA}_0^+ \nvdash \mathsf{ATR}_0$, $\mathsf{ATR}_0 \nvdash \Pi^1_1\text{-}\mathsf{CA}_0$,
+  and the strictness of the $\Sigma^1_k\text{-}\mathsf{AC}_0$ hierarchy for $k \ge 2$.
 - $\Sigma^1_1\text{-}\mathsf{AC}_0 \nvdash \mathsf{ATR}_0$ ([Simpson2009], Remark V.8.4): the
   countermodel is the ω-model of the hyperarithmetical sets.
 - Sentence forms of the systems other than $\mathsf{RCA}_0$ and $\mathsf{ACA}_0$, and the

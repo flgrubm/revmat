@@ -94,22 +94,28 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   and $\\Sigma^1_k$ comprehension are equivalent. In $\\mathsf{ACA}_0$, every $\\Sigma^1_1$
   formula says that a tree has a path, a tree has no path exactly when its Kleene–Brouwer ordering
   is a well-ordering, and no $\\Sigma^1_1$ formula defines the well-orderings (Chapter V).
-- **Separations by countermodels.** That $T$ does not prove $P$, written $T \\nvdash P$, is
-  shown by a model of $T$ in which $P$ fails. These countermodels are $\\omega$-models, whose
-  numbers are the standard natural numbers: the computable sets for
-  $\\mathsf{RCA}_0 \\nvdash \\mathsf{WKL}_0$, a model built by cone avoidance that omits the halting
-  set for $\\mathsf{WKL}_0 \\nvdash \\mathsf{ACA}_0$, and the
-  arithmetical sets for $\\mathsf{ACA}_0' \\nvdash \\mathsf{ACA}_0^+$,
-  $\\mathsf{ACA}_0 \\nvdash \\mathsf{ATR}_0$ and
-  $\\mathsf{ACA}_0 \\nvdash \\Sigma^1_k\\text{-}\\mathsf{AC}_0$. Also proved: the low basis theorem,
-  an $\\omega$-model of $\\mathsf{WKL}_0$ whose sets are all low, and that a set is computable
-  exactly when it lies in every $\\omega$-model of $\\mathsf{WKL}_0$ (Chapter VIII).
+- **Separations by countermodels.** That $T$ does not prove $P$, written $T \\nvdash P$, is shown by
+  a model of $T$ in which $P$ fails. These countermodels are $\\omega$-models, whose numbers are the
+  standard natural numbers: the computable sets for $\\mathsf{RCA}_0 \\nvdash \\mathsf{WKL}_0$, a
+  model built by cone avoidance that omits the halting set for
+  $\\mathsf{WKL}_0 \\nvdash \\mathsf{ACA}_0$, the arithmetical sets for
+  $\\mathsf{ACA}_0' \\nvdash \\mathsf{ACA}_0^+$, $\\mathsf{ACA}_0 \\nvdash \\mathsf{ATR}_0$ and
+  $\\mathsf{ACA}_0 \\nvdash \\Sigma^1_k\\text{-}\\mathsf{AC}_0$, and the sets computable from some
+  iterated hyperjump of $\\emptyset$ for $\\Pi^1_1\\text{-}\\mathsf{CA}_0 \\nvdash \\mathsf{Z}_2$
+  and $\\Pi^1_1\\text{-}\\mathsf{CA}_0 \\nvdash \\Sigma^1_2\\text{-}\\mathsf{AC}_0$ (Chapter VII).
+  The hyperjump of a set decides which trees computable in the set have an infinite path. In this
+  model even $\\Delta^1_2$ comprehension fails. Also proved: the low basis theorem, an
+  $\\omega$-model of $\\mathsf{WKL}_0$ whose sets are all low, and that a set is computable exactly
+  when it lies in every $\\omega$-model of $\\mathsf{WKL}_0$ (Chapter VIII).
 - **Nonstandard models.** $\\mathsf{RCA}_0 \\nvdash \\mathrm{Con}(\\mathsf{I}\\Sigma_1)$ and
-  $\\mathsf{ACA}_0 \\nvdash \\mathrm{Con}(\\mathsf{PA})$ (Chapter IX). Here the countermodel cannot be
-  an $\\omega$-model, because both consistency statements are true in every $\\omega$-model. The same
-  holds for $\\mathsf{ACA}_0 \\nvdash \\mathsf{ACA}_0'$: in an $\\omega$-model every $n$ is
-  standard, and $\\mathsf{ACA}_0$ proves for each standard $n$ that the first $n$ jumps exist, so the
-  two systems have the same $\\omega$-models.
+  $\\mathsf{ACA}_0 \\nvdash \\mathrm{Con}(\\mathsf{PA})$ (Chapter IX). Here the countermodel cannot
+  be an $\\omega$-model, because both consistency statements are true in every $\\omega$-model. The
+  same holds for $\\mathsf{ACA}_0 \\nvdash \\mathsf{ACA}_0'$: in an $\\omega$-model every $n$ is
+  standard, and $\\mathsf{ACA}_0$ proves for each standard $n$ that the first $n$ jumps exist, so
+  the two systems have the same $\\omega$-models. So do $\\mathsf{RCA}_0^*$ and $\\mathsf{RCA}_0$,
+  which differ only in induction, and induction holds for every formula in an $\\omega$-model. The
+  countermodel for $\\mathsf{RCA}_0^* \\nvdash \\mathsf{RCA}_0$ is an exponential cut: a proper
+  initial segment, closed under $2^x$, of a nonstandard model of $\\mathsf{RCA}_0$ (Chapter X).
 - **Ramsey's theorem.** $\\mathsf{RT}^n_k$ says that every coloring of the $n$-element sets of
   numbers with $k$ colors has an infinite set on which the color is constant. $\\mathsf{RCA}_0$
   proves $\\mathsf{RT}^1_k$ for each standard $k$; over $\\mathsf{RCA}_0$, $\\mathsf{RT}^1_{<\\infty}$
