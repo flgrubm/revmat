@@ -1302,6 +1302,10 @@ example {X Y : MetricCode 𝔐} (F : ContFun X Y) {x x' : X.Point} (h : x ≈ x'
 /-- `[0, 1]` is compact, provably in `RCA₀`. -/
 example : (MetricCode.unitInterval 𝔐).IsCompact := MetricCode.isCompact_unitInterval
 
+/-- The intermediate value theorem holds in every model of `RCA₀`. -/
+example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, IntermediateValue 𝔐 :=
+  fun _ h ↦ ⟨h, RCA₀.intermediateValue⟩
+
 end MetricSpaces
 
 /--
@@ -1310,6 +1314,13 @@ info: 'ReverseMath.MetricCode.ContCode.Defined.exists_hasValue' depends on axiom
 -/
 #guard_msgs in
 #print axioms ReverseMath.MetricCode.ContCode.Defined.exists_hasValue
+
+/--
+info: 'ReverseMath.RCA₀.intermediateValue' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.intermediateValue
 
 section RamseyTriples
 

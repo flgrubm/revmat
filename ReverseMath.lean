@@ -52,6 +52,7 @@ public import ReverseMath.Principles.Supremum
 public import ReverseMath.Principles.BolzanoWeierstrass
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.HeineBorel
+public import ReverseMath.Principles.IntermediateValue
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
@@ -206,6 +207,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `{i < n ∣ φ(i)}` is a set for `Σ⁰₁` formulas `φ` | [`RCA₀.bounded_sigma01_comprehension`](##ReverseMath.RCA₀.bounded_sigma01_comprehension) | Theorem II.3.9 |
 | The rationals, and the reals modulo `=ℝ`, of a model of `RCA₀` form ordered fields (Mathlib's `ring`, `field_simp`, `linarith` apply) | [`QCode.instField`](##ReverseMath.QCode.instField), [`RealQuot.instField`](##ReverseMath.RealQuot.instField) | Theorems II.4.2 and II.4.5 |
 | A continuous function between complete separable metric spaces, given by a code, has exactly one value at every point of its domain, up to equality of points | [`MetricCode.ContCode.Defined.exists_hasValue`](##ReverseMath.MetricCode.ContCode.Defined.exists_hasValue), [`MetricCode.ContCode.HasValue.unique`](##ReverseMath.MetricCode.ContCode.HasValue.unique) | §II.6 |
+| Intermediate value theorem | [`RCA₀.intermediateValue`](##ReverseMath.RCA₀.intermediateValue) | Theorem II.6.6 |
 
 ### Chapter III: `ACA₀`
 
@@ -418,6 +420,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.BolzanoWeierstrass`](##ReverseMath.Principles.BolzanoWeierstrass): `ACA` proves the Bolzano–Weierstrass theorem.
 * [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence, Cauchy completeness, least upper bounds and Bolzano–Weierstrass are each equivalent to `ACA`.
 * [`Principles.HeineBorel`](##ReverseMath.Principles.HeineBorel): the Heine–Borel covering lemma for `[0, 1]` is equivalent to `WKL`.
+* [`Principles.IntermediateValue`](##ReverseMath.Principles.IntermediateValue): `RCA₀` proves the intermediate value theorem.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
