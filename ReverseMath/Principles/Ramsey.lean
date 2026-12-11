@@ -67,8 +67,9 @@ is infinite if it is unbounded ([`IsInfinite`](##ReverseMath.IsInfinite)).
 * [`Theories.Collection`](##ReverseMath.Theories.Collection): the bounding schemes.
 * [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem
   `RT¹_{<∞} ↔ BΣ⁰₂`, and `SRT²₂ → BΣ⁰₂`.
-* [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous):
-  `SRT²₂ ↔ D²₂ + BΣ⁰₂`.
+* [`Principles.LimitHomogeneousBounding`](##ReverseMath.Principles.LimitHomogeneousBounding):
+  `D²₂ → BΣ⁰₂`.
+* [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous): `SRT²₂ ↔ D²₂`.
 * [`Principles.Cohesiveness`](##ReverseMath.Principles.Cohesiveness): `ADS → COH` and
   `RT²₂ ↔ SRT²₂ + COH`.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.

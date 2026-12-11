@@ -14,6 +14,7 @@ public import ReverseMath.Principles.AnalyticSeparation
 public import ReverseMath.Principles.ComparabilityReversal
 public import ReverseMath.Principles.DeterminacyReversal
 public import ReverseMath.Principles.HeineBorel
+public import ReverseMath.Principles.LimitHomogeneous
 public import ReverseMath.Principles.ContinuousReversals
 public import ReverseMath.Principles.SequentialCompactness
 public import ReverseMath.Principles.Basis
@@ -81,6 +82,7 @@ principle, such as `CWO` or Ramsey's theorem, are theorems proved in `Principles
 | `RCA₀` + `ADS` | cohesive sets (`COH`) | `ads_entails_coh` |
 | `RCA₀` + `RT²₂` | stable Ramsey's theorem for pairs (`SRT²₂`) | `rt2_entails_srt2` |
 | `RCA₀` + `SRT²₂` | `Σ⁰₂` bounding (`BΣ⁰₂`) | `srt2_entails_bSigma0_two` |
+| `RCA₀` + limit-homogeneous sets (`D²₂`) | `SRT²₂` | `d2_entails_srt2` |
 
 Chaining with `Entails.trans` gives the others:
 

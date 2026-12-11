@@ -329,7 +329,6 @@ What is not formalized, with what each item needs. Everything else is on the lan
    a proof used.
 8. **Ramsey-type principles**: the separations among `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`;
    computable and Weihrauch reductions. These need computability-theoretic constructions beyond
-   the low basis theorem. `D²₂ → BΣ⁰₂` over `RCA₀` (Chong, Lempp and Yang) would simplify
-   `SRT²₂ ↔ D²₂ + BΣ⁰₂` to `SRT²₂ ↔ D²₂`; it needs their analysis of cuts in models without
-   `BΣ⁰₂`. Done: Ramsey's theorem for each standard exponent (`RTⁿ₂ ↔ ACA` for `n ≥ 3`), and for
-   all exponents of the model (`RT ↔ ACA₀′`).
+   the low basis theorem. Done: Ramsey's theorem for each standard exponent (`RTⁿ₂ ↔ ACA` for
+   `n ≥ 3`), and for all exponents of the model (`RT ↔ ACA₀′`); `D²₂ → BΣ⁰₂` (Chong, Lempp and
+   Yang), hence `SRT²₂ ↔ D²₂`.

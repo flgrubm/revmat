@@ -111,6 +111,7 @@ public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.RamseyTriples
 public import ReverseMath.Principles.RamseyAll
 public import ReverseMath.Principles.RamseyJump
+public import ReverseMath.Principles.LimitHomogeneousBounding
 public import ReverseMath.Principles.LimitHomogeneous
 public import ReverseMath.Principles.Cohesiveness
 public import ReverseMath.OmegaModel.Basic
@@ -363,7 +364,8 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `RT²₂ → CAC → ADS` over `RCA₀` | [`RT2.cac`](##ReverseMath.RT2.cac), [`RT2.ads`](##ReverseMath.RT2.ads) | [HirschfeldtShore2007]; [Hirschfeldt2014], §9.1 |
 | `ADS → COH` over `RCA₀` | [`ADS.coh`](##ReverseMath.ADS.coh) | [HirschfeldtShore2007]; [Hirschfeldt2014], Theorem 9.4 |
 | `RT²₂ ↔ SRT²₂ + COH` over `RCA₀` | [`RCA₀.rt2_iff_srt2_and_coh`](##ReverseMath.RCA₀.rt2_iff_srt2_and_coh) | [CholakJockuschSlaman2001]; [Hirschfeldt2014], Exercise 6.31 and Theorem 6.32 |
-| `SRT²₂ ↔ D²₂ + BΣ⁰₂` over `RCA₀` | [`RCA₀.srt2_iff_d2_and_bSigma0_two`](##ReverseMath.RCA₀.srt2_iff_d2_and_bSigma0_two) | [CholakJockuschSlaman2001]; [CholakJockuschSlaman2009] |
+| `SRT²₂ ↔ D²₂` over `RCA₀`, where `D²₂` asks only for an infinite set whose elements have the same limit color | [`RCA₀.srt2_iff_d2`](##ReverseMath.RCA₀.srt2_iff_d2) | [CholakJockuschSlaman2001]; [ChongLemppYang2010] |
+| `D²₂ → BΣ⁰₂` over `RCA₀` | [`D2.bSigma0_two`](##ReverseMath.D2.bSigma0_two) | [ChongLemppYang2010]; [FreundPischkeUftring2026], Lemma 3.9 |
 | `SRT²₂ → BΣ⁰₂`, so `RT²₂ → BΣ⁰₂`, over `RCA₀` | [`SRT2.bSigma0_two`](##ReverseMath.SRT2.bSigma0_two), [`RT2.bSigma0_two`](##ReverseMath.RT2.bSigma0_two) | [Hirst1987]; [CholakJockuschSlaman2001]; [Hirschfeldt2014], Theorem 6.82 |
 | `WKL₀` proves none of `COH`, `ADS`, `CAC`, `RT²₂` | [`not_wkl₀_entails_coh`](##ReverseMath.not_wkl₀_entails_coh), [`not_wkl₀_entails_rt2`](##ReverseMath.not_wkl₀_entails_rt2) | [CholakJockuschSlaman2001]; [HirschfeldtShore2007]; [Hirst1987]; [Hirschfeldt2014], Theorem 6.34 and Corollary 6.12 |
 | `ADS` with sequences as sets `↔` as functions | [`RCA₀.ads_iff_adsFun`](##ReverseMath.RCA₀.ads_iff_adsFun) | [HirschfeldtShore2007]; [Hirschfeldt2014], Exercise 9.3 |
@@ -560,7 +562,8 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.RamseyExponents`](##ReverseMath.Principles.RamseyExponents): `ACA₀` proves `RTⁿ` for every standard `n`, and `RTⁿ₂ ↔ ACA` over `RCA₀` for `n ≥ 3`.
 * [`Principles.RamseyAll`](##ReverseMath.Principles.RamseyAll): `RT`, Ramsey's theorem for all exponents of the model, standard or not; `ACA₀′` proves it.
 * [`Principles.RamseyJump`](##ReverseMath.Principles.RamseyJump): `RT ↔ ACA₀′` over `RCA₀`.
-* [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous): `SRT²₂ ↔ D²₂ + BΣ⁰₂`.
+* [`Principles.LimitHomogeneousBounding`](##ReverseMath.Principles.LimitHomogeneousBounding): `D²₂ → BΣ⁰₂`.
+* [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous): `SRT²₂ ↔ D²₂`.
 * [`Principles.Cohesiveness`](##ReverseMath.Principles.Cohesiveness): `ADS → COH` and `RT²₂ ↔ SRT²₂ + COH`.
 
 ### ω-models and separations

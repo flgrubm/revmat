@@ -124,7 +124,9 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
 - **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RTⁿₖ`
   for every standard exponent `n`, `RTⁿ₂ ↔ ACA` for every standard `n ≥ 3`,
   `RT²₂ → CAC → ADS → COH`, the decomposition `RT²₂ ↔ SRT²₂ + COH` into a stable and a cohesive
-  part, `SRT²₂ → BΣ⁰₂`, and `WKL₀ ⊬ COH`, hence `WKL₀ ⊬ RT²₂`.
+  part, `D²₂ → BΣ⁰₂` and `SRT²₂ ↔ D²₂`, and `WKL₀ ⊬ COH`, hence `WKL₀ ⊬ RT²₂`. `SRT²₂` is Ramsey's
+  theorem for *stable* colorings `c` of pairs, in which every `x` has a limit color `lim_y c(x, y)`;
+  `D²₂` asks only for an infinite set whose elements all have the same limit color.
 - **Deduction:** the axiom systems as sets of sentences, soundness of a proof calculus for
   them, and `𝗥𝗖𝗔₀ ⊬` `Σ⁰₁` comprehension for the halting set.
 

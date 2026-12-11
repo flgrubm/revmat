@@ -1,13 +1,12 @@
 module
 
-public import ReverseMath.Principles.RamseyBounding
+public import ReverseMath.Principles.LimitHomogeneousBounding
 
 /-!
 # Limit-homogeneous sets
 
-Over [`RCA₀`](##ReverseMath.RCA₀), the principle `SRT²₂` is equivalent to `D²₂` together with the
-bounding scheme `BΣ⁰₂` ([CholakJockuschSlaman2001], Lemma 7.10, with the correction of
-[CholakJockuschSlaman2009]).
+Over [`RCA₀`](##ReverseMath.RCA₀), the principles `SRT²₂` and `D²₂` are equivalent
+([CholakJockuschSlaman2001], Lemma 7.10; [ChongLemppYang2010]).
 
 Both principles are about *stable* colorings `c` of pairs with two colors: for each `i`, the color
 `c ⟪i, j⟫` is the same for all large `j`. This color is the limit color `lim_j c ⟪i, j⟫` of `i`.
@@ -15,26 +14,31 @@ Both principles are about *stable* colorings `c` of pairs with two colors: for e
 * `SRT²₂` gives an infinite *homogeneous* set: all its pairs have the same color.
 * `D²₂` gives an infinite *limit-homogeneous* set: all its elements have the same limit color.
 
+A homogeneous set for a stable coloring is limit-homogeneous, so `SRT²₂` implies `D²₂`. The proof
+of the converse uses the bounding scheme `BΣ⁰₂`, which `D²₂` implies.
+
 ## Main results
 
 * `SRT2.d2`: over `RCA₀`, `SRT²_k` implies `D²_k`.
 * `D2.srt2`: over `RCA₀ + BΣ⁰₂`, `D²_k` implies `SRT²_k`.
-* `RCA₀.srt2_iff_d2_and_bSigma0_two`: over `RCA₀`, `SRT²₂ ↔ D²₂ ∧ BΣ⁰₂`.
+* `RCA₀.srt2_iff_d2`: over `RCA₀`, `SRT²₂ ↔ D²₂`.
 
 ## Implementation notes
 
-* **`D²_k → SRT²_k`.** A homogeneous set is built inside a limit-homogeneous set `G` of color `a`,
-  one element at a time. The next element `y` must have `c ⟪x, y⟫ = a` for all earlier elements
+* **`D²_k + BΣ⁰₂ → SRT²_k`.** A homogeneous set is built inside a limit-homogeneous set `G` of color
+  `a`, one element at a time. The next element `y` must have `c ⟪x, y⟫ = a` for all earlier elements
   `x`. Each single `x` allows all large `y`. That some `y` suits all earlier `x` at once needs a
   common bound, which `BΠ⁰₁`, equivalent to `BΣ⁰₂`, gives.
-* [CholakJockuschSlaman2001], Lemma 7.10, states `SRT²₂ ↔ D²₂` over `RCA₀`. Its proof uses `BΣ⁰₂`
-  without saying so ([CholakJockuschSlaman2009]). `RCA₀` proves `D²₂ → BΣ⁰₂`
-  ([ChongLemppYang2010]), so that the lemma holds as stated; this is not formalized here.
+* **`BΣ⁰₂` from `D²₂`.** [CholakJockuschSlaman2001], Lemma 7.10, states `SRT²₂ ↔ D²₂` over `RCA₀`.
+  Its proof uses `BΣ⁰₂` without saying so ([CholakJockuschSlaman2009]). The lemma holds as stated,
+  because `D²₂` implies `BΣ⁰₂` over `RCA₀` ([ChongLemppYang2010]), proved in
+  [`Principles.LimitHomogeneousBounding`](##ReverseMath.Principles.LimitHomogeneousBounding).
 
 ## See also
 
 * [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `D2` and `SRT2`.
-* [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): `SRT²₂` implies `BΣ⁰₂`.
+* [`Principles.LimitHomogeneousBounding`](##ReverseMath.Principles.LimitHomogeneousBounding):
+  `D²₂` implies `BΣ⁰₂`.
 
 ## References
 
@@ -149,11 +153,16 @@ theorem D2.srt2 (hB : BSigma0 2 𝔐) {k : 𝔐.N} (h : D2 𝔐 k) : SRT2 𝔐 k
 
 namespace RCA₀
 
-/-- **`SRT²₂ ↔ D²₂ + BΣ⁰₂` over `RCA₀`** ([CholakJockuschSlaman2001], Lemma 7.10, with the
-correction of [CholakJockuschSlaman2009]). -/
-theorem srt2_iff_d2_and_bSigma0_two : SRT2 𝔐 2 ↔ D2 𝔐 2 ∧ BSigma0 2 𝔐 :=
-  ⟨fun h ↦ ⟨h.d2, h.bSigma0_two⟩, fun ⟨h, hB⟩ ↦ h.srt2 hB⟩
+/-- **`SRT²₂ ↔ D²₂` over `RCA₀`** ([CholakJockuschSlaman2001], Lemma 7.10; [ChongLemppYang2010]).
+From right to left, `D²₂` gives the bounding scheme `BΣ⁰₂` (`D2.bSigma0_two`) that the construction
+of a homogeneous set needs (`D2.srt2`). -/
+theorem srt2_iff_d2 : SRT2 𝔐 2 ↔ D2 𝔐 2 := ⟨fun h ↦ h.d2, fun h ↦ h.srt2 h.bSigma0_two⟩
 
 end RCA₀
+
+/-- `RCA₀ + D²₂` proves `SRT²₂` (`RCA₀.srt2_iff_d2`). -/
+theorem d2_entails_srt2 :
+    (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, D2 𝔐 2) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, SRT2 𝔐 2 :=
+  fun _ ⟨h, hd⟩ ↦ ⟨h, RCA₀.srt2_iff_d2.2 hd⟩
 
 end ReverseMath
