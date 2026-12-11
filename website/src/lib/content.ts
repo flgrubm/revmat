@@ -10,8 +10,8 @@ import { bibliography } from "./bib";
 import { leanDocs } from "./lean-docs";
 import { type Heading, type RenderContext, renderInline, renderMarkdown } from "./markdown";
 import { plainText } from "./math";
-import { smartString } from "./typeset";
 import { withBase } from "./repo";
+import { smartString } from "./typeset";
 
 export type Section = "guide" | "examples" | "fixtures";
 
@@ -19,6 +19,7 @@ export interface Page {
   section: Section;
   slug: string;
   order: number;
+  group: string | undefined;
   href: string;
   /** The title as plain text, for <title> and labels. */
   title: string;
@@ -51,6 +52,7 @@ async function load(section: Section): Promise<Page[]> {
         section,
         slug: e.id,
         order: e.data.order,
+        group: e.data.group,
         href: withBase(base, `${section}/${e.id}/`),
         title: smartString(plainText(e.data.title)),
         titleHtml: await renderInline(e.data.title, { ...ctx, from }),
@@ -65,6 +67,10 @@ async function load(section: Section): Promise<Page[]> {
   const orders = pages.map((p) => p.order);
   const twice = orders.find((o, i) => orders.indexOf(o) !== i);
   if (twice !== undefined) throw new Error(`${section}: two pages have order ${twice}`);
+  const groups = pages.map((p) => p.group).filter((g, i, all) => g !== all[i - 1]);
+  const apart = groups.find((g, i) => groups.indexOf(g) !== i);
+  if (apart !== undefined)
+    throw new Error(`${section}: pages outside the group "${apart}" come between its pages`);
   return pages;
 }
 
@@ -126,7 +132,7 @@ export async function renderSiteMarkdown(markdown: string, from: string, inline 
     : renderMarkdown(markdown, ctx);
 }
 
-/** The figure context for a figure drawn outside Markdown (the landing hero). */
+/** The figure context for a figure drawn outside Markdown (such as the landing page's links). */
 export async function figureContext(from: string) {
   return { base, docs: leanDocs(), examples: await examplesByDeclaration(), from };
 }

@@ -3,6 +3,7 @@
 title: König's lemma is arithmetical comprehension
 summary: Over $\mathsf{RCA}_0$, König's lemma for finitely branching trees is equivalent to arithmetical comprehension; both directions, on paper and in Lean.
 order: 2
+group: Equivalences
 ---
 
 König's lemma says that every infinite, finitely branching tree has a path. Over
@@ -292,7 +293,8 @@ systems, $\mathsf{ACA}_0$ is $\mathsf{RCA}_0$ plus König's lemma:
   weak König's lemma, against `not_wkl₀_entails_aca` and `RCA₀.kl_iff_aca`.
 - **Other reversals through ranges.** The monotone convergence theorem (`RCA₀.mct_iff_aca`, with
   the series of [`Principles.RangeSeries`](lean:ReverseMath.Principles.RangeSeries)) and Ramsey's
-  theorem for triples (`RCA₀.rt3_iff_aca`) reach `ACA` through `RangeInj` in the same way.
+  theorem for triples (`RCA₀.rt3_iff_aca`) reach `ACA` through `RangeInj` in the same way. So do the
+  theorems of countable algebra; [Bases of vector spaces](/examples/vector-spaces/) goes through one.
 - **A separation.** $\mathsf{RCA}_0$ does not prove `ACA` (`not_rca₀_entails_aca`, with the
   computable sets as countermodel), so it does not prove König's lemma either. The tutorial's
   `Tutorial.not_rca₀_entails_of_implies_aca` turns any principle that implies `ACA` over

@@ -2,7 +2,8 @@
 
 title: '$\mathsf{RCA}_0$ does not prove $\mathrm{Con}(\mathsf{I}\Sigma_1)$: nonstandard models'
 summary: A model of $\mathsf{RCA}_0$ in which the sentence $\mathrm{Con}(\mathsf{I}\Sigma_1)$ is false, built from Gödel's second incompleteness theorem and the $\Delta_1$-definable sets of a model of $\mathsf{I}\Sigma_1$; likewise $\mathsf{ACA}_0$ does not prove $\mathrm{Con}(\mathsf{PA})$.
-order: 5
+order: 8
+group: Separations by countermodels
 ---
 
 $\mathsf{RCA}_0$ does not prove $\mathrm{Con}(\mathsf{I}\Sigma_1)$, the arithmetical sentence that
@@ -287,7 +288,9 @@ countermodel again has a nonstandard element
   no ω-model shows this, because in an ω-model induction holds for every formula. The countermodel
   is cut out of a nonstandard model of $\mathsf{RCA}_0$: take a nonstandard number $a$ and keep only
   the numbers below one of $a, 2^a, 2^{2^a}, \dots$, with standardly many exponentiations. Then the
-  tower over $a$ can always be raised by one step, but not to the height $a$.
+  tower over $a$ can always be raised by one step, but not to the height $a$. The page
+  [Below RCA₀](/examples/primes/) compares a theorem that $\mathsf{RCA}_0^*$ proves with one that it
+  does not prove.
 - **Non-derivability in the proof calculus.** Show that the formal calculus `𝗥𝗖𝗔₀` of the library
   does not derive the $L_2$ translation of `conISigma1`. Apply
   [`Deduction.rca₀_sound`](lean:ReverseMath.Deduction.rca₀_sound) to `Model.ofFirstOrder M` and

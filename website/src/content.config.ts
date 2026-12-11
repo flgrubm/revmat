@@ -20,6 +20,9 @@ const page = z.object({
   summary: z.string().min(1),
   /** Its place in the reading order, from 1. */
   order: z.number().int().positive(),
+  /** The heading it stands under on the section's index. Pages of one group
+   * follow each other in the reading order. */
+  group: z.string().min(1).optional(),
 });
 
 const pages = (base: string) =>

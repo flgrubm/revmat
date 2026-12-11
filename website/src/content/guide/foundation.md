@@ -2,7 +2,7 @@
 
 title: Building on Foundation
 summary: What the library takes from the Foundation library of formalized logic (the language, its semantics, first-order arithmetic, finite sequences, Gödel's theorems), what it builds itself, and why it is a separate library.
-order: 4
+order: 5
 ---
 
 A library for reverse mathematics needs a great deal of logic before its first reversal: the
@@ -37,8 +37,10 @@ live in the namespace `FFL`. Two parts matter here:
   `𝗭₂` and `𝗔𝗖𝗔₀` as definitions.
 
 Foundation depends on Mathlib, Lean's main library of mathematics, so Mathlib comes with it.
-The library also uses Mathlib directly, for instance for the ordered fields of rationals and
-reals in a model of $\mathsf{RCA}_0$, where Mathlib's tactics `ring` and `linarith` apply.
+The library also uses Mathlib directly. The rationals and the reals of a model of $\mathsf{RCA}_0$
+are ordered fields in Mathlib's sense, and the countable groups, rings and vector spaces coded in the
+model are groups, rings and vector spaces in Mathlib's sense. So Mathlib's lemmas and its tactics,
+such as `ring` and `linarith`, apply to them.
 
 ## What the library takes, and the bridge
 
@@ -183,6 +185,14 @@ Together they give the separation:
 
 The same argument with `𝗣𝗔` in place of `𝗜𝚺₁`, and all definable subsets in place of the
 $\Delta_1$-definable ones (`Model.ofFirstOrderArith`), gives `not_aca₀_entails_con_peano`.
+
+A model in which a true consistency statement fails has nonstandard numbers, and the library uses
+this for two more separations that no ω-model can show. The definable subsets of a nonstandard model
+of $\mathsf{PA}$ give $\mathsf{ACA}_0 \nvdash \mathsf{ACA}_0'$ (`not_aca₀_entails_aca₀Prime`). An
+initial segment of a nonstandard model of $\mathsf{RCA}_0$ gives
+$\mathsf{RCA}_0^* \nvdash \mathsf{RCA}_0$ (`not_rca₀Star_entails_rca₀`).
+[What is proved](/guide/results/#consistency-statements-and-induction-nonstandard-models) describes
+these models.
 
 Other results lean on Foundation in the same way. That $\Sigma^0_1$ formulas over computable
 sets define computably enumerable relations uses Foundation's representability theorem

@@ -1,6 +1,7 @@
 ---
 // The index of the guide or of the examples: its pages in reading order,
-// each with its summary.
+// each with its summary, under the heading of its group if it has one. The
+// numbers run on from group to group.
 import Base from "./Base.astro";
 import { pagesOf, type Section, SECTIONS } from "../lib/content";
 
@@ -13,21 +14,32 @@ interface Props {
 const { section, intro } = Astro.props;
 const pages = await pagesOf(section);
 const title = SECTIONS[section].title;
+const groups = [...new Set(pages.map((p) => p.group))].map((name) => ({
+  name,
+  pages: pages.filter((p) => p.group === name),
+}));
 ---
 
 <Base title={title} description={intro} section={section}>
   <h1 class="page-title">{title}</h1>
   <p class="page-summary">{intro}</p>
-  <ol class="page-list">
+  <div class="page-groups">
     {
-      pages.map((p) => (
-        <li>
-          <div>
-            <a href={p.href}><Fragment set:html={p.titleHtml} /></a>
-            <p set:html={p.summaryHtml} />
-          </div>
-        </li>
+      groups.map((g) => (
+        <section>
+          {g.name && <h2>{g.name}</h2>}
+          <ol class="page-list" start={pages.indexOf(g.pages[0] as (typeof pages)[number]) + 1}>
+            {g.pages.map((p) => (
+              <li>
+                <div>
+                  <a href={p.href}><Fragment set:html={p.titleHtml} /></a>
+                  <p set:html={p.summaryHtml} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       ))
     }
-  </ol>
+  </div>
 </Base>

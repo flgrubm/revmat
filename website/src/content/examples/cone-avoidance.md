@@ -2,7 +2,8 @@
 
 title: '$\mathsf{WKL}_0$ does not prove $\mathsf{ACA}$: a countermodel'
 summary: An ω-model of $\mathsf{WKL}_0$ that omits the halting set, built with the cone-avoidance basis theorem of Jockusch and Soare, with computability read as $\Delta^0_1$ definability and no oracle machines.
-order: 4
+order: 7
+group: Separations by countermodels
 ---
 
 To show that a system $T$ does not prove a principle $P$, written $T \nvdash P$, one needs a
@@ -334,9 +335,13 @@ contains it:
 ```lean decl=ReverseMath.Model.not_aca₀_lowSets statement
 ```
 
-The two routes give different information. The low model bounds the complexity of every set
-in it. The cone-avoidance model omits any one non-computable set chosen in advance, which is
-what the first two items below need.
+The two routes give different information. The cone-avoidance model omits any one non-computable set
+chosen in advance, which is what the first two items below need. The low model bounds the complexity
+of every set in it, so it refutes every principle with a computable instance that has no low
+solution. One of them is $\mathsf{COH}$, the existence of cohesive sets: there is a computable sequence of sets without a low
+cohesive set ([`Model.not_coh_of_low`](lean:ReverseMath.Model.not_coh_of_low)). So $\mathsf{WKL}_0$ does
+not prove $\mathsf{COH}$ (`not_wkl₀_entails_coh`), and hence does not prove Ramsey's theorem for pairs,
+which implies it (`not_wkl₀_entails_rt2`).
 
 ## What to try next
 
@@ -358,3 +363,5 @@ what the first two items below need.
   $\mathsf{WKL}_0 \nvdash \mathsf{RT}^3_2$.
 - **One level down:** [Heine–Borel and weak König's lemma](/examples/heine-borel/) separates
   $\mathsf{WKL}_0$ from $\mathsf{RCA}_0$ with the ω-model of the computable sets.
+- **Further up:** the page on [β-models](/examples/beta-models/) builds an ω-model of $\mathsf{ATR}_0$
+  that is not a model of $\Pi^1_1\text{-}\mathsf{CA}_0$.

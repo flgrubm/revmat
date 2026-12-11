@@ -19,7 +19,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { GITHUB, LEAN_DOCS_DIR, readRepo, REQUIRE_LEAN_DOCS, repoHas, withBase } from "./repo";
+import { GITHUB, LEAN_DOCS_DIR, REQUIRE_LEAN_DOCS, readRepo, repoHas, withBase } from "./repo";
 
 /** The library's root namespace and module, which names may omit. */
 export const ROOT = "ReverseMath";
@@ -173,6 +173,15 @@ export function statementOf(code: string): string {
     }
   }
   return code.trimEnd();
+}
+
+/** The statement without the docstring and the attributes above it: from the
+ * line that has the declaration's keyword. */
+export function signatureOf(code: string): string {
+  const statement = statementOf(code);
+  const lines = blankComments(statement).split("\n");
+  const at = lines.findIndex((line) => KEYWORD.test(line.trim()));
+  return at < 0 ? statement : statement.split("\n").slice(at).join("\n");
 }
 
 export class LeanDocs {

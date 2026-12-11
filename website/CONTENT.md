@@ -17,11 +17,13 @@ Each file starts with frontmatter:
 title: König's lemma is arithmetical comprehension
 summary: One sentence that says what the page shows; it appears in lists of pages.
 order: 2
+group: Equivalences
 ---
 ```
 
-`order` sets the place in the guide's or the examples' reading order. The page's title is the
-only first-level heading; the text uses `##` and `###`.
+`order` sets the place in the guide's or the examples' reading order. `group`, which a page may leave
+out, is the heading the page stands under in the section's index; the pages of a group follow each
+other in the reading order. The page's title is the only first-level heading; the text uses `##` and `###`.
 
 ## Mathematics
 
@@ -40,7 +42,7 @@ built. The names of systems and formula classes in running text are TeX: `$\math
 
   inserts the declaration's source as it is in the repository, with links to its entry in the
   API documentation and to its lines on GitHub. `decl=NAME statement` shows only the statement,
-  up to its `:=`. The name is the full name; the build fails on a name the library does not
+  up to its `:=`, and `decl=NAME signature` the statement without its docstring. The name is the full name; the build fails on a name the library does not
   declare.
 - **Other code** (a `variable` line, an `example` to illustrate) is an ordinary ` ```lean `
   block. Take it from `ReverseMathTest.lean` or the tutorial (`ReverseMath.Examples.Tutorial`)

@@ -3,6 +3,7 @@
 title: Working in $\mathsf{RCA}_0$
 summary: $\Delta^0_1$ comprehension, the least number principle and primitive recursion, each on paper and in Lean, in a model of $\mathsf{RCA}_0$ that may be nonstandard.
 order: 1
+group: First steps
 ---
 
 $\mathsf{RCA}_0$ is the base system of reverse mathematics: the other systems and principles are
@@ -295,9 +296,9 @@ in Lean's logic, the metatheory; what the model must contain is checked through 
   `rm_definability?` prints the proof term it finds when it succeeds.
 - **Prove a bounding statement.** `RCA₀.bounding` is $\Sigma^0_1$ bounding
   $\mathsf{B}\Sigma^0_1$: if every $x < a$ has a witness $y$, then a single bound $b$ works
-  for all of them, in that every $x < a$ has a witness below $b$. The tutorial's `Tutorial.bounded_witnesses` applies it with the
-  relation written out. Try it on a relation with an unbounded quantifier, such as
-  $\exists z\,(y + z \in X)$.
+  for all of them, in that every $x < a$ has a witness below $b$. The tutorial's
+  `Tutorial.bounded_witnesses` applies it with the relation written out. Try it on a relation with an
+  unbounded quantifier, such as $\exists z\,(y + z \in X)$.
 - **Define a function by recursion.** Use `RCA₀.primrec` for $2^n$ or for the Fibonacci numbers
   (with a pair as state), and `RCA₀.exists_seq` to collect its first values in a finite sequence.
 - **See a full reversal.** [König's lemma is arithmetical comprehension](/examples/konig/) builds

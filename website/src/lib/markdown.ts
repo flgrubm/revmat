@@ -9,7 +9,8 @@
  *     ` ```lean decl=NAME ` inserts the declaration's source from the
  *     repository, at the lines the API docs give (src/lib/lean-docs.ts),
  *     with a header that links its entry in the API docs and its lines on
- *     GitHub; `decl=NAME statement` cuts it at its `:=`;
+ *     GitHub; `decl=NAME statement` cuts it at its `:=`, and
+ *     `decl=NAME signature` leaves out its docstring too;
  *   - ` ```figure NAME ` becomes the figure drawn at build time
  *     (src/figures/); an unknown name fails the build;
  *   - `[text](lean:NAME)` links a declaration's or module's entry in the API
@@ -22,7 +23,8 @@
  *     file fails the build;
  *   - links from the site's root, `/guide/systems/`, get the base path;
  *   - headings get ids and anchors and make the page's list of sections;
- *     tables scroll sideways inside a region of their own;
+ *     tables scroll sideways inside a region of their own, and on a phone
+ *     their rows are stacked (`tableCells`);
  *   - the prose is typeset (src/lib/typeset.ts).
  *
  * Without the API docs, names keep their words and quoted declarations are
@@ -37,7 +39,14 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { type FigureContext, renderFigure } from "../figures/index";
 import { escapeHtml, highlight } from "./highlight";
-import { githubLines, type LeanDocs, SourceError, shortName, statementOf } from "./lean-docs";
+import {
+  githubLines,
+  type LeanDocs,
+  SourceError,
+  shortName,
+  signatureOf,
+  statementOf,
+} from "./lean-docs";
 import { mathml, texReading } from "./math";
 import { REQUIRE_LEAN_DOCS, withBase } from "./repo";
 import { FORMULA, finishText, smartPunctuation } from "./typeset";
@@ -100,6 +109,38 @@ function text(node: ElementContent | RootContent): string {
     return node.children.map(text).join("");
   }
   return "";
+}
+
+/** The columns whose cells say themselves what they are. */
+const SELF_EVIDENT = new Set(["Lean", "place"]);
+
+/**
+ * What a table needs to be read on a phone, where site.css stacks the cells of
+ * a row: the roles that `display: block` would take from its elements, and in a
+ * table of three or more columns the column's name on every cell but the
+ * first (`data-label`), which site.css shows before it.
+ */
+function tableCells(table: Element) {
+  table.properties["role"] = "table";
+  const rows: Element[] = [];
+  walk(table, (node) => {
+    if (node.tagName === "thead" || node.tagName === "tbody") node.properties["role"] = "rowgroup";
+    if (node.tagName === "tr") rows.push(node);
+  });
+  let names: string[] = [];
+  for (const row of rows) {
+    row.properties["role"] = "row";
+    const cells = row.children.filter((c): c is Element => c.type === "element");
+    const head = cells.every((c) => c.tagName === "th");
+    if (head) names = cells.map((c) => text(c).trim());
+    cells.forEach((cell, i) => {
+      cell.properties["role"] = head ? "columnheader" : "cell";
+      const name = names[i] ?? "";
+      if (!head && i > 0 && names.length > 2 && name && !SELF_EVIDENT.has(name)) {
+        cell.properties["dataLabel"] = name;
+      }
+    });
+  }
 }
 
 /** Nodes with their links replaced by their content: for a heading's entry
@@ -178,7 +219,11 @@ function unknown(ctx: RenderContext, message: string): void {
 
 /** A quoted declaration: its header and its code, or the placeholder that
  * says the API docs are not built. */
-async function declBlock(ctx: RenderContext, name: string, statement: boolean): Promise<string> {
+async function declBlock(
+  ctx: RenderContext,
+  name: string,
+  part: "statement" | "signature" | undefined,
+): Promise<string> {
   const docs = ctx.docs;
   const label = `<code>${escapeHtml(name)}</code>`;
   if (!docs.available) {
@@ -199,14 +244,19 @@ async function declBlock(ctx: RenderContext, name: string, statement: boolean): 
     throw e;
   }
   const target = docs.exact(name);
-  const code = statement ? statementOf(source.code) : source.code;
+  const code =
+    part === "signature"
+      ? signatureOf(source.code)
+      : part === "statement"
+        ? statementOf(source.code)
+        : source.code;
   const href = target ? docs.href(ctx.base, target) : undefined;
   const title = href
     ? `<a class="decl-name" href="${escapeHtml(href)}">${escapeHtml(name)}</a>`
     : `<span class="decl-name">${escapeHtml(name)}</span>`;
   const lines = `lines ${source.start}–${source.end}`;
   return (
-    `<figure class="decl${statement ? " decl-statement" : ""}">` +
+    `<figure class="decl${part ? " decl-statement" : ""}">` +
     `<figcaption class="decl-head">${title}` +
     `<a class="decl-source" href="${escapeHtml(githubLines(source))}" aria-label="${escapeHtml(`${shortName(name)}: source, ${source.path}, ${lines}`)}">source</a>` +
     `</figcaption>${await highlight(code, "lean")}</figure>`
@@ -316,6 +366,7 @@ export async function renderMarkdown(markdown: string, ctx: RenderContext): Prom
           [node],
         ),
       );
+      tableCells(node);
     }
     if (node.tagName === "a" && typeof node.properties["href"] === "string") {
       const href = node.properties["href"];
@@ -366,15 +417,21 @@ export async function renderMarkdown(markdown: string, ctx: RenderContext): Prom
           html: Promise.resolve(renderFigure(name, figureCtx, body.trim())),
         });
       } else if (lang === "lean" && meta.startsWith("decl=")) {
-        const m = /^decl=(\S+)(?:\s+(statement))?$/.exec(meta);
+        const m = /^decl=(\S+)(?:\s+(statement|signature))?$/.exec(meta);
         if (!m)
-          throw new Error(`${ctx.from}: \`lean ${meta}\`: write decl=NAME or decl=NAME statement`);
+          throw new Error(
+            `${ctx.from}: \`lean ${meta}\`: write decl=NAME, decl=NAME statement or decl=NAME signature`,
+          );
         if (body.trim() !== "") {
           throw new Error(
             `${ctx.from}: \`lean ${meta}\` has code inside; a quoted declaration is empty`,
           );
         }
-        blocks.push({ parent, node, html: declBlock(ctx, m[1] ?? "", m[2] !== undefined) });
+        blocks.push({
+          parent,
+          node,
+          html: declBlock(ctx, m[1] ?? "", m[2] as "statement" | "signature" | undefined),
+        });
       } else {
         blocks.push({ parent, node, html: highlight(body, lang || "text") });
       }

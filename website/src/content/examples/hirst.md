@@ -2,7 +2,8 @@
 
 title: 'Hirst''s theorem: $\mathsf{RT}^1_{<\infty}$ is $\mathsf{B}\Sigma^0_2$'
 summary: Over $\mathsf{RCA}_0$, Ramsey's theorem for colorings of numbers with any number of colors of the model is equivalent to $\Sigma^0_2$ bounding; both directions, following the paper proof.
-order: 6
+order: 5
+group: Equivalences
 ---
 
 Ramsey's theorem for singletons is the infinite pigeonhole principle: if the numbers are colored
@@ -257,19 +258,20 @@ satisfies `𝗜𝚺₁`, and that knowledge comes from a proof of `RCA₀ 𝔐`.
 
 ## Hirst's theorem among the Ramsey results of the library
 
-| result                                                                               | over             | Lean                                                                                                                |
-| ------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------- |
-| $\mathsf{RT}^1_k$ for each standard $k$                                              | $\mathsf{RCA}_0$ | [`RCA₀.rt1_nat`](lean:ReverseMath.RCA₀.rt1_nat)                                                                     |
-| $\mathsf{RT}^1_{<\infty} \leftrightarrow \mathsf{B}\Sigma^0_2$                       | $\mathsf{RCA}_0$ | [`RCA₀.rt1_all_iff_bSigma0_two`](lean:ReverseMath.RCA₀.rt1_all_iff_bSigma0_two)                                     |
-| $\mathsf{RT}^2_k \to \mathsf{RT}^1_k$, $\mathsf{RT}^3_k \to \mathsf{RT}^2_k$         | $\mathsf{RCA}_0$ | [`RT2.rt1`](lean:ReverseMath.RT2.rt1), [`RT3.rt2`](lean:ReverseMath.RT3.rt2)                                        |
-| $\mathsf{RT}^2_k$ for every $k$ of the model                                         | $\mathsf{ACA}_0$ | [`ACA₀.rt2`](lean:ReverseMath.ACA₀.rt2)                                                                             |
-| $\mathsf{RT}^n_k$ for each standard $n$ and every $k$ of the model                   | $\mathsf{ACA}_0$ | [`ACA₀.rt`](lean:ReverseMath.ACA₀.rt)                                                                               |
-| $\mathsf{RT}^n_2 \leftrightarrow \mathsf{ACA}$ for each standard $n \ge 3$           | $\mathsf{RCA}_0$ | [`RCA₀.rt_iff_aca`](lean:ReverseMath.RCA₀.rt_iff_aca)                                                               |
-| $\mathsf{RT}^n_k$ for all $n$ and $k$ of the model $\leftrightarrow \mathsf{ACA}_0'$ | $\mathsf{RCA}_0$ | [`RCA₀.rtAll_iff_aca₀Prime`](lean:ReverseMath.RCA₀.rtAll_iff_aca₀Prime)                                             |
-| $\mathsf{RT}^2_2 \to \mathsf{CAC} \to \mathsf{ADS} \to \mathsf{COH}$                 | $\mathsf{RCA}_0$ | [`RT2.cac`](lean:ReverseMath.RT2.cac), [`CAC.ads`](lean:ReverseMath.CAC.ads), [`ADS.coh`](lean:ReverseMath.ADS.coh) |
-| $\mathsf{RT}^2_2 \leftrightarrow \mathsf{SRT}^2_2 + \mathsf{COH}$                    | $\mathsf{RCA}_0$ | [`RCA₀.rt2_iff_srt2_and_coh`](lean:ReverseMath.RCA₀.rt2_iff_srt2_and_coh)                                           |
-| $\mathsf{ADS} \leftrightarrow \mathsf{SADS} + \mathsf{CADS}$                         | $\mathsf{RCA}_0$ | [`RCA₀.ads_iff_sads_and_cads`](lean:ReverseMath.RCA₀.ads_iff_sads_and_cads)                                         |
-| $\mathsf{CAC} \leftrightarrow \mathsf{SCAC} + \mathsf{ADS}$                          | $\mathsf{RCA}_0$ | [`RCA₀.cac_iff_scac_and_ads`](lean:ReverseMath.RCA₀.cac_iff_scac_and_ads)                                           |
+| result                                                                                        | over             | Lean                                                                                                                |
+| --------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------- |
+| $\mathsf{RT}^1_k$ for each standard $k$                                                       | $\mathsf{RCA}_0$ | [`RCA₀.rt1_nat`](lean:ReverseMath.RCA₀.rt1_nat)                                                                     |
+| $\mathsf{RT}^1_{<\infty} \leftrightarrow \mathsf{B}\Sigma^0_2$                                | $\mathsf{RCA}_0$ | [`RCA₀.rt1_all_iff_bSigma0_two`](lean:ReverseMath.RCA₀.rt1_all_iff_bSigma0_two)                                     |
+| $\mathsf{RT}^2_k \to \mathsf{RT}^1_k$, $\mathsf{RT}^3_k \to \mathsf{RT}^2_k$                  | $\mathsf{RCA}_0$ | [`RT2.rt1`](lean:ReverseMath.RT2.rt1), [`RT3.rt2`](lean:ReverseMath.RT3.rt2)                                        |
+| $\mathsf{SRT}^2_2 \to \mathsf{B}\Sigma^0_2$, hence $\mathsf{RT}^2_2 \to \mathsf{B}\Sigma^0_2$ | $\mathsf{RCA}_0$ | [`SRT2.bSigma0_two`](lean:ReverseMath.SRT2.bSigma0_two), [`RT2.bSigma0_two`](lean:ReverseMath.RT2.bSigma0_two)      |
+| $\mathsf{RT}^2_k$ for every $k$ of the model                                                  | $\mathsf{ACA}_0$ | [`ACA₀.rt2`](lean:ReverseMath.ACA₀.rt2)                                                                             |
+| $\mathsf{RT}^n_k$ for each standard $n$ and every $k$ of the model                            | $\mathsf{ACA}_0$ | [`ACA₀.rt`](lean:ReverseMath.ACA₀.rt)                                                                               |
+| $\mathsf{RT}^n_2 \leftrightarrow \mathsf{ACA}$ for each standard $n \ge 3$                    | $\mathsf{RCA}_0$ | [`RCA₀.rt_iff_aca`](lean:ReverseMath.RCA₀.rt_iff_aca)                                                               |
+| $\mathsf{RT}^n_k$ for all $n$ and $k$ of the model $\leftrightarrow \mathsf{ACA}_0'$          | $\mathsf{RCA}_0$ | [`RCA₀.rtAll_iff_aca₀Prime`](lean:ReverseMath.RCA₀.rtAll_iff_aca₀Prime)                                             |
+| $\mathsf{RT}^2_2 \to \mathsf{CAC} \to \mathsf{ADS} \to \mathsf{COH}$                          | $\mathsf{RCA}_0$ | [`RT2.cac`](lean:ReverseMath.RT2.cac), [`CAC.ads`](lean:ReverseMath.CAC.ads), [`ADS.coh`](lean:ReverseMath.ADS.coh) |
+| $\mathsf{RT}^2_2 \leftrightarrow \mathsf{SRT}^2_2 + \mathsf{COH}$                             | $\mathsf{RCA}_0$ | [`RCA₀.rt2_iff_srt2_and_coh`](lean:ReverseMath.RCA₀.rt2_iff_srt2_and_coh)                                           |
+| $\mathsf{ADS} \leftrightarrow \mathsf{SADS} + \mathsf{CADS}$                                  | $\mathsf{RCA}_0$ | [`RCA₀.ads_iff_sads_and_cads`](lean:ReverseMath.RCA₀.ads_iff_sads_and_cads)                                         |
+| $\mathsf{CAC} \leftrightarrow \mathsf{SCAC} + \mathsf{ADS}$                                   | $\mathsf{RCA}_0$ | [`RCA₀.cac_iff_scac_and_ads`](lean:ReverseMath.RCA₀.cac_iff_scac_and_ads)                                           |
 
 The system $\mathsf{ACA}_0'$ is $\mathsf{ACA}_0$ plus the statement that for every set $X$ and every
 number $n$ of the model, the first $n$ Turing jumps of $X$ exist together, as the columns of one set
@@ -279,7 +281,7 @@ single statement for all $n$ of the model
 ([`Zoo.not_aca₀_entails_rtAll`](lean:ReverseMath.Zoo.not_aca₀_entails_rtAll)), and no ω-model shows
 the difference.
 
-In the last four rows, $\mathsf{CAC}$ is the chain–antichain principle and $\mathsf{ADS}$ the
+In the rows about pairs, $\mathsf{CAC}$ is the chain–antichain principle and $\mathsf{ADS}$ the
 ascending–descending sequence principle ([`Principles.ADS`](lean:ReverseMath.Principles.ADS));
 $\mathsf{COH}$ says that for every sequence of sets there is an infinite set $C$ such that, for
 each set $R$ of the sequence, all but finitely many elements of $C$ lie in $R$, or all but
@@ -303,9 +305,19 @@ $\mathsf{ACA}_0$ proves $\mathsf{B}\Sigma^0_2$ ([`bSigma0_of_aca₀`](lean:Rever
 
 ## What to try next
 
-- **Pairs.** Prove that $\mathsf{RT}^2_{<\infty}$ implies $\mathsf{B}\Sigma^0_2$ over
-  $\mathsf{RCA}_0$: combine [`RT2.rt1`](lean:ReverseMath.RT2.rt1) with
-  [`RT1.bSigma0_two`](lean:ReverseMath.RT1.bSigma0_two).
+- **Pairs.** For pairs, two colors are enough to obtain $\mathsf{B}\Sigma^0_2$. Given a coloring $c$ of
+  the numbers with $k$ colors, color the pair $\{x, y\}$ by whether $c(x) = c(y)$. On an infinite
+  homogeneous set for this coloring of pairs, the values of $c$ are all equal or pairwise different.
+  Pairwise different is impossible, because there are only $k$ colors. So $\mathsf{RT}^2_2$ implies
+  $\mathsf{RT}^1_{<\infty}$. Write out the proof, then compare it with
+  [`SRT2.rt1`](lean:ReverseMath.SRT2.rt1), which shows that $\mathsf{RT}^2_2$ for stable colorings is
+  enough.
+- **Other equivalents of $\mathsf{B}\Sigma^0_2$.** If a real is any Cauchy sequence of rationals, without a
+  known rate of convergence, then the intermediate value theorem is equivalent to
+  $\mathsf{B}\Sigma^0_2$ over $\mathsf{RCA}_0$
+  ([`RCA₀.slowIntermediateValue_iff_bSigma0_two`](lean:ReverseMath.RCA₀.slowIntermediateValue_iff_bSigma0_two)).
+  With the rate $2^{-k}$, $\mathsf{RCA}_0$ proves it
+  ([`RCA₀.intermediateValue`](lean:ReverseMath.RCA₀.intermediateValue)).
 - **A fixed number of colors.** The hard direction uses $\mathsf{RT}^1_a$ only for the length $a$
   of the interval. State bounding for $\Pi^0_1$ relations on $[0, a)$ for a fixed $a$ and derive it
   from `RT1 𝔐 a` alone, by the proof of `RT1.bPi0_one`.

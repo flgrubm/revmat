@@ -1,6 +1,13 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { checkSource, LeanDocs, SourceError, sourceRanges, statementOf } from "./lean-docs";
+import {
+  checkSource,
+  LeanDocs,
+  SourceError,
+  signatureOf,
+  sourceRanges,
+  statementOf,
+} from "./lean-docs";
 
 const FIXTURE = fileURLToPath(new URL("./__fixtures__/docs", import.meta.url));
 
@@ -49,6 +56,14 @@ describe("statementOf", () => {
     expect(statementOf("def f : Nat → Nat\n  | 0 => 1\n  | n + 1 => n").trim()).toBe(
       "def f : Nat → Nat",
     );
+  });
+});
+
+describe("signatureOf", () => {
+  it("drops the docstring and the attributes", () => {
+    expect(
+      signatureOf("/-- The theorem\nsays so. -/\n@[simp]\ntheorem a :\n    P := by\n  trivial"),
+    ).toBe("theorem a :\n    P");
   });
 });
 

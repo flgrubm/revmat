@@ -1,8 +1,8 @@
 ---
 
 title: From what you type to what the kernel checks
-summary: How a line of reverse mathematics written in Lean becomes a proof term about real formulas of second-order arithmetic, what the tactic rm_definability contributes, and what Lean's kernel checks in the end.
-order: 2
+summary: How a line of reverse mathematics written in Lean becomes a proof term about real formulas of second-order arithmetic, what the tactic `rm_definability` contributes, and what Lean's kernel checks in the end.
+order: 3
 ---
 
 A proof in the library reads like a proof on paper: "work in $\mathsf{RCA}_0$; by

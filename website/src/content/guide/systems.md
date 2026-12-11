@@ -2,7 +2,7 @@
 
 title: The subsystems
 summary: The subsystems of second-order arithmetic that the library defines, how their axioms are stated in Lean, and how the library proves one system stronger than another.
-order: 5
+order: 6
 ---
 
 Reverse mathematics measures a theorem by the weakest subsystem of second-order arithmetic
@@ -20,8 +20,8 @@ collection `𝔐.sets` of subsets of `𝔐.N`, the sets of the model. The number
 and the sets need not be all subsets of `𝔐.N`. Most sections below show their idea on
 $\mathsf{ACA}_0$, the system of arithmetical comprehension.
 
-```figure strata
-```
+This page is about the systems as definitions. [What is proved](/guide/results/) lists the theorems
+that the library places at each of them, and the countermodels that separate them.
 
 ## The systems
 
@@ -49,11 +49,15 @@ more ([`Principles.IteratedJump`](lean:ReverseMath.Principles.IteratedJump)):
 
 - $\mathsf{ACA}_0'$ ([DzhafarovMummert2022], §5.6): for every set $X$ and every number $n$ of the
   model, standard or not, one set has the first $n$ jumps of $X$ as its columns.
-- $\mathsf{ACA}_0^+$: for every set $X$, one set, the _ω-jump_ of $X$, has the jumps $X^{(i)}$ for all
-  numbers $i$ of the model as its columns. In the ω-jump of [Simpson2009], Definition VIII.3.5, each
-  column after the first is the jump of all earlier columns together, not of the last one alone.
-  Over $\mathsf{ACA}_0$ both versions give the same system, since each can be computed from the
-  other, uniformly in the columns; this is a standard fact that the library does not prove.
+- $\mathsf{ACA}_0^+$: for every set $X$, one set, the _ω-jump_ of $X$, has the jumps $X^{(i)}$ for
+  all numbers $i$ of the model as its columns. In the ω-jump of [Simpson2009], Definition VIII.3.5,
+  each column after the first is the jump of all earlier columns together, not of the last one
+  alone. Over $\mathsf{ACA}_0$ both versions give the same system, since each can be computed from
+  the other, uniformly in the columns; this is a standard fact that the library does not prove.
+
+Every arithmetical operator can be iterated in the same way, along the first $n$ numbers in
+$\mathsf{ACA}_0'$ and along all numbers in $\mathsf{ACA}_0^+$
+([`Principles.ArithIteration`](lean:ReverseMath.Principles.ArithIteration)).
 
 The ω-jump is one departure from the book, and the formula classes are another (see Generalized and
 strict hierarchies). There are two more, and neither of these two changes which structures are
@@ -110,9 +114,9 @@ What the library proves about them:
 - Under $\mathsf{I}\Sigma^0_n$ the numbers of the model satisfy Foundation's
   [$\mathsf{I}\Sigma_n$](lean:FFL.FirstOrder.Arithmetic.ISigma) (`ISigma0.models_ISigma`).
 
-One of these implications is proved strict: over $\mathsf{RCA}_0^*$, $\mathsf{B}\Sigma^0_1$ does not
-imply $\mathsf{I}\Sigma^0_1$ (`not_rca₀Star_and_bSigma0_one_entails_iSigma0_one`). That the others
-are strict is not formalized: it needs further nonstandard models.
+One of these implications is proved to be strict: over $\mathsf{RCA}_0^*$, $\mathsf{B}\Sigma^0_1$
+does not imply $\mathsf{I}\Sigma^0_1$ (`not_rca₀Star_and_bSigma0_one_entails_iSigma0_one`). That the
+others are strict is not formalized: it needs further nonstandard models.
 
 ## Formula classes are syntax
 
@@ -298,17 +302,9 @@ variable defines. The model `𝔐` is a variable of the surrounding section:
 ```lean decl=ReverseMath.ATR
 ```
 
-Over $\mathsf{RCA}_0$ this scheme is equivalent to each of the following principles
-([Simpson2009], Chapter V). A $\Sigma^1_1$ formula says that a set with an arithmetical property
-exists.
-
-| principle                                 | statement                                                                                                                                          | Lean                           |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| comparability of countable well-orderings | of any two, one is isomorphic to an initial segment of the other                                                                                   | `RCA₀.atr_iff_cwo`             |
-| $\Sigma^1_1$ separation                   | if no number satisfies both of two $\Sigma^1_1$ formulas, some set contains all numbers that satisfy the first and none that satisfy the second    | `RCA₀.atr_iff_sigma11Sep`      |
-| $\Sigma^1_1$ bounding                     | for every $\Sigma^1_1$ class of countable well-orderings there is one well-ordering such that all of them are isomorphic to initial segments of it | `RCA₀.atr_iff_sigma11Bounding` |
-| $\Sigma^0_1$ determinacy                  | in every infinite game of two players with a $\Sigma^0_1$ winning condition for the first, one of them has a winning strategy                      | `RCA₀.atr_iff_sigma01Det`      |
-| $\Delta^0_1$ determinacy                  | the same for $\Delta^0_1$ winning conditions; every play is then decided after finitely many moves                                                 | `RCA₀.atr_iff_delta01Det`      |
+Over $\mathsf{RCA}_0$ this scheme is equivalent to several theorems about well-orderings and games,
+such as the comparability of countable well-orderings (`RCA₀.atr_iff_cwo`; [the
+list](/guide/results/#atr0-transfinite-recursion)).
 
 ## Where instances come from
 
@@ -336,67 +332,30 @@ varies.
 | `Model.IsExpCut.model`, a cut of a nonstandard model `𝔐` of $\mathsf{RCA}_0$ | the sets of `𝔐`, restricted to the cut                                                  | `RCA₀Star` (`Model.IsExpCut.rca₀Star`)                              | $\mathsf{I}\Sigma^0_1$ and `RCA₀`, for a suitable cut (`Model.exists_rca₀Star_not_iSigma0_one`)                                                       |
 
 The _$\omega$-jump_ of a set $X$ is the sequence of all its Turing jumps $X, X', X'', \dots$, coded
-as one set. `Model.omegaJumpSets` contains the $\omega$-jump of each of its sets, which is the axiom
-that $\mathsf{ACA}_0^+$ adds to $\mathsf{ACA}_0$. It contains each iterate of the $\omega$-jump of
-$\emptyset$, but not the sequence of all of them. Arithmetical choice would put this sequence
-together from its finite parts, which are in the model. So arithmetical choice fails, and with it
-$\mathsf{ATR}_0$, which proves even $\Sigma^1_1$ choice
-([`OmegaModel.IteratedOmegaJump`](lean:ReverseMath.OmegaModel.IteratedOmegaJump)).
-
-The _hyperjump_ of a set $W$ is a single set that decides, for every tree computable in $W$, whether
-the tree has an infinite path. It is to $\Sigma^1_1$ definitions what the Turing jump is to
-$\Sigma^0_1$ definitions. `Model.hyperSets` contains each iterate of the hyperjump, and this gives
-$\Pi^1_1$ comprehension. It does not contain the sequence of all iterates as one set, although both
-a $\Sigma^1_2$ and a $\Pi^1_2$ formula define this sequence over the model. So even $\Delta^1_2$
-comprehension fails, and with it $\Sigma^1_2$ choice, which implies it
-([`OmegaModel.Hyperjump`](lean:ReverseMath.OmegaModel.Hyperjump), [Simpson2009], §VII.1).
-
-A _β-model_ is an ω-model with the following property: if some subset of $\mathbb{N}$ satisfies an
-arithmetical condition with parameters in the model, then some set in the model satisfies it. For
-example, let $X$ be an ordering in the model that is not a well-ordering. "$Y$ is a descending
-sequence in $X$" is an arithmetical condition on $Y$, so the model contains a descending sequence in
-$X$. Hence a β-model is right about which of its orderings are well-orderings.
-
-`Model.hyperSets` is the smallest β-model of $\Pi^1_1\text{-}\mathsf{CA}_0$. By $\Pi^1_1$
-comprehension it contains a set $Z$ whose columns form a smaller β-model $\mathcal{S}$. The model
-$\mathcal{S}$ satisfies $\mathsf{ATR}_0$: its well-orderings are well-orderings, so
-`Model.hyperSets`, which satisfies $\mathsf{ATR}_0$, contains the sets that the axiom asks for.
-These sets satisfy an arithmetical condition, so $\mathcal{S}$ contains such sets too. But
-$\mathcal{S}$ does not satisfy $\Pi^1_1\text{-}\mathsf{CA}_0$: otherwise it would contain all of
-`Model.hyperSets`, in particular its own code $Z$. This is impossible, because from $Z$ one computes
-the set of all $n$ that are not in column $n$ of $Z$, and this set differs from every column
-([`OmegaModel.BetaModel`](lean:ReverseMath.OmegaModel.BetaModel), [Simpson2009], §VII.2).
+as one set. The _hyperjump_ of $X$ decides, for every tree computable in $X$, whether the tree has
+an infinite path. A _β-model_ is an ω-model with the following property: if some subset of
+$\mathbb{N}$ satisfies an arithmetical condition with parameters in the model, then some set in the
+model satisfies it. [What is proved](/guide/results/#separations-and-their-countermodels) says why
+these models satisfy one system and fail the next, and gives the theorems that follow. Three example
+pages build models of the table: [cone avoidance](/examples/cone-avoidance/), [the coded
+β-model](/examples/beta-models/) and [the models from a first-order model](/examples/nonstandard/).
 
 $\mathsf{RT}^2_2$ is Ramsey's theorem for pairs and two colors; $\mathsf{CAC}$, $\mathsf{ADS}$ and
-$\mathsf{COH}$ are consequences of it, explained on the page on
-[Hirst's theorem](/examples/hirst/).
+$\mathsf{COH}$ are [consequences of it](/guide/results/#pairs-and-two-colors).
 
 In an ω-model induction holds for every formula
 (`Model.omega_inductionScheme`), so $\mathsf{RCA}_0$ and $\mathsf{ACA}_0$ reduce to closure
 properties of `𝓢` (`Model.rca₀_omega_iff`, `Model.aca₀_omega_iff`).
 
-The two models built from `M` can be nonstandard
-([`NonstandardModel.Basic`](lean:ReverseMath.NonstandardModel.Basic), [Simpson2009], §IX.1).
-Together with Gödel's second incompleteness theorem they show that $\mathsf{RCA}_0$ does not prove
-$\mathrm{Con}(\mathsf{I}\Sigma_1)$ (`not_rca₀_entails_con_isigma1`) and that $\mathsf{ACA}_0$ does
-not prove $\mathrm{Con}(\mathsf{PA})$ (`not_aca₀_entails_con_peano`). No ω-model can show this,
-because both consistency statements are true in every ω-model.
-
-That $\mathsf{ACA}_0$ does not prove $\mathsf{ACA}_0'$ also needs a nonstandard model. In an ω-model
-every $n$ is standard, and for standard $n$ the first $n$ jumps exist by $\mathsf{ACA}_0$, so the two
-systems have the same ω-models. The countermodel consists of a nonstandard model of $\mathsf{PA}$ and
-its definable sets.
-
-$\mathsf{RCA}_0^*$ and $\mathsf{RCA}_0$ have the same ω-models too, because they differ only in
-induction, which holds for every formula in an ω-model. So the countermodel that separates them is
-nonstandard as well: a *cut* of a nonstandard model `𝔐` of $\mathsf{RCA}_0$, which here means a
-proper initial segment of the numbers of `𝔐` that is closed under $2^x$
-([`NonstandardModel.ExponentialCut`](lean:ReverseMath.NonstandardModel.ExponentialCut),
-[SimpsonSmith1986]). Every such cut satisfies $\mathsf{RCA}_0^*$. For the separation, take a
-nonstandard number $a$ and the tower $f(0) = a$, $f(n+1) = 2^{f(n)}$, and let the cut consist of the
-numbers below $f(n)$ for some standard $n$. It satisfies $\mathsf{B}\Sigma^0_1$. But in the cut, the
-$\Sigma^0_1$ statement "$f(n)$ exists" holds for $n = 0$ and passes from $n$ to $n + 1$, and it
-fails for $n = a$. So $\Sigma^0_1$ induction fails.
+The last three models of the table can be nonstandard
+([`NonstandardModel.Basic`](lean:ReverseMath.NonstandardModel.Basic),
+[`NonstandardModel.ExponentialCut`](lean:ReverseMath.NonstandardModel.ExponentialCut);
+[Simpson2009], §IX.1; [SimpsonSmith1986]). A _cut_ is here a proper initial segment of the numbers
+of `𝔐` that is closed under $2^x$. Nonstandard models are needed for the separations
+$\mathsf{ACA}_0 \nvdash \mathsf{ACA}_0'$ and $\mathsf{RCA}_0^* \nvdash \mathsf{RCA}_0$, because
+there the two systems have the same ω-models. In an ω-model every $n$ is standard, and for standard
+$n$ the first $n$ jumps exist by $\mathsf{ACA}_0$; and $\mathsf{RCA}_0^*$ and $\mathsf{RCA}_0$
+differ only in induction.
 
 For $\mathsf{ACA}_0$, from `ReverseMathTest.lean`, with `open ReverseMath Model`:
 
@@ -422,7 +381,7 @@ and `aca₀_iff_models_aca₀` for $\mathsf{ACA}_0$. So a proof about all models
 derivation from the sentences speak about the same structures. A proof calculus for these
 sentences is sound for the classes (`Deduction.rca₀_sound`,
 [`Deduction.Calculus`](lean:ReverseMath.Deduction.Calculus)). The other systems exist only as
-classes.
+classes, and completeness of the calculus, the converse of soundness, is not formalized.
 
 ## Comparing systems: `⊨ₛ`
 
@@ -447,43 +406,11 @@ Reading `⊨ₛ` as provability needs three remarks:
 - **Size of models.** Models are taken in Lean's `Type` (`Model.{0}`). By the downward
   Löwenheim–Skolem theorem, countable models suffice.
 
-[`Theories.Zoo`](lean:ReverseMath.Theories.Zoo) collects the relations between the systems:
-
-- **Implications.** $\mathsf{Z}_2 \Rightarrow \Pi^1_1\text{-}\mathsf{CA}_0 \Rightarrow
-  \mathsf{ATR}_0 \Rightarrow \mathsf{ACA}_0^+ \Rightarrow \mathsf{ACA}_0' \Rightarrow
-  \mathsf{ACA}_0 \Rightarrow \mathsf{WKL}_0 \Rightarrow \mathsf{RCA}_0 \Rightarrow
-  \mathsf{RCA}_0^*$; $\Sigma^1_k\text{-}\mathsf{DC}_0 \Rightarrow
-  \Sigma^1_k\text{-}\mathsf{AC}_0 \Rightarrow \mathsf{ACA}_0$; $\Sigma^1_2\text{-}\mathsf{AC}_0
-  \Rightarrow \Pi^1_1\text{-}\mathsf{CA}_0$; $\mathsf{ATR}_0 \Rightarrow
-  \Sigma^1_1\text{-}\mathsf{AC}_0$; and each $\Sigma^1_k$ system implies the same system for
-  smaller $k$.
-- **Separations.** $\mathsf{RCA}_0^* \nvdash \mathsf{RCA}_0$ (a cut of a nonstandard model),
-  $\mathsf{RCA}_0 \nvdash \mathsf{WKL}_0$ (`Model.REC`), $\mathsf{WKL}_0 \nvdash \mathsf{ACA}_0$
-  (the cone-avoiding ω-model), $\mathsf{ACA}_0 \nvdash \mathsf{ACA}_0'$ (a nonstandard model),
-  $\mathsf{ACA}_0' \nvdash \mathsf{ACA}_0^+$, $\mathsf{ACA}_0 \nvdash \mathsf{ATR}_0$ and
-  $\mathsf{ACA}_0 \nvdash \Sigma^1_k\text{-}\mathsf{AC}_0$ (`Model.ARITH`),
-  $\mathsf{ATR}_0 \nvdash \Pi^1_1\text{-}\mathsf{CA}_0$ (a coded β-model), and
-  $\Pi^1_1\text{-}\mathsf{CA}_0 \nvdash \Sigma^1_2\text{-}\mathsf{AC}_0$ and
-  $\Pi^1_1\text{-}\mathsf{CA}_0 \nvdash \mathsf{Z}_2$, since $\Pi^1_1\text{-}\mathsf{CA}_0$ does not
-  even prove $\Delta^1_2$ comprehension (`Model.hyperSets`). The other separations that the library
-  proves between the systems, such as
-  $\Sigma^1_1\text{-}\mathsf{AC}_0 \nvdash \Sigma^1_2\text{-}\mathsf{AC}_0$, follow by
-  `not_entails_of_entails`.
-
+[`Theories.Zoo`](lean:ReverseMath.Theories.Zoo) collects all implications and separations in this
+form, and [What is proved](/guide/results/#implications-between-the-systems) summarizes them.
 From `ReverseMathTest.lean`:
 
 ```lean
 example : Sigma1AC₀ 2 ⊨ₛ ATR₀ := Zoo.sigma1AC₀_two_entails_atr₀
 example : ¬(WKL₀ ⊨ₛ ATR₀) := Zoo.not_wkl₀_entails_atr₀
 ```
-
-## Not formalized
-
-- The strictness of the hierarchy of $\mathsf{I}\Sigma^0_n$ and $\mathsf{B}\Sigma^0_n$, beyond
-  $\mathsf{B}\Sigma^0_1 \nvdash \mathsf{I}\Sigma^0_1$ over $\mathsf{RCA}_0^*$: it needs further
-  nonstandard models.
-- The strictness of the $\Sigma^1_k\text{-}\mathsf{AC}_0$ hierarchy for $k \ge 2$.
-- $\Sigma^1_1\text{-}\mathsf{AC}_0 \nvdash \mathsf{ATR}_0$ ([Simpson2009], Remark V.8.4): the
-  countermodel is the ω-model of the hyperarithmetical sets.
-- Sentence forms of the systems other than $\mathsf{RCA}_0$ and $\mathsf{ACA}_0$, and the
-  completeness of the proof calculus, which would turn `⊨ₛ` into derivability.

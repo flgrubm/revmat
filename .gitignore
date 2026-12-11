@@ -1,8 +1,9 @@
 # lake
 /.lake
 
-# nix
-result*
+# nix: the links `nix build` makes, in the repository's root and in website/
+/result*
+/website/result*
 .direnv/
 # The project ships its .envrc: track it even under a global *.envrc ignore
 !.envrc

@@ -3,6 +3,7 @@
 title: Heine–Borel and weak König's lemma
 summary: How the library codes the real numbers, proves the Heine–Borel covering lemma for [0, 1] equivalent to weak König's lemma over $\mathsf{RCA}_0$, and shows with the computable sets that $\mathsf{RCA}_0$ alone does not prove it.
 order: 3
+group: Equivalences
 ---
 
 Reverse mathematics asks which set-existence axioms a theorem of ordinary mathematics needs.
@@ -407,12 +408,22 @@ theory about $\mathrm{REC}$. The table of all separations is in
   ([`RCA₀.primeIdeal_iff_wkl`](lean:ReverseMath.RCA₀.primeIdeal_iff_wkl)), and to that of
   orderings of countable fields in which $-1$ is not a sum of squares
   ([`RCA₀.realFieldOrderable_iff_wkl`](lean:ReverseMath.RCA₀.realFieldOrderable_iff_wkl)). Both
-  reversals go through $\Sigma^0_1$ separation.
+  reversals go through $\Sigma^0_1$ separation. For maximal ideals in place of prime ideals,
+  $\mathsf{WKL}_0$ is too weak: their existence is equivalent to arithmetical comprehension
+  ([`RCA₀.maximalIdeal_iff_aca`](lean:ReverseMath.RCA₀.maximalIdeal_iff_aca)).
+- **Reals without a rate.** The strength of the theorem depends on the coding of the reals. If a real is
+  any Cauchy sequence of rationals, without the rate $2^{-k}$, then Heine–Borel is equivalent to
+  $\mathsf{COH} + \mathsf{B}\Sigma^0_2$, a cohesiveness principle together with $\Sigma^0_2$ bounding
+  ([`RCA₀.slowHeineBorel_iff`](lean:ReverseMath.RCA₀.slowHeineBorel_iff)), and $\mathsf{WKL}_0$ does not
+  prove it, because it does not prove $\mathsf{COH}$
+  ([`not_wkl₀_entails_coh`](lean:ReverseMath.not_wkl₀_entails_coh)).
 - **Analysis at the level of $\mathsf{ACA}_0$**, with the same reals: monotone convergence
   ([`RCA₀.mct_iff_aca`](lean:ReverseMath.RCA₀.mct_iff_aca)), Cauchy completeness, least upper
-  bounds and Bolzano–Weierstrass
+  bounds of sequences and Bolzano–Weierstrass
   ([`RCA₀.bolzanoWeierstrass_iff_aca`](lean:ReverseMath.RCA₀.bolzanoWeierstrass_iff_aca)), in
-  [`Principles.Analysis`](lean:ReverseMath.Principles.Analysis).
+  [`Principles.Analysis`](lean:ReverseMath.Principles.Analysis). The page on
+  [least upper bounds](/examples/least-upper-bounds/) compares them with those of arbitrary definable
+  classes of reals, which need $\mathsf{Z}_2$.
 - **An exercise.** State the covering lemma for a closed interval $[a, b]$ with rational
   endpoints and derive it from `HeineBorel` by the affine map $x \mapsto a + (b - a)x$. The
   arithmetic of `ModelReal` and `QCode` is in
