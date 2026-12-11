@@ -2059,6 +2059,85 @@ info: 'ReverseMath.ATR₀.sigma1_ac' depends on axioms:
 
 end AnalyticChoice
 
+section ComparabilityReversal
+
+open Model
+
+variable {𝔐 : Model}
+
+/-- Over `RCA₀`, `ATR` is equivalent to the comparability of countable well-orderings, here written
+out: of any two, one is isomorphic to an initial segment of the other. -/
+example [RCA₀ 𝔐] : ATR 𝔐 ↔ ∀ X ∈ 𝔐.sets, ∀ Y ∈ 𝔐.sets, WO X → WO Y →
+    (∃ F ∈ 𝔐.sets, IsInitIso X Y F) ∨ ∃ F ∈ 𝔐.sets, IsInitIso Y X F :=
+  RCA₀.atr_iff_cwo
+
+/-- Over `RCA₀`, `ATR` is equivalent to `Σ¹₁` bounding, here written out: if a `Σ¹₁` property `Φ`
+holds only for well-orderings, then these are all isomorphic to initial segments of one
+well-ordering. -/
+example [RCA₀ 𝔐] : ATR 𝔐 ↔ ∀ Φ : Set 𝔐.N → Prop,
+    𝔐.UDefinable (𝚺¹ 1) (k := 0) (fun X _ ↦ Φ X) → (∀ X ∈ 𝔐.sets, Φ X → WO X) →
+      ∃ Y ∈ 𝔐.sets, WO Y ∧ ∀ X ∈ 𝔐.sets, Φ X → ∃ F ∈ 𝔐.sets, IsInitIso X Y F :=
+  RCA₀.atr_iff_sigma11Bounding
+
+/-- Over `RCA₀`, comparability of countable well-orderings implies arithmetical comprehension. -/
+example [RCA₀ 𝔐] (h : CWO 𝔐) : ACA 𝔐 := RCA₀.aca_of_cwo h
+
+/-- An embedding of a well-ordering in itself moves no element down. -/
+example [RCA₀ 𝔐] {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hwo : WO X) {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
+    (h : IsOrdEmb X X f) (x : 𝔐.N) : ¬OrdLT X (f x) x :=
+  RCA₀.not_ordLT_of_isOrdEmb hX hwo hf h x
+
+example : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CWO 𝔐) ⊨ₛ ATR₀ := Zoo.cwo_entails_atr₀
+example : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Bounding 𝔐 := Zoo.atr₀_entails_sigma11Bounding
+example : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Bounding 𝔐) ⊨ₛ ATR₀ := Zoo.sigma11Bounding_entails_atr₀
+example : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CWO 𝔐) := Zoo.not_aca₀_entails_cwo
+example : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Bounding 𝔐) :=
+  Zoo.not_aca₀_entails_sigma11Bounding
+
+/--
+info: 'ReverseMath.RCA₀.atr_iff_cwo' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.atr_iff_cwo
+
+/--
+info: 'ReverseMath.RCA₀.atr_iff_sigma11Bounding' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.atr_iff_sigma11Bounding
+
+/--
+info: 'ReverseMath.ACA₀.exists_forall_isInitIso_of_cwo' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.exists_forall_isInitIso_of_cwo
+
+/--
+info: 'ReverseMath.ACA₀.exists_wo_not_isOrdEmb_of_sigma11' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.exists_wo_not_isOrdEmb_of_sigma11
+
+/--
+info: 'ReverseMath.ACA₀.exists_isOrdEmb_doubleDescent' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.exists_isOrdEmb_doubleDescent
+
+/--
+info: 'ReverseMath.Zoo.not_aca₀_entails_cwo' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_aca₀_entails_cwo
+
+end ComparabilityReversal
+
 section SetVariables
 
 variable {𝔐 : Model} [RCA₀ 𝔐] {X : Set 𝔐.N}

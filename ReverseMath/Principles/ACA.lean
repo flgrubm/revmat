@@ -28,7 +28,8 @@ mathematics that implies "the range of every injection exists" implies
   arithmetical predicate is `Δ⁰₁` with parameters, so the `RCA₀` toolkit applies to arithmetical
   predicates.
 * `ACA₀.exists_fun_least`: if an arithmetical relation `R` satisfies `∀ k, ∃ v, R k v`, the model
-  contains the function that maps `k` to the least such `v`.
+  contains the function that maps `k` to the least such `v`. `ACA₀.exists_fun_of_forall_mem` is the
+  version in which `R k v` is only solvable for the `k` in an arithmetical class.
 * `ACA₀.exists_greedy`: the greedy construction of a set, which goes through the numbers and takes
   each one that preserves a given arithmetical property of the finite set chosen so far.
 * `ACA₀.exists_infinite_color`: pigeonhole for an infinite set and finitely many colors.
@@ -274,6 +275,20 @@ theorem exists_fun_least {R : 𝔐.N → 𝔐.N → Prop} (h : ∀ k, ∃ v, R k
   choose f hf hmin using hl
   exact ⟨f, RCA₀.fun_mem (RCA₀.definableFn_of_least hf hmin
     (deltaDefinable (by rm_definability)).1), fun k ↦ ⟨hf k, hmin k⟩⟩
+
+/-- **Functions on a class.** Let `D` be an arithmetical class of numbers and `R` an arithmetical
+relation such that for every `x` in `D` there is a `y` with `R x y`. Then some function `f` of the
+model satisfies `R x (f x)` for every `x` in `D`. This `f` is defined on all numbers, but nothing is
+said about its values outside `D`. -/
+theorem exists_fun_of_forall_mem {D : 𝔐.N → Prop} {R : 𝔐.N → 𝔐.N → Prop}
+    (h : ∀ x, D x → ∃ y, R x y) (hD : 𝔐.DefinablePred .arith D := by rm_definability)
+    (hR : 𝔐.DefinableRel .arith R := by rm_definability) :
+    ∃ f ∈ 𝔐.funs, ∀ x, D x → R x (f x) := by
+  obtain ⟨f, hf, hfR⟩ := exists_fun_least (R := fun x y ↦ D x → R x y) fun x ↦ by
+    by_cases hx : D x
+    · exact (h x hx).imp fun _ hy _ ↦ hy
+    · exact ⟨0, fun hx' ↦ absurd hx' hx⟩
+  exact ⟨f, hf, fun x ↦ (hfR x).1⟩
 
 /-- **Greedy construction.** Let `G` be an arithmetical property of finite sets that holds for `∅`.
 Go through the numbers `0, 1, …` and put `i` into `X` if `G` still holds after adding `i` to the

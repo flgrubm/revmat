@@ -92,15 +92,16 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     theorem for any standard exponent `n ≥ 3`.
   - Equivalent to `ACA₀′` (the first `n` Turing jumps of every set exist, for every number `n` of
     the model): Ramsey's theorem for all exponents of the model, nonstandard ones included.
-  - Equivalent to `ATR` (arithmetical transfinite recursion): `Σ¹₁` separation, that is, disjoint
-    `Σ¹₁` predicates of numbers are separated by a set.
+  - Equivalent to `ATR` (arithmetical transfinite recursion): the comparability of countable
+    well-orderings (of any two, one is isomorphic to an initial segment of the other); `Σ¹₁`
+    separation (disjoint `Σ¹₁` predicates of numbers are separated by a set); `Σ¹₁` bounding (every
+    `Σ¹₁` class of countable well-orderings has an upper bound).
   - Equivalent to `WKL`: `Σ⁰₁` separation; bounded König's lemma; the Heine–Borel theorem, for
     `[0, 1]` or for compact metric spaces; each of the statements that every continuous function
     `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum; the existence of prime
     ideals in countable commutative rings, and of orderings of countable, formally real fields.
-- **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀`; `ATR₀` proves that countable well-orderings are
-  comparable; `ATR₀ ⊢ ACA₀⁺ ⊢ ACA₀′ ⊢ ACA₀`, where `ACA₀′` iterates the Turing jump up to any number
-  `n` of the model and `ACA₀⁺` along all numbers; `ATR₀ ⊢ Σ¹₁-AC₀` and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`, where
+- **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀ ⊢ ACA₀⁺ ⊢ ACA₀′ ⊢ ACA₀`, where `ACA₀′` iterates the Turing
+  jump up to any number `n` of the model and `ACA₀⁺` along all numbers; `ATR₀ ⊢ Σ¹₁-AC₀` and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`, where
   `Σ¹ₖ-AC₀` is `ACA₀` with `Σ¹ₖ` choice (if every number `n` has a set `X` with `θ(n, X)`, then one
   set collects such sets for all `n`); `Π¹ₖ-CA ↔ Σ¹ₖ-CA`.
 - **`Σ¹₁` formulas in `ACA₀`** (Chapter V): every `Σ¹₁` formula says that a tree has a path (the
@@ -140,8 +141,7 @@ the complete tables of implications and separations.
 ## Not yet
 
 - Completeness of the second-order proof calculus, so that `⊨ₛ` coincides with `⊢`.
-- The reversal from comparability of well-orderings to `ATR₀`, and the separations above `ACA₀⁺`
-  (`ACA₀⁺` versus `ATR₀`, `ATR₀` versus `Π¹₁-CA₀`).
+- The separations above `ACA₀⁺`: `ACA₀⁺ ⊬ ATR₀` and `ATR₀ ⊬ Π¹₁-CA₀`.
 - Algebraic and real closures of countable fields, and the uniqueness of the algebraic closure.
 - In analysis, the Ascoli lemma, fixed point theorems and the Hahn–Banach theorem.
 

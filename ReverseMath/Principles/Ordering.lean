@@ -160,6 +160,11 @@ lemma ordLT_of_ordLT_of_mem (hij : OrdLT X i j) (hjk : ⟪j, k⟫ ∈ X) : OrdLT
   rw [hik]
   exact hjk
 
+/-- If `i ≤_X j` and `j <_X k` then `i <_X k`. -/
+lemma ordLT_of_mem_of_ordLT (hij : ⟪i, j⟫ ∈ X) (hjk : OrdLT X j k) : OrdLT X i k := by
+  refine ⟨hX.trans hij hjk.1, fun hik ↦ hjk.2 (hX.antisymm hjk.1 ?_)⟩
+  rwa [← hik]
+
 /-- `i ≤_X j` is the negation of `j <_X i`, on the field. -/
 lemma not_ordLT_iff (hi : i ∈ field X) (hj : j ∈ field X) : ¬OrdLT X j i ↔ ⟪i, j⟫ ∈ X := by
   refine ⟨fun h ↦ ?_, fun hij hji ↦ hji.2 (hX.antisymm hji.1 hij)⟩
@@ -185,6 +190,11 @@ def revOrd (X : Set 𝔐.N) : Set 𝔐.N := {p | ⟪π₂ p, π₁ p⟫ ∈ X}
 
 /-- Membership in the reversed ordering. -/
 lemma pair_mem_revOrd : ⟪i, j⟫ ∈ revOrd X ↔ ⟪j, i⟫ ∈ X := by simp [revOrd]
+
+/-- Reversing an ordering twice gives the original ordering. -/
+@[simp] lemma revOrd_revOrd : revOrd (revOrd X) = X := by
+  ext p
+  simp [revOrd]
 
 /-- Reversing an ordering keeps its field. -/
 lemma field_revOrd : field (revOrd X) = field X := by
@@ -518,6 +528,12 @@ lemma IsIsoSeg.eq_of_pair_right (h : IsIsoSeg X Y F) (hX : PO X) (hik : ⟪i, k�
     (hi'k : ⟪i', k⟫ ∈ F) : i = i' := by
   have hk : ⟪k, k⟫ ∈ Y := h.right_mem_field hik
   exact hX.antisymm ((h.order hik hi'k).2 hk) ((h.order hi'k hik).2 hk)
+
+/-- An isomorphism of initial segments preserves the strict order if `X` is a partial ordering: if
+`F` maps `i` to `k` and `i'` to `k'`, then `i <_X i'` implies `k <_Y k'`. -/
+lemma IsIsoSeg.ordLT (h : IsIsoSeg X Y F) (hX : PO X) (hik : ⟪i, k⟫ ∈ F) (hik' : ⟪i', k'⟫ ∈ F)
+    (hlt : OrdLT X i i') : OrdLT Y k k' :=
+  ⟨(h.order hik hik').1 hlt.1, fun heq ↦ hlt.ne (h.eq_of_pair_right hX hik (heq ▸ hik'))⟩
 
 /-- If the range of an isomorphism of initial segments is the whole field of `Y`, its converse
 is an isomorphism of `Y` onto an initial segment of `X`. -/

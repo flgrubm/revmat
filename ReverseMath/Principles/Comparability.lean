@@ -5,10 +5,14 @@ public import ReverseMath.Principles.ATR
 /-!
 # Comparability of countable well-orderings
 
-`ATR₀` proves that any two countable well-orderings are comparable: one is isomorphic to an initial
-segment of the other ([Simpson2009], Lemma V.2.9). Over [`RCA₀`](##ReverseMath.RCA₀) the converse
-also holds, so comparability is equivalent to `ATR₀` ([Simpson2009], Theorem V.6.8, after earlier
-versions of [Steel1976] and [Friedman1975]). This file proves the forward direction.
+Two countable well-orderings are comparable if one of them is isomorphic to an initial segment of
+the other. This file proves in [`ATR₀`](##ReverseMath.ATR₀) that any two countable well-orderings
+are comparable ([Simpson2009], Lemma V.2.9).
+
+Conversely, over [`RCA₀`](##ReverseMath.RCA₀) comparability implies arithmetical transfinite
+recursion, so the two are equivalent ([Simpson2009], Theorem V.6.8, after earlier versions of
+[Steel1976] and [Friedman1975]). The converse is proved in
+[`Principles.ComparabilityReversal`](##ReverseMath.Principles.ComparabilityReversal).
 
 ## Main definitions
 
