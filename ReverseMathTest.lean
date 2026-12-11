@@ -1805,6 +1805,9 @@ example (x : SlowRealSeq 𝔐) (hb : x.Bounded) (h : x.Increasing ∨ x.Decreasi
 example : SlowRealRate 𝔐 ↔ ACA 𝔐 := RCA₀.slowRealRate_iff_aca
 example : FiniteSlowRealsBounded 𝔐 ↔ BSigma0 2 𝔐 := RCA₀.finiteSlowRealsBounded_iff_bSigma0_two
 example : FiniteSlowRealsMax 𝔐 ↔ BSigma0 2 𝔐 := RCA₀.finiteSlowRealsMax_iff_bSigma0_two
+example : RatCauchySubsequence 𝔐 ↔ COH 𝔐 ∧ BSigma0 2 𝔐 := RCA₀.ratCauchySubsequence_iff
+example : SlowBolzanoWeierstrass 𝔐 ↔ COH 𝔐 ∧ BSigma0 2 𝔐 := RCA₀.slowBolzanoWeierstrass_iff
+example (h : RT2 𝔐 2) : SlowBolzanoWeierstrass 𝔐 := h.slowBolzanoWeierstrass
 
 /--
 info: 'ReverseMath.SlowRealQuot.instIsStrictOrderedRing' depends on axioms:
@@ -1855,6 +1858,20 @@ info: 'ReverseMath.RCA₀.finiteSlowRealsMax_iff_bSigma0_two' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.finiteSlowRealsMax_iff_bSigma0_two
+
+/--
+info: 'ReverseMath.RCA₀.ratCauchySubsequence_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.ratCauchySubsequence_iff
+
+/--
+info: 'ReverseMath.RCA₀.slowBolzanoWeierstrass_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.slowBolzanoWeierstrass_iff
 
 end SlowReals
 

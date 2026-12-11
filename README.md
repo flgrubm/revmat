@@ -136,6 +136,15 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   part, `D²₂ → BΣ⁰₂` and `SRT²₂ ↔ D²₂`, and `WKL₀ ⊬ COH`, hence `WKL₀ ⊬ RT²₂`. `SRT²₂` is Ramsey's
   theorem for *stable* colorings `c` of pairs, in which every `x` has a limit color `lim_y c(x, y)`;
   `D²₂` asks only for an infinite set whose elements all have the same limit color.
+- **Reals without a rate:** Simpson's reals, used above, are Cauchy sequences of rationals with a
+  rate of convergence: the `k`-th rational is within `2⁻ᵏ` of all later ones. If every Cauchy
+  sequence of rationals is a real, with no rate, some theorems become weaker. `RCA₀` proves that the
+  reals without a rate are an ordered field, that Cauchy sequences and bounded monotone sequences of
+  them converge, and that bounded sequences of them have suprema; with a rate, each of these
+  statements about sequences is equivalent to `ACA`. Over `RCA₀`, Bolzano–Weierstrass is equivalent
+  to `COH + BΣ⁰₂` without a rate, and to `ACA` with one; finite sets of reals without a rate are
+  bounded iff `BΣ⁰₂` holds; and every real without a rate is equal to one with a rate iff `ACA`
+  holds.
 - **Deduction:** the axiom systems as sets of sentences, soundness of a proof calculus for
   them, and `𝗥𝗖𝗔₀ ⊬` `Σ⁰₁` comprehension for the halting set.
 
