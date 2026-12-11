@@ -37,13 +37,18 @@ applies in a model of `RCA₀*` through the instance `RCA₀Star.Base.models_ISi
 `Exp.exp` of Foundation is available only over `𝗜𝚺₁` (its totality is proved there) and so is not
 used in the definition.
 
-That `RCA₀*` does not prove `IΣ⁰₁` or `BΣ⁰₁` needs nonstandard models and is not shown here.
+`RCA₀*` does not prove `Σ⁰₁` induction (`IΣ⁰₁`), so it is strictly weaker than `RCA₀`
+([`not_rca₀Star_entails_rca₀`](##ReverseMath.not_rca₀Star_entails_rca₀)). The countermodel has
+nonstandard numbers, because the two systems have the same ω-models. `RCA₀*` does prove `Σ⁰₁`
+bounding (`BΣ⁰₁`; [Simpson2009], Theorem X.4.2), which the library does not show.
 
 ## See also
 
 * [`Theories.Basic`](##ReverseMath.Theories.Basic): `RCA₀` and the other subsystems.
 * [`RCA0.Basic`](##ReverseMath.RCA0.Basic): the corresponding toolkit for `RCA₀`. Both systems
   share their basic axioms `𝗣𝗔⁻` and `Δ⁰₁` comprehension with it, by design.
+* [`NonstandardModel.ExponentialCut`](##ReverseMath.NonstandardModel.ExponentialCut): models of
+  `RCA₀*` as initial segments of models of `RCA₀`; `RCA₀*` does not prove `RCA₀`.
 
 ## References
 

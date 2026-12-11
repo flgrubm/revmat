@@ -117,8 +117,10 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   what the Turing jump is to `Σ⁰₁` definitions). Also the low basis theorem and an ω-model of `WKL₀`
   of low sets; a set is computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no minimum
   ω-model.
-- **Nonstandard models:** `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)` and `ACA₀ ⊬ ACA₀′`; hence `ACA₀`
-  does not prove Ramsey's theorem for all exponents of the model. No ω-model can show any of these.
+- **Nonstandard models:** `RCA₀* ⊬ RCA₀`, where `RCA₀*` is `RCA₀` with `Σ⁰₁` induction weakened to
+  induction for bounded formulas and the totality of `2ˣ`; `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`;
+  `ACA₀ ⊬ ACA₀′`, hence `ACA₀` does not prove Ramsey's theorem for all exponents of the model. No
+  ω-model can show any of these.
 - **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RTⁿₖ`
   for every standard exponent `n`, `RTⁿ₂ ↔ ACA` for every standard `n ≥ 3`,
   `RT²₂ → CAC → ADS → COH`, the decomposition `RT²₂ ↔ SRT²₂ + COH` into a stable and a cohesive

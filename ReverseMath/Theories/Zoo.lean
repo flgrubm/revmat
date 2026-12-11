@@ -25,6 +25,7 @@ public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.RamseyTriples
 public import ReverseMath.Principles.RamseyJump
+public import ReverseMath.NonstandardModel.ExponentialCut
 public import ReverseMath.NonstandardModel.IteratedJump
 public import ReverseMath.Theories.RCA0Star
 
@@ -92,7 +93,7 @@ Chaining with `Entails.trans` gives the others:
 
 ## Separations
 
-Each countermodel but one is an ω-model (the set variables range over a family of subsets of `ℕ`):
+All countermodels but two are ω-models (the set variables range over a family of subsets of `ℕ`):
 
 * `REC`, the computable sets ([`Model.REC`](##ReverseMath.Model.REC)): a model of `RCA₀` without
   `WKL₀` ([`Model.not_wkl₀_rec`](##ReverseMath.Model.not_wkl₀_rec)).
@@ -107,14 +108,19 @@ Each countermodel but one is an ω-model (the set variables range over a family 
   ([`Model.hyperSets`](##ReverseMath.Model.hyperSets)): a model of `Π¹₁-CA₀` without `Σ¹₂`
   comprehension. The hyperjump of `W` decides which trees computable in `W` have a path.
 
-The exception is the countermodel for `ACA₀ ⊭ ACA₀′`. These two systems have the same ω-models, so
-it is nonstandard: it consists of a nonstandard model of `𝗣𝗔` and its first-order definable sets. It
-is also the countermodel for `ACA₀ ⊭ RT`, as `RT` implies `ACA₀′`.
+The other two have nonstandard numbers, because the systems that they separate have the same
+ω-models:
+
+* The countermodel for `ACA₀ ⊭ ACA₀′` consists of a nonstandard model of `𝗣𝗔` and its first-order
+  definable sets. It is also the countermodel for `ACA₀ ⊭ RT`, as `RT` implies `ACA₀′`.
+* The countermodel for `RCA₀* ⊭ RCA₀` is an initial segment of a model of `RCA₀` with a nonstandard
+  number `a`: the numbers below one of `a, 2^a, 2^(2^a), …`
+  ([`Model.exists_rca₀Star_not_iSigma0_one`](##ReverseMath.Model.exists_rca₀Star_not_iSigma0_one)).
 
 Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base
-cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`, `ACA₀ ⊭ ACA₀′`,
-`ACA₀′ ⊭ ACA₀⁺` and the two rows for `Π¹₁-CA₀`, together with the `Σ¹ₖ` rows, which use `ARITH`
-directly. The other rows follow with
+cases are the two rows for `RCA₀*`, `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`,
+`ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺` and the two rows for `Π¹₁-CA₀`, together with the `Σ¹ₖ` rows, which
+use `ARITH` directly. The other rows follow with
 [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
 implication of the tables above. The rows for monotone convergence, Cauchy completeness, least
 upper bounds and Bolzano–Weierstrass follow from the equivalences of
@@ -145,6 +151,8 @@ ring has a maximal ideal.
 
 | `T` | `P` | theorem | countermodel |
 |---|---|---|---|
+| `RCA₀*` | `Σ⁰₁` induction (`IΣ⁰₁`) | `not_rca₀Star_entails_iSigma0_one` (§) | nonstandard |
+| `RCA₀*` | `RCA₀` | `not_rca₀Star_entails_rca₀` (§) | nonstandard |
 | `RCA₀` | `WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | `REC` |
 | `WKL₀` | `ACA₀` | `not_wkl₀_entails_aca₀` | `WKL₀` model |
 | `ACA₀` | `ATR₀` | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | `ARITH` |
@@ -210,11 +218,12 @@ rows. For `k ≥ 2` they also follow from `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀ ⇒ A
 
 (†) In [`NonstandardModel.IteratedJump`](##ReverseMath.NonstandardModel.IteratedJump).
 
+(§) In [`NonstandardModel.ExponentialCut`](##ReverseMath.NonstandardModel.ExponentialCut).
+
 (‡) In [`OmegaModel.Hyperjump`](##ReverseMath.OmegaModel.Hyperjump).
 
 Not covered:
 
-* `¬(RCA₀* ⊨ₛ RCA₀)`: it needs nonstandard models of `RCA₀*`.
 * `¬(ACA₀⁺ ⊨ₛ ATR₀)` and `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)`.
 * Separations between `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`.
 * Strictness of the `Σ¹ₖ-AC₀` hierarchy: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)`.

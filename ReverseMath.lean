@@ -135,6 +135,7 @@ public import ReverseMath.NonstandardModel.Basic
 public import ReverseMath.NonstandardModel.Peano
 public import ReverseMath.NonstandardModel.Incompleteness
 public import ReverseMath.NonstandardModel.IteratedJump
+public import ReverseMath.NonstandardModel.ExponentialCut
 public import ReverseMath.Theories.Zoo
 public import ReverseMath.Deduction.Soundness
 public import ReverseMath.Deduction.Axioms
@@ -350,6 +351,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | result | Lean | reference |
 |---|---|---|
 | `RCA₀ ↔ RCA₀* + IΣ⁰₁` | [`rca₀_iff_rca₀Star`](##ReverseMath.rca₀_iff_rca₀Star) | [SimpsonSmith1986]; §X.4 |
+| `RCA₀* ⊬ RCA₀` (the numbers below one of `a, 2^a, 2^(2^a), …`, for a nonstandard number `a` of a model of `RCA₀`) | [`not_rca₀Star_entails_rca₀`](##ReverseMath.not_rca₀Star_entails_rca₀) | [SimpsonSmith1986]; §X.4 |
 
 ### Ramsey-type principles
 
@@ -592,6 +594,7 @@ Countermodels with numbers beyond `ℕ`, built from first-order models.
 * [`NonstandardModel.Peano`](##ReverseMath.NonstandardModel.Peano): models of `ACA₀` from models of `𝗣𝗔`.
 * [`NonstandardModel.Incompleteness`](##ReverseMath.NonstandardModel.Incompleteness): `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)`.
 * [`NonstandardModel.IteratedJump`](##ReverseMath.NonstandardModel.IteratedJump): `ACA₀ ⊬ ACA₀′` and `ACA₀′ ⊬ ACA₀⁺`.
+* [`NonstandardModel.ExponentialCut`](##ReverseMath.NonstandardModel.ExponentialCut): initial segments, closed under `2ˣ`, of models of `RCA₀`; `RCA₀* ⊬ RCA₀`.
 
 ### The zoo
 

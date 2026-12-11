@@ -1857,6 +1857,10 @@ example : ATR₀ ⊨ₛ ACA₀Plus := Zoo.atr₀_entails_aca₀Plus
 example : ¬(ACA₀ ⊨ₛ ACA₀Prime) := not_aca₀_entails_aca₀Prime
 example : ¬(ACA₀Prime ⊨ₛ ACA₀Plus) := not_aca₀Prime_entails_aca₀Plus
 example : ¬(ACA₀ ⊨ₛ ACA₀Plus) := Zoo.not_aca₀_entails_aca₀Plus
+example : ¬(@RCA₀Star ⊨ₛ RCA₀) := not_rca₀Star_entails_rca₀
+example : ¬(@RCA₀Star ⊨ₛ ISigma0 1) := not_rca₀Star_entails_iSigma0_one
+example : ¬((fun 𝔐 ↦ RCA₀Star 𝔐 ∧ BSigma0 1 𝔐) ⊨ₛ ISigma0 1) :=
+  not_rca₀Star_and_bSigma0_one_entails_iSigma0_one
 example : ¬(Pi11CA₀ ⊨ₛ Z₂) := not_pi11CA₀_entails_z₂
 example : ¬(Pi11CA₀ ⊨ₛ fun 𝔐 ↦ 𝔐.ComprehensionScheme (𝚺¹ 2)) :=
   not_pi11CA₀_entails_sigma12_comprehension
@@ -1882,6 +1886,13 @@ info: 'ReverseMath.not_aca₀Prime_entails_aca₀Plus' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.not_aca₀Prime_entails_aca₀Plus
+
+/--
+info: 'ReverseMath.not_rca₀Star_entails_rca₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_rca₀Star_entails_rca₀
 
 /--
 info: 'ReverseMath.not_pi11CA₀_entails_z₂' depends on axioms:
