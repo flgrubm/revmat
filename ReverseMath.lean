@@ -97,6 +97,8 @@ public import ReverseMath.Principles.AnalyticChoice
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.OrderingEmbedding
 public import ReverseMath.Principles.ComparabilityReversal
+public import ReverseMath.Principles.Determinacy
+public import ReverseMath.Principles.DeterminacyReversal
 public import ReverseMath.Principles.Analytic
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.ADS
@@ -306,6 +308,8 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `ATR₀` proves the comparability of countable well-orderings | [`ATR₀.cwo`](##ReverseMath.ATR₀.cwo) | Lemma V.2.9 |
 | Comparability of countable well-orderings (of any two, one is isomorphic to an initial segment of the other) `↔ ATR` over `RCA₀` | [`RCA₀.atr_iff_cwo`](##ReverseMath.RCA₀.atr_iff_cwo) | Theorem V.6.8 |
 | `Σ¹₁` bounding (for every `Σ¹₁` class of countable well-orderings there is a well-ordering such that all of them are isomorphic to initial segments of it) `↔ ATR` over `RCA₀` | [`RCA₀.atr_iff_sigma11Bounding`](##ReverseMath.RCA₀.atr_iff_sigma11Bounding) | Theorem V.6.9 |
+| `Σ⁰₁` determinacy (in every infinite game of two players with a `Σ⁰₁` winning condition for the first player, one of the players has a winning strategy) `↔ ATR` over `RCA₀` | [`RCA₀.atr_iff_sigma01Det`](##ReverseMath.RCA₀.atr_iff_sigma01Det) | Theorem V.8.7 |
+| `Δ⁰₁` determinacy (the same for `Δ⁰₁` winning conditions; every play is then decided after finitely many moves) `↔ ATR` over `RCA₀` | [`RCA₀.atr_iff_delta01Det`](##ReverseMath.RCA₀.atr_iff_delta01Det) | Theorem V.8.7 |
 
 ### Chapters I and VII: analytical comprehension and choice
 
@@ -538,6 +542,8 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.Comparability`](##ReverseMath.Principles.Comparability): `ATR₀` proves the comparability of countable well-orderings.
 * [`Principles.OrderingEmbedding`](##ReverseMath.Principles.OrderingEmbedding): embeddings of countable orderings; in `ACA₀`, for every `Σ¹₁` class of well-orderings some well-ordering embeds in none of them; the ordering `X ∗ Y` of the double descent tree.
 * [`Principles.ComparabilityReversal`](##ReverseMath.Principles.ComparabilityReversal): comparability of countable well-orderings and `Σ¹₁` bounding are each equivalent to `ATR` over `RCA₀`.
+* [`Principles.Determinacy`](##ReverseMath.Principles.Determinacy): infinite games of two players; `ATR₀` proves that in every open (`Σ⁰₁`) game one of the players has a winning strategy.
+* [`Principles.DeterminacyReversal`](##ReverseMath.Principles.DeterminacyReversal): the determinacy of open (`Σ⁰₁`) games and that of clopen (`Δ⁰₁`) games are each equivalent to `ATR` over `RCA₀`.
 * [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
 * [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`; they prove `Δ¹ₖ-CA` and `Π¹ₖ₋₁-CA`.
 * [`Principles.ADS`](##ReverseMath.Principles.ADS): `ADS` and `CAC`; `ADS` with sequences as sets or functions.

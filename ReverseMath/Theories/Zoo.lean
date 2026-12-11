@@ -11,6 +11,7 @@ public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.AnalyticChoice
 public import ReverseMath.Principles.AnalyticSeparation
 public import ReverseMath.Principles.ComparabilityReversal
+public import ReverseMath.Principles.DeterminacyReversal
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.ContinuousReversals
 public import ReverseMath.Principles.SequentialCompactness
@@ -63,6 +64,8 @@ principle, such as `CWO` or Ramsey's theorem, are theorems proved in `Principles
 | `RCA₀` + `CWO` | `ATR₀` | `cwo_entails_atr₀` |
 | `ATR₀` | `Σ¹₁` bounding | `atr₀_entails_sigma11Bounding` |
 | `RCA₀` + `Σ¹₁` bounding | `ATR₀` | `sigma11Bounding_entails_atr₀` |
+| `ATR₀` | `Σ⁰₁` determinacy (of open games) | `atr₀_entails_sigma01Det` |
+| `RCA₀` + `Δ⁰₁` determinacy (of clopen games) | `ATR₀` | `delta01Det_entails_atr₀` |
 | `ATR₀` | `Σ¹₁` separation | `atr₀_entails_sigma11Sep` |
 | `RCA₀` + `Σ¹₁` separation | `ATR₀` | `sigma11Sep_entails_atr₀` |
 | `ACA₀` | Ramsey's theorem for triples `RT³ₖ` | `aca₀_entails_rt3` |
@@ -153,6 +156,7 @@ ring has a maximal ideal.
 | `RCA₀` | `Π¹₁-CA₀` | `not_rca₀_entails_pi11CA₀` | `REC` |
 | `ACA₀` | comparability of countable well-orderings (`CWO`) | `not_aca₀_entails_cwo` | `ARITH` |
 | `ACA₀` | `Σ¹₁` bounding | `not_aca₀_entails_sigma11Bounding` | `ARITH` |
+| `ACA₀` | `Δ⁰₁` determinacy (of clopen games) | `not_aca₀_entails_delta01Det` | `ARITH` |
 | `ACA₀` | `Σ¹₁` separation | `not_aca₀_entails_sigma11Sep` | `ARITH` |
 | `ACA₀` | `Z₂` | `not_aca₀_entails_z₂` | `ARITH` |
 | `WKL₀` | `Z₂` | `not_wkl₀_entails_z₂` | `WKL₀` model |
@@ -319,6 +323,18 @@ theorem atr₀_entails_sigma11Bounding : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA�
 [`RCA₀.atr_iff_sigma11Bounding`](##ReverseMath.RCA₀.atr_iff_sigma11Bounding)). -/
 theorem sigma11Bounding_entails_atr₀ : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Bounding 𝔐) ⊨ₛ ATR₀ :=
   fun _ ⟨_, h⟩ ↦ RCA₀.atr₀_iff.2 (RCA₀.atr_iff_sigma11Bounding.2 h)
+
+/-- `ATR₀` proves `Σ⁰₁` determinacy: in every infinite game of two players with a `Σ⁰₁` winning
+condition for the first player, one of the players has a winning strategy ([Simpson2009], Theorem
+V.8.2; see [`ATR₀.sigma01Det`](##ReverseMath.ATR₀.sigma01Det)). -/
+theorem atr₀_entails_sigma01Det : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma01Det 𝔐 :=
+  fun _ (h : ATR₀ _) ↦ have := h; ⟨inferInstance, ATR₀.sigma01Det⟩
+
+/-- Conversely, `RCA₀` with `Δ⁰₁` determinacy proves `ATR₀` ([Simpson2009], Theorem V.8.7; see
+[`RCA₀.atr_of_delta01Det`](##ReverseMath.RCA₀.atr_of_delta01Det)). `Δ⁰₁` determinacy is the special
+case of `Σ⁰₁` determinacy in which the winning condition is also `Π⁰₁`. -/
+theorem delta01Det_entails_atr₀ : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Delta01Det 𝔐) ⊨ₛ ATR₀ :=
+  fun _ ⟨_, h⟩ ↦ RCA₀.atr₀_iff.2 (RCA₀.atr_of_delta01Det h)
 
 /-- `ATR₀` proves `Σ¹₁` separation: disjoint `Σ¹₁` predicates of numbers are separated by a set
 ([Simpson2009], Theorem V.5.1; see [`ATR₀.sigma11Sep`](##ReverseMath.ATR₀.sigma11Sep)). -/
@@ -528,6 +544,12 @@ theorem not_aca₀_entails_cwo : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ �
 theorem not_aca₀_entails_sigma11Bounding :
     ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Bounding 𝔐) :=
   not_entails_of_entails not_aca₀_entails_atr₀ (fun _ h ↦ h) sigma11Bounding_entails_atr₀
+
+/-- `ACA₀` does not prove `Δ⁰₁` determinacy, as `Δ⁰₁` determinacy implies `ATR₀` over `RCA₀`. So in
+the model `ARITH` of the arithmetical sets there is a clopen game in which neither player has a
+winning strategy. -/
+theorem not_aca₀_entails_delta01Det : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Delta01Det 𝔐) :=
+  not_entails_of_entails not_aca₀_entails_atr₀ (fun _ h ↦ h) delta01Det_entails_atr₀
 
 /-- `ACA₀` does not prove `Σ¹₁` separation, as `Σ¹₁` separation implies `ATR₀` over `RCA₀`. -/
 theorem not_aca₀_entails_sigma11Sep : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Sep 𝔐) :=

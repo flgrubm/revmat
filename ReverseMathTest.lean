@@ -2138,6 +2138,71 @@ info: 'ReverseMath.Zoo.not_aca₀_entails_cwo' depends on axioms:
 
 end ComparabilityReversal
 
+section Determinacy
+
+open Model
+
+variable {𝔐 : Model}
+
+/-- Over `RCA₀`, `ATR` is equivalent to `Σ⁰₁` determinacy, here written out. Let `W` be a `Σ⁰₁`
+property of functions, and let player `0` win the play `f` iff `W` holds for (the graph of) `f`.
+Then player `0` has a strategy `S₀` that wins against every strategy `S₁` of player `1`, or player
+`1` has a strategy `S₁` that wins against every strategy `S₀` of player `0`. -/
+example [RCA₀ 𝔐] : ATR 𝔐 ↔ ∀ W : Set 𝔐.N → Prop,
+    𝔐.UDefinable (𝚺⁰ 1) (k := 0) (fun F _ ↦ W F) →
+      (∃ S₀ ∈ 𝔐.funs, ∀ S₁ ∈ 𝔐.funs, ∀ f ∈ 𝔐.funs, IsPlay S₀ S₁ f → W (graph f)) ∨
+        ∃ S₁ ∈ 𝔐.funs, ∀ S₀ ∈ 𝔐.funs, ∀ f ∈ 𝔐.funs, IsPlay S₀ S₁ f → ¬W (graph f) :=
+  RCA₀.atr_iff_sigma01Det
+
+/-- Over `RCA₀`, `ATR` is equivalent to `Δ⁰₁` determinacy, the determinacy of the games in which
+every play is decided after finitely many moves. -/
+example [RCA₀ 𝔐] : ATR 𝔐 ↔ Delta01Det 𝔐 := RCA₀.atr_iff_delta01Det
+
+/-- In a model of `RCA₀`, a strategy for player `0` and one for player `1` have exactly one play. -/
+example [RCA₀ 𝔐] {S₀ S₁ : 𝔐.N → 𝔐.N} (h₀ : S₀ ∈ 𝔐.funs) (h₁ : S₁ ∈ 𝔐.funs) :
+    ∃! f, f ∈ 𝔐.funs ∧ IsPlay S₀ S₁ f := RCA₀.existsUnique_isPlay h₀ h₁
+
+example : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma01Det 𝔐 := Zoo.atr₀_entails_sigma01Det
+example : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Delta01Det 𝔐) ⊨ₛ ATR₀ := Zoo.delta01Det_entails_atr₀
+example : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Delta01Det 𝔐) := Zoo.not_aca₀_entails_delta01Det
+
+/--
+info: 'ReverseMath.RCA₀.atr_iff_sigma01Det' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.atr_iff_sigma01Det
+
+/--
+info: 'ReverseMath.RCA₀.atr_iff_delta01Det' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.atr_iff_delta01Det
+
+/--
+info: 'ReverseMath.RCA₀.existsUnique_isPlay' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.existsUnique_isPlay
+
+/--
+info: 'ReverseMath.RCA₀.exists_separation_of_delta01Det' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.exists_separation_of_delta01Det
+
+/--
+info: 'ReverseMath.Zoo.not_aca₀_entails_delta01Det' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_aca₀_entails_delta01Det
+
+end Determinacy
+
 section SetVariables
 
 variable {𝔐 : Model} [RCA₀ 𝔐] {X : Set 𝔐.N}

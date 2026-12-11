@@ -21,6 +21,8 @@ lemma.
 ## Main results
 
 * `ATR₀.sigma11Sep`: `ATR₀` proves `Σ¹₁` separation.
+* `ACA₀.sigma11Sep_of_trees`: in `ACA₀`, `Σ¹₁` separation follows from separation for trees, the
+  special case in which both predicates say that the `n`-th tree of a given sequence has a path.
 * `RCA₀.atr_of_sigma11Sep`: `Σ¹₁` separation implies [`ATR`](##ReverseMath.ATR) over `RCA₀`.
 * `RCA₀.atr_iff_sigma11Sep`: over `RCA₀`, `ATR ↔ Sigma11Sep` ([Simpson2009], Theorem V.5.1).
 
@@ -192,6 +194,40 @@ end Pair
 
 end Model
 
+/-! ## Separation for trees -/
+
+/-- **Separation for trees implies `Σ¹₁` separation**, in `ACA₀`. The hypothesis `h` is separation
+for trees: for two sequences of trees `Sₙ` and `Tₙ` such that for no `n` both `Sₙ` and `Tₙ` have a
+path, some set contains every `n` such that `Sₙ` has a path and no `n` such that `Tₙ` has one.
+
+Proof: let `P` and `Q` be disjoint `Σ¹₁` predicates. By the `Σ¹₁` normal form, there are two
+sequences of trees such that `P n` holds iff `Sₙ` has a path, and `Q n` holds iff `Tₙ` has a path.
+The set that `h` gives for these trees separates `P` from `Q`. -/
+theorem ACA₀.sigma11Sep_of_trees {𝔐 : Model.{u}} [ACA₀ 𝔐]
+    (h : ∀ S ∈ 𝔐.sets, ∀ T ∈ 𝔐.sets, (∀ n, IsTree (column S n)) → (∀ n, IsTree (column T n)) →
+      (∀ n, ¬((∃ f ∈ 𝔐.funs, IsFunPath (column S n) f) ∧
+        ∃ f ∈ 𝔐.funs, IsFunPath (column T n) f)) →
+      ∃ Z ∈ 𝔐.sets, (∀ n, (∃ f ∈ 𝔐.funs, IsFunPath (column S n) f) → n ∈ Z) ∧
+        ∀ n, (∃ f ∈ 𝔐.funs, IsFunPath (column T n) f) → n ∉ Z) : Sigma11Sep 𝔐 := by
+  intro P Q hP hQ hPQ
+  obtain ⟨A, hA, hPA⟩ := ACA₀.exists_sectionTree (𝔐 := 𝔐) (Φ := fun _ n ↦ P n)
+  obtain ⟨C, hC, hQC⟩ := ACA₀.exists_sectionTree (𝔐 := 𝔐) (Φ := fun _ n ↦ Q n)
+  have hs {A : Set 𝔐.N} (hA : A ∈ 𝔐.sets) : {p | π₂ p ∈ sectionTree A ∅ (π₁ p)} ∈ 𝔐.sets := by
+    simp only [sectionTree, IsInitialSegment, IsBinarySeq, AgreesWith, Set.mem_ofPred_eq,
+      Set.mem_empty_iff_false]
+    exact ACA₀.setOf_mem
+  have hc (A : Set 𝔐.N) (n : 𝔐.N) : column {p | π₂ p ∈ sectionTree A ∅ (π₁ p)} n =
+      sectionTree A ∅ n := by
+    ext; simp
+  obtain ⟨Z, hZ, h1, h2⟩ := h _ (hs hA) _ (hs hC)
+    (fun n ↦ hc A n ▸ isTree_sectionTree A ∅ n) (fun n ↦ hc C n ▸ isTree_sectionTree C ∅ n)
+    fun n ↦ by
+      rw [hc, hc, ← hPA ∅ RCA₀.empty_mem, ← hQC ∅ RCA₀.empty_mem]
+      exact fun ⟨hP, hQ⟩ ↦ hPQ n hP hQ
+  refine ⟨Z, hZ, fun n hn ↦ h1 n ?_, fun n hn ↦ h2 n ?_⟩
+  · rwa [hc, ← hPA ∅ RCA₀.empty_mem]
+  · rwa [hc, ← hQC ∅ RCA₀.empty_mem]
+
 /-! ## Winning positions -/
 
 namespace ATR₀
@@ -322,28 +358,10 @@ private theorem exists_separation (hS : S ∈ 𝔐.sets) (hT : T ∈ 𝔐.sets)
   · exact empty_not_mem_winningSet (h n) (hSs n) (hTs n) (RCA₀.column_mem hB n) (hTt n) (hwo n)
       hf hp hS0 (hB0 (hp.empty_mem (hTt n)))
 
-/-- **`ATR₀` proves `Σ¹₁` separation** ([Simpson2009], Theorem V.5.1). By the `Σ¹₁` normal form,
-each of the two predicates says that the `n`-th tree of some sequence has a path, so separation for
-trees applies. -/
-theorem sigma11Sep : Sigma11Sep 𝔐 := by
-  intro P Q hP hQ hPQ
-  obtain ⟨A, hA, hPA⟩ := ACA₀.exists_sectionTree (𝔐 := 𝔐) (Φ := fun _ n ↦ P n)
-  obtain ⟨C, hC, hQC⟩ := ACA₀.exists_sectionTree (𝔐 := 𝔐) (Φ := fun _ n ↦ Q n)
-  have hs {A : Set 𝔐.N} (hA : A ∈ 𝔐.sets) : {p | π₂ p ∈ sectionTree A ∅ (π₁ p)} ∈ 𝔐.sets := by
-    simp only [sectionTree, IsInitialSegment, IsBinarySeq, AgreesWith, Set.mem_ofPred_eq,
-      Set.mem_empty_iff_false]
-    exact ACA₀.setOf_mem
-  have hc (A : Set 𝔐.N) (n : 𝔐.N) : column {p | π₂ p ∈ sectionTree A ∅ (π₁ p)} n =
-      sectionTree A ∅ n := by
-    ext; simp
-  obtain ⟨Z, hZ, h1, h2⟩ := exists_separation (hs hA) (hs hC)
-    (fun n ↦ hc A n ▸ isTree_sectionTree A ∅ n) (fun n ↦ hc C n ▸ isTree_sectionTree C ∅ n)
-    fun n ↦ by
-      rw [hc, hc, ← hPA ∅ RCA₀.empty_mem, ← hQC ∅ RCA₀.empty_mem]
-      exact fun h ↦ hPQ n h.1 h.2
-  refine ⟨Z, hZ, fun n hn ↦ h1 n ?_, fun n hn ↦ h2 n ?_⟩
-  · rwa [hc, ← hPA ∅ RCA₀.empty_mem]
-  · rwa [hc, ← hQC ∅ RCA₀.empty_mem]
+/-- **`ATR₀` proves `Σ¹₁` separation** ([Simpson2009], Theorem V.5.1). The private theorem
+`exists_separation` proves separation for trees, and this suffices by `ACA₀.sigma11Sep_of_trees`. -/
+theorem sigma11Sep : Sigma11Sep 𝔐 :=
+  ACA₀.sigma11Sep_of_trees fun _ hS _ hT ↦ exists_separation hS hT
 
 end ATR₀
 

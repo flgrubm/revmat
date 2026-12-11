@@ -95,15 +95,17 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   - Equivalent to `ATR` (arithmetical transfinite recursion): the comparability of countable
     well-orderings (of any two, one is isomorphic to an initial segment of the other); `Σ¹₁`
     separation (disjoint `Σ¹₁` predicates of numbers are separated by a set); `Σ¹₁` bounding (every
-    `Σ¹₁` class of countable well-orderings has an upper bound).
+    `Σ¹₁` class of countable well-orderings has an upper bound); `Σ⁰₁` and `Δ⁰₁` determinacy (in
+    every infinite game of two players with a `Σ⁰₁`, or a `Δ⁰₁`, winning condition, one of the
+    players has a winning strategy).
   - Equivalent to `WKL`: `Σ⁰₁` separation; bounded König's lemma; the Heine–Borel theorem, for
     `[0, 1]` or for compact metric spaces; each of the statements that every continuous function
     `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum; the existence of prime
     ideals in countable commutative rings, and of orderings of countable, formally real fields.
 - **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀ ⊢ ACA₀⁺ ⊢ ACA₀′ ⊢ ACA₀`, where `ACA₀′` iterates the Turing
-  jump up to any number `n` of the model and `ACA₀⁺` along all numbers; `ATR₀ ⊢ Σ¹₁-AC₀` and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`, where
-  `Σ¹ₖ-AC₀` is `ACA₀` with `Σ¹ₖ` choice (if every number `n` has a set `X` with `θ(n, X)`, then one
-  set collects such sets for all `n`); `Π¹ₖ-CA ↔ Σ¹ₖ-CA`.
+  jump up to any number `n` of the model and `ACA₀⁺` along all numbers; `ATR₀ ⊢ Σ¹₁-AC₀` and
+  `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`, where `Σ¹ₖ-AC₀` is `ACA₀` with `Σ¹ₖ` choice (if every number `n` has a set
+  `X` with `θ(n, X)`, then one set collects such sets for all `n`); `Π¹ₖ-CA ↔ Σ¹ₖ-CA`.
 - **`Σ¹₁` formulas in `ACA₀`** (Chapter V): every `Σ¹₁` formula says that a tree has a path (the
   normal form); a tree has no path iff its Kleene–Brouwer ordering is a well-ordering; "`X` is a
   well-ordering" is not `Σ¹₁`; the existence of pseudohierarchies, which are hierarchies along
