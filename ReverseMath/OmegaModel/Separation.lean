@@ -8,14 +8,16 @@ public import ReverseMath.OmegaModel.Computable
 # `REC` is not a model of `WKL₀`
 
 `REC`, the computable sets, does not satisfy `Σ⁰₁` separation, hence is not a model of
-[`WKL₀`](##ReverseMath.WKL₀). So [`RCA₀`](##ReverseMath.RCA₀) does not prove weak König's lemma.
+[`WKL₀`](##ReverseMath.WKL₀). This proves a theorem of Friedman: [`RCA₀`](##ReverseMath.RCA₀) does
+not prove weak König's lemma ([Friedman1975]; [Hirschfeldt2014], Theorem 4.20; [Simpson2009], Remark
+I.10.2).
 
 ## Main results
 
 * `Model.not_sigma01Sep_rec`: `Σ⁰₁` separation fails in `REC`.
 * `Model.not_wkl₀_rec`: `REC` is not a model of `WKL₀`.
 * `not_rca₀_entails_wkl₀`: `¬(RCA₀ ⊨ₛ WKL₀)`, that is, some model of `RCA₀` fails `WKL₀`
-  ([`Entails`](##ReverseMath.Entails)).
+  ([`Entails`](##ReverseMath.Entails)); Friedman's theorem.
 
 ## Implementation notes
 
@@ -34,6 +36,12 @@ sets into `Σ₁` definitions.
 * [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC` and its basic properties.
 * [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal): an ω-model of `WKL₀` that is not
   a model of `ACA₀`.
+
+## References
+
+* [Friedman1975]
+* [Hirschfeldt2014]
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -75,12 +83,13 @@ theorem not_sigma01Sep_rec : ¬Sigma01Sep REC := by
   · exact h₁ _ (by simp [hc, he]) he
   · exact he (h₀ _ (by simp [hc, he]))
 
-/-- `REC` is not a model of `WKL₀`. -/
+/-- `REC` is not a model of `WKL₀` ([Simpson2009], Remark I.10.2). -/
 theorem not_wkl₀_rec : ¬WKL₀ REC := fun _ ↦ not_sigma01Sep_rec WKL₀.sigma01Sep
 
 end Model
 
-/-- `RCA₀` does not prove weak König's lemma. -/
+/-- **`RCA₀` does not prove weak König's lemma** ([Friedman1975]; [Hirschfeldt2014], Theorem
+4.20). -/
 theorem not_rca₀_entails_wkl₀ : ¬(RCA₀ ⊨ₛ WKL₀) :=
   not_entails_of_model Model.REC inferInstance Model.not_wkl₀_rec
 

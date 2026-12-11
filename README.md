@@ -110,8 +110,8 @@ the complete tables of implications and separations.
   headline result depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - **Statements are for humans to check.** Lean verifies proofs, not that a statement means what
   it should. Read the definitions of the systems (`Theories/Basic`, `Principles/WKL`,
-  `Principles/ATR`) and of the formula classes (`Syntax/Hierarchy`) once; each docstring names
-  the result of Simpson's book that it formalizes.
+  `Principles/ATR`) and of the formula classes (`Syntax/Hierarchy`) once; each docstring cites
+  the result it formalizes, in Simpson's book or elsewhere in the literature.
 - **`⊨ₛ` is semantic consequence.** It agrees with provability by Gödel's completeness theorem
   for Henkin semantics, which is not formalized (see `Theories/Basic`).
 

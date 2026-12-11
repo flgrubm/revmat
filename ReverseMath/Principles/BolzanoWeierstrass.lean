@@ -11,9 +11,9 @@ import Mathlib.Tactic.Positivity
 # The Bolzano–Weierstrass theorem
 
 Every sequence of reals that is bounded in absolute value has a convergent subsequence. Over
-[`RCA₀`](##ReverseMath.RCA₀) this is equivalent to arithmetical comprehension
-([Simpson2009], §III.2); this file proves the direction from [`ACA`](##ReverseMath.ACA) and the
-reduction of the monotone convergence theorem to it. The reversal is in
+[`RCA₀`](##ReverseMath.RCA₀) this is equivalent to arithmetical comprehension ([Simpson2009],
+Theorem III.2.2); this file proves the direction from [`ACA`](##ReverseMath.ACA) ([Simpson2009],
+Lemma III.2.1) and the reduction of the monotone convergence theorem to it. The reversal is in
 [`Principles.Analysis`](##ReverseMath.Principles.Analysis).
 
 ## Main definitions
@@ -33,18 +33,18 @@ reduction of the monotone convergence theorem to it. The reversal is in
 
 * `BolzanoWeierstrass` from `ACA`: let `a = -b`. By arithmetical comprehension the set of levels
   `a + j · 2⁻ᵏ` that some `x_n` reaches for arbitrarily large `n` exists. For each `k` the last
-  level `jₖ` in it gives a window `[p_k, p_k + 2⁻ᵏ)`, with `p_k = a + jₖ · 2⁻ᵏ`, that contains
-  `x_n` for arbitrarily large `n` and no `x_n` above it from some `n` on. This is the limit
-  superior of `x`. The `p_k` are the rationals of a real `L`. The set of pairs `⟪k, n⟫` with
-  `x_n` in the `k`-th window exists by arithmetical comprehension, and a strictly increasing
-  function through it, `RCA₀.exists_strictMono_mem`, gives the subsequence, which converges
-  to `L`. This replaces the bisection of intervals in [Simpson2009], §III.2, by the dyadic levels
-  of [`Principles.Levels`](##ReverseMath.Principles.Levels); it needs no appeal to completeness.
+  level `jₖ` in it gives a window `[p_k, p_k + 2⁻ᵏ)`, with `p_k = a + jₖ · 2⁻ᵏ`, that contains `x_n`
+  for arbitrarily large `n` and no `x_n` above it from some `n` on. This is the limit superior of
+  `x`. The `p_k` are the rationals of a real `L`. The set of pairs `⟪k, n⟫` with `x_n` in the `k`-th
+  window exists by arithmetical comprehension, and a strictly increasing function through it,
+  `RCA₀.exists_strictMono_mem`, gives the subsequence, which converges to `L`. This is the proof of
+  [Simpson2009], Lemma III.2.1, with the dyadic levels of
+  [`Principles.Levels`](##ReverseMath.Principles.Levels) in place of Simpson's `i · 2⁻ᵏ`.
 * `RealSeq.AbsBounded` is two-sided boundedness; `RealSeq.Bounded` is boundedness above.
 
 ## References
 
-* [Simpson2009], §III.2
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -112,8 +112,8 @@ section Principles
 variable (𝔐 : Model.{u}) [RCA₀ 𝔐]
 
 /-- The Bolzano–Weierstrass theorem: every sequence of reals of the model that is bounded in
-absolute value has a convergent subsequence, given by a strictly increasing function of the
-model ([Simpson2009], §III.2). -/
+absolute value has a convergent subsequence, given by a strictly increasing function of the model
+([Simpson2009], Theorem III.2.2 (2)). -/
 def BolzanoWeierstrass : Prop := ∀ x : RealSeq 𝔐, x.AbsBounded →
   ∃ g : 𝔐.N → 𝔐.N, ∃ hg : g ∈ 𝔐.funs, StrictMono g ∧ ∃ L, (x.comp g hg).Converges L
 
@@ -204,11 +204,11 @@ private lemma exists_windowSet (hA : ACA 𝔐) (x : RealSeq 𝔐) {e : 𝔐.N} (
   · simp only [Set.mem_ofPred_eq, pi₁_pair, pi₂_pair]
     rw [x.aboveLevel_iff_code he, x.aboveLevel_iff_code he]
 
-/-- **`ACA` proves the Bolzano–Weierstrass theorem.** With the levels `jm` of `exists_infLevels`
-and `p_k = a + jm k · 2⁻ᵏ`, the windows are compatible, so the `p_k` are the rationals of a real
-`L` (`RealSeq.exists_levelReal`). Every window contains some `x_n` beyond any index, so
-`RCA₀.exists_strictMono_mem` gives `g` with `x_(g k)` in the `k`-th window, hence within
-`2 · 2⁻ᵏ` of `L`. -/
+/-- **`ACA` proves the Bolzano–Weierstrass theorem** ([Simpson2009], Lemma III.2.1). With the levels
+`jm` of `exists_infLevels` and `p_k = a + jm k · 2⁻ᵏ`, the windows are compatible, so the `p_k` are
+the rationals of a real `L` (`RealSeq.exists_levelReal`). Every window contains some `x_n` beyond
+any index, so `RCA₀.exists_strictMono_mem` gives `g` with `x_(g k)` in the `k`-th window, hence
+within `2 · 2⁻ᵏ` of `L`. -/
 theorem bolzanoWeierstrass_of_aca (hA : ACA 𝔐) : BolzanoWeierstrass 𝔐 := by
   rintro x ⟨b, hb⟩
   obtain ⟨jm, hjm, hjmZ⟩ := exists_infLevels hA hb

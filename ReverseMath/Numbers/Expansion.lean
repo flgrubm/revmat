@@ -13,9 +13,9 @@ import Mathlib.Tactic.FieldSimp
 The value of a finite sequence `s` of digits `0` and `1` read as the digits `0` and `d` of a number
 in base `d + 1`: for `d = 1` the binary expansion `∑ s_i 2⁻⁽ⁱ⁺¹⁾`, giving the dyadic intervals
 `[v / 2ᵏ, (v + 1) / 2ᵏ]`; for `d = 2` the ternary expansion with digits `0` and `2`, giving the
-intervals of the Cantor set ([Simpson2009], §IV.1). The values of the first `k` digits of `s` are
-numbers of the model `𝔐`, computed by recursion, and the rationals `v / (d + 1)ᵏ` are rationals
-of the model ([`Numbers.Rat`](##ReverseMath.Numbers.Rat)).
+intervals of the Cantor set ([Simpson2009], proof of Theorem IV.1.2). The values of the first `k`
+digits of `s` are numbers of the model `𝔐`, computed by recursion, and the rationals `v / (d + 1)ᵏ`
+are rationals of the model ([`Numbers.Rat`](##ReverseMath.Numbers.Rat)).
 
 ## Main definitions
 
@@ -44,7 +44,7 @@ of the model ([`Numbers.Rat`](##ReverseMath.Numbers.Rat)).
 
 ## References
 
-* [Simpson2009], §IV.1
+* [Simpson2009]
 -/
 
 @[expose] public section

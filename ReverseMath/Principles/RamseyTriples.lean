@@ -9,8 +9,9 @@ public import ReverseMath.RCA0.Finite
 /-!
 # Ramsey's theorem for triples
 
-`RT³₂` is equivalent to arithmetical comprehension over [`RCA₀`](##ReverseMath.RCA₀)
-([Simpson2009], §III.7), and `ACA₀` proves `RT³_k` for every `k` of the model.
+`RT³₂` is equivalent to arithmetical comprehension over [`RCA₀`](##ReverseMath.RCA₀) ([Simpson2009],
+Theorem III.7.6, due to Simpson after [Jockusch1972]), and `ACA₀` proves `RT³_k` for every `k` of
+the model.
 
 ## Main results
 
@@ -23,12 +24,12 @@ public import ReverseMath.RCA0.Finite
 
 ## Implementation notes
 
-* **`RT³₂ → ACA`.** For an injective `f`, color `⟪⟪x, y⟫, z⟫` by `1` if `f m < x` for some `m` with
-  `y ≤ m < z`, and by `0` otherwise. A homogeneous set `H` of color `1` is impossible: for `x ∈ H`
-  each interval `[y, z)` between elements of `H` above `x` would contain an `m` with `f m < x`, but
-  by injectivity only boundedly many `m` have `f m < x`. On a homogeneous set of color `0`, for
-  `x < y` in `H` and `n < x`: `n` is in the range of `f` iff `n = f m` for some `m < y`. So the
-  range is `Δ⁰₁` in `H`.
+* **`RT³₂ → ACA`** ([Simpson2009], Lemma III.7.5; [Jockusch1972] for computable colorings). For an
+  injective `f`, color `⟪⟪x, y⟫, z⟫` by `1` if `f m < x` for some `m` with `y ≤ m < z`, and by `0`
+  otherwise. A homogeneous set `H` of color `1` is impossible: for `x ∈ H` each interval `[y, z)`
+  between elements of `H` above `x` would contain an `m` with `f m < x`, but by injectivity only
+  boundedly many `m` have `f m < x`. On a homogeneous set of color `0`, for `x < y` in `H` and
+  `n < x`: `n` is in the range of `f` iff `n = f m` for some `m < y`. So the range is `Δ⁰₁` in `H`.
 * **`ACA₀ → RT³_k`.** As for pairs ([`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA)),
   with one more level: a finite sequence `σ` is pre-homogeneous if `c ⟪⟪σ i, σ j⟫, σ m⟫` depends
   only on `i < j` for `j < m < lh σ`. The path construction of
@@ -47,6 +48,8 @@ public import ReverseMath.RCA0.Finite
 
 ## References
 
+* [Hirschfeldt2014]
+* [Jockusch1972]
 * [Simpson2009]
 -/
 
@@ -136,10 +139,11 @@ private lemma mem_range_iff_of_color_zero {f : 𝔐.N → 𝔐.N} {H : Set 𝔐.
 namespace RCA₀
 
 /-- **`RT³₂` implies the existence of the range of every injection over `RCA₀`** ([Simpson2009],
-§III.7). For an injective `f`, color `⟪⟪x, y⟫, z⟫` by `1` if `f m < x` for some `m` with
-`y ≤ m < z`, and by `0` otherwise. An infinite homogeneous set `H` of color `1` is impossible
-(`false_of_color_one`). If `H` has color `0`, then `n ∈ range f` iff `n = f m` for some `m < y`
-whenever `n < x < y` in `H`, which is `Δ⁰₁` in `H` (`mem_range_iff_of_color_zero`). -/
+Lemma III.7.5, with the range of `f` in place of a `Σ⁰₁` set). For an injective `f`, color
+`⟪⟪x, y⟫, z⟫` by `1` if `f m < x` for some `m` with `y ≤ m < z`, and by `0` otherwise. An infinite
+homogeneous set `H` of color `1` is impossible (`false_of_color_one`). If `H` has color `0`, then
+`n ∈ range f` iff `n = f m` for some `m < y` whenever `n < x < y` in `H`, which is `Δ⁰₁` in `H`
+(`mem_range_iff_of_color_zero`). -/
 theorem rangeInj_of_rt3 [RCA₀ 𝔐] (h : RT3 𝔐 2) : RangeInj 𝔐 := by
   intro f hf hinj
   obtain ⟨H, hH, hHinf, a, ha⟩ := h (injColor f) (injColor_mem_funs hf) fun _ _ _ _ _ ↦
@@ -166,8 +170,8 @@ theorem rangeInj_of_rt3 [RCA₀ 𝔐] (h : RT3 𝔐 2) : RangeInj 𝔐 := by
   rw [← hiff (v 0)]
   exact Set.ext_iff.1 hset (v 0)
 
-/-- **`RT³₂` implies `ACA` over `RCA₀`** ([Simpson2009], §III.7), by the existence of the range of
-every injection. -/
+/-- **`RT³₂` implies `ACA` over `RCA₀`** ([Simpson2009], Lemma III.7.5), by the existence of the
+range of every injection. -/
 theorem aca_of_rt3 [RCA₀ 𝔐] (h : RT3 𝔐 2) : ACA 𝔐 :=
   aca_iff_rangeInj.2 (rangeInj_of_rt3 h)
 
@@ -358,10 +362,11 @@ private lemma exists_homogeneous3_of_preHom {c : 𝔐.N → 𝔐.N} (hc : c ∈ 
   rw [hcol i j m hij hjm]
   simpa using ha i hi j hj hij
 
-/-- **`ACA₀` proves Ramsey's theorem for triples** ([Simpson2009], §III.7), for every number `k` of
-the model. As for pairs, a pre-homogeneous sequence `x₀ < x₁ < ⋯` is the leftmost path through the
-good sequences, with `c ⟪⟪xᵢ, xⱼ⟫, xₘ⟫` depending only on `i < j` for `j < m`. Then
-`RT²` for `⟪i, j⟫ ↦ c ⟪⟪xᵢ, xⱼ⟫, xⱼ₊₁⟫` gives an infinite set `G` of indices, and `{xᵢ | i ∈ G}` is
+/-- **`ACA₀` proves Ramsey's theorem for triples**, for every number `k` of the model
+([Simpson2009], Lemma III.7.4). The proof is that of [Hirschfeldt2014], Exercise 6.8. As for pairs,
+a pre-homogeneous sequence `x₀ < x₁ < ⋯` is the leftmost path through the good sequences, with
+`c ⟪⟪xᵢ, xⱼ⟫, xₘ⟫` depending only on `i < j` for `j < m`. Then `RT²` for
+`⟪i, j⟫ ↦ c ⟪⟪xᵢ, xⱼ⟫, xⱼ₊₁⟫` gives an infinite set `G` of indices, and `{xᵢ | i ∈ G}` is
 homogeneous. -/
 theorem rt3 (k : 𝔐.N) : RT3 𝔐 k := by
   intro c hc hck
@@ -372,7 +377,7 @@ end ACA₀
 
 namespace RCA₀
 
-/-- **`RT³₂ ↔ ACA` over `RCA₀`** ([Simpson2009], §III.7). -/
+/-- **`RT³₂ ↔ ACA` over `RCA₀`** ([Simpson2009], Theorem III.7.6, for two colors). -/
 theorem rt3_iff_aca {𝔐 : Model.{u}} [RCA₀ 𝔐] : RT3 𝔐 2 ↔ ACA 𝔐 :=
   ⟨aca_of_rt3, fun h ↦ haveI : ACA₀ 𝔐 := ⟨h⟩; ACA₀.rt3 2⟩
 

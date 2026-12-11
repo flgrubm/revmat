@@ -5,10 +5,10 @@ public import ReverseMath.Principles.ATR
 /-!
 # Comparability of countable well-orderings
 
-`ATR₀` proves that any two countable well-orderings are comparable: one is isomorphic to an
-initial segment of the other ([Simpson2009], §V.6). Friedman showed that the converse holds over
-[`RCA₀`](##ReverseMath.RCA₀), so the comparability is equivalent to `ATR₀`; this file proves the
-forward direction.
+`ATR₀` proves that any two countable well-orderings are comparable: one is isomorphic to an initial
+segment of the other ([Simpson2009], Lemma V.2.9). Over [`RCA₀`](##ReverseMath.RCA₀) the converse
+also holds, so comparability is equivalent to `ATR₀` ([Simpson2009], Theorem V.6.8, after earlier
+versions of [Steel1976] and [Friedman1975]). This file proves the forward direction.
 
 ## Main definitions
 
@@ -18,7 +18,7 @@ forward direction.
 
 ## Main results
 
-* `ATR₀.cwo`: `ATR₀` proves `CWO` ([Simpson2009], §V.6).
+* `ATR₀.cwo`: `ATR₀` proves `CWO` ([Simpson2009], Lemma V.2.9).
 
 ## Implementation notes
 
@@ -27,13 +27,17 @@ and `Y` of the model there is a set `F` of the model that is an isomorphism of `
 initial segment of `Y`, or of `Y` onto an initial segment of `X`. Simpson states comparability
 with the same two alternatives, an isomorphism being a function that is a set.
 
-Proof, as in the paper: by arithmetical transfinite recursion along `X`, build the hierarchy `H`
-whose column `j` is `{n | n` is the `Y`-least element of the field of `Y` outside the image of the
-columns `i <_X j}` (empty if there is none). Directly from this definition, `H` is an
-order-preserving map from an initial segment of `X` onto an initial segment of `Y`
-(`ACA₀.isIsoSeg_cmpStep`). If every `j` in the field of `X` has a nonempty column,
-the domain is all of `X`. Otherwise some column `j₀` is empty, so the image of the columns below
-`j₀` is all of the field of `Y`, and the converse of `H` maps `Y` onto an initial segment of `X`.
+Proof: by arithmetical transfinite recursion along `X`, build the hierarchy `H` whose column `j` is
+`{n | n` is the `Y`-least element of the field of `Y` outside the image of the columns `i <_X j}`
+(empty if there is none). Directly from this definition, `H` is an order-preserving map from an
+initial segment of `X` onto an initial segment of `Y` (`ACA₀.isIsoSeg_cmpStep`). If every `j` in the
+field of `X` has a nonempty column, the domain is all of `X`. Otherwise some column `j₀` is empty,
+so the image of the columns below `j₀` is all of the field of `Y`, and the converse of `H` maps `Y`
+onto an initial segment of `X`.
+
+This is the proof of [Simpson2009], Lemma V.2.9, with a different step of the recursion: Simpson
+puts `n` in column `j` if the columns below `j` form an isomorphism of the initial segment of `Y`
+below `n` onto an initial segment of `X`.
 
 ## See also
 
@@ -42,7 +46,9 @@ the domain is all of `X`. Otherwise some column `j₀` is empty, so the image of
 
 ## References
 
+* [Friedman1975]
 * [Simpson2009]
+* [Steel1976]
 -/
 
 @[expose] public section
@@ -57,9 +63,9 @@ open Model
 
 variable (𝔐 : Model.{u}) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- **Comparability of countable well-orderings** ([Simpson2009], §V.6): for any two countable
-well-orderings `X` and `Y` of the model, there is an isomorphism of `X` onto an initial segment
-of `Y`, or of `Y` onto an initial segment of `X`, that is a set of the model. -/
+/-- **Comparability of countable well-orderings** ([Simpson2009], Theorem V.6.8 (2)): for any two
+countable well-orderings `X` and `Y` of the model, there is an isomorphism of `X` onto an initial
+segment of `Y`, or of `Y` onto an initial segment of `X`, that is a set of the model. -/
 def CWO : Prop :=
   ∀ X ∈ 𝔐.sets, ∀ Y ∈ 𝔐.sets, WO X → WO Y →
     (∃ F ∈ 𝔐.sets, IsInitIso X Y F) ∨ ∃ F ∈ 𝔐.sets, IsInitIso Y X F
@@ -175,12 +181,12 @@ namespace ATR₀
 
 variable {𝔐 : Model.{u}} [ATR₀ 𝔐]
 
-/-- **`ATR₀` proves the comparability of countable well-orderings** ([Simpson2009], §V.6).
-Let `H` be the hierarchy along `X` of the step `cmpStep Y`, which exists by `ATR`. It is an
-isomorphism of initial segments (`ACA₀.isIsoSeg_cmpStep`). If every `j` in the field of `X` has
-a nonempty column, `H` maps `X` onto an initial segment of `Y`. Otherwise column `j₀` is empty,
-so every element of the field of `Y` lies in a column below `j₀` (`ACA₀.exists_of_cmpStep`) and
-the converse of `H` maps `Y` onto an initial segment of `X`. -/
+/-- **`ATR₀` proves the comparability of countable well-orderings** ([Simpson2009], Lemma V.2.9; one
+direction of Theorem V.6.8 there). Let `H` be the hierarchy along `X` of the step `cmpStep Y`, which
+exists by `ATR`. It is an isomorphism of initial segments (`ACA₀.isIsoSeg_cmpStep`). If every `j` in
+the field of `X` has a nonempty column, `H` maps `X` onto an initial segment of `Y`. Otherwise
+column `j₀` is empty, so every element of the field of `Y` lies in a column below `j₀`
+(`ACA₀.exists_of_cmpStep`) and the converse of `H` maps `Y` onto an initial segment of `X`. -/
 theorem cwo : CWO 𝔐 := by
   intro X hX Y hY hXo hYo
   obtain ⟨H, hH, h⟩ := exists_isHierarchy (Θ := cmpStep Y) hX hXo (udefinablePred_cmpStep hY)

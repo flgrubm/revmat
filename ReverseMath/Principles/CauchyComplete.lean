@@ -9,7 +9,7 @@ import Mathlib.Tactic.Linarith
 # Sequential completeness of the reals
 
 Every Cauchy sequence of reals converges. Over [`RCA₀`](##ReverseMath.RCA₀) this is equivalent to
-arithmetical comprehension ([Simpson2009], §III.2); this file proves the direction from
+arithmetical comprehension ([Simpson2009], Theorem III.2.2); this file proves the direction from
 [`ACA`](##ReverseMath.ACA). The reversal is in
 [`Principles.Analysis`](##ReverseMath.Principles.Analysis).
 
@@ -23,13 +23,13 @@ arithmetical comprehension ([Simpson2009], §III.2); this file proves the direct
 
 ## Implementation notes
 
-* The least moduli of Cauchy convergence form a function by arithmetical comprehension. They
-  speed `x` up to a fast Cauchy sequence, whose limit is `RealSeq.fastLim`
-  ([Simpson2009], §II.4).
+* The least moduli of Cauchy convergence form a function by arithmetical comprehension. They speed
+  `x` up to a fast Cauchy sequence, whose limit is `RealSeq.fastLim`. [Simpson2009] instead derives
+  completeness from the Bolzano–Weierstrass theorem (Theorem III.2.2, (2) → (3)).
 
 ## References
 
-* [Simpson2009], §III.2
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -45,8 +45,8 @@ section Principles
 
 variable (𝔐 : Model.{u}) [RCA₀ 𝔐]
 
-/-- Sequential completeness: every Cauchy sequence of reals of the model converges
-([Simpson2009], §III.2). -/
+/-- Sequential completeness: every Cauchy sequence of reals of the model converges ([Simpson2009],
+Theorem III.2.2 (3)). -/
 def CauchyComplete : Prop := ∀ x : RealSeq 𝔐, x.Cauchy → ∃ L, x.Converges L
 
 end Principles
@@ -91,9 +91,8 @@ private lemma exists_leastModulus (hA : ACA 𝔐) {x : RealSeq 𝔐} (hx : x.Cau
   refine hgmin k _ h ((hZmem _ _).2 fun n n' hn hn' ↦ ?_)
   exact ((hgMod (k + i)) n n' hn hn').mono (QCode.twoInvPow_antitone (by simp))
 
-/-- `ACA` proves that Cauchy sequences converge: the moduli `g k` of `exists_leastModulus` speed
-`x` up to the fast Cauchy sequence `n ↦ x_(g n)`, whose limit `fastLim` ([Simpson2009], §II.4) is
-the limit of `x`. -/
+/-- `ACA` proves that Cauchy sequences converge: the moduli `g k` of `exists_leastModulus` speed `x`
+up to the fast Cauchy sequence `n ↦ x_(g n)`, whose limit `fastLim` is the limit of `x`. -/
 theorem cauchyComplete_of_aca (hA : ACA 𝔐) : CauchyComplete 𝔐 := by
   intro x hx
   obtain ⟨g, hgfn, hgMod, hgmono⟩ := exists_leastModulus hA hx

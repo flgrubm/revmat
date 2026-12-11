@@ -178,18 +178,23 @@ choices and the alternatives.
 
 ## Headline results
 
-References are to [Simpson2009] unless stated otherwise. The full tables of implications and
-separations between the systems, with their countermodels, are on the
-[`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
+The *reference* column says where the result is in the literature. Semicolons separate sources, and
+a number without a source, such as "Theorem II.3.4", is from [Simpson2009]. "From Corollary II.1.8"
+means that the result follows from the cited statement, and a dash that no reference is given. The
+docstrings say more about how a result relates to the cited one, for example that it is a special
+case.
+
+The full tables of implications and separations between the systems, with their countermodels, are
+on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 
 ### Chapter II: `RCA₀` and the number systems
 
 | result | Lean | reference |
 |---|---|---|
-| `Δ⁰₁` comprehension and `Σ⁰₁` induction in every model of `RCA₀`, with automatic side conditions | [`RCA₀.setOf_mem`](##ReverseMath.RCA₀.setOf_mem), [`RCA₀.induction`](##ReverseMath.RCA₀.induction) | §II.3 |
+| `Δ⁰₁` comprehension and `Σ⁰₁` induction in every model of `RCA₀`, with automatic side conditions | [`RCA₀.setOf_mem`](##ReverseMath.RCA₀.setOf_mem), [`RCA₀.induction`](##ReverseMath.RCA₀.induction) | Definition II.1.5 |
 | Primitive recursion | [`RCA₀.primrec`](##ReverseMath.RCA₀.primrec) | Theorem II.3.4 |
-| `{i < n ∣ φ(i)}` is a set for `Σ⁰₁` formulas `φ` | [`RCA₀.bounded_sigma01_comprehension`](##ReverseMath.RCA₀.bounded_sigma01_comprehension) | §II.3 |
-| The rationals, and the reals modulo `=ℝ`, of a model of `RCA₀` form ordered fields (Mathlib's `ring`, `field_simp`, `linarith` apply) | [`QCode.instField`](##ReverseMath.QCode.instField), [`RealQuot.instField`](##ReverseMath.RealQuot.instField) | §II.4 |
+| `{i < n ∣ φ(i)}` is a set for `Σ⁰₁` formulas `φ` | [`RCA₀.bounded_sigma01_comprehension`](##ReverseMath.RCA₀.bounded_sigma01_comprehension) | Theorem II.3.9 |
+| The rationals, and the reals modulo `=ℝ`, of a model of `RCA₀` form ordered fields (Mathlib's `ring`, `field_simp`, `linarith` apply) | [`QCode.instField`](##ReverseMath.QCode.instField), [`RealQuot.instField`](##ReverseMath.RealQuot.instField) | Theorems II.4.2 and II.4.5 |
 
 ### Chapter III: `ACA₀`
 
@@ -197,78 +202,78 @@ separations between the systems, with their countermodels, are on the
 |---|---|---|
 | `ACA ↔ Σ⁰₁` comprehension over `RCA₀` | [`RCA₀.aca_iff_sigma01CA`](##ReverseMath.RCA₀.aca_iff_sigma01CA) | Lemma III.1.3 |
 | `ACA ↔` the range of every injection exists | [`RCA₀.aca_iff_rangeInj`](##ReverseMath.RCA₀.aca_iff_rangeInj) | Lemma III.1.3 |
-| Monotone convergence `↔ ACA` and Cauchy completeness `↔ ACA` | [`RCA₀.mct_iff_aca`](##ReverseMath.RCA₀.mct_iff_aca), [`RCA₀.cauchyComplete_iff_aca`](##ReverseMath.RCA₀.cauchyComplete_iff_aca) | §III.2 |
-| Least upper bounds of bounded sequences `↔ ACA`; Bolzano–Weierstrass `↔ ACA` | [`RCA₀.seqSup_iff_aca`](##ReverseMath.RCA₀.seqSup_iff_aca), [`RCA₀.bolzanoWeierstrass_iff_aca`](##ReverseMath.RCA₀.bolzanoWeierstrass_iff_aca) | §III.2 |
+| Monotone convergence `↔ ACA` and Cauchy completeness `↔ ACA` | [`RCA₀.mct_iff_aca`](##ReverseMath.RCA₀.mct_iff_aca), [`RCA₀.cauchyComplete_iff_aca`](##ReverseMath.RCA₀.cauchyComplete_iff_aca) | Theorem III.2.2 |
+| Least upper bounds of bounded sequences `↔ ACA`; Bolzano–Weierstrass `↔ ACA` | [`RCA₀.seqSup_iff_aca`](##ReverseMath.RCA₀.seqSup_iff_aca), [`RCA₀.bolzanoWeierstrass_iff_aca`](##ReverseMath.RCA₀.bolzanoWeierstrass_iff_aca) | Theorem III.2.2 |
 | König's lemma `KL ↔ ACA` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
-| `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | §III.7 |
-| Ramsey's theorem for triples: `RT³₂ ↔ ACA`, and `ACA₀ ⊢ RT³ₖ` for every `k` of the model | [`RCA₀.rt3_iff_aca`](##ReverseMath.RCA₀.rt3_iff_aca), [`ACA₀.rt3`](##ReverseMath.ACA₀.rt3) | §III.7 |
+| `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | from Theorem III.7.2 |
+| Ramsey's theorem for triples: `RT³₂ ↔ ACA`, and `ACA₀ ⊢ RT³ₖ` for every `k` of the model | [`RCA₀.rt3_iff_aca`](##ReverseMath.RCA₀.rt3_iff_aca), [`ACA₀.rt3`](##ReverseMath.ACA₀.rt3) | Theorem III.7.6 and Lemma III.7.4 (Simpson, after [Jockusch1972]) |
 
 ### Chapter IV: `WKL₀`
 
 | result | Lean | reference |
 |---|---|---|
 | `WKL ↔ Σ⁰₁` separation over `RCA₀` | [`RCA₀.wkl_iff_sigma01Sep`](##ReverseMath.RCA₀.wkl_iff_sigma01Sep) | Lemma IV.4.4 |
-| `WKL` with paths as sets `↔` with Simpson's paths as functions | [`RCA₀.wkl_iff_wklFun`](##ReverseMath.RCA₀.wkl_iff_wklFun) | §IV.1 |
-| Heine–Borel: every covering of `[0, 1]` by a sequence of open intervals has a finite subcovering, `↔ WKL` | [`RCA₀.heineBorel_iff_wkl`](##ReverseMath.RCA₀.heineBorel_iff_wkl) | §IV.1 |
-| Bounded König's lemma `↔ WKL` | [`RCA₀.boundedKL_iff_wkl`](##ReverseMath.RCA₀.boundedKL_iff_wkl) | §IV.1 |
+| `WKL` with paths as sets `↔` with Simpson's paths as functions | [`RCA₀.wkl_iff_wklFun`](##ReverseMath.RCA₀.wkl_iff_wklFun) | Definition I.10.1 |
+| Heine–Borel: every covering of `[0, 1]` by a sequence of open intervals with rational endpoints has a finite subcovering, `↔ WKL` | [`RCA₀.heineBorel_iff_wkl`](##ReverseMath.RCA₀.heineBorel_iff_wkl) | Theorem IV.1.2 |
+| Bounded König's lemma `↔ WKL` | [`RCA₀.boundedKL_iff_wkl`](##ReverseMath.RCA₀.boundedKL_iff_wkl) | Lemma IV.1.4 |
 
 ### Chapter V: `ATR₀`
 
 | result | Lean | reference |
 |---|---|---|
-| `WF(X)` iff every nonempty set has a minimal element, `WO(X)` iff it has a least element | [`RCA₀.wf_iff_exists_minimal`](##ReverseMath.RCA₀.wf_iff_exists_minimal), [`RCA₀.wo_iff_exists_least`](##ReverseMath.RCA₀.wo_iff_exists_least) | §V.1 |
-| Arithmetical transfinite induction along a well-founded `X` in `ACA₀` | [`ACA₀.transfinite_induction`](##ReverseMath.ACA₀.transfinite_induction) | §V.1 |
-| The Kleene–Brouwer ordering of a tree is linear; in `ACA₀` it is a well-ordering iff the tree has no path | [`Model.lo_kleeneBrouwer`](##ReverseMath.Model.lo_kleeneBrouwer), [`ACA₀.wo_kleeneBrouwer_iff`](##ReverseMath.ACA₀.wo_kleeneBrouwer_iff) | §V.1 |
-| The hierarchy `H_θ(X, Y)` is unique in `ACA₀` | [`ACA₀.isHierarchy_unique`](##ReverseMath.ACA₀.isHierarchy_unique) | §V.2 |
-| `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §V.2 |
-| `ATR₀` proves the comparability of countable well-orderings | [`ATR₀.cwo`](##ReverseMath.ATR₀.cwo) | §V.6 |
+| For a linear ordering `X`: `WF(X)` iff every nonempty set has a minimal element, `WO(X)` iff it has a least element | [`RCA₀.wf_iff_exists_minimal`](##ReverseMath.RCA₀.wf_iff_exists_minimal), [`RCA₀.wo_iff_exists_least`](##ReverseMath.RCA₀.wo_iff_exists_least) | Definition V.1.1 (of `WF` and `WO`) |
+| Arithmetical transfinite induction along a well-founded `X` in `ACA₀` | [`ACA₀.transfinite_induction`](##ReverseMath.ACA₀.transfinite_induction) | Lemma V.2.1 |
+| The Kleene–Brouwer ordering of a tree is linear; in `ACA₀` it is a well-ordering iff the tree has no path | [`Model.lo_kleeneBrouwer`](##ReverseMath.Model.lo_kleeneBrouwer), [`ACA₀.wo_kleeneBrouwer_iff`](##ReverseMath.ACA₀.wo_kleeneBrouwer_iff) | Lemma V.1.3 |
+| The hierarchy `H_θ(X, Y)` is unique in `ACA₀` | [`ACA₀.isHierarchy_unique`](##ReverseMath.ACA₀.isHierarchy_unique) | Lemma V.2.3 |
+| `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §I.11 |
+| `ATR₀` proves the comparability of countable well-orderings | [`ATR₀.cwo`](##ReverseMath.ATR₀.cwo) | Lemma V.2.9 |
 
 ### Chapters I and VII: analytical comprehension and choice
 
 | result | Lean | reference |
 |---|---|---|
 | `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | [`RCA₀.comprehension_pi_iff_sigma`](##ReverseMath.RCA₀.comprehension_pi_iff_sigma) | §I.5 |
-| `Σ¹ₖ-DC₀ ⊢ Σ¹ₖ-AC₀` | [`Sigma1DC₀.toSigma1AC₀`](##ReverseMath.Sigma1DC₀.toSigma1AC₀) | §VII.6 |
-| `Σ¹ₖ-AC₀ ⊢ Δ¹ₖ-CA` | [`Sigma1AC₀.delta1CA`](##ReverseMath.Sigma1AC₀.delta1CA) | §VII.6 |
-| `Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA`, so `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀` | [`Sigma1AC₀.pi1_comprehension`](##ReverseMath.Sigma1AC₀.pi1_comprehension), [`Sigma1AC₀.toPi11CA₀`](##ReverseMath.Sigma1AC₀.toPi11CA₀) | §VII.6 |
+| `Σ¹ₖ-DC₀ ⊢ Σ¹ₖ-AC₀` | [`Sigma1DC₀.toSigma1AC₀`](##ReverseMath.Sigma1DC₀.toSigma1AC₀) | Lemma VII.6.6 |
+| `Σ¹ₖ-AC₀ ⊢ Δ¹ₖ-CA` | [`Sigma1AC₀.delta1CA`](##ReverseMath.Sigma1AC₀.delta1CA) | Lemma VII.6.6 |
+| `Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA`, so `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀` | [`Sigma1AC₀.pi1_comprehension`](##ReverseMath.Sigma1AC₀.pi1_comprehension), [`Sigma1AC₀.toPi11CA₀`](##ReverseMath.Sigma1AC₀.toPi11CA₀) | from Lemma VII.6.6 |
 
 ### Chapter VIII: ω-models and separations
 
 | result | Lean | reference |
 |---|---|---|
-| `REC` is the minimum ω-model of `RCA₀`; `ARITH` is the minimum ω-model of `ACA₀` | [`Model.recSets_subset_of_rca₀`](##ReverseMath.Model.recSets_subset_of_rca₀), [`Model.arithSets_subset_of_aca₀`](##ReverseMath.Model.arithSets_subset_of_aca₀) | §VIII.1 |
-| `RCA₀ ⊬ ACA₀` (the computable sets) | [`not_rca₀_entails_aca`](##ReverseMath.not_rca₀_entails_aca) | §VIII.1 |
-| `RCA₀ ⊬ WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | §VIII.1, Lemma IV.4.4 |
-| `WKL₀ ⊬ ACA₀` (cone avoidance) | [`not_wkl₀_entails_aca`](##ReverseMath.not_wkl₀_entails_aca) | §VIII.2, [JockuschSoare1972] |
-| A set is computable iff it is in every ω-model of `WKL₀`; `WKL₀` has no minimum ω-model | [`Model.recSets_eq_sInter_wkl₀`](##ReverseMath.Model.recSets_eq_sInter_wkl₀), [`Model.not_exists_minimum_wkl₀`](##ReverseMath.Model.not_exists_minimum_wkl₀) | §VIII.2 |
-| Low basis theorem: every infinite binary tree computable in `A` has a path low over `A` | [`Model.exists_isPath_low_of_mem_deltaClosure`](##ReverseMath.Model.exists_isPath_low_of_mem_deltaClosure) | §VIII.2, [JockuschSoare1972] |
-| An ω-model of `WKL₀` all of whose sets are low; it fails `ACA₀` | [`Model.exists_wkl₀_low`](##ReverseMath.Model.exists_wkl₀_low), [`Model.not_aca₀_lowSets`](##ReverseMath.Model.not_aca₀_lowSets) | §VIII.2, [JockuschSoare1972] |
-| `ACA₀ ⊬ ATR₀` (the arithmetical sets) | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | §VIII.1 |
-| `ACA₀ ⊬ Σ¹ₖ-AC₀` (the arithmetical sets fail arithmetical choice) | [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) | §VIII.1, §VIII.4 |
-| The full model satisfies `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀` for every `k` | [`Model.sigma1AC_full`](##ReverseMath.Model.sigma1AC_full), [`Model.sigma1DC_full`](##ReverseMath.Model.sigma1DC_full) | §VIII.4 |
+| `REC` is the minimum ω-model of `RCA₀`; `ARITH` is the minimum ω-model of `ACA₀` | [`Model.recSets_subset_of_rca₀`](##ReverseMath.Model.recSets_subset_of_rca₀), [`Model.arithSets_subset_of_aca₀`](##ReverseMath.Model.arithSets_subset_of_aca₀) | Corollaries II.1.8 and VIII.1.11 |
+| `RCA₀ ⊬ ACA₀` (the computable sets) | [`not_rca₀_entails_aca`](##ReverseMath.not_rca₀_entails_aca) | from Corollary II.1.8 |
+| `RCA₀ ⊬ WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | [Friedman1975]; Remark I.10.2 |
+| `WKL₀ ⊬ ACA₀`, by the cone-avoidance basis theorem of [JockuschSoare1972] | [`not_wkl₀_entails_aca`](##ReverseMath.not_wkl₀_entails_aca) | [Friedman1975]; from Corollary VIII.2.25 |
+| A set is computable iff it is in every ω-model of `WKL₀`; `WKL₀` has no minimum ω-model | [`Model.recSets_eq_sInter_wkl₀`](##ReverseMath.Model.recSets_eq_sInter_wkl₀), [`Model.not_exists_minimum_wkl₀`](##ReverseMath.Model.not_exists_minimum_wkl₀) | Corollary VIII.2.27; from Corollary VIII.2.8 |
+| Low basis theorem: every infinite binary tree computable in `A` has a path low over `A` | [`Model.exists_isPath_low_of_mem_deltaClosure`](##ReverseMath.Model.exists_isPath_low_of_mem_deltaClosure) | [JockuschSoare1972]; Lemma VIII.2.16 |
+| An ω-model of `WKL₀` all of whose sets are low; it fails `ACA₀` | [`Model.exists_wkl₀_low`](##ReverseMath.Model.exists_wkl₀_low), [`Model.not_aca₀_lowSets`](##ReverseMath.Model.not_aca₀_lowSets) | Corollary VIII.2.18 ([Scott1962], [JockuschSoare1972]) |
+| `ACA₀ ⊬ ATR₀` (the arithmetical sets) | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | Proposition V.2.5 |
+| `ACA₀ ⊬ Σ¹ₖ-AC₀` (the arithmetical sets fail arithmetical choice) | [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) | from Corollary VIII.4.17 |
+| The full model satisfies `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀` for every `k` | [`Model.sigma1AC_full`](##ReverseMath.Model.sigma1AC_full), [`Model.sigma1DC_full`](##ReverseMath.Model.sigma1DC_full) | — |
 
 ### Chapter IX: nonstandard models
 
 | result | Lean | reference |
 |---|---|---|
-| `RCA₀ ⊬ Con(𝗜𝚺₁)` | [`not_rca₀_entails_con_isigma1`](##ReverseMath.not_rca₀_entails_con_isigma1) | §IX.1, [HajekPudlak1993] |
-| `ACA₀ ⊬ Con(𝗣𝗔)` | [`not_aca₀_entails_con_peano`](##ReverseMath.not_aca₀_entails_con_peano) | §IX.1 |
+| `RCA₀ ⊬ Con(𝗜𝚺₁)` | [`not_rca₀_entails_con_isigma1`](##ReverseMath.not_rca₀_entails_con_isigma1) | from Corollary IX.1.11 and Gödel's second incompleteness theorem |
+| `ACA₀ ⊬ Con(𝗣𝗔)` | [`not_aca₀_entails_con_peano`](##ReverseMath.not_aca₀_entails_con_peano) | from Corollary IX.1.6 and Gödel's second incompleteness theorem |
 
 ### Chapter X: weak induction
 
 | result | Lean | reference |
 |---|---|---|
-| `RCA₀ ↔ RCA₀* + IΣ⁰₁` | [`rca₀_iff_rca₀Star`](##ReverseMath.rca₀_iff_rca₀Star) | §X.4, [SimpsonSmith1986] |
+| `RCA₀ ↔ RCA₀* + IΣ⁰₁` | [`rca₀_iff_rca₀Star`](##ReverseMath.rca₀_iff_rca₀Star) | [SimpsonSmith1986]; §X.4 |
 
 ### Ramsey-type principles
 
 | result | Lean | reference |
 |---|---|---|
-| `RCA₀ ⊢ RT¹ₖ` for each standard `k` | [`RCA₀.rt1_nat`](##ReverseMath.RCA₀.rt1_nat) | [Hirschfeldt2014] |
-| Hirst's theorem: `RT¹<∞ ↔ BΣ⁰₂` over `RCA₀` | [`RCA₀.rt1_all_iff_bSigma0_two`](##ReverseMath.RCA₀.rt1_all_iff_bSigma0_two) | [Hirst1987] |
-| `ACA₀ ⊢ RT²ₖ` and `SRT²ₖ` for every `k` of the model | [`ACA₀.rt2`](##ReverseMath.ACA₀.rt2), [`ACA₀.srt2`](##ReverseMath.ACA₀.srt2) | [Hirschfeldt2014] |
-| `RT²₂ → CAC → ADS` over `RCA₀` | [`RT2.cac`](##ReverseMath.RT2.cac), [`RT2.ads`](##ReverseMath.RT2.ads) | [Hirschfeldt2014] |
-| `ADS` with sequences as sets `↔` as functions | [`RCA₀.ads_iff_adsFun`](##ReverseMath.RCA₀.ads_iff_adsFun) | [Hirschfeldt2014] |
+| `RCA₀ ⊢ RT¹ₖ` for each standard `k` | [`RCA₀.rt1_nat`](##ReverseMath.RCA₀.rt1_nat) | [Hirschfeldt2014], Exercise 6.2 |
+| Hirst's theorem: `RT¹<∞ ↔ BΣ⁰₂` over `RCA₀` | [`RCA₀.rt1_all_iff_bSigma0_two`](##ReverseMath.RCA₀.rt1_all_iff_bSigma0_two) | [Hirst1987]; [Hirschfeldt2014], Theorem 6.81 |
+| `ACA₀ ⊢ RT²ₖ` and `SRT²ₖ` for every `k` of the model | [`ACA₀.rt2`](##ReverseMath.ACA₀.rt2), [`ACA₀.srt2`](##ReverseMath.ACA₀.srt2) | Lemma III.7.4; [Hirschfeldt2014], Exercise 6.8 |
+| `RT²₂ → CAC → ADS` over `RCA₀` | [`RT2.cac`](##ReverseMath.RT2.cac), [`RT2.ads`](##ReverseMath.RT2.ads) | [HirschfeldtShore2007]; [Hirschfeldt2014], §9.1 |
+| `ADS` with sequences as sets `↔` as functions | [`RCA₀.ads_iff_adsFun`](##ReverseMath.RCA₀.ads_iff_adsFun) | [HirschfeldtShore2007]; [Hirschfeldt2014], Exercise 9.3 |
 
 ### Deduction
 
@@ -287,8 +292,8 @@ separations between the systems, with their countermodels, are on the
   [`Theories.Basic`](##ReverseMath.Theories.Basic),
   [`Principles.WKL`](##ReverseMath.Principles.WKL) and
   [`Principles.ATR`](##ReverseMath.Principles.ATR), the formula classes in
-  [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy), and the principle in question. Each
-  docstring names the result of [Simpson2009] it formalizes.
+  [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy), and the principle in question. The
+  docstrings cite the results they formalize, in [Simpson2009] or elsewhere in the literature.
 * **Proviso.** `⊨ₛ` is semantic consequence; see [`Theories.Basic`](##ReverseMath.Theories.Basic).
 
 ## How to use these docs

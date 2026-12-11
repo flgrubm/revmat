@@ -6,9 +6,9 @@ public import ReverseMath.Model.FirstOrder
 /-!
 # Induction, least number and bounding schemes
 
-The fragments of arithmetical induction, the least number principle and bounding (collection)
-of the arithmetical hierarchy, as properties of a model `𝔐` ([HajekPudlak1993], Ch. I.2;
-[Simpson2009], §II.3). All schemes allow parameters (number and set parameters of `𝔐`).
+The fragments of arithmetical induction, the least number principle and bounding (collection) of the
+arithmetical hierarchy, as properties of a model `𝔐` ([HajekPudlak1993], Ch. I.2; [Simpson2009],
+Definition II.1.3). All schemes allow parameters (number and set parameters of `𝔐`).
 
 | principle | scheme |
 |---|---|
@@ -231,7 +231,7 @@ variable [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻]
 
 /-! ### Equivalences over `𝗣𝗔⁻` -/
 
-/-- `IΣ⁰ₙ ↔ IΠ⁰ₙ`, over `𝗣𝗔⁻`. -/
+/-- `IΣ⁰ₙ ↔ IΠ⁰ₙ`, over `𝗣𝗔⁻` ([Simpson2009], Exercise II.3.12, over `RCA₀`). -/
 theorem iSigma0_iff_iPi0 : ISigma0 n 𝔐 ↔ IPi0 n 𝔐 :=
   ⟨fun h ↦ InductionScheme.alt (Γ := 𝚺) h, fun h ↦ InductionScheme.alt (Γ := 𝚷) h⟩
 
@@ -251,8 +251,9 @@ theorem iSigma0_iff_lSigma0 : ISigma0 n 𝔐 ↔ LSigma0 n 𝔐 :=
 
 /-! ### `IΣ⁰ₙ → BΣ⁰ₙ` -/
 
-/-- **`IΣ⁰ₙ → BΣ⁰ₙ`** for `n ≥ 1` ([HajekPudlak1993], Ch. I.2): induction on `c ≤ a` for the
-`Σ⁰ₙ` formula `∃ b, c ≤ a → ∀ x < c, ∃ y < b, R x y`, see `Model.bounding_of_induction`. -/
+/-- **`IΣ⁰ₙ → BΣ⁰ₙ`** for `n ≥ 1` ([ParisKirby1978]; [HajekPudlak1993], Ch. I.2): induction on
+`c ≤ a` for the `Σ⁰ₙ` formula `∃ b, c ≤ a → ∀ x < c, ∃ y < b, R x y`, see
+`Model.bounding_of_induction`. -/
 theorem ISigma0.bSigma0 (hn : 0 < n) (hI : ISigma0 n 𝔐) : BSigma0 n 𝔐 := by
   intro R hR a h
   have h3 := hR.ball_bexs

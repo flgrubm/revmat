@@ -6,10 +6,10 @@ public import ReverseMath.Principles.Trees
 /-!
 # The Kleene–Brouwer ordering
 
-The Kleene–Brouwer ordering `KB(T)` of a tree `T` of finite sequences, as a countable ordering
-in the format of [`Principles.Ordering`](##ReverseMath.Principles.Ordering). A tree has no path
-iff its Kleene–Brouwer ordering is a well-ordering, over [`ACA₀`](##ReverseMath.ACA₀)
-([Simpson2009], §V.1).
+The Kleene–Brouwer ordering `KB(T)` of a tree `T` of finite sequences, as a countable ordering in
+the format of [`Principles.Ordering`](##ReverseMath.Principles.Ordering). A tree has no path iff its
+Kleene–Brouwer ordering is a well-ordering, over [`ACA₀`](##ReverseMath.ACA₀) ([Simpson2009], Lemma
+V.1.3).
 
 ## Main definitions
 
@@ -27,7 +27,7 @@ iff its Kleene–Brouwer ordering is a well-ordering, over [`ACA₀`](##ReverseM
 * `ACA₀.exists_isFunPath_of_not_wf_kleeneBrouwer`: a descending sequence in `KB(T)` gives a path
   through `T`.
 * `ACA₀.wo_kleeneBrouwer_iff`: in `ACA₀`, `KB(T)` is a well-ordering iff `T` has no path
-  ([Simpson2009], §V.1).
+  ([Simpson2009], Lemma V.1.3).
 
 ## Implementation notes
 
@@ -176,8 +176,8 @@ lemma Model.field_kleeneBrouwer {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* �
   ext σ
   simp [pair_mem_kleeneBrouwer]
 
-/-- **`KB(T)` is a linear ordering** of `T` ([Simpson2009], §V.1), for every tree `T`, in `𝗜𝚺₁`:
-`<_KB` is asymmetric and transitive, and any two sequences are comparable. -/
+/-- **`KB(T)` is a linear ordering** of `T` ([Simpson2009], Definition V.1.2), for every tree `T`,
+in `𝗜𝚺₁`: `<_KB` is asymmetric and transitive, and any two sequences are comparable. -/
 theorem Model.lo_kleeneBrouwer {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : Set 𝔐.N}
     (hT : IsTree T) : Model.LO (kleeneBrouwer T) where
   left_mem_field h := by
@@ -345,8 +345,8 @@ private lemma exists_child (H : DescSeq T h) (hρ : ρ ∈ InfOften T h) :
 
 end DescSeq
 
-/-- **A descending sequence in `KB(T)` gives a path through `T`** in `ACA₀`
-([Simpson2009], §V.1). -/
+/-- **A descending sequence in `KB(T)` gives a path through `T`** in `ACA₀` ([Simpson2009], Lemma
+V.1.3). -/
 theorem exists_isFunPath_of_not_wf_kleeneBrouwer (hTs : T ∈ 𝔐.sets) (hT : IsTree T)
     (hwf : ¬Model.WF (kleeneBrouwer T)) : ∃ f ∈ 𝔐.funs, IsFunPath T f := by
   obtain ⟨h, hh, hdesc⟩ := not_not.1 hwf
@@ -366,7 +366,7 @@ theorem wf_kleeneBrouwer_iff (hTs : T ∈ 𝔐.sets) (hT : IsTree T) :
   ⟨fun hwf ⟨_, hf, hp⟩ ↦ RCA₀.not_wf_kleeneBrouwer_of_isFunPath hT hf hp hwf,
     fun hnp ↦ by_contra fun hwf ↦ hnp (exists_isFunPath_of_not_wf_kleeneBrouwer hTs hT hwf)⟩
 
-/-- **The Kleene–Brouwer ordering** ([Simpson2009], §V.1): in `ACA₀`, `KB(T)` is a
+/-- **The Kleene–Brouwer ordering** ([Simpson2009], Lemma V.1.3): in `ACA₀`, `KB(T)` is a
 well-ordering iff the tree `T` has no path. -/
 theorem wo_kleeneBrouwer_iff (hTs : T ∈ 𝔐.sets) (hT : IsTree T) :
     Model.WO (kleeneBrouwer T) ↔ ¬∃ f ∈ 𝔐.funs, IsFunPath T f :=

@@ -8,9 +8,10 @@ public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.Genera
 /-!
 # `ARITH` is not a model of `ATR₀`
 
-`ARITH` is the ω-model whose sets are the arithmetical subsets of `ℕ`. It is the minimal ω-model
-of [`ACA₀`](##ReverseMath.ACA₀) ([Simpson2009], §VIII.1), and it does not satisfy arithmetical
-transfinite recursion. Hence `ACA₀` does not prove [`ATR₀`](##ReverseMath.ATR₀).
+`ARITH` is the ω-model whose sets are the arithmetical subsets of `ℕ`. It is the minimal ω-model of
+[`ACA₀`](##ReverseMath.ACA₀) ([Simpson2009], Corollary VIII.1.11), and it does not satisfy
+arithmetical transfinite recursion ([Simpson2009], Proposition V.2.5). Hence `ACA₀` does not prove
+[`ATR₀`](##ReverseMath.ATR₀).
 
 ## Main definitions
 
@@ -21,7 +22,7 @@ transfinite recursion. Hence `ACA₀` does not prove [`ATR₀`](##ReverseMath.AT
 ## Main results
 
 * `Model.arithSets_subset_of_aca₀`: every ω-model of `ACA₀` contains every arithmetical set
-  ([Simpson2009], §VIII.1).
+  ([Simpson2009], Corollary VIII.1.11).
 * `Model.exists_not_arithSets_of_atr`: an ω-model of `ACA₀` that satisfies `ATR` has a
   non-arithmetical set.
 * `Model.not_atr₀_arith`: `ARITH` is not a model of `ATR₀`.
@@ -72,8 +73,8 @@ abbrev ARITH : Model.{0} := omega (arithSets ℕ)
 /-- `ARITH` is a model of `ACA₀`. -/
 instance : ACA₀ ARITH := inferInstanceAs (ACA₀ (ofFirstOrderArith ℕ))
 
-/-- **Minimality of `ARITH`** ([Simpson2009], §VIII.1): every ω-model of `ACA₀` contains every
-arithmetical set, since arithmetical comprehension defines it. -/
+/-- **Minimality of `ARITH`** ([Simpson2009], Corollary VIII.1.11): every ω-model of `ACA₀` contains
+every arithmetical set, since arithmetical comprehension defines it. -/
 theorem arithSets_subset_of_aca₀ {𝓢 : Set (Set ℕ)} [ACA₀ (omega 𝓢)] : arithSets ℕ ⊆ 𝓢 := by
   rintro X ⟨s, hX⟩
   have h : (omega 𝓢).DefinablePred (.arithHier 𝚺 s) (· ∈ X) := Definable.of_firstOrder hX
@@ -243,12 +244,13 @@ theorem not_atr_arith : ¬ATR ARITH := fun h ↦
   let ⟨_, hY, hYn⟩ := exists_not_arithSets_of_atr (𝓢 := arithSets ℕ) h
   hYn hY
 
-/-- `ARITH` is not a model of `ATR₀`. -/
+/-- **`ARITH` is not a model of `ATR₀`** ([Simpson2009], Proposition V.2.5). -/
 theorem not_atr₀_arith : ¬ATR₀ ARITH := fun h ↦ not_atr_arith h.atr
 
 end Model
 
-/-- **`ACA₀` does not prove `ATR₀`.** -/
+/-- **`ACA₀` does not prove `ATR₀`** ([Simpson2009], Proposition V.2.5): `ARITH` is the
+countermodel. -/
 theorem not_aca₀_entails_atr₀ : ¬(ACA₀ ⊨ₛ ATR₀) :=
   not_entails_of_model Model.ARITH inferInstance Model.not_atr₀_arith
 

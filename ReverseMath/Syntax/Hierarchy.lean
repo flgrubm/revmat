@@ -8,9 +8,9 @@ public import Foundation.FirstOrder.Arithmetic.Basic.Model
 # Formula classes of second-order arithmetic
 
 Syntactic classes of formulas of the language `L₂` of second-order arithmetic, on top of
-Foundation's `FFL.SecondOrder.Semiformula ℒₒᵣ`: the bounded formulas, the levels `Σ⁰ₛ`, `Π⁰ₛ` of
-the arithmetical hierarchy and `Σ¹ₛ`, `Π¹ₛ` of the analytical hierarchy ([Simpson2009], §I.2).
-These classes restrict the comprehension and induction schemes of the subsystems.
+Foundation's `FFL.SecondOrder.Semiformula ℒₒᵣ`: the bounded formulas, the levels `Σ⁰ₛ`, `Π⁰ₛ` of the
+arithmetical hierarchy and `Σ¹ₛ`, `Π¹ₛ` of the analytical hierarchy ([Simpson2009], Definition I.7.8
+and §I.5). These classes restrict the comprehension and induction schemes of the subsystems.
 
 ## Main definitions
 

@@ -5,11 +5,11 @@ public import ReverseMath.Theories.Induction
 /-!
 # `RCA₀*`
 
-The system `RCA₀*` ([Simpson2009], §X.4): the basic axioms, bounded (`Σ⁰₀`) induction, totality of
-exponentiation, and `Δ⁰₁` comprehension. It is `RCA₀` with `Σ⁰₁` induction replaced by `Σ⁰₀`
-induction and exponentiation; the second-order counterpart of Foundation's `𝗜𝚺₀ + exp`. Models
-of `RCA₀*` are the setting of the "finitistic" reverse mathematics of [SimpsonSmith1986]
-(`WKL₀*` and the like).
+The system `RCA₀*` ([SimpsonSmith1986]; [Simpson2009], Definition X.4.1): the basic axioms, bounded
+(`Σ⁰₀`) induction, totality of exponentiation, and `Δ⁰₁` comprehension. It is `RCA₀` with `Σ⁰₁`
+induction replaced by `Σ⁰₀` induction and exponentiation; the second-order counterpart of
+Foundation's `𝗜𝚺₀ + exp`. Models of `RCA₀*` are the setting of the "finitistic" reverse mathematics
+of [SimpsonSmith1986] (`WKL₀*` and the like).
 
 ## Main results
 
@@ -79,9 +79,9 @@ instance RCA₀Star.Base.models_ISigma0 (𝔐 : Model.{u}) [RCA₀Star.Base 𝔐
     𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₀ :=
   ISigma0.models_ISigma (n := 0) RCA₀Star.Base.sigma00_induction
 
-/-- `𝔐` is a model of `RCA₀*` ([Simpson2009], §X.4): basic axioms, `Σ⁰₀` induction, totality of
-exponentiation (`Exponential x y` is Foundation's bounded formula for `y = 2ˣ`), and `Δ⁰₁`
-comprehension. -/
+/-- `𝔐` is a model of `RCA₀*` ([Simpson2009], Definition X.4.1): basic axioms, `Σ⁰₀` induction,
+totality of exponentiation (`Exponential x y` is Foundation's bounded formula for `y = 2ˣ`), and
+`Δ⁰₁` comprehension. -/
 class RCA₀Star (𝔐 : Model.{u}) : Prop extends RCA₀Star.Base 𝔐 where
   /-- Totality of exponentiation: `∀ x, ∃ y, y = 2ˣ`. -/
   exp_total : ∀ x : 𝔐.N, ∃ y, Exponential x y
@@ -96,7 +96,8 @@ instance RCA₀.toRCA₀Star (𝔐 : Model.{u}) [RCA₀ 𝔐] : RCA₀Star 𝔐 
   exp_total := Exponential.range_exists
   delta01_comprehension := RCA₀.delta01_comprehension
 
-/-- `RCA₀` is `RCA₀*` together with `Σ⁰₁` induction. -/
+/-- `RCA₀` is `RCA₀*` together with `Σ⁰₁` induction ([Simpson2009], §X.4, after Definition
+X.4.1). -/
 theorem rca₀_iff_rca₀Star (𝔐 : Model.{u}) : RCA₀ 𝔐 ↔ RCA₀Star 𝔐 ∧ ISigma0 1 𝔐 :=
   ⟨fun _ ↦ ⟨inferInstance, iSigma0_one 𝔐⟩, fun ⟨h, hI⟩ ↦
     { basic := h.basic, sigma01_induction := hI,

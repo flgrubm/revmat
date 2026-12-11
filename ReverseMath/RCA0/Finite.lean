@@ -6,8 +6,8 @@ public import ReverseMath.Model.DefinableFn
 /-!
 # Bounded `Σ⁰₁` comprehension in `RCA₀`
 
-Proves that `{i | i < n ∧ φ i}` is a set of the model for every `Σ⁰₁` predicate `φ` with
-parameters ([Simpson2009], §II.3), and the `Π⁰₁` version.
+Proves that `{i | i < n ∧ φ i}` is a set of the model for every `Σ⁰₁` predicate `φ` with parameters
+([Simpson2009], Theorem II.3.9), and the `Π⁰₁` version.
 
 The proof codes the set by a number `s` below `2ⁿ` (Foundation's bit coding of finite sets):
 `s` is taken largest such that `s ⊆ {i | i < n}` and all its elements satisfy `φ`. The
@@ -69,8 +69,8 @@ theorem exists_code_of_sigma01 {φ : 𝔐.N → Prop} (n : 𝔐.N)
     · exact ⟨hin, hφi⟩
     · exact hs j (lt_of_mem hj) hj
 
-/-- **Bounded `Σ⁰₁` comprehension** ([Simpson2009], §II.3): for every `Σ⁰₁` predicate `φ` with
-parameters and every `n`, the set `{i | i < n ∧ φ i}` is in the model. -/
+/-- **Bounded `Σ⁰₁` comprehension** ([Simpson2009], Theorem II.3.9): for every `Σ⁰₁` predicate `φ`
+with parameters and every `n`, the set `{i | i < n ∧ φ i}` is in the model. -/
 theorem bounded_sigma01_comprehension {φ : 𝔐.N → Prop} (n : 𝔐.N)
     (hφ : 𝔐.DefinablePred (𝚺⁰ 1) φ := by rm_definability) : {i | i < n ∧ φ i} ∈ 𝔐.sets := by
   obtain ⟨s, hs⟩ := exists_code_of_sigma01 n hφ

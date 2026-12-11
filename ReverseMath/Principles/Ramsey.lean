@@ -10,9 +10,10 @@ public import ReverseMath.Theories.Collection
 Ramsey's theorem for colorings of numbers (`RT¹`), pairs (`RT²`) and triples (`RT³`), and the
 combinatorial principles around `RT²` studied in reverse mathematics: stable `RT²` (`SRT²`) and
 cohesiveness (`COH`). Each is a property of a model `𝔐` of second-order arithmetic, like
-[`WKL`](##ReverseMath.WKL). [Hirschfeldt2014] is the reference for the principles; for `RT` see
-also [Simpson2009], §III.7. The ordering principles `ADS` and `CAC` are in
-[`Principles.ADS`](##ReverseMath.Principles.ADS).
+[`WKL`](##ReverseMath.WKL). The reverse mathematics of `SRT²` and `COH` starts with
+[CholakJockuschSlaman2001], Statements 7.5 and 7.7. The definitions follow [Hirschfeldt2014]
+(Definitions 6.1, 6.28 and 6.30), and for `RT` also [Simpson2009], Definition III.7.3. The ordering
+principles `ADS` and `CAC` are in [`Principles.ADS`](##ReverseMath.Principles.ADS).
 
 ## Main definitions
 
@@ -70,9 +71,9 @@ is infinite if it is unbounded ([`IsInfinite`](##ReverseMath.IsInfinite)).
 
 ## References
 
-* [Simpson2009]
+* [CholakJockuschSlaman2001]
 * [Hirschfeldt2014]
-* [Hirst1987]
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -158,10 +159,11 @@ namespace RCA₀
 
 variable [RCA₀ 𝔐]
 
-/-- **`RCA₀` proves `RT¹_k` for every standard `k`** ([Simpson2009], §III.7), by induction on `k`
-in the metatheory. In the step to `k + 1`, if the numbers with color `k` are unbounded they are
-the homogeneous set. Otherwise they are bounded by `m`, and the coloring `n ↦ c (n + m + 1)` has
-colors below `k`; an infinite homogeneous set `H'` for it shifts to `{x + m + 1 | x ∈ H'}`. -/
+/-- **`RCA₀` proves `RT¹_k` for every standard `k`** ([Hirschfeldt2014], Exercise 6.2 (a)), by
+induction on `k` in the metatheory. In the step to `k + 1`, if the numbers with color `k` are
+unbounded they are the homogeneous set. Otherwise they are bounded by `m`, and the coloring
+`n ↦ c (n + m + 1)` has colors below `k`; an infinite homogeneous set `H'` for it shifts to
+`{x + m + 1 | x ∈ H'}`. -/
 theorem rt1_nat (k : ℕ) : RT1 𝔐 (k : 𝔐.N) := by
   induction k with
   | zero =>
@@ -231,8 +233,9 @@ lemma RT2.srt2 {k : 𝔐.N} (h : RT2 𝔐 k) : SRT2 𝔐 k :=
 lemma SRT2.mono {j k : 𝔐.N} (hjk : j ≤ k) (h : SRT2 𝔐 k) : SRT2 𝔐 j :=
   fun c hc hcj hst ↦ h c hc (fun i l hil ↦ (hcj i l hil).trans_le hjk) hst
 
-/-- **`RT²_k` implies `RT¹_k` over `RCA₀`**: color the pair `⟪i, j⟫` by `c i`; a homogeneous set
-for this coloring is constant for `c`, as every element of it has a larger one. -/
+/-- **`RT²_k` implies `RT¹_k` over `RCA₀`** ([Hirschfeldt2014], Exercise 6.2 (b)): color the pair
+`⟪i, j⟫` by `c i`; a homogeneous set for this coloring is constant for `c`, as every element of it
+has a larger one. -/
 theorem RT2.rt1 [RCA₀ 𝔐] {k : 𝔐.N} (h : RT2 𝔐 k) : RT1 𝔐 k := by
   intro c hc hck
   obtain ⟨H, hH, hinf, a, ha⟩ := h (fun n ↦ c (π₁ n)) (RCA₀.fun_mem (f := fun n ↦ c (π₁ n)))
@@ -245,9 +248,9 @@ theorem RT2.rt1 [RCA₀ 𝔐] {k : 𝔐.N} (h : RT2 𝔐 k) : RT1 𝔐 k := by
 lemma RT3.mono {j k : 𝔐.N} (hjk : j ≤ k) (h : RT3 𝔐 k) : RT3 𝔐 j :=
   fun c hc hcj ↦ h c hc fun i l m hil hlm ↦ (hcj i l m hil hlm).trans_le hjk
 
-/-- **`RT³_k` implies `RT²_k` over `RCA₀`**: color the triple `⟪⟪i, j⟫, l⟫` by `c ⟪i, j⟫`; a
-homogeneous set for this coloring is homogeneous for `c`, as every element of it has a larger
-one. -/
+/-- **`RT³_k` implies `RT²_k` over `RCA₀`** ([Hirschfeldt2014], Exercise 6.2 (b)): color the triple
+`⟪⟪i, j⟫, l⟫` by `c ⟪i, j⟫`; a homogeneous set for this coloring is homogeneous for `c`, as every
+element of it has a larger one. -/
 theorem RT3.rt2 [RCA₀ 𝔐] {k : 𝔐.N} (h : RT3 𝔐 k) : RT2 𝔐 k := by
   intro c hc hck
   obtain ⟨H, hH, hinf, a, ha⟩ := h (fun n ↦ c (π₁ n)) (RCA₀.fun_mem (f := fun n ↦ c (π₁ n)))

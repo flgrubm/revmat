@@ -12,7 +12,9 @@ import Mathlib.Tactic.FieldSimp
 # The Heine–Borel covering lemma and `WKL`
 
 Over [`RCA₀`](##ReverseMath.RCA₀), the Heine–Borel covering lemma for the closed unit interval is
-equivalent to Weak König's lemma [Simpson2009], §IV.1.
+equivalent to weak König's lemma ([Simpson2009], Theorem IV.1.2; announced by [Friedman1976]). Here
+the endpoints of the covering intervals are rational; Simpson allows real endpoints and reduces them
+to rational ones.
 
 ## Main definitions
 
@@ -45,7 +47,8 @@ equivalent to Weak König's lemma [Simpson2009], §IV.1.
 
 ## References
 
-* [Simpson2009], §IV.1.
+* [Friedman1976]
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -268,10 +271,10 @@ lemma exists_node_of_uncovered (c : IntervalSeq 𝔐) {x : ModelReal 𝔐} (hx�
     subst hσl
     exact exists_node_succ c hun hσT hm hσx
 
-/-- **`WKL` proves the Heine–Borel covering lemma for `[0, 1]`.** The tree of the cover has no
-path (`not_exists_isFunPath_coverTree`), so by `WKL` it is finite, with no node of some length
-`N`; the first `N` intervals cover `[0, 1]`, since a point `x` outside them gives nodes of every
-length `≤ N` (`exists_node_of_uncovered`). -/
+/-- **`WKL` proves the Heine–Borel covering lemma for `[0, 1]`** ([Simpson2009], Lemma IV.1.1, for
+rational endpoints). The tree of the cover has no path (`not_exists_isFunPath_coverTree`), so by
+`WKL` it is finite, with no node of some length `N`; the first `N` intervals cover `[0, 1]`, since a
+point `x` outside them gives nodes of every length `≤ N` (`exists_node_of_uncovered`). -/
 theorem heineBorel_of_wkl (h : WKL 𝔐) : HeineBorel 𝔐 := by
   intro c hcov
   have hT := isBinaryTree_coverTree c
@@ -677,11 +680,10 @@ theorem cantorCover_covers (hT : T ∈ 𝔐.sets) (hnp : ¬∃ f ∈ 𝔐.funs, 
 
 end Cantor
 
-/-- **The Heine–Borel covering lemma proves `WKL`** ([Simpson2009], §IV.1). For an infinite binary
-tree `T` without path, the intervals of `cantorCover T` cover `[0, 1]`
+/-- **The Heine–Borel covering lemma proves `WKL`** ([Simpson2009], Theorem IV.1.2). For an infinite
+binary tree `T` without path, the intervals of `cantorCover T` cover `[0, 1]`
 (`cantorCover_covers`), so finitely many of them, with index `< N`, do. But a node `σ` of `T` of
-length `2 N + 1` gives a point `c_σ` of `[0, 1]` in none of them
-(`not_covers_cantorCover`). -/
+length `2 N + 1` gives a point `c_σ` of `[0, 1]` in none of them (`not_covers_cantorCover`). -/
 theorem wkl_of_heineBorel (h : HeineBorel 𝔐) : WKL 𝔐 := by
   rw [wkl_iff_wklFun]
   intro T hT hbin hinf
@@ -702,14 +704,14 @@ theorem wkl_of_heineBorel (h : HeineBorel 𝔐) : WKL 𝔐 := by
     _ < 2 * N + 1 := lt_add_one _
 
 /-- Over `RCA₀`, the Heine–Borel covering lemma for `[0, 1]` is equivalent to Weak König's lemma
-([Simpson2009], §IV.1). -/
+([Simpson2009], Theorem IV.1.2, for rational endpoints). -/
 theorem heineBorel_iff_wkl : HeineBorel 𝔐 ↔ WKL 𝔐 :=
   ⟨wkl_of_heineBorel, heineBorel_of_wkl⟩
 
 end RCA₀
 
-/-- `WKL₀` is `RCA₀` plus the Heine–Borel covering lemma for `[0, 1]`
-([Simpson2009], §IV.1). -/
+/-- `WKL₀` is `RCA₀` plus the Heine–Borel covering lemma for `[0, 1]` ([Simpson2009], Theorem
+IV.1.2, for rational endpoints). -/
 theorem wkl₀_iff_heineBorel (𝔐 : Model.{u}) : WKL₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, HeineBorel 𝔐 := by
   rw [wkl₀_iff]
   exact ⟨fun ⟨hRCA, h⟩ ↦ ⟨hRCA, RCA₀.heineBorel_iff_wkl.2 h⟩,

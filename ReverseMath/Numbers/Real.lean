@@ -10,13 +10,13 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # The real numbers of a model of `RCA₀`
 
-Simpson's real numbers ([Simpson2009], §II.4): a real number of a model `𝔐` of
+Simpson's real numbers ([Simpson2009], Definition II.4.4): a real number of a model `𝔐` of
 [`RCA₀`](##ReverseMath.RCA₀) is a function `k ↦ q_k` of the model whose values are rational codes
-([`Numbers.Rat`](##ReverseMath.Numbers.Rat)) with `|q_k - q_(k+i)| ≤ 2⁻ᵏ` for all `k`, `i`.
-Two reals are equal (`=ℝ`) when `|q_k - q'_k| ≤ 2 · 2⁻ᵏ` for all `k`, and `x <ℝ y` when
-`q_k + 2 · 2⁻ᵏ < q'_k` for some `k`. This file defines the ordered field operations on reals,
-proves that they respect `=ℝ`, and proves the ring laws up to `=ℝ`. The order, definability and
-inverses are in [`Numbers.RealOrder`](##ReverseMath.Numbers.RealOrder).
+([`Numbers.Rat`](##ReverseMath.Numbers.Rat)) with `|q_k - q_(k+i)| ≤ 2⁻ᵏ` for all `k`, `i`. Two
+reals are equal (`=ℝ`) when `|q_k - q'_k| ≤ 2 · 2⁻ᵏ` for all `k`, and `x <ℝ y` when
+`q_k + 2 · 2⁻ᵏ < q'_k` for some `k`. This file defines the ordered field operations on reals, proves
+that they respect `=ℝ`, and proves the ring laws up to `=ℝ`. The order, definability and inverses
+are in [`Numbers.RealOrder`](##ReverseMath.Numbers.RealOrder).
 
 ## Main definitions
 
@@ -63,7 +63,7 @@ inverses are in [`Numbers.RealOrder`](##ReverseMath.Numbers.RealOrder).
 
 ## References
 
-* [Simpson2009], §II.4
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -177,9 +177,9 @@ section Reals
 
 variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
 
-/-- A real number of the model `𝔐` ([Simpson2009], §II.4): a function `k ↦ q_k` of the
-model (`seq ∈ 𝔐.funs`) whose values are rational codes with `|q_k - q_(k+i)| ≤ 2⁻ᵏ` for all
-`k` and `i`. -/
+/-- A real number of the model `𝔐` ([Simpson2009], Definition II.4.4): a function `k ↦ q_k` of the
+model (`seq ∈ 𝔐.funs`) whose values are rational codes with `|q_k - q_(k+i)| ≤ 2⁻ᵏ` for all `k` and
+`i`. -/
 structure ModelReal (𝔐 : Model.{u}) [RCA₀ 𝔐] where
   /-- The codes `q_k` of the rationals approximating the real. -/
   seq : 𝔐.N → 𝔐.N
@@ -216,8 +216,8 @@ lemma abs_val_le (m : 𝔐.N) : |x.val m| ≤ |x.val 0| + 1 := by
 /-- The sequence of a real is bounded. -/
 lemma bdd : SeqBdd x.val := ⟨|x.val 0| + 1, x.abs_val_le⟩
 
-/-- Equality `=ℝ` of reals: `|q_k - q'_k| ≤ 2 · 2⁻ᵏ` for all `k`
-([Simpson2009], §II.4). -/
+/-- Equality `=ℝ` of reals: `|q_k - q'_k| ≤ 2 · 2⁻ᵏ` for all `k` ([Simpson2009], Definition
+II.4.4). -/
 def REq (x y : ModelReal 𝔐) : Prop := ∀ k, |x.val k - y.val k| ≤ 2 * QCode.twoInvPow k
 
 /-- `<ℝ`: `q_k + 2 · 2⁻ᵏ < q'_k` for some `k` ([Simpson2009], §II.4). -/

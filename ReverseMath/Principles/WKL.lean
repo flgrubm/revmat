@@ -17,9 +17,9 @@ the notation for finite sequences are in [`Principles.Trees`](##ReverseMath.Prin
 
 ## Main results
 
-* `ACA₀.wkl`: [`ACA₀`](##ReverseMath.ACA₀) proves `WKL` ([Simpson2009], §III.7): the extendible
-  nodes and the leftmost path through them are arithmetical, so the latter exists by arithmetical
-  comprehension, and arithmetical induction shows that it is a path.
+* `ACA₀.wkl`: [`ACA₀`](##ReverseMath.ACA₀) proves `WKL` ([Simpson2009], Theorem III.7.2, for binary
+  trees): the extendible nodes and the leftmost path through them are arithmetical, so the latter
+  exists by arithmetical comprehension, and arithmetical induction shows that it is a path.
 * `WKL₀` holds in the full ω-model ([`OmegaModel.Full`](##ReverseMath.OmegaModel.Full)).
 
 ## Implementation notes
@@ -77,8 +77,9 @@ namespace ACA₀
 
 variable {𝔐 : Model.{u}} [ACA₀ 𝔐]
 
-/-- `ACA₀` proves Weak König's Lemma: the leftmost path through the extendible nodes of an
-infinite binary tree is arithmetical in the tree. -/
+/-- `ACA₀` proves Weak König's Lemma ([Simpson2009], Theorem III.7.2, for binary trees): the
+leftmost path through the extendible nodes of an infinite binary tree is arithmetical in the
+tree. -/
 theorem wkl : WKL 𝔐 := by
   intro T hT hBT hinf
   refine ⟨leftmostPath T, ACA₀.arith_comprehension _ ?_,

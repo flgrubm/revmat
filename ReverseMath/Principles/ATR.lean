@@ -7,10 +7,10 @@ public import ReverseMath.Model.Column
 /-!
 # Arithmetical transfinite recursion
 
-Arithmetical transfinite recursion iterates an arithmetical operator along a countable
-well-ordering ([Simpson2009], §V.2). This file defines the scheme `ATR` and the system `ATR₀`
-(`ACA₀` plus `ATR`), and proves that hierarchies are unique and that
-[`Π¹₁-CA₀`](##ReverseMath.Pi11CA₀) proves `ATR₀`.
+Arithmetical transfinite recursion iterates an arithmetical operator along a countable well-ordering
+([Simpson2009], §V.2; the system is due to [Friedman1975] and [Steel1976]). This file defines the
+scheme `ATR` and the system `ATR₀` (`ACA₀` plus `ATR`), and proves that hierarchies are unique and
+that [`Π¹₁-CA₀`](##ReverseMath.Pi11CA₀) proves `ATR₀`.
 
 ## Main definitions
 
@@ -20,7 +20,7 @@ well-ordering ([Simpson2009], §V.2). This file defines the scheme `ATR` and the
 
 ## Main results
 
-* `ACA₀.isHierarchy_unique`: hierarchies are unique ([Simpson2009], §V.2).
+* `ACA₀.isHierarchy_unique`: hierarchies are unique ([Simpson2009], Lemma V.2.3).
 * `ATR₀.exists_isHierarchy`: the hierarchy exists along every well-ordering.
 * `Pi11CA₀.atr`, `Pi11CA₀.toATR₀`: `Π¹₁-CA₀` proves `ATR₀`.
 * `Model.exists_isHierarchy_of_wellFounded`: along a (really) well-founded ordering, hierarchies
@@ -50,12 +50,12 @@ columns (`ACA₀.isHierarchy_unique`); this needs neither that `θ` be arithmeti
 linear. In the full ω-model the hierarchy is built by well-founded recursion, so the full model
 satisfies `ATR₀` ([`OmegaModel.Full`](##ReverseMath.OmegaModel.Full)).
 
-`Π¹₁-CA₀` proves `ATR₀`. The hierarchies below the indices `j` exist, by transfinite induction
-for the `Σ¹₁` property "the hierarchy below `j` exists", whose counterexamples form a set by `Π¹₁`
-comprehension; then the hierarchy is defined by a `Σ¹₁` formula, "`p = ⟪j, n⟫` with `n ∈ Θ W` for
-the hierarchy `W` below `j`", and its part below each `j` is the hierarchy below `j` by
-uniqueness. `rm_definability` proves the `Π¹₁` side conditions, with the set quantifier over the
-hierarchies `W` at their head.
+`Π¹₁-CA₀` proves `ATR₀`, which [Simpson2009], §I.11, states without proof. The hierarchies below the
+indices `j` exist, by transfinite induction for the `Σ¹₁` property "the hierarchy below `j` exists",
+whose counterexamples form a set by `Π¹₁` comprehension; then the hierarchy is defined by a `Σ¹₁`
+formula, "`p = ⟪j, n⟫` with `n ∈ Θ W` for the hierarchy `W` below `j`", and its part below each `j`
+is the hierarchy below `j` by uniqueness. `rm_definability` proves the `Π¹₁` side conditions, with
+the set quantifier over the hierarchies `W` at their head.
 
 ## See also
 
@@ -66,7 +66,9 @@ hierarchies `W` at their head.
 
 ## References
 
+* [Friedman1975]
 * [Simpson2009]
+* [Steel1976]
 -/
 
 @[expose] public section
@@ -130,14 +132,15 @@ open Model
 
 variable (𝔐 : Model.{u}) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
-/-- **Arithmetical transfinite recursion** ([Simpson2009], §V.2): for every arithmetical formula
-`θ(n, Z)` with parameters and every well-ordering `X` of the model, the hierarchy `H_θ(X, Y)`
-exists. -/
+/-- **Arithmetical transfinite recursion** ([Simpson2009], Definition V.2.4): for every arithmetical
+formula `θ(n, Z)` with parameters and every well-ordering `X` of the model, the hierarchy
+`H_θ(X, Y)` exists. -/
 def ATR : Prop :=
   ∀ Θ : Set 𝔐.N → 𝔐.N → Prop, 𝔐.UDefinablePred .arith Θ →
     ∀ X ∈ 𝔐.sets, WO X → ∃ Y ∈ 𝔐.sets, IsHierarchy Θ X Y
 
-/-- `𝔐` is a model of `ATR₀`: `ACA₀` and arithmetical transfinite recursion. -/
+/-- `𝔐` is a model of `ATR₀` ([Simpson2009], Definition V.2.4): `ACA₀` and arithmetical transfinite
+recursion. -/
 class ATR₀ (𝔐 : Model.{u}) : Prop extends ACA₀ 𝔐 where
   /-- The scheme of arithmetical transfinite recursion holds in `𝔐`. -/
   atr : ATR 𝔐
@@ -173,7 +176,7 @@ private theorem eq_of_mem_iff_colsBelow {R : 𝔐.N → Prop} (hX : X ∈ 𝔐.s
   rw [← pair_unpair p]
   exact key _ _
 
-/-- **Uniqueness of hierarchies** ([Simpson2009], §V.2): in `ACA₀`, two hierarchies along a
+/-- **Uniqueness of hierarchies** ([Simpson2009], Lemma V.2.3): in `ACA₀`, two hierarchies along a
 well-founded `X` that are sets of the model are equal, whatever `Θ`. -/
 theorem isHierarchy_unique (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
     (hY' : Y' ∈ 𝔐.sets) (h : IsHierarchy Θ X Y) (h' : IsHierarchy Θ X Y') : Y = Y' :=
@@ -245,9 +248,10 @@ private lemma exists_hierarchyOn (hlo : LO X) (hX : X ∈ 𝔐.sets) (hwf : WF X
     rw [hbelow hi hW h] at hΘi
     exact ⟨W, hW, hi, h, hΘi⟩
 
-/-- **`Π¹₁-CA₀` proves `ATR`.** Hierarchies below every index exist, by transfinite induction for
-the `Σ¹₁` property "the hierarchy below `j` exists", whose counterexamples form a set by `Π¹₁`
-comprehension; the hierarchy is then defined by a `Σ¹₁` formula. -/
+/-- **`Π¹₁-CA₀` proves `ATR`** (stated without proof in [Simpson2009], §I.11). Hierarchies below
+every index exist, by transfinite induction for the `Σ¹₁` property "the hierarchy below `j` exists",
+whose counterexamples form a set by `Π¹₁` comprehension; the hierarchy is then defined by a `Σ¹₁`
+formula. -/
 theorem atr : ATR 𝔐 := by
   intro Θ hΘ X hX hwo
   have hE (j : 𝔐.N) : ∃ W ∈ 𝔐.sets, IsHierarchyBelow Θ X j W := by

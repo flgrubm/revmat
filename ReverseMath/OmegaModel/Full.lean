@@ -8,10 +8,11 @@ public import ReverseMath.Principles.Choice
 /-!
 # The full ω-model
 
-The full ω-model [`Model.full`](##ReverseMath.Model.full), whose sets are all subsets of `ℕ`, is a
-model of every principle of the library that holds in the real world: `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀`
-and `Σ¹ₖ-DC₀` for every `k` ([Simpson2009], §VIII.1). These are instances, so `Model.full` can be
-used as a countermodel for any principle that fails in it.
+The full ω-model [`Model.full`](##ReverseMath.Model.full), whose sets are all subsets of `ℕ`, is the
+intended model of second-order arithmetic ([Simpson2009], Definition I.2.2). It is a model of every
+principle of the library that holds in the real world: `WKL₀`, `ATR₀`, `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀` for
+every `k`. These are instances, so `Model.full` can be used as a countermodel for any principle that
+fails in it.
 
 ## Main results
 

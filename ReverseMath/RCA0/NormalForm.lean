@@ -18,8 +18,7 @@ every `Σ⁰₁` predicate in the generalized sense is `∃ m, θ` for a bounded
 * `Model.StrictSigma01`, `Model.StrictPi01`: `Σ⁰₁` and `Π⁰₁` in Simpson's strict sense.
   `StrictSigma01` is the level-`0` case of
   [`Model.SigmaNormalForm`](##ReverseMath.Model.SigmaNormalForm).
-* `StrictRCA₀`: `RCA₀` as defined in [Simpson2009], §II.1, with strict formula
-  classes.
+* `StrictRCA₀`: `RCA₀` as defined in [Simpson2009], Definition II.1.5, with strict formula classes.
 
 ## Main results
 
@@ -129,8 +128,8 @@ theorem exists_set_pair {θ : 𝔐.N → 𝔐.N → Prop} (hθ : 𝔐.DefinableR
 
 end RCA₀
 
-/-- `RCA₀` as in [Simpson2009], §II.1, with its strict formula classes: induction
-for strict `Σ⁰₁` predicates and comprehension for predicates both strict `Σ⁰₁` and strict `Π⁰₁`. The
+/-- `RCA₀` as in [Simpson2009], Definition II.1.5, with its strict formula classes: induction for
+strict `Σ⁰₁` predicates and comprehension for predicates both strict `Σ⁰₁` and strict `Π⁰₁`. The
 basic axioms are Foundation's `𝗣𝗔⁻`, as for `RCA₀`. -/
 class StrictRCA₀ (𝔐 : Model.{u}) : Prop where
   /-- The first-order part satisfies the basic axioms `𝗣𝗔⁻`. -/

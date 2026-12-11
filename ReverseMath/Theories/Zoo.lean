@@ -22,8 +22,9 @@ every model of `T` satisfies `P`; `¬(T ⊨ₛ P)` says that some model of `T` f
 
 ## Implications
 
-Each row is a theorem `T ⊨ₛ P`. Most are `inferInstance`: the class of `P` is a parent of the
-class of `T`. The exception of substance is `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀` ([Simpson2009], §VII.6).
+Each row is a theorem `T ⊨ₛ P`. Most are `inferInstance`: the class of `P` is a parent of the class
+of `T`. The exception of substance is `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀`, a consequence of [Simpson2009], Lemma
+VII.6.6 (1).
 
 | `T` | `P` | theorem |
 |---|---|---|
@@ -101,11 +102,9 @@ upper bounds and Bolzano–Weierstrass follow from the equivalences of
 | `RCA₀` | `RT³ₖ` (`k ≥ 2`) | `not_rca₀_entails_rt3` | `REC` |
 
 (*) [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) is in
-[`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice):
-`ARITH` fails `Σ¹ₖ-AC` for every `k`
-([`Model.not_sigma1AC_arith`](##ReverseMath.Model.not_sigma1AC_arith)), which gives the `Σ¹ₖ`
-rows. For `k ≥ 2` they also follow from `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀ ⇒ ATR₀`
-([Simpson2009], §VII.6).
+[`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails `Σ¹ₖ-AC` for every
+`k` ([`Model.not_sigma1AC_arith`](##ReverseMath.Model.not_sigma1AC_arith)), which gives the `Σ¹ₖ`
+rows. For `k ≥ 2` they also follow from `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀ ⇒ ATR₀`.
 
 Not covered:
 
@@ -174,7 +173,7 @@ theorem sigma1DC₀_entails_sigma1AC₀ (k : ℕ) :
     Sigma1DC₀ k ⊨ₛ Sigma1AC₀ k :=
   fun _ _ ↦ inferInstance
 
-/-- `Σ¹₂-AC₀` proves `Π¹₁-CA₀` ([Simpson2009], §VII.6). -/
+/-- `Σ¹₂-AC₀` proves `Π¹₁-CA₀`, a consequence of [Simpson2009], Lemma VII.6.6 (1). -/
 theorem sigma1AC₀_two_entails_pi11CA₀ : Sigma1AC₀ 2 ⊨ₛ Pi11CA₀ :=
   fun _ (h : Sigma1AC₀ 2 _) ↦ have := h; Sigma1AC₀.toPi11CA₀
 
@@ -192,7 +191,7 @@ theorem sigma1AC₀_two_entails_atr₀ : Sigma1AC₀ 2 ⊨ₛ ATR₀ :=
 theorem sigma1DC₀_entails_aca₀ (k : ℕ) : Sigma1DC₀ k ⊨ₛ ACA₀ :=
   fun _ _ ↦ inferInstance
 
-/-- `ATR₀` proves the comparability of countable well-orderings ([Simpson2009], §V.6; see
+/-- `ATR₀` proves the comparability of countable well-orderings ([Simpson2009], Lemma V.2.9; see
 [`ATR₀.cwo`](##ReverseMath.ATR₀.cwo)). -/
 theorem atr₀_entails_cwo : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CWO 𝔐 :=
   fun _ (h : ATR₀ _) ↦ have := h; ⟨inferInstance, ATR₀.cwo⟩

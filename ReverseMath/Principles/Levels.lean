@@ -10,10 +10,10 @@ import Mathlib.Tactic.Positivity
 # Dyadic levels of a sequence of reals
 
 Tools for the proofs from arithmetical comprehension that a bounded sequence of reals has a least
-upper bound, a limit superior and a convergent subsequence ([Simpson2009], §III.2). The *levels*
-`a + j · 2⁻ᵏ` above a rational anchor `a` form a grid. With arithmetical comprehension, the set of
-levels that satisfy an arithmetical condition on the sequence exists; the highest level `jₖ`
-in it, for each `k`, gives rationals that converge to a real.
+upper bound, a limit superior and a convergent subsequence ([Simpson2009], Lemma III.2.1 and Theorem
+III.2.2). The *levels* `a + j · 2⁻ᵏ` above a rational anchor `a` form a grid. With arithmetical
+comprehension, the set of levels that satisfy an arithmetical condition on the sequence exists; the
+highest level `jₖ` in it, for each `k`, gives rationals that converge to a real.
 
 ## Main definitions
 
@@ -37,7 +37,7 @@ in it, for each `k`, gives rationals that converge to a real.
 
 ## References
 
-* [Simpson2009], §III.2
+* [Simpson2009]
 -/
 
 @[expose] public section

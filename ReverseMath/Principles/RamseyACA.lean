@@ -9,7 +9,7 @@ public import ReverseMath.Principles.Trees
 # Ramsey's theorem for pairs in `ACA₀`
 
 [`ACA₀`](##ReverseMath.ACA₀) proves Ramsey's theorem for pairs `RT²_k`, for every number `k` of the
-model, and hence stable Ramsey's theorem `SRT²_k` ([Simpson2009], §III.7).
+model ([Simpson2009], Lemma III.7.4), and hence stable Ramsey's theorem `SRT²_k`.
 
 ## Main results
 
@@ -20,8 +20,10 @@ model, and hence stable Ramsey's theorem `SRT²_k` ([Simpson2009], §III.7).
 
 ## Implementation notes
 
-The proof builds a pre-homogeneous sequence `x₀ < x₁ < ⋯`, that is, `c ⟪xᵢ, xⱼ⟫` depends only on
-`i` for `i < j`, and applies `RT¹` to the coloring `i ↦ c ⟪xᵢ, xᵢ₊₁⟫`.
+The proof builds a pre-homogeneous sequence `x₀ < x₁ < ⋯`, that is, `c ⟪xᵢ, xⱼ⟫` depends only on `i`
+for `i < j`, and applies `RT¹` to the coloring `i ↦ c ⟪xᵢ, xᵢ₊₁⟫`. This is the proof of
+[Hirschfeldt2014], §6.1 (version 2) and Exercise 6.8. [Simpson2009], Lemma III.7.4, applies König's
+lemma to the Erdős–Radó tree instead.
 
 * A finite sequence `σ` is *pre-homogeneous* if it is increasing and
   `c ⟪σ i, σ j⟫ = c ⟪σ i, σ (i+1)⟫` for `i < j < lh σ`. A new entry `y` is *admissible* for `σ`
@@ -42,6 +44,7 @@ The proof builds a pre-homogeneous sequence `x₀ < x₁ < ⋯`, that is, `c ⟪
 
 ## References
 
+* [Hirschfeldt2014]
 * [Simpson2009]
 -/
 
@@ -218,10 +221,10 @@ private lemma exists_homogeneous_of_preHom {c : 𝔐.N → 𝔐.N} (hc : c ∈ �
   rw [hcol i j hij]
   exact ha i hi
 
-/-- **`ACA₀` proves Ramsey's theorem for pairs** ([Simpson2009], §III.7), for every number `k` of
-the model. A pre-homogeneous sequence `x₀ < x₁ < ⋯` is obtained as the leftmost path through the
-good sequences, and `RT¹` for `i ↦ c ⟪xᵢ, xᵢ₊₁⟫` gives an infinite set `G` of indices; then
-`{xᵢ | i ∈ G}` is homogeneous. -/
+/-- **`ACA₀` proves Ramsey's theorem for pairs**, for every number `k` of the model ([Simpson2009],
+Lemma III.7.4). The proof is that of [Hirschfeldt2014], Exercise 6.8: a pre-homogeneous sequence
+`x₀ < x₁ < ⋯` is obtained as the leftmost path through the good sequences, and `RT¹` for
+`i ↦ c ⟪xᵢ, xᵢ₊₁⟫` gives an infinite set `G` of indices; then `{xᵢ | i ∈ G}` is homogeneous. -/
 theorem rt2 (k : 𝔐.N) : RT2 𝔐 k := by
   intro c hc hck
   obtain ⟨f, hf, hinc, hcol⟩ := exists_preHom_function hc hck

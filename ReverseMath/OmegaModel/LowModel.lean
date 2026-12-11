@@ -6,8 +6,9 @@ public import ReverseMath.OmegaModel.ScottIdeal
 /-!
 # An ω-model of `WKL₀` all of whose sets are low
 
-There is an ω-model of [`WKL₀`](##ReverseMath.WKL₀) all of whose sets are *low*: every set `Σ⁰₁`
-in one of its sets is `Δ⁰₂` without parameters ([Simpson2009], §VIII.2; [JockuschSoare1972]).
+There is an ω-model of [`WKL₀`](##ReverseMath.WKL₀) all of whose sets are *low*: every set `Σ⁰₁` in
+one of its sets is `Δ⁰₂` without parameters ([Simpson2009], Corollary VIII.2.18). It comes from the
+low basis theorem of [JockuschSoare1972] and the ω-models of `WKL₀` of [Scott1962].
 
 ## Main definitions
 
@@ -19,8 +20,8 @@ in one of its sets is `Δ⁰₂` without parameters ([Simpson2009], §VIII.2; [J
 
 * `Model.low_lowSet`: every `Gⱼ` is low.
 * `Model.wkl₀_lowSets`: `lowSets` is an ω-model of `WKL₀`.
-* `Model.exists_wkl₀_low`: an ω-model of `WKL₀` all of whose sets are low
-  ([Simpson2009], §VIII.2).
+* `Model.exists_wkl₀_low`: an ω-model of `WKL₀` all of whose sets are low ([Simpson2009], Corollary
+  VIII.2.18).
 * `Model.not_aca₀_lowSets`: `lowSets` is not a model of `ACA₀`, so `WKL₀` does not prove `ACA₀`.
 
 ## Implementation notes
@@ -46,6 +47,7 @@ since `Gⱼ` is low. Every set of the model is `Δ⁰₁` in some `Gⱼ`, so it 
 ## References
 
 * [JockuschSoare1972]
+* [Scott1962]
 * [Simpson2009]
 -/
 
@@ -200,8 +202,8 @@ private theorem wkl_lowSets : WKL (omega lowSets) := by
 theorem wkl₀_lowSets : WKL₀ (omega lowSets) :=
   (wkl₀_iff_of_rca₀ _).2 wkl_lowSets
 
-/-- **An ω-model of `WKL₀` all of whose sets are low** ([Simpson2009], §VIII.2): every set
-`Σ⁰₁` in one of its sets is `Δ⁰₂` without parameters. -/
+/-- **An ω-model of `WKL₀` all of whose sets are low** ([Simpson2009], Corollary VIII.2.18): every
+set `Σ⁰₁` in one of its sets is `Δ⁰₂` without parameters. -/
 theorem exists_wkl₀_low : ∃ 𝓢 : Set (Set ℕ), WKL₀ (omega 𝓢) ∧ ∀ X ∈ 𝓢, Low ∅ X :=
   ⟨lowSets, wkl₀_lowSets, fun _ ↦ low_of_mem_lowSets⟩
 

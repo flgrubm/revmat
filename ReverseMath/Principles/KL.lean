@@ -7,8 +7,8 @@ public import ReverseMath.Principles.Trees
 # König's lemma
 
 König's lemma says that every infinite, finitely branching tree has a path. Over
-[`RCA₀`](##ReverseMath.RCA₀) it is equivalent to arithmetical comprehension
-([Simpson2009], Theorem III.7.2).
+[`RCA₀`](##ReverseMath.RCA₀) it is equivalent to arithmetical comprehension ([Simpson2009], Theorem
+III.7.2; stated by [Friedman1975]). The lemma is due to [Konig1927].
 
 ## Main definitions
 
@@ -46,6 +46,8 @@ sequences. Paths are functions of the model.
 
 ## References
 
+* [Friedman1975]
+* [Konig1927]
 * [Simpson2009]
 -/
 
@@ -124,8 +126,9 @@ theorem exists_extendible_seqCons (hT : IsTree T) (hTs : T ∈ 𝔐.sets)
 
 end IsTree
 
-/-- `ACA₀` proves König's lemma: the extendible nodes form a set by arithmetical comprehension,
-and the leftmost path through them is a path through the tree. -/
+/-- `ACA₀` proves König's lemma ([Simpson2009], Theorem III.7.2, (1) → (2)): the extendible nodes
+form a set by arithmetical comprehension, and the leftmost path through them is a path through the
+tree. -/
 theorem ACA₀.kl [ACA₀ 𝔐] : KL 𝔐 := by
   intro T hTs hT hfb hinf
   obtain ⟨f, hf, hpath⟩ := RCA₀.exists_isFunPath (E := {s | Extendible T s})
@@ -223,7 +226,8 @@ private lemma isInfinite_rangeTree [RCA₀ 𝔐] {f : 𝔐.N → 𝔐.N} (hf : f
   have hlh : 2 * n + 1 ≤ 2 * σ := hl ▸ lh_bound σ
   exact (lt_add_one (2 * n)).not_ge (hlh.trans (by gcongr))
 
-/-- Over `RCA₀`, König's lemma gives the ranges of injective functions.
+/-- Over `RCA₀`, König's lemma gives the ranges of injective functions ([Simpson2009], Theorem
+III.7.2).
 
 Proof: `rangeTree f` is an infinite finitely branching tree; along a path `g` through it,
 `i` is in the range of `f` iff `g i ≠ 0`. So the range is the set `{i | g i ≠ 0}` of the model. -/

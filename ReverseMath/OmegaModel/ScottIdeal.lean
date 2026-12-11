@@ -7,18 +7,19 @@ public import ReverseMath.Principles.WKL
 /-!
 # An ω-model of `WKL₀` omitting the halting set
 
-The ω-models of [`WKL₀`](##ReverseMath.WKL₀) are the *Scott ideals*: families of sets closed under
-`Δ⁰₁` definability with parameters and containing a path through each of their infinite binary
-trees. For every set `C` that is not computable, some Scott ideal omits `C` ([Simpson2009],
-§VIII.2). Every ω-model of [`ACA₀`](##ReverseMath.ACA₀) contains the halting set, so `WKL₀` does
-not prove `ACA₀`.
+The ω-models of [`WKL₀`](##ReverseMath.WKL₀) are the *Scott ideals* ([Scott1962]): families of sets
+closed under `Δ⁰₁` definability with parameters and containing a path through each of their infinite
+binary trees. For every set `C` that is not computable, some Scott ideal omits `C` ([Simpson2009],
+Corollary VIII.2.25). Every ω-model of [`ACA₀`](##ReverseMath.ACA₀) contains the halting set, so
+`WKL₀` does not prove `ACA₀`.
 
 ## Main results
 
 * `Model.exists_wkl₀_not_mem`: an ω-model of `WKL₀` omitting a given non-computable set
-  ([Simpson2009], §VIII.2).
+  ([Simpson2009], Corollary VIII.2.25, for one set).
 * `not_wkl₀_entails_aca`: `¬(WKL₀ ⊨ₛ ACA)`, that is, some model of `WKL₀` fails `ACA`
-  ([`Entails`](##ReverseMath.Entails)).
+  ([`Entails`](##ReverseMath.Entails)); a theorem of Friedman ([Friedman1975]; [Hirschfeldt2014],
+  Corollary 4.24).
 
 ## Implementation notes
 
@@ -37,6 +38,10 @@ set `Δ⁰₁` in all the paths is `Δ⁰₁` in those of some stage (`Model.del
 
 ## References
 
+* [Friedman1975]
+* [Hirschfeldt2014]
+* [JockuschSoare1972]
+* [Scott1962]
 * [Simpson2009]
 -/
 
@@ -190,7 +195,9 @@ private theorem wkl_wklSets (hC : C ∉ deltaClosure ∅) : WKL (omega (wklSets 
 private theorem wkl₀_wklSets (hC : C ∉ deltaClosure ∅) : WKL₀ (omega (wklSets C)) :=
   (wkl₀_iff_of_rca₀ _).2 (wkl_wklSets hC)
 
-/-- **An ω-model of `WKL₀` omitting a given non-computable set** ([Simpson2009], §VIII.2). -/
+/-- **An ω-model of `WKL₀` omitting a given non-computable set** ([Simpson2009], Corollary
+VIII.2.25, for one set instead of countably many). The paths are chosen by the cone-avoidance basis
+theorem of [JockuschSoare1972]. -/
 theorem exists_wkl₀_not_mem (hC : ¬ComputablePred (· ∈ C)) :
     ∃ 𝓢 : Set (Set ℕ), WKL₀ (omega 𝓢) ∧ C ∉ 𝓢 :=
   have hC := not_mem_deltaClosure_empty hC
@@ -198,8 +205,9 @@ theorem exists_wkl₀_not_mem (hC : ¬ComputablePred (· ∈ C)) :
 
 end Model
 
-/-- **`WKL₀` does not prove arithmetical comprehension**: some ω-model of `WKL₀` omits the
-halting set, which every ω-model of `ACA` contains. -/
+/-- **`WKL₀` does not prove arithmetical comprehension** ([Friedman1975]; [Hirschfeldt2014],
+Corollary 4.24): some ω-model of `WKL₀` omits the halting set, which every ω-model of `ACA`
+contains. -/
 theorem not_wkl₀_entails_aca : ¬(WKL₀ ⊨ₛ ACA) := by
   obtain ⟨𝓢, h𝓢, hK⟩ := Model.exists_wkl₀_not_mem Model.not_computablePred_haltingSet
   exact not_entails_of_model (Model.omega 𝓢) h𝓢 fun h ↦ hK (Model.haltingSet_mem_of_aca h)

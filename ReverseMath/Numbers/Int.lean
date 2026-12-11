@@ -47,7 +47,7 @@ an ordered commutative ring.
 
 ## References
 
-* [Simpson2009], §II.4
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -324,7 +324,7 @@ private lemma pos_mul_pos (a b : ZCode V) (ha : 0 < a) (hb : 0 < b) : 0 < a * b 
         lt_add_of_pos_right _ (mul_pos hp hq)
     _ = (b + p) * (d + q) + b * d := by ring
 
-/-- The integers of `V` are a strictly ordered ring. -/
+/-- The integers of `V` are a strictly ordered ring ([Simpson2009], Theorem II.4.1). -/
 noncomputable instance instIsStrictOrderedRing : IsStrictOrderedRing (ZCode V) :=
   haveI : ZeroLEOneClass (ZCode V) := ⟨⟨1, by simp⟩⟩
   haveI : Nontrivial (ZCode V) :=

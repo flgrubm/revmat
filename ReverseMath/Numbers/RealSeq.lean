@@ -8,8 +8,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # Sequences of real numbers
 
-Sequences of reals in a model of [`RCA₀`](##ReverseMath.RCA₀) and their limits
-([Simpson2009], §II.4). Reals are the Cauchy sequences of rational codes of
+Sequences of reals in a model of [`RCA₀`](##ReverseMath.RCA₀) and their limits ([Simpson2009],
+Definition II.4.6). Reals are the Cauchy sequences of rational codes of
 [`Numbers.Real`](##ReverseMath.Numbers.Real).
 
 ## Main definitions
@@ -29,7 +29,7 @@ Sequences of reals in a model of [`RCA₀`](##ReverseMath.RCA₀) and their limi
 
 * `RealSeq.converges_fastLim`: in `RCA₀`, a sequence of reals with `|x_n - x_(n+i)| ≤ 2⁻ⁿ`
   converges, to the real whose `k`-th rational is the `(k+2)`-th rational of `x_(k+2)`
-  ([Simpson2009], §II.4).
+  ([Simpson2009], Exercise II.5.2, for `ℝ` and the bounds `2⁻ⁿ`).
 * `ModelReal.distLe_iff_leAdd`, `ModelReal.rEq_iff_distLe`: `DistLe x y ε` is `LeAdd x y ε` and
   `LeAdd y x ε`; `DistLe x y 0` is `x =ℝ y`.
 * `ModelReal.DistLe.trans`, `ModelReal.LeAdd.trans`: the triangle inequality and transitivity up
@@ -47,7 +47,7 @@ Sequences of reals in a model of [`RCA₀`](##ReverseMath.RCA₀) and their limi
 
 ## References
 
-* [Simpson2009], §II.4
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -287,7 +287,7 @@ end ModelReal
 
 /-- A sequence `n ↦ x_n` of real numbers of the model `𝔐`: one function `seq` of the model with
 `seq ⟪n, k⟫` the `k`-th rational of the `n`-th real, each row satisfying the Cauchy condition
-`|q_k - q_(k+i)| ≤ 2⁻ᵏ` ([Simpson2009], §II.4). -/
+`|q_k - q_(k+i)| ≤ 2⁻ᵏ` ([Simpson2009], Definition II.4.6). -/
 structure RealSeq (𝔐 : Model.{u}) [RCA₀ 𝔐] where
   /-- The codes: `seq ⟪n, k⟫` is the code of the `k`-th rational of the `n`-th real. -/
   seq : 𝔐.N → 𝔐.N
@@ -445,8 +445,8 @@ theorem distLe_fastLim (hx : x.FastCauchy) (n : 𝔐.N) :
     _ ≤ |x.val n j - x.val a j| + |x.val a j - x.val a a| := abs_add_le _ _
     _ ≤ QCode.twoInvPow n + 3 * QCode.twoInvPow j := by linarith
 
-/-- **Fast Cauchy sequences converge** ([Simpson2009], §II.4): in `RCA₀`, if
-`|x_n - x_(n+i)| ≤ 2⁻ⁿ` then `x_n → fastLim x`. -/
+/-- **Fast Cauchy sequences converge** ([Simpson2009], Exercise II.5.2, for `ℝ` and the bounds
+`2⁻ⁿ`): in `RCA₀`, if `|x_n - x_(n+i)| ≤ 2⁻ⁿ` then `x_n → fastLim x`. -/
 theorem converges_fastLim (hx : x.FastCauchy) : x.Converges (fastLim x hx) := fun k ↦
   ⟨k, fun n hn ↦ (distLe_fastLim hx n).mono (QCode.twoInvPow_antitone hn)⟩
 

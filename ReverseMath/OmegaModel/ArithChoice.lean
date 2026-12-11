@@ -7,7 +7,9 @@ public import ReverseMath.Principles.Choice
 # `ARITH` does not satisfy arithmetical choice
 
 `ARITH`, the ω-model of the arithmetical sets, fails `Σ¹₀` choice (arithmetical choice) and hence
-`Σ¹ₖ` choice for every `k`. Hence `ACA₀` proves no `Σ¹ₖ-AC₀`.
+`Σ¹ₖ` choice for every `k`. Hence `ACA₀` proves no `Σ¹ₖ-AC₀`. In [Simpson2009] this follows from
+Corollary VIII.4.17: the minimum ω-model of `Σ¹₁-AC₀` consists of the hyperarithmetical sets. The
+proof here is direct and needs no hyperarithmetical theory.
 
 ## Main definitions
 
@@ -42,8 +44,7 @@ a contradiction.
 
 ## References
 
-* [Simpson2009], §VII.6 (the choice schemes), §VIII.1 (`ARITH`) and §VIII.4 (ω-models of
-  `Σ¹₁` choice)
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -150,10 +151,11 @@ lemma exists_isFinHierarchy [ACA₀ (omega 𝓢)] (n : ℕ) :
 
 /-! ## Arithmetical choice fails in `ARITH` -/
 
-/-- **An ω-model of `ACA₀` with arithmetical choice has a non-arithmetical set** ([Simpson2009],
-§VIII.1 and §VII.6). Choice applied to "`H` is the hierarchy of `satOp` along `{i | i < n}`" gives
-a set `Y` whose columns are finite hierarchies. The set `{⟪j, m⟫ | ⟪j + 1, ⟪j, m⟫⟫ ∈ Y}` is then
-the hierarchy of `satOp` along `≤`, which is not arithmetical. -/
+/-- **An ω-model of `ACA₀` with arithmetical choice has a non-arithmetical set.** Choice applied to
+"`H` is the hierarchy of `satOp` along `{i | i < n}`" gives a set `Y` whose columns are finite
+hierarchies. The set `{⟪j, m⟫ | ⟪j + 1, ⟪j, m⟫⟫ ∈ Y}` is then the hierarchy of `satOp` along `≤`,
+which is not arithmetical. [Simpson2009], Corollary VIII.4.17, proves more: such a model contains
+every hyperarithmetical set. -/
 theorem exists_not_arithSets_of_sigma1AC {𝓢 : Set (Set ℕ)} [ACA₀ (omega 𝓢)]
     (h : Sigma1AC (omega 𝓢) 0) : ∃ Y ∈ 𝓢, Y ∉ arithSets ℕ := by
   obtain ⟨Y, hY, hYc⟩ := h (fun H n ↦ IsFinHierarchy n H)
@@ -183,8 +185,9 @@ theorem exists_not_arithSets_of_sigma1AC {𝓢 : Set (Set ℕ)} [ACA₀ (omega �
   exact not_definable_of_isHierarchy_sat t hH
     (Bounding.HierarchySymbol.Definable.of_lt hWt (by simp))
 
-/-- **`ARITH` does not satisfy arithmetical choice** ([Simpson2009], §VIII.1): `Σ¹₀` choice fails
-in the ω-model of the arithmetical sets. -/
+/-- **`ARITH` does not satisfy arithmetical choice**: `Σ¹₀` choice fails in the ω-model of the
+arithmetical sets. This also follows from [Simpson2009], Corollary VIII.4.17: the minimum ω-model of
+`Σ¹₁` choice consists of the hyperarithmetical sets, a larger class. -/
 theorem not_sigma1AC_arith : ¬Sigma1AC ARITH 0 := fun h ↦
   let ⟨_, hY, hYn⟩ := exists_not_arithSets_of_sigma1AC (𝓢 := arithSets ℕ) h
   hYn hY

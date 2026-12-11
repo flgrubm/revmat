@@ -27,9 +27,10 @@ terms: if `𝓐′ ≤_T 𝓑′` for the jumps, then `Σ⁰₂` in `𝓐` impli
   definitions in `Σ⁰₂` formulas.
 * `Model.Sigma01ToDelta02.trans`: composition of lowness.
 * `Model.exists_isPath_low_empty_of_computablePred`: every infinite computable binary tree has a
-  path `P` with `Low ∅ P`, the low basis theorem without parameters ([JockuschSoare1972]).
-* `Model.exists_isPath_deltaDefinable_of_computablePred`: every infinite computable binary tree
-  has a `Δ⁰₂` path, the Kreisel basis theorem ([Simpson2009], §VIII.2).
+  path `P` with `Low ∅ P`, the low basis theorem without parameters ([JockuschSoare1972];
+  [Simpson2009], Lemma VIII.2.16).
+* `Model.exists_isPath_deltaDefinable_of_computablePred`: every infinite computable binary tree has
+  a `Δ⁰₂` path, the Kreisel basis theorem, here a corollary of the low basis theorem.
 * `Model.not_aca₀_of_low`: an ω-model all of whose sets are low does not satisfy
   [`ACA₀`](##ReverseMath.ACA₀). The proof diagonalizes against the `Σ⁰₂` sets
   (`Model.not_sigma02_diagSet`).
@@ -185,16 +186,16 @@ lemma Low.of_subset {P : Set ℕ} (h : Low 𝓐 P) (h𝓐 : 𝓐 ⊆ deltaClosur
 
 /-! ## The low basis theorem without parameters -/
 
-/-- **The low basis theorem for computable trees** ([JockuschSoare1972]): every infinite
-computable binary tree has a path `P` with `P′ ≤_T ∅′`, that is, every set `Σ⁰₁` in `P` is `Δ⁰₂`
-without parameters. -/
+/-- **The low basis theorem for computable trees** ([JockuschSoare1972]; [Simpson2009], Lemma
+VIII.2.16 for `X = ∅`): every infinite computable binary tree has a path `P` with `P′ ≤_T ∅′`, that
+is, every set `Σ⁰₁` in `P` is `Δ⁰₂` without parameters. -/
 theorem exists_isPath_low_empty_of_computablePred {T : Set ℕ} (hT : ComputablePred (· ∈ T))
     (hBT : IsBinaryTree T) (hinf : IsInfinite T) : ∃ P, IsPath T P ∧ Low ∅ P :=
   let ⟨P, hP, h⟩ := exists_isPath_low_of_computablePred hT hBT hinf
   ⟨P, hP, h.of_subset (by simp [empty_mem_deltaClosure]) (Set.empty_subset _)⟩
 
-/-- **The Kreisel basis theorem** ([Simpson2009], §VIII.2): every infinite
-computable binary tree has a `Δ⁰₂` path. -/
+/-- **The Kreisel basis theorem**: every infinite computable binary tree has a `Δ⁰₂` path. It
+follows from the low basis theorem, as a low set is `Δ⁰₂`. -/
 theorem exists_isPath_deltaDefinable_of_computablePred {T : Set ℕ}
     (hT : ComputablePred (· ∈ T)) (hBT : IsBinaryTree T) (hinf : IsInfinite T) :
     ∃ P, IsPath T P ∧ (omega ∅).DeltaDefinablePred 2 (· ∈ P) :=

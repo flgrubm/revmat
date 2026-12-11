@@ -5,9 +5,9 @@ public import ReverseMath.Principles.TreePaths
 /-!
 # Bounded König's lemma
 
-Bounded König's lemma: every infinite tree of finite sequences that is bounded by a function of
-the model has a path. Over [`RCA₀`](##ReverseMath.RCA₀) it is equivalent to
-[`WKL`](##ReverseMath.WKL) ([Simpson2009], §IV.1).
+Bounded König's lemma: every infinite tree of finite sequences that is bounded by a function of the
+model has a path. Over [`RCA₀`](##ReverseMath.RCA₀) it is equivalent to [`WKL`](##ReverseMath.WKL)
+([Simpson2009], Lemma IV.1.4).
 
 ## Main definitions
 
@@ -57,8 +57,8 @@ def IsBoundedBy (T : Set V) (g : V → V) : Prop := ∀ σ ∈ T, ∀ i < lh σ,
 
 end Definitions
 
-/-- Bounded König's lemma holds in `𝔐`: every infinite tree of `𝔐` bounded by a function of `𝔐`
-has a path that is a function of `𝔐`. -/
+/-- Bounded König's lemma holds in `𝔐`: every infinite tree of `𝔐` bounded by a function of `𝔐` has
+a path that is a function of `𝔐` ([Simpson2009], Definition IV.1.3). -/
 def BoundedKL (𝔐 : Model.{u}) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : Prop :=
   ∀ T ∈ 𝔐.sets, IsTree T → ∀ g ∈ 𝔐.funs, IsBoundedBy T g → IsInfinite T →
     ∃ f ∈ 𝔐.funs, IsFunPath T f
@@ -255,8 +255,8 @@ private lemma exists_isFunPath_of_isPath_codeTree (hT : IsTree T) (hb : IsBounde
 
 end RCA₀
 
-/-- **Weak König's lemma gives bounded König's lemma** ([Simpson2009], §IV.1). Over `RCA₀`, the
-codes of the nodes of a bounded tree form an infinite binary tree, and a path through it gives a
+/-- **Weak König's lemma gives bounded König's lemma** ([Simpson2009], Lemma IV.1.4). Over `RCA₀`,
+the codes of the nodes of a bounded tree form an infinite binary tree, and a path through it gives a
 path through the tree. -/
 theorem RCA₀.boundedKL_of_wkl [RCA₀ 𝔐] (h : WKL 𝔐) : BoundedKL 𝔐 := by
   intro T hTs hT g hg hb hinf
@@ -272,12 +272,12 @@ theorem RCA₀.wkl_of_boundedKL [RCA₀ 𝔐] (h : BoundedKL 𝔐) : WKL 𝔐 :=
   exact h T hTs hT.1 (fun _ ↦ 1) RCA₀.fun_mem
     (fun σ hσ i hi ↦ ((hT.isBinarySeq hσ).2 i hi).elim (fun h ↦ h ▸ zero_le) le_of_eq) hinf
 
-/-- **Bounded König's lemma is equivalent to Weak König's lemma** over `RCA₀`
-([Simpson2009], §IV.1). -/
+/-- **Bounded König's lemma is equivalent to Weak König's lemma** over `RCA₀` ([Simpson2009], Lemma
+IV.1.4). -/
 theorem RCA₀.boundedKL_iff_wkl [RCA₀ 𝔐] : BoundedKL 𝔐 ↔ WKL 𝔐 :=
   ⟨wkl_of_boundedKL, boundedKL_of_wkl⟩
 
-/-- `WKL₀` is `RCA₀` plus bounded König's lemma ([Simpson2009], §IV.1). -/
+/-- `WKL₀` is `RCA₀` plus bounded König's lemma ([Simpson2009], Lemma IV.1.4). -/
 theorem wkl₀_iff_boundedKL (𝔐 : Model.{u}) : WKL₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, BoundedKL 𝔐 := by
   rw [wkl₀_iff]
   exact ⟨fun ⟨hRCA, h⟩ ↦ ⟨hRCA, RCA₀.boundedKL_iff_wkl.2 h⟩,

@@ -7,8 +7,8 @@ public import ReverseMath.Principles.ACA
 /-!
 # Choice schemes
 
-The schemes of `Σ¹ₖ` choice and dependent choice, the systems `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀`, and
-`Δ¹ₖ` comprehension ([Simpson2009], §VII.6 and §VIII.5).
+The schemes of `Σ¹ₖ` choice and dependent choice, the systems `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀`, and `Δ¹ₖ`
+comprehension ([Simpson2009], §VII.6; the choice schemes are due to [Kreisel1962]).
 
 ## Main definitions
 
@@ -23,18 +23,19 @@ The schemes of `Σ¹ₖ` choice and dependent choice, the systems `Σ¹ₖ-AC₀
 
 ## Main results
 
-* `Sigma1AC₀.delta1CA`: `Σ¹ₖ-AC₀` proves `Δ¹ₖ` comprehension ([Simpson2009], §VII.6): the set
-  `{n | P n}` is read off the sets `Y_n` chosen for `∀n ∃X [(0 ∈ X ∧ φ(n)) ∨ (0 ∉ X ∧ ¬ψ(n))]`.
+* `Sigma1AC₀.delta1CA`: `Σ¹ₖ-AC₀` proves `Δ¹ₖ` comprehension ([Simpson2009], Lemma VII.6.6 (1)): the
+  set `{n | P n}` is read off the sets `Y_n` chosen for `∀n ∃X [(0 ∈ X ∧ φ(n)) ∨ (0 ∉ X ∧ ¬ψ(n))]`.
 * `Sigma1AC₀.pi1_comprehension`, `Sigma1AC₀.sigma1_comprehension`: `Σ¹ₖ₊₁-AC₀` proves `Π¹ₖ` and
-  `Σ¹ₖ` comprehension ([Simpson2009], §VII.6), since such a formula is both `Σ¹ₖ₊₁` and `Π¹ₖ₊₁`
-  (`Model.Definable.analHier_lift`). `Sigma1AC₀.toPi11CA₀`: `Σ¹₂-AC₀` proves `Π¹₁-CA₀`, hence
-  [`ATR₀`](##ReverseMath.ATR₀).
-* `Sigma1DC₀.sigma1_ac`, `Sigma1DC₀.toSigma1AC₀`: `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀`.
+  `Σ¹ₖ` comprehension. This is a consequence of the previous result, since such a formula is both
+  `Σ¹ₖ₊₁` and `Π¹ₖ₊₁` (`Model.Definable.analHier_lift`). `Sigma1AC₀.toPi11CA₀`: `Σ¹₂-AC₀` proves
+  `Π¹₁-CA₀`, hence [`ATR₀`](##ReverseMath.ATR₀).
+* `Sigma1DC₀.sigma1_ac`, `Sigma1DC₀.toSigma1AC₀`: `Σ¹ₖ-DC₀` proves `Σ¹ₖ-AC₀` ([Simpson2009], Lemma
+  VII.6.6 (2)).
 * `Sigma1AC.mono`, `Sigma1DC.mono`, `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le`: `Σ¹ₖ'-AC` implies
   `Σ¹ₖ-AC` for `k ≤ k'`, likewise for `DC` and the systems.
 
-That `ATR₀` proves `Σ¹₁-AC₀` ([Simpson2009], §V.8) is not formalized: the proof needs the normal
-form theorem for `Σ¹₁` formulas and Kleene–Brouwer orderings of trees.
+That `ATR₀` proves `Σ¹₁-AC₀` ([Simpson2009], Theorem V.8.3) is not formalized: the proof needs the
+normal form theorem for `Σ¹₁` formulas ([Simpson2009], Lemma V.1.4).
 
 ## Implementation notes
 
@@ -70,6 +71,7 @@ level.
 
 ## References
 
+* [Kreisel1962]
 * [Simpson2009]
 -/
 
@@ -86,8 +88,8 @@ open Model
 
 /-! ## The choice schemes and their systems -/
 
-/-- `Δ¹ₖ` comprehension ([Simpson2009], §VII.6): a set defined both by a `Σ¹ₖ` and by a `Π¹ₖ`
-formula with parameters is in the model. -/
+/-- `Δ¹ₖ` comprehension ([Simpson2009], Remarks VII.6.3): a set defined both by a `Σ¹ₖ` and by a
+`Π¹ₖ` formula with parameters is in the model. -/
 def Delta1CA (𝔐 : Model.{u}) (k : ℕ) : Prop :=
   ∀ P : 𝔐.N → Prop, 𝔐.DefinablePred (𝚺¹ k) P → 𝔐.DefinablePred (𝚷¹ k) P → {x | P x} ∈ 𝔐.sets
 
@@ -149,10 +151,10 @@ namespace Sigma1AC₀
 
 variable {k : ℕ} [Sigma1AC₀ k 𝔐]
 
-/-- **`Σ¹ₖ-AC₀` proves `Δ¹ₖ` comprehension** ([Simpson2009], §VII.6). For `P` defined by a `Σ¹ₖ`
-formula and by a `Π¹ₖ` formula, every `n` has a set `X` with `θ(n, X)`, where
-`θ(n, X)` is `(0 ∈ X ∧ P n) ∨ (0 ∉ X ∧ ¬P n)`, uniformly `Σ¹ₖ` as `¬P` is. The sets `Y_n` given
-by choice then decide `P`: `P n` iff `0 ∈ Y_n`, an arithmetical condition on `Y`. -/
+/-- **`Σ¹ₖ-AC₀` proves `Δ¹ₖ` comprehension** ([Simpson2009], Lemma VII.6.6 (1)). For `P` defined by
+a `Σ¹ₖ` formula and by a `Π¹ₖ` formula, every `n` has a set `X` with `θ(n, X)`, where `θ(n, X)` is
+`(0 ∈ X ∧ P n) ∨ (0 ∉ X ∧ ¬P n)`, uniformly `Σ¹ₖ` as `¬P` is. The sets `Y_n` given by choice then
+decide `P`: `P n` iff `0 ∈ Y_n`, an arithmetical condition on `Y`. -/
 theorem delta1CA : Delta1CA 𝔐 k := by
   intro P hP₁ hP₂
   have hθ : 𝔐.UDefinablePred (𝚺¹ k) fun X n ↦ (0 ∈ X ∧ P n) ∨ (0 ∉ X ∧ ¬P n) := by
@@ -171,20 +173,20 @@ theorem delta1CA : Delta1CA 𝔐 k := by
   rw [e]
   exact hS
 
-/-- **`Σ¹ₖ₊₁-AC₀` proves `Π¹ₖ` comprehension** ([Simpson2009], §VII.6). A `Π¹ₖ` formula is both
-`Σ¹ₖ₊₁` and `Π¹ₖ₊₁`, so `Δ¹ₖ₊₁` comprehension gives the set it defines. -/
+/-- **`Σ¹ₖ₊₁-AC₀` proves `Π¹ₖ` comprehension**, a consequence of [Simpson2009], Lemma VII.6.6 (1). A
+`Π¹ₖ` formula is both `Σ¹ₖ₊₁` and `Π¹ₖ₊₁`, so `Δ¹ₖ₊₁` comprehension gives the set it defines. -/
 theorem pi1_comprehension {k : ℕ} [Sigma1AC₀ (k + 1) 𝔐] : 𝔐.ComprehensionScheme (𝚷¹ k) :=
   fun _ hP ↦ delta1CA _ (hP.analHier_lift) (hP.analHier_lift)
 
-/-- **`Σ¹ₖ₊₁-AC₀` proves `Σ¹ₖ` comprehension** ([Simpson2009], §VII.6): as for `Π¹ₖ`, a `Σ¹ₖ`
-formula is both `Σ¹ₖ₊₁` and `Π¹ₖ₊₁`. -/
+/-- **`Σ¹ₖ₊₁-AC₀` proves `Σ¹ₖ` comprehension**, a consequence of [Simpson2009], Lemma VII.6.6 (1):
+as for `Π¹ₖ`, a `Σ¹ₖ` formula is both `Σ¹ₖ₊₁` and `Π¹ₖ₊₁`. -/
 theorem sigma1_comprehension {k : ℕ} [Sigma1AC₀ (k + 1) 𝔐] : 𝔐.ComprehensionScheme (𝚺¹ k) :=
   fun _ hP ↦ delta1CA _ (hP.analHier_lift) (hP.analHier_lift)
 
 end Sigma1AC₀
 
-/-- `Σ¹₂-AC₀` proves `Π¹₁-CA₀` ([Simpson2009], §VII.6): `Π¹₁` comprehension is the case
-`k = 1` of `Σ¹ₖ₊₁-AC₀` proving `Π¹ₖ` comprehension. With
+/-- `Σ¹₂-AC₀` proves `Π¹₁-CA₀`, a consequence of [Simpson2009], Lemma VII.6.6 (1): `Π¹₁`
+comprehension is the case `k = 1` of `Σ¹ₖ₊₁-AC₀` proving `Π¹ₖ` comprehension. With
 [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) it gives `ATR₀`. -/
 instance Sigma1AC₀.toPi11CA₀ [Sigma1AC₀ 2 𝔐] : Pi11CA₀ 𝔐 where
   pi11_comprehension := Sigma1AC₀.pi1_comprehension (k := 1)
@@ -195,8 +197,8 @@ namespace Sigma1DC₀
 
 variable {k : ℕ} [Sigma1DC₀ k 𝔐]
 
-/-- **`Σ¹ₖ-DC₀` proves `Σ¹ₖ` choice.** Given `∀n ∃X θ(n, X)`, apply dependent choice to
-`η(n, S, Y) := θ(n, Y)`: the resulting `Z` has `θ(n, Z_n)` for all `n`. -/
+/-- **`Σ¹ₖ-DC₀` proves `Σ¹ₖ` choice** ([Simpson2009], Lemma VII.6.6 (2)). Given `∀n ∃X θ(n, X)`,
+apply dependent choice to `η(n, S, Y) := θ(n, Y)`: the resulting `Z` has `θ(n, Z_n)` for all `n`. -/
 theorem sigma1_ac : Sigma1AC 𝔐 k := by
   intro Θ hΘ hex
   have hη : 𝔐.DefinableFamily (𝚺¹ k) (m := 2) (k := 1) fun V v ↦ Θ (V 1) (v 0) := by

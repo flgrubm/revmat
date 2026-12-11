@@ -7,8 +7,8 @@ public import ReverseMath.RCA0.NormalForm
 # Hirst's theorem
 
 Over `RCA₀`, Ramsey's theorem for colorings of numbers with any number `k` of colors of the model,
-`RT¹_{<∞}`, is equivalent to the bounding scheme `BΣ⁰₂` ([Hirst1987]; [Hirschfeldt2014]).
-Both directions are in this file.
+`RT¹_{<∞}`, is equivalent to the bounding scheme `BΣ⁰₂` ([Hirst1987]; [Hirschfeldt2014], Theorem
+6.81). Both directions are in this file.
 
 ## Main results
 
@@ -25,16 +25,17 @@ Both directions are in this file.
 * **`BΣ⁰₂ → RT¹_{<∞}`.** If no color class were unbounded, each color `i < k` would have a bound
   after which it does not occur. This relation is `Π⁰₁`, so by `BΠ⁰₁` (equivalent to `BΣ⁰₂`) the
   bounds are bounded, which is absurd for the color of the bound itself.
-* **`RT¹_{<∞} → BΠ⁰₁`.** Let `R` be a `Π⁰₁` relation, `R i m ↔ ∀ t, Θ i m t` with `Θ` bounded,
-  that is total on `[0, a)`. If its witnesses were not bounded, the following coloring with `a`
-  colors has no infinite homogeneous set. At stage `s` let `μ s i` be the least `m ≤ s` such that
-  `m = s` or `Θ i m t` holds for all `t < s`. It is nondecreasing in `s` and bounded by every
-  witness of `R i`. The color of `s` is the least `i < a` for which `μ s i` is maximal among the
-  `μ s j`, `j < a`. If a color `i` occurred infinitely often, then for every `j < a` and every
-  stage `s`, `μ s j ≤ μ s' j ≤ μ s' i ≤ m` for a later stage `s'` of color `i` and a witness `m` of
-  `R i`; so all `R j` have witnesses below `m + 1` by `Σ⁰₁` bounding, contrary to the assumption.
-  The coloring is a function of the model because `μ` is defined by bounded search, so its graph
-  is `Δ⁰₁`. Only `RT¹_a` for the given `a` is used.
+* **`RT¹_{<∞} → BΠ⁰₁`.** Let `R` be a `Π⁰₁` relation, `R i m ↔ ∀ t, Θ i m t` with `Θ` bounded, that
+  is total on `[0, a)`. If its witnesses were not bounded, the following coloring with `a` colors
+  has no infinite homogeneous set. At stage `s` let `μ s i` be the least `m ≤ s` such that `m = s`
+  or `Θ i m t` holds for all `t < s`. It is nondecreasing in `s` and bounded by every witness of
+  `R i`. The color of `s` is the least `i < a` for which `μ s i` is maximal among the `μ s j`,
+  `j < a`. If a color `i` occurred infinitely often, then for every `j < a` and every stage `s`,
+  `μ s j ≤ μ s' j ≤ μ s' i ≤ m` for a later stage `s'` of color `i` and a witness `m` of `R i`; so
+  all `R j` have witnesses below `m + 1` by `Σ⁰₁` bounding, contrary to the assumption. The coloring
+  is a function of the model because `μ` is defined by bounded search, so its graph is `Δ⁰₁`. The
+  proof uses `RT¹_a` for the given `a` once; that of [Hirschfeldt2014], Theorem 6.81, uses
+  `RT¹_{<∞}` several times.
 * **`BΠ⁰₁ → BΣ⁰₂`** is [`bSigma0_succ_iff_bPi0`](##ReverseMath.bSigma0_succ_iff_bPi0).
 
 ## See also
@@ -61,9 +62,10 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 variable {𝔐 : Model.{u}}
 
-/-- **`BΣ⁰₂` implies `RT¹_{<∞}` over `RCA₀`**, the easy direction of Hirst's theorem. If no color
-class `{n | c n = i}`, `i < k`, were unbounded, it would be homogeneous, so each `i < k` has a
-bound `m` with `c n ≠ i` for `n > m`. This relation is `Π⁰₁`, so by `BΠ⁰₁`, equivalent to `BΣ⁰₂`
+/-- **`BΣ⁰₂` implies `RT¹_{<∞}` over `RCA₀`**, the easy direction of Hirst's theorem ([Hirst1987];
+[Hirschfeldt2014], Theorem 6.81). If no color class `{n | c n = i}`, `i < k`, were unbounded, it
+would be homogeneous, so each `i < k` has a bound `m` with `c n ≠ i` for `n > m`. This relation is
+`Π⁰₁`, so by `BΠ⁰₁`, equivalent to `BΣ⁰₂`
 ([`bSigma0_succ_iff_bPi0`](##ReverseMath.bSigma0_succ_iff_bPi0)), the bounds are bounded by some
 `b`; but `c b < k` has a bound below `b`, which is absurd. -/
 theorem BSigma0.rt1 [RCA₀ 𝔐] (hB : BSigma0 2 𝔐) (k : 𝔐.N) : RT1 𝔐 k := by
@@ -283,8 +285,8 @@ theorem RT1.bSigma0_two [RCA₀ 𝔐] (h : ∀ k, RT1 𝔐 k) : BSigma0 2 𝔐 :
 
 namespace RCA₀
 
-/-- **Hirst's theorem, both directions** ([Hirst1987]; [Hirschfeldt2014]): over `RCA₀`,
-`RT¹_{<∞}` (`RT¹_k` for every `k` of the model) holds iff `BΣ⁰₂` does. -/
+/-- **Hirst's theorem, both directions** ([Hirst1987]; [Hirschfeldt2014], Theorem 6.81): over
+`RCA₀`, `RT¹_{<∞}` (`RT¹_k` for every `k` of the model) holds iff `BΣ⁰₂` does. -/
 theorem rt1_all_iff_bSigma0_two [RCA₀ 𝔐] : (∀ k, RT1 𝔐 k) ↔ BSigma0 2 𝔐 :=
   ⟨RT1.bSigma0_two, BSigma0.rt1⟩
 

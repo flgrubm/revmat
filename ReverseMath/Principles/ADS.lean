@@ -6,10 +6,10 @@ public import ReverseMath.Principles.Trees
 /-!
 # Ascending and descending sequences, chains and antichains
 
-The ordering principles of reverse mathematics ([Hirschfeldt2014]): every infinite linear
-ordering has an infinite ascending or descending sequence (`ADS`), and every infinite partial
-ordering has an infinite chain or antichain (`CAC`). Orderings are the countable orderings of
-[`Principles.Ordering`](##ReverseMath.Principles.Ordering). Like `RT²`
+The ordering principles of reverse mathematics ([HirschfeldtShore2007]; [Hirschfeldt2014], §9.1):
+every infinite linear ordering has an infinite ascending or descending sequence (`ADS`), and every
+infinite partial ordering has an infinite chain or antichain (`CAC`). Orderings are the countable
+orderings of [`Principles.Ordering`](##ReverseMath.Principles.Ordering). Like `RT²`
 ([`Principles.Ramsey`](##ReverseMath.Principles.Ramsey)), both are properties of a model `𝔐` of
 second-order arithmetic. A set is infinite if it is unbounded
 ([`IsInfinite`](##ReverseMath.IsInfinite)).
@@ -60,6 +60,7 @@ second-order arithmetic. A set is infinite if it is unbounded
 ## References
 
 * [Hirschfeldt2014]
+* [HirschfeldtShore2007]
 -/
 
 @[expose] public section
@@ -75,8 +76,8 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 variable (𝔐 : Model.{u}) [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
 /-- `ADS` holds in `𝔐`: every infinite linear ordering `X ∈ 𝔐.sets` has an infinite set `H ∈ 𝔐.sets`
-in its field that is ascending (`i < j` in `H` implies `i <_X j`) or descending
-(`i < j` in `H` implies `j <_X i`). -/
+in its field that is ascending (`i < j` in `H` implies `i <_X j`) or descending (`i < j` in `H`
+implies `j <_X i`). See [Hirschfeldt2014], Definition 9.1. -/
 def ADS : Prop :=
   ∀ X ∈ 𝔐.sets, Model.LO X → IsInfinite (Model.field X) →
     ∃ H ∈ 𝔐.sets, IsInfinite H ∧ H ⊆ Model.field X ∧
@@ -84,8 +85,8 @@ def ADS : Prop :=
         (∀ i ∈ H, ∀ j ∈ H, i < j → Model.OrdLT X j i))
 
 /-- `CAC` holds in `𝔐`: every infinite partial ordering `X ∈ 𝔐.sets` has an infinite set
-`H ∈ 𝔐.sets` in its field that is a chain (any two elements are comparable) or an antichain (no
-two distinct elements are comparable). -/
+`H ∈ 𝔐.sets` in its field that is a chain (any two elements are comparable) or an antichain (no two
+distinct elements are comparable). See [Hirschfeldt2014], Definition 9.2. -/
 def CAC : Prop :=
   ∀ X ∈ 𝔐.sets, Model.PO X → IsInfinite (Model.field X) →
     ∃ H ∈ 𝔐.sets, IsInfinite H ∧ H ⊆ Model.field X ∧
@@ -103,9 +104,9 @@ variable {𝔐}
 
 /-! ## `CAC` implies `ADS` -/
 
-/-- **`CAC` implies `ADS` over `RCA₀`**: apply `CAC` to the partial ordering
-`i ≼ j ↔ i ≤ j ∧ i ≤_X j`. A chain is an ascending sequence; in an antichain `i < j` implies
-`j <_X i`, by linearity of `X`. -/
+/-- **`CAC` implies `ADS` over `RCA₀`** ([HirschfeldtShore2007]; [Hirschfeldt2014], Exercise 9.3
+(a)): apply `CAC` to the partial ordering `i ≼ j ↔ i ≤ j ∧ i ≤_X j`. A chain is an ascending
+sequence; in an antichain `i < j` implies `j <_X i`, by linearity of `X`. -/
 theorem CAC.ads [RCA₀ 𝔐] (h : CAC 𝔐) : ADS 𝔐 := by
   intro X hX hLO hinf
   set P : Set 𝔐.N := {p | π₁ p ≤ π₂ p ∧ p ∈ X} with hPdef
@@ -272,7 +273,8 @@ theorem ADS.adsFun [RCA₀ 𝔐] (h : ADS 𝔐) : ADSFun 𝔐 := by
 
 namespace RCA₀
 
-/-- **`ADS` and `ADSFun` are equivalent over `RCA₀`.** -/
+/-- **`ADS` and `ADSFun` are equivalent over `RCA₀`** ([HirschfeldtShore2007]; [Hirschfeldt2014],
+Exercise 9.3 (b)). -/
 theorem ads_iff_adsFun [RCA₀ 𝔐] : ADS 𝔐 ↔ ADSFun 𝔐 := ⟨ADS.adsFun, ADSFun.ads⟩
 
 end RCA₀

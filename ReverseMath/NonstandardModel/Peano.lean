@@ -7,7 +7,7 @@ public import ReverseMath.NonstandardModel.Basic
 
 For a first-order model `M` of `𝗣𝗔`, `Model.ofFirstOrderArith M` is the `L₂` model whose sets are
 all the first-order definable subsets of `M` with parameters. It is a model of
-[`ACA₀`](##ReverseMath.ACA₀) ([Simpson2009], §IX.1).
+[`ACA₀`](##ReverseMath.ACA₀) ([Simpson2009], Lemma IX.1.3).
 
 ## Main definitions
 
@@ -156,7 +156,7 @@ theorem ofFirstOrderArith_inductionScheme [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] :
       (⟨𝚺, s⟩ : Bounding.HierarchySymbol ℬ[<, ℒₒᵣ]) P := hs'.of_iff hP
   exact InductionOnHierarchy.succ_induction 𝚺 s hD h0 hs
 
-/-- **`ofFirstOrderArith M` is a model of `ACA₀`** when `M ⊧ 𝗣𝗔`. -/
+/-- **`ofFirstOrderArith M` is a model of `ACA₀`** when `M ⊧ 𝗣𝗔` ([Simpson2009], Lemma IX.1.3). -/
 instance ofFirstOrderArith_aca₀ [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] : ACA₀ (ofFirstOrderArith M) where
   basic := models_of_subtheory (inferInstance : M↓[ℒₒᵣ] ⊧* 𝗣𝗔)
   sigma01_induction P hP := ofFirstOrderArith_inductionScheme P (Definable.arith_of_arithHier hP)

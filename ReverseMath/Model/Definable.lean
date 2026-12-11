@@ -26,8 +26,9 @@ example (A : Set 𝔐) (hA : A ∈ 𝔐.sets) :
 
 ## Main definitions
 
-* `FormulaClass`: the classes of formulas ([Simpson2009], §I.2), with notation `𝚺⁰ s`, `𝚷⁰ s`,
-  `𝚺¹ s`, `𝚷¹ s`; `FormulaClass.arith` (all arithmetical formulas) and `FormulaClass.all`.
+* `FormulaClass`: the classes of formulas ([Simpson2009], Definition I.7.8 and §I.5), with notation
+  `𝚺⁰ s`, `𝚷⁰ s`, `𝚺¹ s`, `𝚷¹ s`; `FormulaClass.arith` (all arithmetical formulas) and
+  `FormulaClass.all`.
 * `Model.Definable`, `Model.DefinablePred`, `Model.DefinableRel`, and `Model.DeltaDefinable`
   (`Δ⁰ₛ`: both `Σ⁰ₛ`- and `Π⁰ₛ`-definable).
 * `Model.DefinableFamily`: families indexed by `m` sets, defined by one formula. `Model.Definable`

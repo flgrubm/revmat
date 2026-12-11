@@ -53,7 +53,7 @@ rationals `QCode 𝔐.N` embed as an ordered subfield.
 
 ## References
 
-* [Simpson2009], §II.4
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -93,8 +93,8 @@ lemma REq.inv_congr {x x' : ModelReal 𝔐} (h : REq x x') : REq x⁻¹ x'⁻¹ 
 
 end ModelReal
 
-/-- The real numbers of the model `𝔐` modulo `=ℝ`: an ordered field
-([Simpson2009], §II.4). -/
+/-- The real numbers of the model `𝔐` modulo `=ℝ`: an ordered field ([Simpson2009], Theorem
+II.4.5). -/
 def RealQuot (𝔐 : Model.{u}) [RCA₀ 𝔐] : Type u := Quotient (ModelReal.setoid (𝔐 := 𝔐))
 
 namespace RealQuot

@@ -8,9 +8,9 @@ import Mathlib.Tactic.Positivity
 /-!
 # The range of an injection from partial sums of a series
 
-Tools for the reversals of the convergence theorems of [Simpson2009], §III.2. For an injection
-`f` the partial sums `c_n = ∑_{i < n} 2^(-f i)` are an increasing, bounded, Cauchy sequence of
-reals; a limit of the sequence gives the range of `f`.
+Tools for the reversals of the convergence theorems of [Simpson2009], Theorem III.2.2. For an
+injection `f` the partial sums `c_n = ∑_{i < n} 2^(-f i)` are an increasing, bounded, Cauchy
+sequence of reals; a limit of the sequence gives the range of `f`.
 
 ## Main results
 
@@ -21,8 +21,9 @@ reals; a limit of the sequence gives the range of `f`.
 
 ## Implementation notes
 
-* Reversals follow [Simpson2009], §III.2: with limit `L`, a value `j` is in the range iff it is
-  `f i` for some `i < n`, for the (any) `n` with `L < c_n + 2⁻ʲ`. This is `Σ⁰₁` and `Π⁰₁` at once.
+* Reversals follow [Simpson2009], Theorem III.2.2: with limit `L`, a value `j` is in the range iff
+  it is `f i` for some `i < n`, for the (any) `n` with `L < c_n + 2⁻ʲ`. This is `Σ⁰₁` and `Π⁰₁` at
+  once.
 * The bound `c_n ≤ 2` uses injectivity: the sums over `{i < n | B ≤ f i}` are at most `2 · 2⁻ᴮ`,
   by downward induction on `B`. The same sums show that the tails of the series become small.
   The partial sums are a function of the model by `RCA₀.exists_rec₂`.
@@ -33,7 +34,7 @@ reals; a limit of the sequence gives the range of `f`.
 
 ## References
 
-* [Simpson2009], §III.2
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -591,9 +592,9 @@ private lemma partialSums_cauchy {cf : 𝔐.N → 𝔐.N} (hcf : cf ∈ 𝔐.fun
   rw [abs_le]
   constructor <;> linarith
 
-/-- **The range of an injection from convergence of its partial sums**: if every bounded
-increasing Cauchy sequence of reals converges, the range of an injection `f` exists
-([Simpson2009], §III.2). The partial sums `∑_{i < n} 2^(-f i)` form such a sequence. -/
+/-- **The range of an injection from convergence of its partial sums**: if every bounded increasing
+Cauchy sequence of reals converges, the range of an injection `f` exists ([Simpson2009], Theorem
+III.2.2). The partial sums `∑_{i < n} 2^(-f i)` form such a sequence. -/
 lemma range_of_partialSums {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
     (hinj : Function.Injective f) (H : ∀ x : RealSeq 𝔐, x.Bounded → x.Increasing → x.Cauchy →
       ∃ L, x.Converges L) : Set.range f ∈ 𝔐.sets := by

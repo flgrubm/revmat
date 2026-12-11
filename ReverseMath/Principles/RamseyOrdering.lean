@@ -6,7 +6,8 @@ public import ReverseMath.Principles.Ramsey
 /-!
 # Ramsey's theorem for pairs implies the ordering principles
 
-Over [`RCA₀`](##ReverseMath.RCA₀), `RT²₂` implies `CAC` and hence `ADS` ([Hirschfeldt2014]).
+Over [`RCA₀`](##ReverseMath.RCA₀), `RT²₂` implies `CAC` and hence `ADS` ([HirschfeldtShore2007];
+[Hirschfeldt2014], §9.1).
 
 ## Main results
 
@@ -29,6 +30,7 @@ homogeneous set `G` of indices gives the chain or antichain `{f i | i ∈ G}`.
 ## References
 
 * [Hirschfeldt2014]
+* [HirschfeldtShore2007]
 -/
 
 @[expose] public section
@@ -87,9 +89,9 @@ private lemma chain_or_antichain {X : Set 𝔐.N} {f : 𝔐.N → 𝔐.N} (hfF :
     · exact hne rfl
     · exact ha1 ((ha j hj i hi hij).symm.trans ((compColor_pair X f j i).2 (.inr hmem)))
 
-/-- **`RT²₂` implies `CAC` over `RCA₀`** ([Hirschfeldt2014]). Enumerate the field of an infinite
-partial ordering `X` increasingly by `f`. A homogeneous set `G` for the coloring "`f i` and `f j`
-are comparable" gives the chain or antichain `{f i | i ∈ G}`. -/
+/-- **`RT²₂` implies `CAC` over `RCA₀`** ([Hirschfeldt2014], §9.1, after Definition 9.2). Enumerate
+the field of an infinite partial ordering `X` increasingly by `f`. A homogeneous set `G` for the
+coloring "`f i` and `f j` are comparable" gives the chain or antichain `{f i | i ∈ G}`. -/
 theorem RT2.cac [RCA₀ 𝔐] (h : RT2 𝔐 2) : CAC 𝔐 := by
   intro X hX _ hinf
   obtain ⟨f, hf, hmono, hfF⟩ := RCA₀.exists_increasing_enum
@@ -101,8 +103,9 @@ theorem RT2.cac [RCA₀ 𝔐] (h : RT2 𝔐 2) : CAC 𝔐 := by
   obtain ⟨i, -, rfl⟩ := (hmem n).1 hn
   exact hfF i
 
-/-- **`RT²₂` implies `ADS` over `RCA₀`**: `RT²₂` implies `CAC`
-([`RT2.cac`](##ReverseMath.RT2.cac)), which implies `ADS` ([`CAC.ads`](##ReverseMath.CAC.ads)). -/
+/-- **`RT²₂` implies `ADS` over `RCA₀`** ([HirschfeldtShore2007]; [Hirschfeldt2014], §9.1): `RT²₂`
+implies `CAC` ([`RT2.cac`](##ReverseMath.RT2.cac)), which implies `ADS`
+([`CAC.ads`](##ReverseMath.CAC.ads)). -/
 theorem RT2.ads [RCA₀ 𝔐] (h : RT2 𝔐 2) : ADS 𝔐 := h.cac.ads
 
 /-! ## Semantic consequence

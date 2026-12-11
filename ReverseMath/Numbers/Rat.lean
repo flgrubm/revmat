@@ -62,7 +62,7 @@ operations are bounded and known to `rm_definability` is in
 
 ## References
 
-* [Simpson2009], §II.4
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -513,7 +513,7 @@ noncomputable instance instIsOrderedAddMonoid : IsOrderedAddMonoid (QCode V) whe
     simp only [qNum_qAdd, qDen_qAdd]
     linarith
 
-/-- The rationals of `V` are a strictly ordered ring. -/
+/-- The rationals of `V` are a strictly ordered ring ([Simpson2009], Theorem II.4.2). -/
 noncomputable instance instIsStrictOrderedRing : IsStrictOrderedRing (QCode V) :=
   haveI : ZeroLEOneClass (QCode V) := ⟨by
     rw [← mk_qOfZ_zero, ← mk_qOfZ_one, mk_le_mk, qLe_iff]; simp⟩

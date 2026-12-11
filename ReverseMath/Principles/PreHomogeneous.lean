@@ -10,7 +10,8 @@ The construction behind Ramsey's theorem in `ACA₀`: an increasing sequence `x�
 the leftmost path through the *good* finite sequences. It is used for pairs
 ([`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA)) and for triples
 ([`Principles.RamseyTriples`](##ReverseMath.Principles.RamseyTriples)), and is stated for an
-abstract notion of pre-homogeneity.
+abstract notion of pre-homogeneity. The construction is that of [Hirschfeldt2014], §6.1 (version 2);
+carrying it out in `ACA₀` is Exercise 6.8 there, after Simpson.
 
 ## Main results
 
@@ -32,7 +33,7 @@ abstract notion of pre-homogeneity.
 
 ## References
 
-* [Simpson2009], §III.7
+* [Hirschfeldt2014]
 -/
 
 @[expose] public section

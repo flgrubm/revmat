@@ -9,7 +9,7 @@ public import Foundation.FirstOrder.Arithmetic.Induction.Equiv
 
 From a first-order structure `M` we build the `L₂` model `Model.ofFirstOrder M` whose sets are the
 `Δ₁`-definable subsets of `M` with parameters. This is the standard construction of a model of
-[`RCA₀`](##ReverseMath.RCA₀) on top of a model of `𝗜𝚺₁` ([Simpson2009], §IX.1;
+[`RCA₀`](##ReverseMath.RCA₀) on top of a model of `𝗜𝚺₁` ([Simpson2009], Lemma IX.1.8;
 [HajekPudlak1993], §I.2).
 
 ## Main definitions
@@ -262,8 +262,8 @@ theorem models_ISigma_of_inductionScheme {n : ℕ} [𝔐.N↓[ℒₒᵣ] ⊧* �
 
 /-! ## `RCA₀` -/
 
-/-- **`ofFirstOrder M` is a model of `RCA₀`** when `M ⊧ 𝗜𝚺₁`: a set defined both by a `Σ⁰₁` and
-by a `Π⁰₁` formula with `Δ₁` parameters is `Δ₁`-definable. -/
+/-- **`ofFirstOrder M` is a model of `RCA₀`** when `M ⊧ 𝗜𝚺₁` ([Simpson2009], Lemma IX.1.8): a set
+defined both by a `Σ⁰₁` and by a `Π⁰₁` formula with `Δ₁` parameters is `Δ₁`-definable. -/
 instance ofFirstOrder_rca₀ [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : RCA₀ (ofFirstOrder M) where
   basic := mod_paMinus_of_ISigma (s := 1)
   sigma01_induction := ofFirstOrder_inductionScheme le_rfl

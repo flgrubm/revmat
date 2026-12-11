@@ -5,9 +5,9 @@ public import ReverseMath.OmegaModel.UniversalSigma
 /-!
 # The low basis theorem
 
-**Theorem** ([JockuschSoare1972]; [Simpson2009], §VIII.2). Every binary tree `T` with nodes of
-every length that is `Π⁰₁` in a set `A` (in particular every such tree that is `Δ⁰₁` in `A`) has a
-path `P` that is *low over `A`*: every set `Σ⁰₁`-definable with parameters `A` and `P` is
+**Theorem** ([JockuschSoare1972]; [Simpson2009], Lemma VIII.2.16). Every binary tree `T` with nodes
+of every length that is `Π⁰₁` in a set `A` (in particular every such tree that is `Δ⁰₁` in `A`) has
+a path `P` that is *low over `A`*: every set `Σ⁰₁`-definable with parameters `A` and `P` is
 `Δ⁰₂`-definable with parameter `A`.
 
 Computability is `Δ⁰₁`-definability in the standard model `ℕ`
@@ -78,7 +78,7 @@ low codes the paths chosen so far as one set
   Kreisel basis theorem.
 * [`OmegaModel.LowModel`](##ReverseMath.OmegaModel.LowModel): an ω-model of `WKL₀` of low sets,
   built in stages as the ω-model of [`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal)
-  omitting a given set ([Simpson2009], §VIII.2).
+  omitting a given set.
 
 ## References
 
@@ -402,10 +402,9 @@ private lemma deltaDefinablePred_comp_pair {𝓑 : Set (Set ℕ)} {D : ℕ → P
   obtain ⟨h₁, h₂⟩ := hD
   exact ⟨by rm_definability, by rm_definability⟩
 
-/-- **The low basis theorem** ([JockuschSoare1972]; [Simpson2009], §VIII.2). Every binary tree
-`T` with nodes of every length that is `Π⁰₁` in `A` has a path `P` that is low over `A`: every
-set `Σ⁰₁`-definable from `A` and `P` is `Δ⁰₂`-definable from `A`. Equivalently,
-`(A ⊕ P)′ ≤_T A′`.
+/-- **The low basis theorem** ([JockuschSoare1972]; [Simpson2009], Lemma VIII.2.16). Every binary
+tree `T` with nodes of every length that is `Π⁰₁` in `A` has a path `P` that is low over `A`: every
+set `Σ⁰₁`-definable from `A` and `P` is `Δ⁰₂`-definable from `A`. Equivalently, `(A ⊕ P)′ ≤_T A′`.
 
 Proof: apply the abstract construction to `UnivForces`; a `Σ⁰₁` set over `A` and `P` is `UnivSigma
 A P e` for one `e` (`exists_univSigma_iff`), that is, `{n | d ⟪e, n⟫ = 1}` for the `Δ⁰₂` sequence

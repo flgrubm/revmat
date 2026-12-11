@@ -6,15 +6,16 @@ public import ReverseMath.Principles.Trees
 /-!
 # The cone-avoidance basis theorem
 
-**Theorem** ([JockuschSoare1972]). Let `C` be a set that is not computable from the countable
-family `𝓐`. Every infinite binary tree computable from `𝓐` has a path `P` such that `C` is not
-computable from `𝓐` and `P` together.
+**Theorem** ([JockuschSoare1972]; [Hirschfeldt2014], Theorem 3.14). Let `C` be a set that is not
+computable from the countable family `𝓐`. Every infinite binary tree computable from `𝓐` has a path
+`P` such that `C` is not computable from `𝓐` and `P` together.
 
 Here "computable from" is `Δ⁰₁`-definability with parameters (`Model.deltaClosure`), so no oracle
-machines are needed. This is the basis theorem behind the ω-model of
-[`WKL₀`](##ReverseMath.WKL₀) that omits the halting set
-([`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal); [Simpson2009], §VIII.2, where the
-low basis theorem plays the same role).
+machines are needed. This is the basis theorem behind the ω-model of [`WKL₀`](##ReverseMath.WKL₀)
+that omits the halting set ([`OmegaModel.ScottIdeal`](##ReverseMath.OmegaModel.ScottIdeal)).
+For the same purpose [Simpson2009], Lemma VIII.2.23, uses the basis theorem of
+[GandyKreiselTait1960]: it gives a path `P` none of whose columns is `C`, rather than one that does
+not compute `C`.
 
 ## Main definitions
 
@@ -24,8 +25,8 @@ low basis theorem plays the same role).
 
 ## Main results
 
-* `Model.exists_isPath_not_mem_deltaClosure`: the cone-avoidance basis theorem
-  ([JockuschSoare1972]).
+* `Model.exists_isPath_not_mem_deltaClosure`: the cone-avoidance basis theorem ([JockuschSoare1972];
+  [Hirschfeldt2014], Theorem 3.14).
 
 ## Implementation notes
 
@@ -63,6 +64,8 @@ requirement.
 
 ## References
 
+* [GandyKreiselTait1960]
+* [Hirschfeldt2014]
 * [JockuschSoare1972]
 * [Simpson2009]
 -/
@@ -434,8 +437,9 @@ private lemma PiTree.exists_chain (h𝓐 : 𝓐.Countable) {C : Set ℕ} (hC : C
   simp only [step, hσ, and_self, dite_true] at h
   exact ((S e).exists_req hC hφ hψ).choose_spec.2 P h
 
-/-- **The cone-avoidance basis theorem** ([JockuschSoare1972]). If `C` is not `Δ⁰₁` in the countable
-family `𝓐`, every condition has a path `P` such that `C` is not `Δ⁰₁` in `𝓐` and `P`.
+/-- **The cone-avoidance basis theorem** for `Π⁰₁` trees ([JockuschSoare1972]; [Hirschfeldt2014],
+Theorem 3.14). If `C` is not `Δ⁰₁` in the countable family `𝓐`, every condition has a path `P` such
+that `C` is not `Δ⁰₁` in `𝓐` and `P`.
 
 Proof: take a decreasing sequence of conditions meeting every requirement
 (`PiTree.exists_chain`) and a path `P` through all of them. A definition of `C` and its complement

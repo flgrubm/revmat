@@ -9,11 +9,11 @@ public import ReverseMath.Model.Definable
 # The `rm_definability` tactic
 
 `rm_definability` proves goals `𝔐.Definable c fun v ↦ φ v` (and `DefinablePred`, `DefinableRel`,
-`DeltaDefinable`, `Model.DefinableFn`, `Model.TermFn`) by one pass over `φ`, dispatching on the
-head symbol of each subformula, in the manner of Mathlib's `fun_prop`. Each step applies one
-closure lemma whose arguments are read off the formula, so the cost is linear in the size of the
-formula and does not depend on the hypotheses in context, which are only indexed once. The side
-conditions of comprehension and induction ([Simpson2009], §I.2) are proved this way.
+`DeltaDefinable`, `Model.DefinableFn`, `Model.TermFn`) by one pass over `φ`, dispatching on the head
+symbol of each subformula, in the manner of Mathlib's `fun_prop`. Each step applies one closure
+lemma whose arguments are read off the formula, so the cost is linear in the size of the formula and
+does not depend on the hypotheses in context, which are only indexed once. The side conditions of
+comprehension and induction ([Simpson2009], §I.7) are proved this way.
 
 ## Main definitions
 

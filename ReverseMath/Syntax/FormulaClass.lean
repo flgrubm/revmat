@@ -7,7 +7,7 @@ public import ReverseMath.Syntax.Rewriting
 
 `FormulaClass` collects the syntactic classes of
 [`Syntax.Hierarchy`](##ReverseMath.Syntax.Hierarchy) in one type, so that comprehension and
-induction schemes can be stated for a class `c` ([Simpson2009], §I.2).
+induction schemes can be stated for a class `c` ([Simpson2009], Remark I.7.9).
 
 ## Main definitions
 

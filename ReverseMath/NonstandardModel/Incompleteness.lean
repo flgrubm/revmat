@@ -11,8 +11,10 @@ Gödel's second incompleteness theorem gives, for `T = 𝗜𝚺₁` and `T = �
 in which `Con(T)` fails. The second-order models built from it
 ([`Model.ofFirstOrder`](##ReverseMath.Model.ofFirstOrder),
 [`Model.ofFirstOrderArith`](##ReverseMath.Model.ofFirstOrderArith)) satisfy
-[`RCA₀`](##ReverseMath.RCA₀) and [`ACA₀`](##ReverseMath.ACA₀) respectively and fail `Con(T)`.
-They are not ω-models.
+[`RCA₀`](##ReverseMath.RCA₀) and [`ACA₀`](##ReverseMath.ACA₀) respectively and fail `Con(T)`. They
+are not ω-models. Hence `RCA₀` does not prove `Con(𝗜𝚺₁)` and `ACA₀` does not prove `Con(𝗣𝗔)`. In
+[Simpson2009] this follows from Gödel's theorem and the first-order parts of `RCA₀` and `ACA₀`
+(Corollaries IX.1.11 and IX.1.6).
 
 ## Main results
 
@@ -39,6 +41,10 @@ universe polymorphic: instantiated at universe `0`, it needs `Con(T)` only in th
   construction of models of `RCA₀` from models of `𝗜𝚺₁`.
 * [`NonstandardModel.Peano`](##ReverseMath.NonstandardModel.Peano): `Model.ofFirstOrderArith`, the
   same for `ACA₀` and `𝗣𝗔`.
+
+## References
+
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -93,8 +99,9 @@ theorem exists_nonstandard_of_not_models {M : Type*} [ORingStructure M] [M↓[�
       exact Tarski.Structure.EmbeddingClass.func e f v₁
   exact hM (hequiv.models.mp hℕ)
 
-/-- **`RCA₀` does not prove `Con(𝗜𝚺₁)`.** The countermodel is `Model.ofFirstOrder M` for a model
-`M` of `𝗜𝚺₁ + ¬Con(𝗜𝚺₁)`; unlike the other countermodels of the library, it is no ω-model
+/-- **`RCA₀` does not prove `Con(𝗜𝚺₁)`**, by Gödel's second incompleteness theorem and
+[Simpson2009], Corollary IX.1.11. The countermodel is `Model.ofFirstOrder M` for a model `M` of
+`𝗜𝚺₁ + ¬Con(𝗜𝚺₁)`; unlike the other countermodels of the library, it is no ω-model
 (`exists_nonstandard_rca₀_not_con`). -/
 theorem not_rca₀_entails_con_isigma1 :
     ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ 𝔐.N↓[ℒₒᵣ] ⊧ conISigma1) := by
@@ -110,7 +117,8 @@ theorem exists_nonstandard_rca₀_not_con :
   exact ⟨Model.ofFirstOrder M, inferInstance, hcon, exists_nonstandard_of_not_models
     (M := M) (consistent_nat 𝗜𝚺₁) hcon⟩
 
-/-- **`ACA₀` does not prove `Con(𝗣𝗔)`.** -/
+/-- **`ACA₀` does not prove `Con(𝗣𝗔)`**, by Gödel's second incompleteness theorem and [Simpson2009],
+Corollary IX.1.6. -/
 theorem not_aca₀_entails_con_peano :
     ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ 𝔐.N↓[ℒₒᵣ] ⊧ conPeano) := by
   obtain ⟨M, _, hM, hcon⟩ := exists_model_not_con 𝗣𝗔

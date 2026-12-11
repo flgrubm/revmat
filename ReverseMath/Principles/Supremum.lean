@@ -9,12 +9,12 @@ import Mathlib.Tactic.Positivity
 /-!
 # Least upper bounds and monotone convergence
 
-Every sequence of reals that is bounded above has a least upper bound, and every bounded
-increasing sequence converges. Both are equivalent to arithmetical comprehension over
-[`RCA₀`](##ReverseMath.RCA₀) ([Simpson2009], §III.2); this file proves the directions from
-[`ACA`](##ReverseMath.ACA) and the reduction of the second principle to the first. The reversals
-are in [`Principles.Analysis`](##ReverseMath.Principles.Analysis). Sequences of reals are the
-objects of [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq).
+Every sequence of reals that is bounded above has a least upper bound, and every bounded increasing
+sequence converges. Both are equivalent to arithmetical comprehension over
+[`RCA₀`](##ReverseMath.RCA₀) ([Simpson2009], Theorem III.2.2); this file proves the directions from
+[`ACA`](##ReverseMath.ACA) and the reduction of the second principle to the first. The reversals are
+in [`Principles.Analysis`](##ReverseMath.Principles.Analysis). Sequences of reals are the objects of
+[`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq).
 
 ## Main definitions
 
@@ -35,7 +35,7 @@ objects of [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq).
   `x_n` reaches form a set by arithmetical comprehension. For each `k` the last level `jₖ` in the
   set exists since `x` is bounded; the rationals `a + jₖ · 2⁻ᵏ` form the supremum, which is at
   most `2⁻ᵏ` above a term of the sequence and above all of them.
-* `RealSeq.IsSup` quantifies over all reals `b` of the model, as in [Simpson2009], §III.2.
+* `RealSeq.IsSup` quantifies over all reals `b` of the model, as in [Simpson2009], Theorem III.2.2.
   `Bounded` is boundedness from above, which suffices for a supremum.
 
 ## See also
@@ -44,7 +44,7 @@ objects of [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq).
 
 ## References
 
-* [Simpson2009], §III.2
+* [Simpson2009]
 -/
 
 @[expose] public section
@@ -103,11 +103,11 @@ section Principles
 variable (𝔐 : Model.{u}) [RCA₀ 𝔐]
 
 /-- The monotone convergence theorem: every bounded increasing sequence of reals of the model
-converges ([Simpson2009], §III.2). -/
+converges ([Simpson2009], Theorem III.2.2 (5)). -/
 def MCT : Prop := ∀ x : RealSeq 𝔐, x.Bounded → x.Increasing → ∃ L, x.Converges L
 
 /-- Every sequence of reals of the model that is bounded above has a least upper bound
-([Simpson2009], §III.2). -/
+([Simpson2009], Theorem III.2.2 (4)). -/
 def SeqSup : Prop := ∀ x : RealSeq 𝔐, x.Bounded → ∃ s, x.IsSup s
 
 end Principles
@@ -172,10 +172,11 @@ private lemma exists_lastLevels (hA : ACA 𝔐) {x : RealSeq 𝔐} (hb : x.Bound
   exact ⟨jm, hjm, fun k ↦ ⟨(hZmem _ _).1 (hjmZ k).1,
     fun n hn ↦ (hjmZ k).2 ((hZmem _ _).2 ⟨n, hn⟩)⟩⟩
 
-/-- **`ACA` proves that bounded sequences have a least upper bound.** With the last reached levels
-`p_k = a + jₖ · 2⁻ᵏ` of `exists_lastLevels`, some `x_n` has `p_k ≤ x_n` and every `x_n` is below
-`p_l + 2⁻ˡ`, so the `p_k` are the rationals of a real `L`. Every `x_n` is below `L` up to
-`3 · 2⁻ᵏ` for all `k`, and every upper bound `b` is above some `x_n ≥ p_k`, so `L ≤ b`. -/
+/-- **`ACA` proves that bounded sequences have a least upper bound** ([Simpson2009], Theorem
+III.2.2, (1) → (4)). With the last reached levels `p_k = a + jₖ · 2⁻ᵏ` of `exists_lastLevels`, some
+`x_n` has `p_k ≤ x_n` and every `x_n` is below `p_l + 2⁻ˡ`, so the `p_k` are the rationals of a real
+`L`. Every `x_n` is below `L` up to `3 · 2⁻ᵏ` for all `k`, and every upper bound `b` is above some
+`x_n ≥ p_k`, so `L ≤ b`. -/
 theorem seqSup_of_aca (hA : ACA 𝔐) : SeqSup 𝔐 := by
   intro x hb
   obtain ⟨jm, hjm, hjmZ⟩ := exists_lastLevels hA hb
