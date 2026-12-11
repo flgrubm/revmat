@@ -56,6 +56,10 @@ public import ReverseMath.Principles.IntermediateValue
 public import ReverseMath.Principles.FanTheorem
 public import ReverseMath.Principles.MetricHeineBorel
 public import ReverseMath.Principles.SequentialCompactness
+public import ReverseMath.Principles.ContinuousFunctions
+public import ReverseMath.Principles.CantorBumps
+public import ReverseMath.Principles.BumpFunction
+public import ReverseMath.Principles.ContinuousReversals
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
@@ -235,6 +239,10 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `WKL` with paths as sets `↔` with Simpson's paths as functions | [`RCA₀.wkl_iff_wklFun`](##ReverseMath.RCA₀.wkl_iff_wklFun) | Definition I.10.1 |
 | Heine–Borel: every covering of `[0, 1]` by a sequence of open intervals with rational endpoints has a finite subcovering, `↔ WKL` | [`RCA₀.heineBorel_iff_wkl`](##ReverseMath.RCA₀.heineBorel_iff_wkl) | Theorem IV.1.2 |
 | Heine–Borel for compact metric spaces: every cover by a sequence of open sets has a finite subcover, `↔ WKL` | [`RCA₀.compactHeineBorel_iff_wkl`](##ReverseMath.RCA₀.compactHeineBorel_iff_wkl) | Theorem IV.1.5 ([Brown1987]) |
+| Every continuous function on a compact metric space has a modulus of uniform continuity, `↔ WKL` | [`RCA₀.compactModulus_iff_wkl`](##ReverseMath.RCA₀.compactModulus_iff_wkl) | Theorem IV.2.2 ([Brown1987]) |
+| Every continuous `F : [0, 1] → ℝ` is uniformly continuous, `↔ WKL`; every such `F` is bounded, `↔ WKL` | [`RCA₀.unitUniformContinuity_iff_wkl`](##ReverseMath.RCA₀.unitUniformContinuity_iff_wkl), [`RCA₀.unitBoundedness_iff_wkl`](##ReverseMath.RCA₀.unitBoundedness_iff_wkl) | Theorem IV.2.3 |
+| Every bounded, uniformly continuous `F : [0, 1] → ℝ` has a supremum, `↔ WKL`; every such `F` that has a supremum attains it, `↔ WKL` | [`RCA₀.unitSupremum_iff_wkl`](##ReverseMath.RCA₀.unitSupremum_iff_wkl), [`RCA₀.unitSupremumAttained_iff_wkl`](##ReverseMath.RCA₀.unitSupremumAttained_iff_wkl) | Theorem IV.2.3 |
+| Every continuous `F : [0, 1] → ℝ` has a maximum, `↔ WKL` | [`RCA₀.unitMaximum_iff_wkl`](##ReverseMath.RCA₀.unitMaximum_iff_wkl) | from Theorem IV.2.3 |
 | Bounded König's lemma `↔ WKL` | [`RCA₀.boundedKL_iff_wkl`](##ReverseMath.RCA₀.boundedKL_iff_wkl) | Lemma IV.1.4 |
 
 ### Chapter V: `ATR₀`
@@ -430,6 +438,10 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.FanTheorem`](##ReverseMath.Principles.FanTheorem): `WKL` proves the fan theorem, the combinatorial core of compactness: if every function below a given bound has a marked initial segment, then one length suffices for all of them.
 * [`Principles.MetricHeineBorel`](##ReverseMath.Principles.MetricHeineBorel): the Heine–Borel theorem for compact metric spaces is equivalent to `WKL`.
 * [`Principles.SequentialCompactness`](##ReverseMath.Principles.SequentialCompactness): the convergence of Cauchy sequences in complete separable metric spaces, and convergent subsequences in compact ones, are each equivalent to `ACA`.
+* [`Principles.ContinuousFunctions`](##ReverseMath.Principles.ContinuousFunctions): `WKL` proves that a continuous function on a compact metric space has a modulus of uniform continuity, and a maximum if it is real-valued.
+* [`Principles.CantorBumps`](##ReverseMath.Principles.CantorBumps): piecewise linear bumps over the intervals in the construction of the Cantor set.
+* [`Principles.BumpFunction`](##ReverseMath.Principles.BumpFunction): a continuous function on `[0, 1]` from an infinite binary tree without a path.
+* [`Principles.ContinuousReversals`](##ReverseMath.Principles.ContinuousReversals): uniform continuity, boundedness, suprema and maxima on `[0, 1]` are each equivalent to `WKL`.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.

@@ -1313,6 +1313,15 @@ example : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, CompactSeqCompact 𝔐 := aca₀_
 example : MetricCauchyComplete 𝔐 ↔ ACA 𝔐 := RCA₀.metricCauchyComplete_iff_aca
 example : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, MetricCauchyComplete 𝔐 := aca₀_iff_metricCauchyComplete 𝔐
 
+/-- The theorems about continuous functions on `[0, 1]` are equivalent to `WKL` over `RCA₀`. -/
+example : CompactModulus 𝔐 ↔ WKL 𝔐 := RCA₀.compactModulus_iff_wkl
+example : UnitUniformContinuity 𝔐 ↔ WKL 𝔐 := RCA₀.unitUniformContinuity_iff_wkl
+example : UnitBoundedness 𝔐 ↔ WKL 𝔐 := RCA₀.unitBoundedness_iff_wkl
+example : UnitSupremum 𝔐 ↔ WKL 𝔐 := RCA₀.unitSupremum_iff_wkl
+example : UnitSupremumAttained 𝔐 ↔ WKL 𝔐 := RCA₀.unitSupremumAttained_iff_wkl
+example : UnitMaximum 𝔐 ↔ WKL 𝔐 := RCA₀.unitMaximum_iff_wkl
+example : WKL₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, UnitMaximum 𝔐 := wkl₀_iff_unitMaximum 𝔐
+
 end MetricSpaces
 
 /--
@@ -1356,6 +1365,48 @@ info: 'ReverseMath.RCA₀.metricCauchyComplete_iff_aca' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.metricCauchyComplete_iff_aca
+
+/--
+info: 'ReverseMath.RCA₀.compactModulus_iff_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.compactModulus_iff_wkl
+
+/--
+info: 'ReverseMath.RCA₀.unitUniformContinuity_iff_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.unitUniformContinuity_iff_wkl
+
+/--
+info: 'ReverseMath.RCA₀.unitBoundedness_iff_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.unitBoundedness_iff_wkl
+
+/--
+info: 'ReverseMath.RCA₀.unitSupremum_iff_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.unitSupremum_iff_wkl
+
+/--
+info: 'ReverseMath.RCA₀.unitSupremumAttained_iff_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.unitSupremumAttained_iff_wkl
+
+/--
+info: 'ReverseMath.RCA₀.unitMaximum_iff_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.unitMaximum_iff_wkl
 
 section RamseyTriples
 

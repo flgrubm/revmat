@@ -18,6 +18,7 @@ sequence of reals; a limit of the sequence gives the range of `f`.
   the range of an injection `f` is a set of the model.
 * `RCA₀.range_mem_of_converges`: if the partial sums `∑_{i < n} 2^(-f i)` of a function `f`
   converge, the range of `f` exists.
+* `RCA₀.exists_partialSums`: the partial sums of an injection exist, with their bounds.
 
 ## Implementation notes
 
@@ -527,11 +528,12 @@ private lemma SumData.tail_le {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs) (hi
 
 /-- **Partial sums of an injection**: for injective `f` there is a function `cf` of the model with
 valid rational codes such that `c n` is the class of `cf n` and `c (n + 1) = c n + 2⁻ᶠ⁽ⁿ⁾`,
-that is `c n = ∑_{i < n} 2^(-f i)`. The sums are bounded by `2`, increasing, and for each `k` the
-tail beyond a suitable `N` adds at most `2 · 2⁻ᵏ`. -/
-private lemma exists_partialSums {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
+that is `c n = ∑_{i < n} 2^(-f i)`. The sums start at `c 0 = 0`, are bounded by `2` and increasing,
+and for each `k` the tail beyond a suitable `N` adds at most `2 · 2⁻ᵏ`. -/
+lemma exists_partialSums {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
     (hinj : Function.Injective f) :
     ∃ cf : 𝔐.N → 𝔐.N, ∃ _ : cf ∈ 𝔐.funs, ∃ hv : ∀ n, qValid (cf n),
+      QCode.mk (cf 0) (hv 0) = 0 ∧
       (∀ n, QCode.mk (cf (n + 1)) (hv _) = QCode.mk (cf n) (hv n) + QCode.twoInvPow (f n)) ∧
       (∀ n, QCode.mk (cf n) (hv n) ≤ 2) ∧
       (∀ n i, QCode.mk (cf n) (hv n) ≤ QCode.mk (cf (n + i)) (hv (n + i))) ∧
@@ -539,8 +541,9 @@ private lemma exists_partialSums {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
         QCode.mk (cf n) (hv n) ≤ QCode.mk (cf N) (hv N) + 2 * QCode.twoInvPow k := by
   obtain ⟨D⟩ := exists_sumData hf
   have hS := D.mem
-  refine ⟨fun n ↦ D.S ⟪0, n⟫, RCA₀.fun_mem, fun n ↦ D.valid 0 n, fun n ↦ D.T_zero_succ n,
-    fun n ↦ D.T_zero_le hf hinj n, fun n i ↦ D.T_mono 0 n i, fun k ↦ D.tail_le hf hinj k⟩
+  refine ⟨fun n ↦ D.S ⟪0, n⟫, RCA₀.fun_mem, fun n ↦ D.valid 0 n, D.T_zero 0,
+    fun n ↦ D.T_zero_succ n, fun n ↦ D.T_zero_le hf hinj n, fun n i ↦ D.T_mono 0 n i,
+    fun k ↦ D.tail_le hf hinj k⟩
 
 /-! ### The partial sums as a bounded, increasing, Cauchy sequence of reals -/
 
@@ -598,7 +601,7 @@ III.2.2). The partial sums `∑_{i < n} 2^(-f i)` form such a sequence. -/
 lemma range_of_partialSums {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
     (hinj : Function.Injective f) (H : ∀ x : RealSeq 𝔐, x.Bounded → x.Increasing → x.Cauchy →
       ∃ L, x.Converges L) : Set.range f ∈ 𝔐.sets := by
-  obtain ⟨cf, hcf, hv, hstep, h2, hmono, htail⟩ := exists_partialSums hf hinj
+  obtain ⟨cf, hcf, hv, -, hstep, h2, hmono, htail⟩ := exists_partialSums hf hinj
   obtain ⟨L, hL⟩ := H _ (partialSums_bounded hcf hv h2) (partialSums_increasing hcf hv hstep)
     (partialSums_cauchy hcf hv hmono htail)
   exact range_mem_of_converges hf hcf hv hstep L hL
