@@ -21,10 +21,23 @@ jobs:
         with:
           auto-config: false
           use-mathlib-cache: true
+          use-github-cache: false
       - name: Fetch Foundation's build artifacts
         run: >-
           LAKE_CONFIG=lake-cache.toml lake cache get --service ffl --max-revs=100
           --repo FormalizedFormalLogic/Foundation --package Foundation
+      # This library's own build (.lake/build: oleans and IR, about 280 MB)
+      # from the latest run with the same toolchain and dependencies, so that
+      # Lake rebuilds only the modules a commit changes. lean-action's own
+      # GitHub cache is off: it is saved before the build, so it held only
+      # the dependencies, which their caches give as fast, at 2 GB a commit.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .lake/build/lib
+            .lake/build/ir
+          key: build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
       - run: lake build
       - run: lake test
       - run: lake lint
