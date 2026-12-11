@@ -13,6 +13,7 @@ public import ReverseMath.Model.DefinableFn
 public import ReverseMath.Model.Uniform
 public import ReverseMath.Model.Analytical
 public import ReverseMath.Model.Column
+public import ReverseMath.Model.WithSets
 public import ReverseMath.Meta.Definability
 public import ReverseMath.Meta.Rules
 public import ReverseMath.Theories.Basic
@@ -56,6 +57,8 @@ public import ReverseMath.Principles.Trees
 public import ReverseMath.Principles.WKL
 public import ReverseMath.Principles.TreePaths
 public import ReverseMath.Principles.ACA
+public import ReverseMath.Principles.UniversalFormula
+public import ReverseMath.Principles.TuringJump
 public import ReverseMath.Principles.KL
 public import ReverseMath.Principles.BoundedKL
 public import ReverseMath.Principles.SigmaSep
@@ -243,6 +246,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 |---|---|---|
 | `ACA ↔ Σ⁰₁` comprehension over `RCA₀` | [`RCA₀.aca_iff_sigma01CA`](##ReverseMath.RCA₀.aca_iff_sigma01CA) | Lemma III.1.3 |
 | `ACA ↔` the range of every injection exists | [`RCA₀.aca_iff_rangeInj`](##ReverseMath.RCA₀.aca_iff_rangeInj) | Lemma III.1.3 |
+| `ACA ↔` every set has a Turing jump; in every model of `RCA₀`, the jump of `X` is strictly above `X` in Turing reducibility | [`RCA₀.aca_iff_jump_mem`](##ReverseMath.RCA₀.aca_iff_jump_mem), [`RCA₀.turingLE_jump`](##ReverseMath.RCA₀.turingLE_jump), [`RCA₀.not_jump_turingLE`](##ReverseMath.RCA₀.not_jump_turingLE) | Exercise VIII.1.12; [DzhafarovMummert2022], Theorem 2.5.4 |
 | Monotone convergence `↔ ACA` and Cauchy completeness `↔ ACA` | [`RCA₀.mct_iff_aca`](##ReverseMath.RCA₀.mct_iff_aca), [`RCA₀.cauchyComplete_iff_aca`](##ReverseMath.RCA₀.cauchyComplete_iff_aca) | Theorem III.2.2 |
 | Least upper bounds of bounded sequences `↔ ACA`; Bolzano–Weierstrass `↔ ACA` | [`RCA₀.seqSup_iff_aca`](##ReverseMath.RCA₀.seqSup_iff_aca), [`RCA₀.bolzanoWeierstrass_iff_aca`](##ReverseMath.RCA₀.bolzanoWeierstrass_iff_aca) | Theorem III.2.2 |
 | Every sequence of points in a compact metric space has a convergent subsequence, `↔ ACA` | [`RCA₀.compactSeqCompact_iff_aca`](##ReverseMath.RCA₀.compactSeqCompact_iff_aca) | Theorem III.2.7 |
@@ -389,6 +393,7 @@ Models of `L₂`, and the predicates that formulas define in them.
 * [`Model.Seq`](##ReverseMath.Model.Seq): facts about finite sequences.
 * [`Model.DefinableFn`](##ReverseMath.Model.DefinableFn): definable functions and tuple coding.
 * [`Model.Uniform`](##ReverseMath.Model.Uniform): substituting arithmetical families of sets for set variables.
+* [`Model.WithSets`](##ReverseMath.Model.WithSets): changing the sets of a model, to say which set parameters a definition may use.
 * [`Model.Analytical`](##ReverseMath.Model.Analytical): closure of `Σ¹ₙ` and `Π¹ₙ` definability under connectives and substitution.
 * [`Model.Column`](##ReverseMath.Model.Column): the columns `Yⱼ` and parts `Yʲ` of a set.
 
@@ -471,6 +476,8 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.WKL`](##ReverseMath.Principles.WKL): weak König's lemma and `WKL₀`.
 * [`Principles.TreePaths`](##ReverseMath.Principles.TreePaths): Simpson's paths as functions; `WKL` with either kind of path.
 * [`Principles.ACA`](##ReverseMath.Principles.ACA): arithmetical comprehension; `ACA₀` proves `IΣ⁰ₙ` and `BΣ⁰ₙ`.
+* [`Principles.UniversalFormula`](##ReverseMath.Principles.UniversalFormula): the universal `Σ⁰₁` formula, which enumerates all `Σ⁰₁` properties of numbers with a set variable.
+* [`Principles.TuringJump`](##ReverseMath.Principles.TuringJump): Turing reducibility and the Turing jump in a model; `ACA ↔` every set has a jump.
 * [`Principles.KL`](##ReverseMath.Principles.KL): König's lemma.
 * [`Principles.BoundedKL`](##ReverseMath.Principles.BoundedKL): bounded König's lemma is equivalent to `WKL` over `RCA₀`.
 * [`Principles.SigmaSep`](##ReverseMath.Principles.SigmaSep): `Σ⁰₁` separation.

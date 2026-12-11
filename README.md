@@ -84,11 +84,12 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   separable metric spaces, continuous functions, the intermediate value theorem, and countable
   abelian groups, commutative rings, fields and vector spaces (Simpson, Chapters II and III).
 - **Reversals over `RCA₀`** (Chapters III and IV):
-  - Equivalent to `ACA`: `Σ⁰₁` comprehension; the existence of the ranges of injections; König's
-    lemma; monotone convergence, Cauchy completeness, least upper bounds and Bolzano–Weierstrass;
-    sequential compactness of compact metric spaces; the existence of bases of countable vector
-    spaces, of maximal ideals in countable commutative rings, and of torsion subgroups of countable
-    abelian groups; Ramsey's theorem for any standard exponent `n ≥ 3`.
+  - Equivalent to `ACA`: `Σ⁰₁` comprehension; the existence of the ranges of injections; the
+    existence of the Turing jump of every set; König's lemma; monotone convergence, Cauchy
+    completeness, least upper bounds and Bolzano–Weierstrass; sequential compactness of compact
+    metric spaces; the existence of bases of countable vector spaces, of maximal ideals in
+    countable commutative rings, and of torsion subgroups of countable abelian groups; Ramsey's
+    theorem for any standard exponent `n ≥ 3`.
   - Equivalent to `WKL`: `Σ⁰₁` separation; bounded König's lemma; the Heine–Borel theorem, for
     `[0, 1]` or for compact metric spaces; each of the statements that every continuous function
     `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum; the existence of prime
@@ -129,7 +130,7 @@ the complete tables of implications and separations.
 - Completeness of the second-order proof calculus, so that `⊨ₛ` coincides with `⊢`.
 - The reversals to `ATR₀` (comparability of well-orderings implies `ATR₀`, `Σ¹₁` separation) and
   the separations above `ACA₀` (`ATR₀` versus `Π¹₁-CA₀`).
-- The Turing jump in arbitrary models, hence `ACA₀⁺`.
+- Iterates of the Turing jump, hence the systems `ACA₀′` and `ACA₀⁺` between `ACA₀` and `ATR₀`.
 - Algebraic and real closures of countable fields, and the uniqueness of the algebraic closure.
 - In analysis, the Ascoli lemma, fixed point theorems and the Hahn–Banach theorem.
 

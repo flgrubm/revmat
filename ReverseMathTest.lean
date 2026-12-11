@@ -1741,6 +1741,48 @@ info: 'ReverseMath.RCA₀.primeIdeal_iff_wkl' depends on axioms:
 
 end RamseyDecomposition
 
+/-! ## The Turing jump in arbitrary models -/
+
+section TuringJump
+
+open Model
+
+variable {𝔐 : Model} [RCA₀ 𝔐] {X Y Z : Set 𝔐.N}
+
+/-- `ACA` is equivalent to the existence of jumps. -/
+example : ACA 𝔐 ↔ ∀ X ∈ 𝔐.sets, jump X ∈ 𝔐.sets := RCA₀.aca_iff_jump_mem
+
+/-- The jump is strictly above the set. -/
+example (hX : X ∈ 𝔐.sets) : TuringLE X (jump X) ∧ ¬TuringLE (jump X) X :=
+  ⟨RCA₀.turingLE_jump hX, RCA₀.not_jump_turingLE hX⟩
+
+/-- Every `Σ⁰₁` family of sets has an index, the same for all sets of the model. -/
+example : ∃ e, ∀ X ∈ 𝔐.sets, ∀ n, (∃ m, ⟪m, n⟫ ∈ X) ↔ Sigma01Satisfied X e n :=
+  RCA₀.exists_index (by rm_definability)
+
+/--
+info: 'ReverseMath.RCA₀.aca_iff_jump_mem' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.aca_iff_jump_mem
+
+/--
+info: 'ReverseMath.RCA₀.not_jump_turingLE' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.not_jump_turingLE
+
+/--
+info: 'ReverseMath.RCA₀.exists_index_param' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.exists_index_param
+
+end TuringJump
+
 section SetVariables
 
 variable {𝔐 : Model} [RCA₀ 𝔐] {X : Set 𝔐.N}

@@ -67,33 +67,6 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 namespace Model
 
-/-! ## Relations of any arity -/
-
-/-- The `i`-th entry of the tuple coded by `x` (`Model.tup`); the entries are decoded with `π₁`
-and `π₂`. -/
-noncomputable def untup : {k : ℕ} → Fin k → ℕ → ℕ
-  | 0, i, _ => i.elim0
-  | _ + 1, i, x => Fin.cases (π₁ x) (fun j ↦ untup j (π₂ x)) i
-
-/-- Decoding the code of a tuple returns its entries. -/
-private lemma untup_tup {k : ℕ} (i : Fin k) (v : Fin k → ℕ) : untup i (tup v) = v i := by
-  induction k with
-  | zero => exact i.elim0
-  | succ k ih =>
-    cases i using Fin.cases with
-    | zero => simp [untup]
-    | succ j => simp [untup, ih]
-
-/-- `untup i` is a definable function. -/
-private lemma definableFn_untup {𝓢 : Set (Set ℕ)} {k m : ℕ} (i : Fin k) {f : (Fin m → ℕ) → ℕ}
-    (hf : (omega 𝓢).DefinableFn f) : (omega 𝓢).DefinableFn fun v ↦ untup i (f v) := by
-  induction k generalizing f with
-  | zero => exact i.elim0
-  | succ k ih =>
-    cases i using Fin.cases with
-    | zero => exact hf.pi₁
-    | succ j => exact ih j hf.pi₂
-
 /-! ## From `Σ⁰₁` to `Δ⁰₂` -/
 
 /-- Every set `Σ⁰₁`-definable with parameters from `𝓐` is `Δ⁰₂`-definable with parameters from
@@ -114,7 +87,7 @@ lemma Sigma01ToDelta02.rel (h : Sigma01ToDelta02 𝓐 𝓑) {k : ℕ} {R : (Fin 
   let X : Set ℕ := {x | R fun i ↦ untup i x}
   have hX : (omega 𝓐).DefinablePred (𝚺⁰ 1) (· ∈ X) :=
     (hR.compFn (t := fun i v ↦ untup i (v 0)) Nat.one_pos
-      fun i ↦ definableFn_untup i (DefinableFn.var 0)).of_iff fun v ↦ Iff.rfl
+      fun i ↦ DefinableFn.untup i (DefinableFn.var 0)).of_iff fun v ↦ Iff.rfl
   obtain ⟨h₁, h₂⟩ := h X hX
   have ht : ∀ i : Fin 1, (omega 𝓑).DefinableFn (![fun v : Fin k → ℕ ↦ tup v] i) :=
     Fin.forall_fin_one.mpr (DefinableFn.tup fun i ↦ DefinableFn.var i)

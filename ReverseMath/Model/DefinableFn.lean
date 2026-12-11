@@ -29,7 +29,7 @@ finite-set membership), … over them, at every class containing the `Δ⁰₁` 
 
 * `Model.DefinableFn f`: `f` has a `Σ⁰₁`-definable graph with parameters.
 * `Model.tup v`: the code `⟪v 0, ⟪v 1, …⟪v (k-1), 0⟫…⟫⟫` of a tuple, an injective definable
-  function.
+  function; `Model.untup` decodes it.
 
 ## Main results
 
@@ -437,6 +437,21 @@ lemma tup_injective : Function.Injective (tup : (Fin k → V) → V) := by
 /-- Tuples of the same length are equal iff their codes are. -/
 @[simp] lemma tup_inj {v w : Fin k → V} : tup v = tup w ↔ v = w := tup_injective.eq_iff
 
+/-- The `i`-th entry of the tuple coded by `x` (see `tup`), computed with the projections `π₁` and
+`π₂` of pairs. -/
+noncomputable def untup : {k : ℕ} → Fin k → V → V
+  | 0, i, _ => i.elim0
+  | _ + 1, i, x => Fin.cases (π₁ x) (fun j ↦ untup j (π₂ x)) i
+
+/-- Decoding the code of a tuple returns its entries. -/
+@[simp] lemma untup_tup (i : Fin k) (v : Fin k → V) : untup i (tup v) = v i := by
+  induction k with
+  | zero => exact i.elim0
+  | succ k ih =>
+    cases i using Fin.cases with
+    | zero => simp [untup]
+    | succ j => simp [untup, ih]
+
 end Tuple
 
 /-- The code of a tuple of definable functions is definable. -/
@@ -445,6 +460,17 @@ lemma DefinableFn.tup [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {m : ℕ} {t : Fin
   induction m with
   | zero => exact DefinableFn.const 0
   | succ m ih => exact DefinableFn.pair (ht 0) (ih fun i ↦ ht i.succ)
+
+/-- If `f` is a definable function whose values code tuples, then the `i`-th entry of `f v` is a
+definable function of `v`. -/
+lemma DefinableFn.untup [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {m : ℕ} (i : Fin m) {f : (Fin k → 𝔐.N) → 𝔐.N}
+    (hf : DefinableFn f) : DefinableFn fun v ↦ untup i (f v) := by
+  induction m generalizing f with
+  | zero => exact i.elim0
+  | succ m ih =>
+    cases i using Fin.cases with
+    | zero => exact hf.pi₁
+    | succ j => exact ih j hf.pi₂
 
 end Model
 

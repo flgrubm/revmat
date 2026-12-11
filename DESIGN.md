@@ -174,6 +174,7 @@ mathematics is stated, so upstreaming needs a conversation with the maintainers 
 | Deep axiom systems as closures of scheme instances: a formula with `M` bound set and `K` bound number variables, `∀² … ∀¹ …` | sentences have no parameters; faithfulness (`rca₀_iff_models_rca₀`, `aca₀_iff_models_aca₀`) abstracts the free variables of a formula with parameters (`exists_support`) and plugs parameters into a closure (`eval_app`). |
 | Proof calculus with comprehension restricted to bounded formulas, not Foundation's `Theory.Proof` | the rule `exs₂` instantiates a set quantifier by any formula; with full comprehension in the logic the calculus is only sound for models of full second-order arithmetic. Bounded comprehension holds in every model of `RCA₀`, and is enough to instantiate set quantifiers by sets (`x ∈ X` is bounded). Comprehension of the theory stays as axioms. |
 | `ARITH ⊭ ATR` by iterating satisfaction of prenex formulas along `(ℕ, ≤)` | Foundation's `PrenexSatisfied` makes the operator arithmetical; the diagonal argument for the strictness of the arithmetical hierarchy then shows the hierarchy is not arithmetical. No oracle machines or jumps are needed. |
+| The universal `Σ⁰₁` formula from coded first-order truth and the use principle (`Model.Sigma01Satisfied`) | Foundation has a truth predicate inside the model for coded `Σ₁` formulas of first-order arithmetic, but these have no set variable, and adding atoms `t ∈ X` to the coding would mean redoing it. Instead, a `Σ⁰₁` fact about `X` is expressed as a `Σ₁` fact about a finite initial segment of `X`, which is coded by a number (the use principle). Number parameters are part of the index. So the formula is universal also for nonstandard parameters, and the index of a family is an explicit function of its parameters (the s-m-n theorem). |
 
 ### Tactic performance
 
@@ -320,7 +321,6 @@ What is not formalized, with what each item needs. Everything else is on the lan
    `BΣ⁰₂`. Ramsey's theorem is done for each standard exponent `n`. The single statement
    `∀ n, RTⁿ`, with `n` ranging over the numbers of the model, is not provable in `ACA₀`
    (Simpson, Remark III.7.7); stating it needs tuples of nonstandard length.
-9. **The Turing jump in arbitrary models**: a universal `Σ⁰₁` formula with a set parameter
-   inside the model (from Foundation's coded `Σ₁` truth, extended by a membership atom); the
-   library has one for ω-models only. It gives `ACA₀⁺`, with `ATR₀ ⊢ ACA₀⁺` and
-   `ACA₀ ⊬ ACA₀⁺`.
+9. **Iterates of the Turing jump**: the systems `ACA₀′` (for every `n`, every set has an `n`-th
+   jump) and `ACA₀⁺` (every set has an `ω`-th jump), with `ATR₀ ⊢ ACA₀⁺` and `ACA₀ ⊬ ACA₀⁺`. The
+   jump itself is done, in every model of `RCA₀` (`Principles/TuringJump.lean`).
