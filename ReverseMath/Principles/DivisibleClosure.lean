@@ -27,6 +27,8 @@ from them. The condition on `A` matters: in the proof below that uniqueness impl
 divisible closures are the same group `D` with two different embeddings of `A`, so without the
 condition the identity of `D` would be an isomorphism between them.
 
+The converse of the first theorem, that every injective group is divisible, is provable in `RCA₀`.
+
 ## The proof
 
 The proof goes in a circle: `ACA` proves that divisible groups are injective, this proves that
@@ -75,6 +77,8 @@ computes the range of `f`. The docstring of `RCA₀.rangeInj_of_divisibleClosure
 ## Main results
 
 * `ACA₀.divisibleInjective`: `ACA₀` proves `DivisibleInjective`.
+* `AbGroupCode.IsInjective.isDivisible`: `RCA₀` proves the converse, that every injective group is
+  divisible.
 * `RCA₀.divisibleClosureUnique_of_divisibleInjective`: over `RCA₀`, `DivisibleInjective` implies
   `DivisibleClosureUnique`.
 * `RCA₀.rangeInj_of_divisibleClosureUnique`: over `RCA₀`, `DivisibleClosureUnique` proves that the
@@ -316,6 +320,52 @@ theorem ACA₀.divisibleInjective : DivisibleInjective 𝔐 := by
     exact ⟨(g _).code_mem, hg _⟩
 
 end Injective
+
+/-! ### `RCA₀` proves that injective groups are divisible -/
+
+/-- **`RCA₀` proves that every injective group is divisible** ([Simpson2009], §III.6).
+
+Let `d` be in the injective group `D`, and let `n ≥ 1`. To divide `d` by `n`, let `h` be the
+homomorphism from the integers to `D` with `h 1 = d`. Multiplication by `n` is an injective
+homomorphism from the integers to the integers. Since `D` is injective, there is a homomorphism `h'`
+from the integers to `D` with `h' (n v) = h v` for all `v`. Then `n (h' 1) = h' n = h 1 = d`, so
+`h' 1` is the element sought.
+
+The formal proof uses the group `C` of the integer vectors instead of the integers, and a basis
+vector `x` instead of `1`. The homomorphism `h` takes `∑ vᵢ xᵢ` to `∑ vᵢ dᵢ`, where `dᵢ` is the
+element of `D` with code `i`, or `0` if there is none, and `x` is `xᵢ` for the code `i` of `d`. -/
+theorem AbGroupCode.IsInjective.isDivisible [RCA₀ 𝔐] {D : AbGroupCode 𝔐} (hD : D.IsInjective) :
+    D.IsDivisible := by
+  intro d n hn
+  -- the group `C` of the integer vectors, with the inclusion `ι` in the rational vectors
+  obtain ⟨C, ι, hι, hC⟩ := exists_subgroup (codeSet_intVec_mem (𝔐 := 𝔐))
+  have hιc : IsCodedHom ι := .of_definable (by simp only [hι]; rm_definability)
+  have hιinj {a b : C.Elem} (h : ι a = ι b) : a = b := Elem.ext (by rw [← hι, h, hι])
+  have hιmem (a : C.Elem) : ι a ∈ intVec 𝔐 := (hC _).1 ⟨a, rfl⟩
+  -- `h` takes `∑ vᵢ xᵢ` to `∑ vᵢ dᵢ`, and `μ` is the multiplication by `n`
+  let h : C.Elem →+ D.Elem := AddMonoidHom.mk' (fun a ↦ intComb D (ι a)) fun a b ↦ by
+    rw [map_add, intComb_add (hιmem a) (hιmem b)]
+  let μ : C.Elem →+ C.Elem := AddMonoidHom.mk' (C.nmul n) (nmul_add n)
+  have hh : IsCodedHom h := .of_definable <| by
+    change Model.DefinableFn fun v ↦ (intComb D (ι (C.ofCode (v 0)))).code
+    rm_definability
+  have hμ : IsCodedHom μ := .of_definable <| by
+    change Model.DefinableFn fun v ↦ (C.nmul n (C.ofCode (v 0))).code
+    rm_definability
+  -- since `μ` is injective, there is an `h'` with `h' (n v) = h v`
+  obtain ⟨h', hh', hext⟩ := hD C C μ h hμ hh <| (injective_iff_map_eq_zero μ).2 fun a ha ↦ by
+    refine hιinj ?_
+    rw [map_zero]
+    refine eq_zero_of_nmul_eq_zero hn ?_
+    rw [← hιc.map_nmul]
+    exact (congrArg ι ha).trans (map_zero ι)
+  -- `h x = d` for the basis vector `x` whose index is the code of `d`, so `n (h' x) = d`
+  obtain ⟨x, hx⟩ := (hC _).2 (basisVec_mem_intVec d.code)
+  refine ⟨h' x, ?_⟩
+  rw [← hh'.map_nmul]
+  refine (hext x).trans ?_
+  change intComb D (ι x) = d
+  rw [hx, intComb_basisVec, ofCode_code]
 
 /-! ### Injectivity gives uniqueness -/
 
