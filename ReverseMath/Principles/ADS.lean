@@ -1,5 +1,6 @@
 module
 
+public import ReverseMath.Principles.IncreasingEnumeration
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.Trees
 
@@ -262,24 +263,13 @@ theorem ADSFun.ads [RCA₀ 𝔐] (h : ADSFun 𝔐) : ADS 𝔐 := by
 namespace RCA₀
 
 /-- **Increasing enumeration** of an infinite set in `RCA₀`: an infinite set `H ∈ 𝔐.sets` contains
-the values of a strictly increasing function `f` of the model. By primitive recursion, `f (n + 1)`
-is the least element of `H` above `f n`. -/
+the values of a strictly increasing function `f` of the model. By
+[`RCA₀.increasingEnumeration`](##ReverseMath.RCA₀.increasingEnumeration), `H` is even the range of
+such a function. -/
 theorem exists_increasing_enum [RCA₀ 𝔐] {H : Set 𝔐.N} (hH : H ∈ 𝔐.sets) (hHinf : IsInfinite H) :
     ∃ f ∈ 𝔐.funs, StrictMono f ∧ ∀ n, f n ∈ H := by
-  obtain ⟨a, ha, -⟩ := hHinf 0
-  obtain ⟨G, hG, hGmin⟩ : ∃ G : 𝔐.N → 𝔐.N, (∀ x, G x ∈ H ∧ x < G x) ∧
-      ∀ x, ∀ y < G x, ¬(y ∈ H ∧ x < y) := by
-    have hex (x : 𝔐.N) : ∃ y, (y ∈ H ∧ x < y) ∧ ∀ z < y, ¬(z ∈ H ∧ x < z) := by
-      obtain ⟨y, hy, hxy⟩ := hHinf x
-      exact RCA₀.least_number (P := fun y ↦ y ∈ H ∧ x < y) (a := y) ⟨hy, hxy⟩
-    choose G hG hGmin using hex
-    exact ⟨G, hG, hGmin⟩
-  have hGfn : Model.DefinableFn (k := 1) fun v ↦ G (v 0) :=
-    RCA₀.definableFn_of_least (P := fun x y ↦ y ∈ H ∧ x < y) hG hGmin
-  obtain ⟨f, hf, hf0, hfS⟩ := RCA₀.primrec a (g := fun _ x ↦ G x)
-  have hfH (n : 𝔐.N) : f n ∈ H :=
-    RCA₀.induction (P := fun n ↦ f n ∈ H) (hf0 ▸ ha) (fun n hn ↦ by rw [hfS]; exact (hG _).1) n
-  exact ⟨f, hf, strictMono_of_lt_succ hf fun n ↦ by rw [hfS]; exact (hG _).2, hfH⟩
+  obtain ⟨f, hf, hmono, rfl⟩ := RCA₀.increasingEnumeration H hH hHinf
+  exact ⟨f, hf, hmono, Set.mem_range_self⟩
 
 end RCA₀
 

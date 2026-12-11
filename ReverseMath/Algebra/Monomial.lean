@@ -1,6 +1,8 @@
 module
 
 public import ReverseMath.Numbers.Prime
+public import ReverseMath.RCA0.Functions
+import ReverseMath.Principles.InfinitelyManyPrimes
 import ReverseMath.RCA0.Finite
 import Mathlib.Tactic.Ring
 
@@ -48,7 +50,10 @@ constructions do not use.
 
 ## See also
 
-* [`Numbers.Prime`](##ReverseMath.Numbers.Prime): prime numbers in models of `RCA₀`.
+* [`Numbers.Prime`](##ReverseMath.Numbers.Prime): prime numbers in models of `RCA₀*`, and so
+  of `RCA₀`.
+* [`Principles.InfinitelyManyPrimes`](##ReverseMath.Principles.InfinitelyManyPrimes): there are
+  infinitely many primes.
 
 ## References
 
@@ -140,7 +145,7 @@ values `i`. Not every such `i` has to be a value. -/
 lemma exists_varIdx : ∃ f ∈ 𝔐.funs, StrictMono f ∧ ∀ k, Prime (f k + 1) := by
   obtain ⟨f, hf, hmono, h⟩ := RCA₀.exists_strictMono_mem (𝔐 := 𝔐)
     (W := {x | Prime (π₂ x + 1)}) RCA₀.setOf_mem fun k s ↦ by
-      obtain ⟨p, hp, hp'⟩ := RCA₀.exists_prime_gt (s + 1)
+      obtain ⟨p, hp, hp'⟩ := RCA₀Star.exists_prime_gt (s + 1)
       obtain ⟨n, rfl⟩ := eq_succ_of_pos (pos_iff_ne_zero.2 hp'.ne_zero)
       exact ⟨n, lt_of_add_lt_add_right hp, by simpa using hp'⟩
   exact ⟨f, hf, hmono, fun k ↦ by simpa using h k⟩
@@ -249,7 +254,7 @@ lemma IsPow.eq_zero_or {k : 𝔐.N} (h : IsPow k i) :
     i = 0 ∨ ∃ j < i, IsPow k j ∧ i = mulIdx (varIdx k) j := by
   rcases eq_or_ne i 0 with rfl | hi
   · exact .inl rfl
-  obtain ⟨p, hp, hpi⟩ := RCA₀.exists_prime_dvd (n := i + 1)
+  obtain ⟨p, hp, hpi⟩ := RCA₀Star.exists_prime_dvd (n := i + 1)
     (lt_add_of_pos_left 1 (pos_iff_ne_zero.2 hi))
   obtain ⟨q, rfl⟩ := eq_succ_of_pos (pos_iff_ne_zero.2 hp.ne_zero)
   obtain rfl := h q (succ_le_iff_lt.1 (le_of_dvd (by simp) hpi)) hp hpi
@@ -331,7 +336,7 @@ private lemma le_of_mulIdx_le {i j : 𝔐.N} (hi : i ≠ 0) (hj : j ≠ 0) (h : 
 private lemma congr (hs : IsParity B N s) {i j i' j' : 𝔐.N} (hi : i ≠ 0)
     (hN : mulIdx i j ≤ N + 1) (hiN : i ≤ N) (hiN' : i' ≤ N) (hjN' : j' ≤ N)
     (h : mulIdx i j = mulIdx i' j') : (i ∈ s ↔ j ∈ s) ↔ (i' ∈ s ↔ j' ∈ s) := by
-  obtain ⟨p, hp, hpi⟩ := RCA₀.exists_prime_dvd (n := i + 1)
+  obtain ⟨p, hp, hpi⟩ := RCA₀Star.exists_prime_dvd (n := i + 1)
     (lt_add_of_pos_left 1 (pos_iff_ne_zero.2 hi))
   obtain ⟨q, rfl⟩ := eq_succ_of_pos (pos_iff_ne_zero.2 hp.ne_zero)
   have hq0 : 0 < q := pos_iff_ne_zero.2 fun h0 ↦ hp.not_isUnit (unit_iff_eq_one.2 (by simp [h0]))
