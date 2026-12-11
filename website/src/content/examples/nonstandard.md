@@ -274,6 +274,13 @@ countermodel again has a nonstandard element
 
 ## What to try next
 
+- **A separation about sets.** The models `Model.ofFirstOrderArith M` also show that $\mathsf{ACA}_0$
+  does not prove $\mathsf{ACA}_0'$, the statement that for every set $X$ and every number $n$ of the
+  model, one set has the first $n$ Turing jumps of $X$ as its columns
+  ([`not_aca₀_entails_aca₀Prime`](lean:ReverseMath.not_aca₀_entails_aca₀Prime)). For a nonstandard $n$,
+  such a set for $X = \emptyset$ contains all standard jumps $\emptyset^{(q)}$, and then it is not
+  first-order definable over `M`. Here too no ω-model can serve: in an ω-model every $n$ is standard,
+  and $\mathsf{ACA}_0$ proves the existence of the first $n$ jumps for each standard $n$.
 - **Non-derivability in the proof calculus.** Show that the formal calculus `𝗥𝗖𝗔₀` of the library
   does not derive the $L_2$ translation of `conISigma1`. Apply
   [`Deduction.rca₀_sound`](lean:ReverseMath.Deduction.rca₀_sound) to `Model.ofFirstOrder M` and

@@ -56,8 +56,9 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   induction (Chapter X).
 - **Reversals.** A reversal shows that a theorem is equivalent, over $\\mathsf{RCA}_0$, to the axiom
   used to prove it. Arithmetical comprehension is equivalent to $\\Sigma^0_1$ comprehension, to
-  the existence of the range of every injection, and to König's lemma, monotone convergence,
-  Cauchy completeness, least upper bounds of bounded sequences, Bolzano–Weierstrass, sequential
+  the existence of the range of every injection, to that of the Turing jump of every set (the
+  halting problem relative to the set), and to König's lemma, monotone convergence, Cauchy
+  completeness, least upper bounds of bounded sequences, Bolzano–Weierstrass, sequential
   compactness of compact metric spaces and Ramsey's theorem for $n$-element sets, for each
   standard $n \\ge 3$. Weak König's lemma is equivalent to $\\Sigma^0_1$ separation, to bounded
   König's lemma, to the Heine–Borel theorem, for $[0, 1]$ or for compact metric spaces, and to
@@ -68,7 +69,11 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   equivalent to the existence of prime ideals in such rings, and to that of orderings of formally
   real fields, those in which $-1$ is not a sum of squares (Chapters III and IV).
 - **Between the systems.** $\\Pi^1_1\\text{-}\\mathsf{CA}_0$ proves $\\mathsf{ATR}_0$, and
-  $\\mathsf{ATR}_0$ proves that countable well-orderings are comparable (Chapter V).
+  $\\mathsf{ATR}_0$ proves that countable well-orderings are comparable (Chapter V). Two systems
+  between $\\mathsf{ACA}_0$ and $\\mathsf{ATR}_0$ iterate the Turing jump: $\\mathsf{ACA}_0'$ says that
+  for every set and every number $n$ of the model, nonstandard ones included, the first $n$ jumps of
+  the set exist together, and $\\mathsf{ACA}_0^+$ that all its jumps exist together.
+  $\\mathsf{ATR}_0$ proves $\\mathsf{ACA}_0^+$, which proves $\\mathsf{ACA}_0'$.
   $\\Sigma^1_2\\text{-}\\mathsf{AC}_0$ proves $\\Pi^1_1\\text{-}\\mathsf{CA}_0$, and $\\Sigma^1_k$
   dependent choice proves $\\Sigma^1_k$ choice (Chapter VII). Over $\\mathsf{RCA}_0$, $\\Pi^1_k$
   and $\\Sigma^1_k$ comprehension are equivalent; in $\\mathsf{ACA}_0$, a tree has no path exactly
@@ -78,20 +83,26 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   numbers are the standard natural numbers: the computable sets for
   $\\mathsf{RCA}_0 \\nvdash \\mathsf{WKL}_0$, a model built by cone avoidance that omits the halting
   set for $\\mathsf{WKL}_0 \\nvdash \\mathsf{ACA}_0$, and the
-  arithmetical sets for $\\mathsf{ACA}_0 \\nvdash \\mathsf{ATR}_0$ and
+  arithmetical sets for $\\mathsf{ACA}_0' \\nvdash \\mathsf{ACA}_0^+$,
+  $\\mathsf{ACA}_0 \\nvdash \\mathsf{ATR}_0$ and
   $\\mathsf{ACA}_0 \\nvdash \\Sigma^1_k\\text{-}\\mathsf{AC}_0$. Also proved: the low basis theorem,
   an $\\omega$-model of $\\mathsf{WKL}_0$ whose sets are all low, and that a set is computable
   exactly when it lies in every $\\omega$-model of $\\mathsf{WKL}_0$ (Chapter VIII).
 - **Nonstandard models.** $\\mathsf{RCA}_0 \\nvdash \\mathrm{Con}(\\mathsf{I}\\Sigma_1)$ and
   $\\mathsf{ACA}_0 \\nvdash \\mathrm{Con}(\\mathsf{PA})$ (Chapter IX). Here the countermodel cannot be
-  an $\\omega$-model, because both consistency statements are true in every $\\omega$-model.
+  an $\\omega$-model, because both consistency statements are true in every $\\omega$-model. The same
+  holds for $\\mathsf{ACA}_0 \\nvdash \\mathsf{ACA}_0'$: in an $\\omega$-model every $n$ is
+  standard, and $\\mathsf{ACA}_0$ proves for each standard $n$ that the first $n$ jumps exist, so the
+  two systems have the same $\\omega$-models.
 - **Ramsey's theorem.** $\\mathsf{RT}^n_k$ says that every coloring of the $n$-element sets of
   numbers with $k$ colors has an infinite set on which the color is constant. $\\mathsf{RCA}_0$
   proves $\\mathsf{RT}^1_k$ for each standard $k$; over $\\mathsf{RCA}_0$, $\\mathsf{RT}^1_{<\\infty}$
   ($k$ colors for every number $k$ of the model, nonstandard ones included) is equivalent to
   $\\Sigma^0_2$ bounding, $\\mathsf{B}\\Sigma^0_2$ (Hirst's theorem); $\\mathsf{ACA}_0$ proves
   $\\mathsf{RT}^n_k$ for each standard $n$, and $\\mathsf{RT}^n_2$ is equivalent to arithmetical
-  comprehension for each standard $n \\ge 3$. For pairs, $\\mathsf{RT}^2_2$ implies the
+  comprehension for each standard $n \\ge 3$. The single statement $\\mathsf{RT}^n_k$ for all $n$ and
+  $k$ of the model, nonstandard ones included, is equivalent to $\\mathsf{ACA}_0'$, so
+  $\\mathsf{ACA}_0$ does not prove it. For pairs, $\\mathsf{RT}^2_2$ implies the
   chain–antichain principle, which implies the ascending–descending sequence principle, which
   implies the cohesive set principle $\\mathsf{COH}$; and $\\mathsf{RT}^2_2$ is equivalent to
   $\\mathsf{COH}$ together with $\\mathsf{SRT}^2_2$, its restriction to stable colorings (those in
@@ -104,8 +115,9 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
 [\`Theories.Zoo\`](lean:ReverseMath.Theories.Zoo) has the tables of all implications and
 separations between the systems, and the [module \`ReverseMath\`](lean:module:ReverseMath) every
 headline result with its place in Simpson's book. Not yet proved: the reversals to
-$\\mathsf{ATR}_0$, the separation of $\\mathsf{ATR}_0$ from $\\Pi^1_1\\text{-}\\mathsf{CA}_0$,
-completeness of the proof calculus, and algebraic and real closures of countable fields; the
+$\\mathsf{ATR}_0$, the separations of $\\mathsf{ACA}_0^+$ from $\\mathsf{ATR}_0$ and of
+$\\mathsf{ATR}_0$ from $\\Pi^1_1\\text{-}\\mathsf{CA}_0$, completeness of the proof calculus, and
+algebraic and real closures of countable fields; the
 [roadmap](https://github.com/flgrubm/revmat/blob/main/DESIGN.md#8-roadmap) lists the rest.`;
 
 export const TRUST = `- **Lean checks every proof.** Lean's kernel, a small program, checks each proof down to the

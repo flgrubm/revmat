@@ -31,14 +31,33 @@ $\mathsf{ACA}_0$, the system of arithmetical comprehension.
 | $\mathsf{RCA}_0$                  | basic axioms, $\Sigma^0_1$ induction, $\Delta^0_1$ comprehension                    | `RCA₀`, and `StrictRCA₀` with Simpson's formula classes | §I.7, §II.1       |
 | $\mathsf{WKL}_0$                  | $\mathsf{RCA}_0$ + weak König's lemma                                               | `WKL₀`                                                  | §I.10, Chapter IV |
 | $\mathsf{ACA}_0$                  | $\mathsf{RCA}_0$ + arithmetical comprehension                                       | `ACA₀`                                                  | §I.3, Chapter III |
+| $\mathsf{ACA}_0'$                 | $\mathsf{ACA}_0$ + the first $n$ Turing jumps of every set, for every $n$           | `ACA₀Prime`                                             | —                 |
+| $\mathsf{ACA}_0^+$                | $\mathsf{ACA}_0$ + all Turing jumps of every set, in one set                        | `ACA₀Plus`                                              | §X.3              |
 | $\mathsf{ATR}_0$                  | $\mathsf{ACA}_0$ + arithmetical transfinite recursion                               | `ATR₀`                                                  | §I.11, Chapter V  |
 | $\Pi^1_1\text{-}\mathsf{CA}_0$    | $\mathsf{ACA}_0$ + $\Pi^1_1$ comprehension                                          | `Pi11CA₀`                                               | §I.5, Chapter VI  |
 | $\Sigma^1_k\text{-}\mathsf{AC}_0$ | $\mathsf{ACA}_0$ + $\Sigma^1_k$ choice                                              | [`Sigma1AC₀ k`](lean:ReverseMath.Sigma1AC₀)             | §VII.6            |
 | $\Sigma^1_k\text{-}\mathsf{DC}_0$ | $\mathsf{ACA}_0$ + $\Sigma^1_k$ dependent choice                                    | [`Sigma1DC₀ k`](lean:ReverseMath.Sigma1DC₀)             | §VII.6            |
 | $\mathsf{Z}_2$                    | $\mathsf{ACA}_0$ + comprehension for all formulas                                   | `Z₂`                                                    | §I.2              |
 
-Besides the formula classes (see Generalized and strict hierarchies), the library departs from
-the book in two places. Neither changes which structures are models:
+The systems $\mathsf{ACA}_0'$ and $\mathsf{ACA}_0^+$ lie between $\mathsf{ACA}_0$ and
+$\mathsf{ATR}_0$ and iterate the Turing jump. The _Turing jump_ $X'$ of a set $X$ is the halting
+problem relative to $X$: a set of pairs whose columns $\{n \mid (e, n) \in X'\}$ are exactly the
+sets that are $\Sigma^0_1$ in $X$. Over $\mathsf{RCA}_0$, arithmetical comprehension is equivalent
+to the existence of the jump of every set (`RCA₀.aca_iff_jump_mem`). So for each standard $n$,
+$\mathsf{ACA}_0$ proves that the first $n$ jumps $X, X', \dots, X^{(n)}$ exist. The two systems say
+more ([`Principles.IteratedJump`](lean:ReverseMath.Principles.IteratedJump)):
+
+- $\mathsf{ACA}_0'$ ([DzhafarovMummert2022], §5.6): for every set $X$ and every number $n$ of the
+  model, standard or not, one set has the first $n$ jumps of $X$ as its columns.
+- $\mathsf{ACA}_0^+$: for every set $X$, one set, the _ω-jump_ of $X$, has the jumps $X^{(i)}$ for all
+  numbers $i$ of the model as its columns. In the ω-jump of [Simpson2009], Definition VIII.3.5, each
+  column after the first is the jump of all earlier columns together, not of the last one alone.
+  Over $\mathsf{ACA}_0$ both versions give the same system, since each can be computed from the
+  other, uniformly in the columns; this is a standard fact that the library does not prove.
+
+The ω-jump is one departure from the book, and the formula classes are another (see Generalized and
+strict hierarchies). There are two more, and neither of these two changes which structures are
+models:
 
 - **Basic axioms.** The basic axioms are Foundation's
   [$\mathsf{PA}^-$](lean:FFL.FirstOrder.Arithmetic.PeanoMinus), the axioms of a discretely
@@ -219,6 +238,8 @@ which is the scheme `𝔐.ComprehensionScheme .arith` from the previous section.
 | `RCA₀Star`                                  | `RCA₀Star.Base` (basic axioms, $\Sigma^0_0$ induction) | `RCA₀Star.exp_total`, `RCA₀Star.delta01_comprehension` |
 | `WKL₀`                                      | `RCA₀`                                                 | `WKL₀.wkl`                                             |
 | `ACA₀`                                      | `RCA₀`                                                 | `ACA₀.arith_comprehension`                             |
+| `ACA₀Prime`                                 | `ACA₀`                                                 | `ACA₀Prime.exists_isJumpSeq`                           |
+| `ACA₀Plus`                                  | `ACA₀`                                                 | `ACA₀Plus.exists_isOmegaJump`                          |
 | `ATR₀`                                      | `ACA₀`                                                 | `ATR₀.atr`                                             |
 | `Pi11CA₀`                                   | `ACA₀`                                                 | `Pi11CA₀.pi11_comprehension`                           |
 | `Z₂`                                        | `ACA₀`                                                 | `Z₂.full_comprehension`                                |
@@ -240,7 +261,9 @@ itself too.
 | `Sigma1DC₀.toSigma1AC₀` | $\Sigma^1_k\text{-}\mathsf{DC}_0$ proves $\Sigma^1_k\text{-}\mathsf{AC}_0$ | §VII.6        |
 
 $\mathsf{Z}_2$ proves $\Pi^1_1\text{-}\mathsf{CA}_0$ by an instance of the same kind, in
-[`Theories.Basic`](lean:ReverseMath.Theories.Basic).
+[`Theories.Basic`](lean:ReverseMath.Theories.Basic). Two more instances, in
+[`Principles.IteratedJump`](lean:ReverseMath.Principles.IteratedJump), say that $\mathsf{ATR}_0$
+proves $\mathsf{ACA}_0^+$ and that $\mathsf{ACA}_0^+$ proves $\mathsf{ACA}_0'$.
 
 ### Weak König's lemma and transfinite recursion need codings
 
@@ -283,15 +306,15 @@ The library proves the fields for the following models. The first five are ω-mo
 `Model.omega 𝓢`: their numbers are the natural numbers, and only the collection `𝓢` of sets
 varies.
 
-| model                                                           | its sets                                                                                | satisfies                                                           | fails                                                                                                                                 |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `Model.full`                                                    | all subsets of $\mathbb{N}$                                                             | `Z₂`, `WKL₀`, `ATR₀`, `Sigma1AC₀ k` and `Sigma1DC₀ k` for every `k` |                                                                                                                                       |
-| `Model.REC`                                                     | the computable sets                                                                     | `RCA₀` (`Model.rec_rca₀`)                                           | `WKL₀` (`Model.not_wkl₀_rec`), `ACA₀` (`Model.not_aca₀_rec`)                                                                          |
-| `Model.ARITH`                                                   | the arithmetical sets                                                                   | `ACA₀`                                                              | `ATR₀` (`Model.not_atr₀_arith`), `Sigma1AC₀ k` for every `k` (`Model.not_sigma1AC₀_arith`)                                            |
-| an ω-model from cone avoidance                                  | a collection that omits a given non-computable set                                      | `WKL₀` (`Model.exists_wkl₀_not_mem`)                                | arithmetical comprehension, when the omitted set is the halting set (`not_wkl₀_entails_aca`)                                          |
-| an ω-model of low sets                                          | a collection of low sets: every set that is $\Sigma^0_1$ in one of them is $\Delta^0_2$ | `WKL₀` (`Model.exists_wkl₀_low`)                                    | `ACA₀` (`Model.not_aca₀_of_low`); $\mathsf{COH}$ (`Model.not_coh_of_low`), hence $\mathsf{ADS}$, $\mathsf{CAC}$ and $\mathsf{RT}^2_2$ |
-| `Model.ofFirstOrder M`, for `M` a model of $\mathsf{I}\Sigma_1$ | the $\Delta_1$-definable subsets of `M`                                                 | `RCA₀` (`Model.ofFirstOrder_rca₀`)                                  |                                                                                                                                       |
-| `Model.ofFirstOrderArith M`, for `M` a model of $\mathsf{PA}$   | the definable subsets of `M`                                                            | `ACA₀` (`Model.ofFirstOrderArith_aca₀`)                             |                                                                                                                                       |
+| model                                                           | its sets                                                                                | satisfies                                                           | fails                                                                                                                                     |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `Model.full`                                                    | all subsets of $\mathbb{N}$                                                             | `Z₂`, `WKL₀`, `ATR₀`, `Sigma1AC₀ k` and `Sigma1DC₀ k` for every `k` |                                                                                                                                           |
+| `Model.REC`                                                     | the computable sets                                                                     | `RCA₀` (`Model.rec_rca₀`)                                           | `WKL₀` (`Model.not_wkl₀_rec`), `ACA₀` (`Model.not_aca₀_rec`)                                                                              |
+| `Model.ARITH`                                                   | the arithmetical sets                                                                   | `ACA₀`, `ACA₀Prime` (`Model.aca₀Prime_omega`)                       | `ACA₀Plus` (`not_aca₀Prime_entails_aca₀Plus`), `ATR₀` (`Model.not_atr₀_arith`), `Sigma1AC₀ k` for every `k` (`Model.not_sigma1AC₀_arith`) |
+| an ω-model from cone avoidance                                  | a collection that omits a given non-computable set                                      | `WKL₀` (`Model.exists_wkl₀_not_mem`)                                | arithmetical comprehension, when the omitted set is the halting set (`not_wkl₀_entails_aca`)                                              |
+| an ω-model of low sets                                          | a collection of low sets: every set that is $\Sigma^0_1$ in one of them is $\Delta^0_2$ | `WKL₀` (`Model.exists_wkl₀_low`)                                    | `ACA₀` (`Model.not_aca₀_of_low`); $\mathsf{COH}$ (`Model.not_coh_of_low`), hence $\mathsf{ADS}$, $\mathsf{CAC}$ and $\mathsf{RT}^2_2$     |
+| `Model.ofFirstOrder M`, for `M` a model of $\mathsf{I}\Sigma_1$ | the $\Delta_1$-definable subsets of `M`                                                 | `RCA₀` (`Model.ofFirstOrder_rca₀`)                                  |                                                                                                                                           |
+| `Model.ofFirstOrderArith M`, for `M` a model of $\mathsf{PA}$   | the definable subsets of `M`                                                            | `ACA₀` (`Model.ofFirstOrderArith_aca₀`)                             | `ACA₀Prime`, when `M` is nonstandard (`not_aca₀_entails_aca₀Prime`)                                                                       |
 
 $\mathsf{RT}^2_2$ is Ramsey's theorem for pairs and two colors; $\mathsf{CAC}$, $\mathsf{ADS}$ and
 $\mathsf{COH}$ are consequences of it, explained on the page on
@@ -305,7 +328,13 @@ The last two models can be nonstandard
 ([`NonstandardModel.Basic`](lean:ReverseMath.NonstandardModel.Basic), [Simpson2009], §IX.1).
 Together with Gödel's second incompleteness theorem they show that $\mathsf{RCA}_0$ does not prove
 $\mathrm{Con}(\mathsf{I}\Sigma_1)$ (`not_rca₀_entails_con_isigma1`) and that $\mathsf{ACA}_0$ does
-not prove $\mathrm{Con}(\mathsf{PA})$ (`not_aca₀_entails_con_peano`). No ω-model can show this.
+not prove $\mathrm{Con}(\mathsf{PA})$ (`not_aca₀_entails_con_peano`). No ω-model can show this,
+because both consistency statements are true in every ω-model.
+
+That $\mathsf{ACA}_0$ does not prove $\mathsf{ACA}_0'$ also needs a nonstandard model. In an ω-model
+every $n$ is standard, and for standard $n$ the first $n$ jumps exist by $\mathsf{ACA}_0$, so the two
+systems have the same ω-models. The countermodel consists of a nonstandard model of $\mathsf{PA}$ and
+its definable sets.
 
 For $\mathsf{ACA}_0$, from `ReverseMathTest.lean`, with `open ReverseMath Model`:
 
@@ -359,15 +388,17 @@ Reading `⊨ₛ` as provability needs three remarks:
 [`Theories.Zoo`](lean:ReverseMath.Theories.Zoo) collects the relations between the systems:
 
 - **Implications.** $\mathsf{Z}_2 \Rightarrow \Pi^1_1\text{-}\mathsf{CA}_0 \Rightarrow
-  \mathsf{ATR}_0 \Rightarrow \mathsf{ACA}_0 \Rightarrow \mathsf{WKL}_0 \Rightarrow \mathsf{RCA}_0
-  \Rightarrow \mathsf{RCA}_0^*$; $\Sigma^1_k\text{-}\mathsf{DC}_0 \Rightarrow
+  \mathsf{ATR}_0 \Rightarrow \mathsf{ACA}_0^+ \Rightarrow \mathsf{ACA}_0' \Rightarrow
+  \mathsf{ACA}_0 \Rightarrow \mathsf{WKL}_0 \Rightarrow \mathsf{RCA}_0 \Rightarrow
+  \mathsf{RCA}_0^*$; $\Sigma^1_k\text{-}\mathsf{DC}_0 \Rightarrow
   \Sigma^1_k\text{-}\mathsf{AC}_0 \Rightarrow \mathsf{ACA}_0$; $\Sigma^1_2\text{-}\mathsf{AC}_0
   \Rightarrow \Pi^1_1\text{-}\mathsf{CA}_0$; and each $\Sigma^1_k$ system implies the same system
   for smaller $k$.
 - **Separations.** $\mathsf{RCA}_0 \nvdash \mathsf{WKL}_0$ (`Model.REC`), $\mathsf{WKL}_0
-  \nvdash \mathsf{ACA}_0$ (the cone-avoiding ω-model), $\mathsf{ACA}_0 \nvdash \mathsf{ATR}_0$ and
-  $\mathsf{ACA}_0 \nvdash \Sigma^1_k\text{-}\mathsf{AC}_0$ (`Model.ARITH`). The remaining
-  separations between the systems follow by `not_entails_of_entails`.
+  \nvdash \mathsf{ACA}_0$ (the cone-avoiding ω-model), $\mathsf{ACA}_0 \nvdash \mathsf{ACA}_0'$ (a
+  nonstandard model), $\mathsf{ACA}_0' \nvdash \mathsf{ACA}_0^+$, $\mathsf{ACA}_0 \nvdash
+  \mathsf{ATR}_0$ and $\mathsf{ACA}_0 \nvdash \Sigma^1_k\text{-}\mathsf{AC}_0$ (`Model.ARITH`). The
+  remaining separations between the systems follow by `not_entails_of_entails`.
 
 From `ReverseMathTest.lean`:
 
@@ -380,8 +411,9 @@ example : ¬(WKL₀ ⊨ₛ ATR₀) := Zoo.not_wkl₀_entails_atr₀
 
 - $\mathsf{RCA}_0^* \nvdash \mathsf{RCA}_0$, and the strictness of the hierarchy of
   $\mathsf{I}\Sigma^0_n$ and $\mathsf{B}\Sigma^0_n$: they need further nonstandard models.
-- $\mathsf{ATR}_0 \nvdash \Pi^1_1\text{-}\mathsf{CA}_0$, $\Pi^1_1\text{-}\mathsf{CA}_0 \nvdash
-  \mathsf{Z}_2$, and the strictness of the $\Sigma^1_k\text{-}\mathsf{AC}_0$ hierarchy.
+- $\mathsf{ACA}_0^+ \nvdash \mathsf{ATR}_0$, $\mathsf{ATR}_0 \nvdash
+  \Pi^1_1\text{-}\mathsf{CA}_0$, $\Pi^1_1\text{-}\mathsf{CA}_0 \nvdash \mathsf{Z}_2$, and the
+  strictness of the $\Sigma^1_k\text{-}\mathsf{AC}_0$ hierarchy.
 - $\mathsf{ATR}_0 \vdash \Sigma^1_1\text{-}\mathsf{AC}_0$ ([Simpson2009], §V.8): it needs the normal
   form theorem for $\Sigma^1_1$ formulas.
 - Sentence forms of the systems other than $\mathsf{RCA}_0$ and $\mathsf{ACA}_0$, and the
