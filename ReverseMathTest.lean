@@ -31,7 +31,7 @@ open ReverseMath FFL FFL.FirstOrder.Arithmetic
 section Layering
 
 /-! Each module imports only modules of its own or a lower layer, by top-level folder:
-`Syntax` < `Model`, `Meta` < `Theories` < `RCA0` < `Numbers`, `Metric`, `Principles` <
+`Syntax` < `Model`, `Meta` < `Theories` < `RCA0` < `Numbers`, `Metric`, `Algebra`, `Principles` <
 `OmegaModel`, `NonstandardModel` < `Deduction` < `Theories.Zoo` < `Examples`. -/
 
 open Lean Elab Command
@@ -46,7 +46,7 @@ def layerOf (m : Name) : Option Nat :=
     | "Model" | "Meta" => some 1
     | "Theories" => some 2
     | "RCA0" => some 3
-    | "Numbers" | "Metric" | "Principles" => some 4
+    | "Numbers" | "Metric" | "Algebra" | "Principles" => some 4
     | "OmegaModel" | "NonstandardModel" => some 5
     | "Deduction" => some 6
     | "Examples" => some 8
@@ -641,6 +641,36 @@ example (𝓢 : Set (Set ℕ)) [RCA₀ (Model.omega 𝓢)] (x : RealQuot (Model.
     ∃ n : ℕ, x < n := exists_nat_gt x
 
 end Reals
+
+section Algebra
+
+section RCA
+
+variable {𝔐 : Model} [RCA₀ 𝔐]
+
+/-- The elements of coded structures are Mathlib structures, so Mathlib's tactics apply. -/
+example (G : AbGroupCode 𝔐) (a b : G.Elem) : a + b - a = b := by abel
+example (R : RingCode 𝔐) (a b : R.Elem) : (a + b) * (a + b) = a * a + 2 * a * b + b * b := by ring
+example (K : FieldCode 𝔐) (a : K.Elem) (ha : a ≠ 0) : a * a⁻¹ = 1 := by field_simp
+example (K : FieldCode 𝔐) (V : VectorSpaceCode K) (a : K.Elem) (v w : V.Elem) :
+    a • (v + w) - a • v = a • w := by module
+
+/-- Sums have any number of the model as their length, and are definable. -/
+example (R : RingCode 𝔐) (a : R.Elem) (n : 𝔐.N) : 𝔐.DefinablePred (𝚺⁰ 1)
+    fun m ↦ R.sum (fun i ↦ a * R.ofCode i) n = R.ofCode m := by rm_definability
+
+end RCA
+
+/-- Countable algebra in `ACA₀`. -/
+example (𝔐 : Model) [ACA₀ 𝔐] : VectorSpaceBasis 𝔐 := ACA₀.vectorSpaceBasis
+example (𝔐 : Model) [ACA₀ 𝔐] : MaximalIdeal 𝔐 := ACA₀.maximalIdeal
+example (𝔐 : Model) [ACA₀ 𝔐] : TorsionSubgroup 𝔐 := ACA₀.torsionSubgroup
+
+/-- Countable algebra in `WKL₀`. -/
+example (𝔐 : Model) [WKL₀ 𝔐] : RealFieldOrderable 𝔐 := WKL₀.realFieldOrderable
+example (𝔐 : Model) [WKL₀ 𝔐] : PrimeIdeal 𝔐 := WKL₀.primeIdeal
+
+end Algebra
 
 section LowBasis
 
@@ -1623,6 +1653,41 @@ info: 'ReverseMath.not_wkl₀_entails_rt2' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.not_wkl₀_entails_rt2
+
+/--
+info: 'ReverseMath.ACA₀.vectorSpaceBasis' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.vectorSpaceBasis
+
+/--
+info: 'ReverseMath.ACA₀.maximalIdeal' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.maximalIdeal
+
+/--
+info: 'ReverseMath.ACA₀.torsionSubgroup' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.torsionSubgroup
+
+/--
+info: 'ReverseMath.WKL₀.realFieldOrderable' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.WKL₀.realFieldOrderable
+
+/--
+info: 'ReverseMath.WKL₀.primeIdeal' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.WKL₀.primeIdeal
 
 end RamseyDecomposition
 

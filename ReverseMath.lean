@@ -23,6 +23,7 @@ public import ReverseMath.RCA0.Basic
 public import ReverseMath.RCA0.Functions
 public import ReverseMath.RCA0.NormalForm
 public import ReverseMath.RCA0.Finite
+public import ReverseMath.RCA0.Generated
 public import ReverseMath.Numbers.Int
 public import ReverseMath.Numbers.Rat
 public import ReverseMath.Numbers.RatDefinable
@@ -38,6 +39,11 @@ public import ReverseMath.Metric.OpenSet
 public import ReverseMath.Metric.Function
 public import ReverseMath.Metric.RealFunction
 public import ReverseMath.Metric.Compact
+public import ReverseMath.Algebra.Group
+public import ReverseMath.Algebra.Ring
+public import ReverseMath.Algebra.VectorSpace
+public import ReverseMath.Algebra.Ideal
+public import ReverseMath.Algebra.Cone
 public import ReverseMath.Principles.Trees
 public import ReverseMath.Principles.WKL
 public import ReverseMath.Principles.TreePaths
@@ -60,6 +66,12 @@ public import ReverseMath.Principles.ContinuousFunctions
 public import ReverseMath.Principles.CantorBumps
 public import ReverseMath.Principles.BumpFunction
 public import ReverseMath.Principles.ContinuousReversals
+public import ReverseMath.Principles.FiniteApproximations
+public import ReverseMath.Principles.PrimeIdeal
+public import ReverseMath.Principles.RealField
+public import ReverseMath.Principles.MaximalIdeal
+public import ReverseMath.Principles.Basis
+public import ReverseMath.Principles.Torsion
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
@@ -226,6 +238,9 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Least upper bounds of bounded sequences `↔ ACA`; Bolzano–Weierstrass `↔ ACA` | [`RCA₀.seqSup_iff_aca`](##ReverseMath.RCA₀.seqSup_iff_aca), [`RCA₀.bolzanoWeierstrass_iff_aca`](##ReverseMath.RCA₀.bolzanoWeierstrass_iff_aca) | Theorem III.2.2 |
 | Every sequence of points in a compact metric space has a convergent subsequence, `↔ ACA` | [`RCA₀.compactSeqCompact_iff_aca`](##ReverseMath.RCA₀.compactSeqCompact_iff_aca) | Theorem III.2.7 |
 | Every Cauchy sequence of points in a complete separable metric space converges, `↔ ACA` | [`RCA₀.metricCauchyComplete_iff_aca`](##ReverseMath.RCA₀.metricCauchyComplete_iff_aca) | Theorem III.2.7 |
+| `ACA₀` proves that every countable vector space over a countable field has a basis | [`ACA₀.vectorSpaceBasis`](##ReverseMath.ACA₀.vectorSpaceBasis) | Lemma III.4.2 ([FriedmanSimpsonSmith1983]) |
+| `ACA₀` proves that every countable commutative ring has a maximal ideal | [`ACA₀.maximalIdeal`](##ReverseMath.ACA₀.maximalIdeal) | Lemma III.5.4 ([FriedmanSimpsonSmith1983]) |
+| `ACA₀` proves that every countable abelian group has a subgroup that consists of its torsion elements | [`ACA₀.torsionSubgroup`](##ReverseMath.ACA₀.torsionSubgroup) | from Theorem III.6.2 ([FriedmanSimpsonSmith1983]) |
 | König's lemma `KL ↔ ACA` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
 | `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | from Theorem III.7.2 |
 | Ramsey's theorem for triples: `RT³₂ ↔ ACA`, and `ACA₀ ⊢ RT³ₖ` for every `k` of the model | [`RCA₀.rt3_iff_aca`](##ReverseMath.RCA₀.rt3_iff_aca), [`ACA₀.rt3`](##ReverseMath.ACA₀.rt3) | Theorem III.7.6 and Lemma III.7.4 (Simpson, after [Jockusch1972]) |
@@ -243,6 +258,8 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Every continuous `F : [0, 1] → ℝ` is uniformly continuous, `↔ WKL`; every such `F` is bounded, `↔ WKL` | [`RCA₀.unitUniformContinuity_iff_wkl`](##ReverseMath.RCA₀.unitUniformContinuity_iff_wkl), [`RCA₀.unitBoundedness_iff_wkl`](##ReverseMath.RCA₀.unitBoundedness_iff_wkl) | Theorem IV.2.3 |
 | Every bounded, uniformly continuous `F : [0, 1] → ℝ` has a supremum, `↔ WKL`; every such `F` that has a supremum attains it, `↔ WKL` | [`RCA₀.unitSupremum_iff_wkl`](##ReverseMath.RCA₀.unitSupremum_iff_wkl), [`RCA₀.unitSupremumAttained_iff_wkl`](##ReverseMath.RCA₀.unitSupremumAttained_iff_wkl) | Theorem IV.2.3 |
 | Every continuous `F : [0, 1] → ℝ` has a maximum, `↔ WKL` | [`RCA₀.unitMaximum_iff_wkl`](##ReverseMath.RCA₀.unitMaximum_iff_wkl) | from Theorem IV.2.3 |
+| `WKL₀` proves that every countable, formally real field (`-1` is not a sum of squares) is orderable | [`WKL₀.realFieldOrderable`](##ReverseMath.WKL₀.realFieldOrderable) | Lemma IV.4.3 ([FriedmanSimpsonSmith1983]) |
+| `WKL₀` proves that every countable commutative ring has a prime ideal | [`WKL₀.primeIdeal`](##ReverseMath.WKL₀.primeIdeal) | Lemma IV.6.2 ([FriedmanSimpsonSmith1983]) |
 | Bounded König's lemma `↔ WKL` | [`RCA₀.boundedKL_iff_wkl`](##ReverseMath.RCA₀.boundedKL_iff_wkl) | Lemma IV.1.4 |
 
 ### Chapter V: `ATR₀`
@@ -389,7 +406,8 @@ Working inside a model of `RCA₀`.
 * [`RCA0.Basic`](##ReverseMath.RCA0.Basic): comprehension, induction, least number, bounding.
 * [`RCA0.Functions`](##ReverseMath.RCA0.Functions): functions of a model and primitive recursion.
 * [`RCA0.NormalForm`](##ReverseMath.RCA0.NormalForm): the `Σ⁰₁` normal form.
-* [`RCA0.Finite`](##ReverseMath.RCA0.Finite): bounded `Σ⁰₁` and `Π⁰₁` comprehension.
+* [`RCA0.Finite`](##ReverseMath.RCA0.Finite): bounded `Σ⁰₁` and `Π⁰₁` comprehension; maximal finite sets.
+* [`RCA0.Generated`](##ReverseMath.RCA0.Generated): sets generated by rules, as `Σ⁰₁` conditions.
 
 ### Numbers
 
@@ -415,6 +433,18 @@ Complete separable metric spaces and continuous functions, coded in a model of `
 * [`Metric.Function`](##ReverseMath.Metric.Function): codes of continuous functions, and their values.
 * [`Metric.RealFunction`](##ReverseMath.Metric.RealFunction): uniform continuity; bounds and suprema of real-valued functions.
 * [`Metric.Compact`](##ReverseMath.Metric.Compact): compact metric spaces, and their nets; `[p, q]` is compact.
+
+### Countable algebra
+
+Countable groups, rings, fields and vector spaces, coded in a model of `RCA₀`. The elements of a coded
+group form a Lean type that is a group in the sense of Mathlib, and likewise for the other structures,
+so Mathlib's lemmas and tactics apply to them.
+
+* [`Algebra.Group`](##ReverseMath.Algebra.Group): countable abelian groups, and finite sums whose length is any number of the model.
+* [`Algebra.Ring`](##ReverseMath.Algebra.Ring): countable commutative rings and fields; ideals; formally real and orderable fields.
+* [`Algebra.VectorSpace`](##ReverseMath.Algebra.VectorSpace): countable vector spaces, linear combinations and bases.
+* [`Algebra.Ideal`](##ReverseMath.Algebra.Ideal): the ideal generated by a finite set, as a `Σ⁰₁` condition.
+* [`Algebra.Cone`](##ReverseMath.Algebra.Cone): the cone that finitely many elements of a field generate; a positive cone gives an ordering.
 
 ### Principles and reversals
 
@@ -442,6 +472,12 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.CantorBumps`](##ReverseMath.Principles.CantorBumps): piecewise linear bumps over the intervals in the construction of the Cantor set.
 * [`Principles.BumpFunction`](##ReverseMath.Principles.BumpFunction): a continuous function on `[0, 1]` from an infinite binary tree without a path.
 * [`Principles.ContinuousReversals`](##ReverseMath.Principles.ContinuousReversals): uniform continuity, boundedness, suprema and maxima on `[0, 1]` are each equivalent to `WKL`.
+* [`Principles.FiniteApproximations`](##ReverseMath.Principles.FiniteApproximations): `WKL` in a form without trees, which obtains a set from finite approximations of every length.
+* [`Principles.PrimeIdeal`](##ReverseMath.Principles.PrimeIdeal): `WKL` proves that every countable commutative ring has a prime ideal.
+* [`Principles.RealField`](##ReverseMath.Principles.RealField): `WKL` proves that every countable, formally real field is orderable.
+* [`Principles.MaximalIdeal`](##ReverseMath.Principles.MaximalIdeal): `ACA` proves that every countable commutative ring has a maximal ideal.
+* [`Principles.Basis`](##ReverseMath.Principles.Basis): `ACA` proves that every countable vector space over a countable field has a basis.
+* [`Principles.Torsion`](##ReverseMath.Principles.Torsion): `ACA` proves that every countable abelian group has a subgroup that consists of its torsion elements.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.

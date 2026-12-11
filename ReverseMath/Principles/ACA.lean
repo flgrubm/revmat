@@ -27,6 +27,8 @@ mathematics that implies "the range of every injection exists" implies
 * `ACA₀.induction`, `ACA₀.least_number`, `ACA₀.bounding`, `ACA₀.setOf_mem`: in `ACA₀` every
   arithmetical predicate is `Δ⁰₁` with parameters, so the `RCA₀` toolkit applies to arithmetical
   predicates.
+* `ACA₀.exists_greedy`: the greedy construction of a set, which goes through the numbers and takes
+  each one that preserves a given arithmetical property of the finite set chosen so far.
 * `ACA₀.exists_infinite_color`: pigeonhole for an infinite set and finitely many colors.
 * `ACA₀.inductionScheme`, `ACA₀.leastNumberScheme`, `ACA₀.boundingScheme`: the schemes for all
   arithmetical formulas ([Simpson2009], §III.1).
@@ -256,6 +258,54 @@ theorem least_number {P : 𝔐.N → Prop} {a : 𝔐.N} (ha : P a)
 theorem bounding {R : 𝔐.N → 𝔐.N → Prop} {a : 𝔐.N} (h : ∀ x < a, ∃ y, R x y)
     (hR : 𝔐.DefinableRel .arith R := by rm_definability) : ∃ b, ∀ x < a, ∃ y < b, R x y :=
   RCA₀.bounding h (deltaDefinable hR).1
+
+/-- **Greedy construction.** Let `G` be an arithmetical property of finite sets that holds for `∅`.
+Go through the numbers `0, 1, …` and put `i` into `X` if `G` still holds after adding `i` to the
+numbers chosen so far. `ACA₀` proves that this set `X` exists. In the statement, `t n` is the part
+of `X` below `n`, a finite set. It has the property `G` for every `n`, and a number `i` is missing
+from `X` only if `t i ∪ {i}` does not have the property `G`. -/
+theorem exists_greedy {G : 𝔐.N → Prop} (hG0 : G ∅)
+    (hG : 𝔐.DefinablePred .arith G := by rm_definability) :
+    ∃ X ∈ 𝔐.sets, ∃ t : 𝔐.N → 𝔐.N, (∀ n i, i ∈ t n ↔ i < n ∧ i ∈ X) ∧ (∀ n, G (t n)) ∧
+      ∀ i, i ∉ X → ¬G (insert i (t i)) := by
+  classical
+  obtain ⟨S, hS, hSG⟩ : ∃ S ∈ 𝔐.sets, ∀ n y, ⟪n, y⟫ ∈ S ↔ G (insert n y) :=
+    ⟨{p | G (insert (π₁ p) (π₂ p))}, setOf_mem, fun n y ↦ by simp⟩
+  obtain ⟨t, ht, ht0, htS⟩ := RCA₀.primrec (∅ : 𝔐.N) (g := fun n y ↦
+    if ⟪n, y⟫ ∈ S then insert n y else y)
+  simp only [hSG] at htS
+  have hlt (n : 𝔐.N) : ∀ i < t n, i ∈ t n → i < n := by
+    refine RCA₀.induction (P := fun n ↦ ∀ i < t n, i ∈ t n → i < n) ?_ (fun n ih i _ hi ↦ ?_) n
+    · rw [ht0]
+      exact fun i _ hi ↦ absurd hi (by simp)
+    · rw [htS] at hi
+      split_ifs at hi
+      · rcases mem_bitInsert_iff.1 hi with rfl | hi
+        · exact lt_add_one _
+        · exact (ih i (lt_of_mem hi) hi).trans (lt_add_one _)
+      · exact (ih i (lt_of_mem hi) hi).trans (lt_add_one _)
+  have hstep (n i : 𝔐.N) (hi : i < n) : i ∈ t (n + 1) ↔ i ∈ t n := by
+    rw [htS]
+    split_ifs
+    · exact mem_bitInsert_iff.trans (or_iff_right hi.ne)
+    · rfl
+  have hstable (i d : 𝔐.N) : i ∈ t (i + 1 + d) ↔ i ∈ t (i + 1) := by
+    refine RCA₀.induction (P := fun d ↦ i ∈ t (i + 1 + d) ↔ i ∈ t (i + 1)) (by simp)
+      (fun d ih ↦ ?_) d
+    rw [← _root_.add_assoc, hstep _ _ ((lt_add_one i).trans_le (by simp)), ih]
+  refine ⟨{i | i ∈ t (i + 1)}, RCA₀.setOf_mem, t, fun n i ↦ ⟨fun hi ↦ ?_, fun ⟨hin, hi⟩ ↦ ?_⟩,
+    fun n ↦ ?_, fun i hi h ↦ hi ?_⟩
+  · have hin := hlt n i (lt_of_mem hi) hi
+    obtain ⟨d, rfl⟩ := le_iff_exists_add.1 (succ_le_iff_lt.2 hin)
+    exact ⟨hin, (hstable i d).1 hi⟩
+  · obtain ⟨d, rfl⟩ := le_iff_exists_add.1 (succ_le_iff_lt.2 hin)
+    exact (hstable i d).2 hi
+  · refine induction (P := fun n ↦ G (t n)) (by rwa [ht0]) (fun n ih ↦ ?_) n
+    rw [htS]
+    split_ifs with h
+    exacts [h, ih]
+  · rw [Set.mem_ofPred_eq, htS, ite_eq_left h]
+    exact mem_bitInsert_iff.2 (.inl rfl)
 
 /-- Pigeonhole in `ACA₀`: if `g` takes values below `k` on the infinite set `Y`, some `x ∈ Y` has
 infinitely many larger `z ∈ Y` with `g z = g x`. Otherwise each of the finitely many values `a < k`

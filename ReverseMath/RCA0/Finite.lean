@@ -4,7 +4,7 @@ public import ReverseMath.RCA0.Basic
 public import ReverseMath.Model.DefinableFn
 
 /-!
-# Bounded `Σ⁰₁` comprehension in `RCA₀`
+# Bounded `Σ⁰₁` comprehension and maximal finite sets in `RCA₀`
 
 Proves that `{i | i < n ∧ φ i}` is a set of the model for every `Σ⁰₁` predicate `φ` with parameters
 ([Simpson2009], Theorem II.3.9), and the `Π⁰₁` version.
@@ -14,12 +14,20 @@ The proof codes the set by a number `s` below `2ⁿ` (Foundation's bit coding of
 requirement "some such `s` is at least `k`" is `Σ⁰₁` in `k`, so the `Π⁰₁` least number principle
 finds the largest `s`.
 
+A similar argument gives maximal finite sets. Let `G` be a `Π⁰₁` property of finite sets that holds
+for at least one set, and only for sets of numbers below some bound. Among the sets with the
+property `G`, the one with the greatest code is maximal, because adding an element increases the
+code. Such sets are, for example, finite approximations to prime ideals
+([`Principles.PrimeIdeal`](##ReverseMath.Principles.PrimeIdeal)).
+
 ## Main results
 
 * `RCA₀.exists_code_of_sigma01`: a `Σ⁰₁` predicate bounded by `n` is coded by a finite set `s`.
 * `RCA₀.bounded_sigma01_comprehension`, `RCA₀.bounded_pi01_comprehension`: bounded `Σ⁰₁` and
   `Π⁰₁` comprehension, with `rm_definability` side conditions as in
   [`RCA₀.setOf_mem`](##ReverseMath.RCA₀.setOf_mem).
+* `RCA₀.exists_maximal`: a finite set with a given `Π⁰₁` property that is lost when any element is
+  added.
 
 ## References
 
@@ -88,6 +96,28 @@ theorem bounded_pi01_comprehension {φ : 𝔐.N → Prop} (n : 𝔐.N)
     simp only [Set.mem_ofPred_eq, hs i]
     tauto
   rw [this]; exact setOf_mem
+
+/-- **Maximal finite sets.** Let `G` be a `Π⁰₁` property of finite sets that holds for at least one
+set, and only for sets of numbers below `n`. Then some finite set `y` has the property `G`, but no
+`y ∪ {i}` with `i ∉ y` has it. Among the sets with the property `G`, take as `y` the one with the
+greatest code, which exists by the `Π⁰₁` least number principle. Adding an element to `y` increases
+the code, so the result does not have the property `G`. -/
+theorem exists_maximal {G : 𝔐.N → Prop} {n a : 𝔐.N} (ha : G a)
+    (hn : ∀ y, G y → ∀ i ∈ y, i < n)
+    (hG : 𝔐.DefinablePred (𝚷⁰ 1) G := by rm_definability) :
+    ∃ y, G y ∧ ∀ i, i ∉ y → ¬G (insert i y) := by
+  have hlt {y : 𝔐.N} (hy : G y) : y < Exp.exp n := lt_exp_iff.2 (hn y hy)
+  obtain ⟨b, hb⟩ := le_iff_exists_add.1 (hlt ha).le
+  obtain ⟨z, ⟨y, hyn, hyz, hy⟩, hz⟩ := pi01_least_number
+    (P := fun z ↦ ∃ y < Exp.exp n + 1, y + z = Exp.exp n ∧ G y) (a := b)
+    ⟨a, (hlt ha).trans (lt_add_one _), hb.symm, ha⟩
+  refine ⟨y, hy, fun i hi hGi ↦ ?_⟩
+  have hins : insert i y = y + Exp.exp i := by simp [insert_eq, bitInsert, hi]
+  obtain ⟨d, hd⟩ := le_iff_exists_add.1 (hlt hGi).le
+  refine hz d ?_ ⟨_, (hlt hGi).trans (lt_add_one _), hd.symm, hGi⟩
+  by_contra! hzd
+  have h : y < insert i y := hins ▸ lt_add_of_pos_right _ (exp_pos _)
+  exact absurd (hyz.trans hd) (add_lt_add_of_lt_of_le h hzd).ne
 
 end RCA₀
 
