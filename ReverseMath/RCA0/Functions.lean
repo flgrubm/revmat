@@ -25,6 +25,8 @@ set-coded function in Simpson's sense is `graph f` for exactly one such `f`.
 * `RCA₀.fun_mem`: a function with a `Σ⁰₁`-definable graph is a function of the model
   ([Simpson2009], §II.3: `Δ⁰₁` comprehension for graphs).
 * `RCA₀.exists_seq`: the values of a definable function below `l` form a finite sequence.
+* `RCA₀.exists_seq_fun`: a function of the model whose values are finite sequences with given
+  definable lengths and entries.
 * `RCA₀.exists_seq_prepend`: putting a number in front of a finite sequence.
 * `RCA₀.primrec`: definition by primitive recursion ([Simpson2009], Theorem II.3.4).
 * `RCA₀.exists_rec₂`: primitive recursion on the second coordinate of a pair, with a parameter.
@@ -189,6 +191,28 @@ theorem exists_seq {f : 𝔐.N → 𝔐.N} (l : 𝔐.N)
   rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
   · rw [hs.znth_seqCons_of_lt (hl ▸ hi), h i hi]
   · rw [← hl, hs.znth_seqCons_lh]
+
+/-- A function whose values are finite sequences: for definable functions `l` and `g`, the function
+that maps `n` to the sequence `⟨g n 0, …, g n (l n - 1)⟩` of length `l n` is a function of the
+model. -/
+theorem exists_seq_fun {l : 𝔐.N → 𝔐.N} {g : 𝔐.N → 𝔐.N → 𝔐.N}
+    (hl : Model.DefinableFn (k := 1) fun v ↦ l (v 0) := by rm_definability)
+    (hg : Model.DefinableFn (k := 2) fun v ↦ g (v 0) (v 1) := by rm_definability) :
+    ∃ h ∈ 𝔐.funs, ∀ n, Seq (h n) ∧ lh (h n) = l n ∧ ∀ i < l n, znth (h n) i = g n i := by
+  have hex (n : 𝔐.N) : ∃ s, Seq s ∧ lh s = l n ∧ ∀ i < l n, znth s i = g n i :=
+    exists_seq (f := fun i ↦ g n i) (l n)
+  choose h hh using hex
+  refine ⟨h, fun_mem ?_, hh⟩
+  have hd : 𝔐.DefinableRel (𝚺⁰ 1) fun s n ↦
+      Seq s ∧ lh s = l n ∧ ∀ i < l n, znth s i = g n i := by
+    rm_definability
+  refine hd.of_iff fun v ↦ ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ?_, fun hv ↦ ?_⟩
+  · obtain ⟨hs, hlh, hval⟩ := hh (v 1)
+    exact h₁.ext_znth hs (h₂.trans hlh.symm) fun i hi ↦
+      (h₃ i (h₂ ▸ hi)).trans (hval i (h₂ ▸ hi)).symm
+  · change v 0 = h (v 1) at hv
+    rw [hv]
+    exact hh _
 
 /-- **Primitive recursion** ([Simpson2009], Theorem II.3.4): a function of the model with `f 0 = a`
 and `f (n + 1) = g n (f n)`, for `g` with a definable graph.

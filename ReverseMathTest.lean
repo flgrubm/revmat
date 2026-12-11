@@ -1364,6 +1364,10 @@ example : CompactSeqCompact 𝔐 ↔ ACA 𝔐 := RCA₀.compactSeqCompact_iff_ac
 example : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, CompactSeqCompact 𝔐 := aca₀_iff_compactSeqCompact 𝔐
 example : OmegaPowWO 𝔐 ↔ ACA 𝔐 := RCA₀.omegaPowWO_iff_aca
 example : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, OmegaPowWO 𝔐 := aca₀_iff_omegaPowWO 𝔐
+example {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (h : Model.LO X) :
+    Model.WeakWO (Model.omegaPow X) ↔ Model.WO X := RCA₀.weakWO_omegaPow_iff hX h
+example : Model.WeakWO (Model.omegaPow (leSet : Set 𝔐.N)) := RCA₀.weakWO_omegaPow_leSet
+example (h : WeakWOImpWO 𝔐) : ACA 𝔐 := RCA₀.aca_of_weakWOImpWO h
 example : MetricCauchyComplete 𝔐 ↔ ACA 𝔐 := RCA₀.metricCauchyComplete_iff_aca
 example : ACA₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, MetricCauchyComplete 𝔐 := aca₀_iff_metricCauchyComplete 𝔐
 
@@ -1419,6 +1423,13 @@ info: 'ReverseMath.RCA₀.omegaPowWO_iff_aca' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.omegaPowWO_iff_aca
+
+/--
+info: 'ReverseMath.RCA₀.weakWO_omegaPow_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.weakWO_omegaPow_iff
 
 /--
 info: 'ReverseMath.RCA₀.metricCauchyComplete_iff_aca' depends on axioms:

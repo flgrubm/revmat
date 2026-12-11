@@ -31,6 +31,8 @@ A countable ordering is a set `X` of pairs, `⟪i, j⟫ ∈ X` meaning `i ≤_X 
 ## Main results
 
 * `RCA₀.exists_minimal`, `RCA₀.exists_least`: least elements of sets along a well-ordering.
+* `RCA₀.exists_minimal_of_sigma01`: if a `Σ⁰₁` predicate holds for some number, then it holds for an
+  `X`-minimal one, for a well-founded `X`.
 * `RCA₀.wf_iff_exists_minimal`, `RCA₀.wo_iff_exists_least`: for a linear ordering `X`, `WF(X)` iff
   every nonempty subset of the field in the model has an `X`-minimal element, and `WO(X)` iff each
   has an `X`-least element.
@@ -381,6 +383,30 @@ theorem exists_least (hX : X ∈ 𝔐.sets) (hwo : WO X) (hY : Y ∈ 𝔐.sets) 
     (hne : Y.Nonempty) : ∃ i ∈ Y, ∀ j ∈ Y, ⟪i, j⟫ ∈ X := by
   obtain ⟨i, hi, hmin⟩ := exists_minimal hX hwo.wf hY hne
   exact ⟨i, hi, fun j hj ↦ (hwo.lo.not_ordLT_iff (hYX hi) (hYX hj)).1 (hmin j hj)⟩
+
+/-- **Minimal elements for `Σ⁰₁` predicates** in `RCA₀`: if `X` is well-founded and a `Σ⁰₁`
+predicate `P` holds for some number, then it holds for an `X`-minimal one.
+
+The numbers `x` with `P x` need not form a set of the model, so `exists_minimal` does not apply to
+them. But `P x ↔ ∃ w, θ x w` for a `Σ⁰₀` relation `θ`, and the pairs `⟪x, w⟫` with `θ x w` form a
+set. Ordered by their first components in `X`, they have a minimal element, and its first component
+is the required number. -/
+theorem exists_minimal_of_sigma01 (hX : X ∈ 𝔐.sets) (hwf : WF X) {P : 𝔐.N → Prop}
+    (hne : ∃ x, P x) (hP : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability) :
+    ∃ x, P x ∧ ∀ y, P y → ¬OrdLT X y x := by
+  obtain ⟨Y, hY, hPY⟩ := exists_set_proj hP
+  let X' : Set 𝔐.N := {p | ⟪π₁ (π₁ p), π₁ (π₂ p)⟫ ∈ X ∧ π₁ (π₁ p) ≠ π₁ (π₂ p)}
+  have hX' : X' ∈ 𝔐.sets := setOf_mem
+  have hlt {p q : 𝔐.N} : ⟪p, q⟫ ∈ X' ↔ OrdLT X (π₁ p) (π₁ q) := by simp [X', OrdLT]
+  have hwf' : WF X' := fun ⟨f, hf, hdesc⟩ ↦ by
+    have := Model.DefinableFn.of_mem_funs hf
+    exact hwf ⟨fun n ↦ π₁ (f n), fun_mem, fun n ↦ hlt.1 (hdesc n).mem⟩
+  obtain ⟨x, hx⟩ := hne
+  obtain ⟨w, hw⟩ := (hPY x).1 hx
+  obtain ⟨p, hp, hmin⟩ := exists_minimal hX' hwf' hY ⟨_, hw⟩
+  refine ⟨π₁ p, (hPY _).2 ⟨π₂ p, by rwa [pair_unpair]⟩, fun y hy hyp ↦ ?_⟩
+  obtain ⟨v, hv⟩ := (hPY y).1 hy
+  exact hmin _ hv ⟨hlt.2 (by simpa using hyp), fun h ↦ hyp.ne (by simp [← h])⟩
 
 /-- **Record values** in `RCA₀`: for a function `f` of the model with unbounded values, the
 record values of `f` (the `f n` above all earlier values) form a `Δ⁰₁` set `R`. There are records

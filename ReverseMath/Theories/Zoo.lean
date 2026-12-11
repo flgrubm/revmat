@@ -24,7 +24,7 @@ public import ReverseMath.Principles.RealFieldReversal
 public import ReverseMath.Principles.Torsion
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.RamseyExponents
-public import ReverseMath.Principles.OmegaPowerReversal
+public import ReverseMath.Principles.WeakWellOrder
 public import ReverseMath.Principles.RamseyTriples
 public import ReverseMath.Principles.RamseyJump
 public import ReverseMath.NonstandardModel.ExponentialCut
@@ -201,6 +201,7 @@ ring has a maximal ideal.
 | `RCA₀` | maximum principle on `[0, 1]` | `not_rca₀_entails_unitMaximum` | `REC` |
 | `WKL₀` | sequential compactness | `not_wkl₀_entails_compactSeqCompact` | `WKL₀` model |
 | `WKL₀` | `ω^X` is a well-ordering if `X` is one | `not_wkl₀_entails_omegaPowWO` | `WKL₀` model |
+| `WKL₀` | weak well-orderings are well-orderings | `not_wkl₀_entails_weakWOImpWO` | `WKL₀` model |
 | `RCA₀` | prime ideals in countable rings | `not_rca₀_entails_primeIdeal` | `REC` |
 | `RCA₀` | orderings of formally real fields | `not_rca₀_entails_realFieldOrderable` | `REC` |
 | `WKL₀` | maximal ideals in countable rings | `not_wkl₀_entails_maximalIdeal` | `WKL₀` model |
@@ -450,6 +451,12 @@ theorem not_wkl₀_entails_compactSeqCompact :
 theorem not_wkl₀_entails_omegaPowWO : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, OmegaPowWO 𝔐) :=
   not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h)
     fun 𝔐 h ↦ (aca₀_iff_omegaPowWO 𝔐).2 h
+
+/-- `WKL₀` does not prove that every weak well-ordering is a well-ordering, as this implies `ACA`.
+A linear ordering is a [weak well-ordering](##ReverseMath.Model.WeakWO) if no initial segment embeds
+in a proper initial segment of itself. -/
+theorem not_wkl₀_entails_weakWOImpWO : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, WeakWOImpWO 𝔐) :=
+  not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h) weakWOImpWO_entails_aca₀
 
 /-- `RCA₀` does not prove that every countable commutative ring has a prime ideal. -/
 theorem not_rca₀_entails_primeIdeal : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, PrimeIdeal 𝔐) :=

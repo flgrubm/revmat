@@ -463,21 +463,11 @@ private lemma not_wf_omegaPow_guessOrd (hf : f ∈ 𝔐.funs) (hinj : Function.I
   have hgd : Model.DefinableFn (k := 2) fun v ↦ guess μ (v 0) (bound f (v 0) (v 1)) := by
     unfold guess
     rm_definability
-  have hex (s : 𝔐.N) : ∃ σ, Seq σ ∧ lh σ = s + 2 ∧
-      ∀ i < s + 2, znth σ i = guess μ s (bound f s i) :=
-    RCA₀.exists_seq (f := fun i ↦ guess μ s (bound f s i)) (s + 2)
-  choose h hseq hlh hval using hex
-  have hh : h ∈ 𝔐.funs := by
-    refine RCA₀.fun_mem ?_
-    have hd : 𝔐.DefinableRel (𝚺⁰ 1) fun σ s ↦ Seq σ ∧ lh σ = s + 2 ∧
-        ∀ i < s + 2, znth σ i = guess μ s (bound f s i) := by
-      rm_definability
-    refine hd.of_iff fun v ↦ ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ?_, fun hv ↦ ?_⟩
-    · exact h₁.ext_znth (hseq _) (h₂.trans (hlh _).symm) fun i hi ↦
-        (h₃ i (h₂ ▸ hi)).trans (hval _ i (h₂ ▸ hi)).symm
-    · change v 0 = h (v 1) at hv
-      rw [hv]
-      exact ⟨hseq _, hlh _, hval _⟩
+  obtain ⟨h, hh, hspec⟩ := RCA₀.exists_seq_fun (l := fun s ↦ s + 2)
+    (g := fun s i ↦ guess μ s (bound f s i))
+  have hseq (s : 𝔐.N) : Seq (h s) := (hspec s).1
+  have hlh (s : 𝔐.N) : lh (h s) = s + 2 := (hspec s).2.1
+  have hval (s : 𝔐.N) : ∀ i < s + 2, znth (h s) i = guess μ s (bound f s i) := (hspec s).2.2
   have hcantor (s : 𝔐.N) : IsCantorSeq (guessOrd f) (h s) := by
     have hfield (v : 𝔐.N) (hv : v ≤ s) : guess μ s v ∈ field (guessOrd f) := by
       rw [guessOrd, mem_field_ordOf]

@@ -88,6 +88,7 @@ public import ReverseMath.Principles.Lexicographic
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.OmegaPower
 public import ReverseMath.Principles.OmegaPowerReversal
+public import ReverseMath.Principles.WeakWellOrder
 public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.IteratedJump
@@ -275,6 +276,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Every countable commutative ring has a maximal ideal, `↔ ACA`; the special case of integral domains, `↔ ACA` | [`RCA₀.maximalIdeal_iff_aca`](##ReverseMath.RCA₀.maximalIdeal_iff_aca), [`RCA₀.domainMaximalIdeal_iff_aca`](##ReverseMath.RCA₀.domainMaximalIdeal_iff_aca) | Theorem III.5.5 ([FriedmanSimpsonSmith1983]) |
 | Every countable abelian group has a subgroup that consists of its torsion elements, `↔ ACA` | [`RCA₀.torsionSubgroup_iff_aca`](##ReverseMath.RCA₀.torsionSubgroup_iff_aca) | Theorem III.6.2 ([FriedmanSimpsonSmith1983]) |
 | If `X` is a well-ordering, then so is `ω^X`, the ordering of the finite non-increasing sequences in `X`, `↔ ACA` | [`RCA₀.omegaPowWO_iff_aca`](##ReverseMath.RCA₀.omegaPowWO_iff_aca) | [Girard1987]; [Hirst1994]; [MarconeMontalban2011], Theorem 1.1 |
+| A linear ordering is a *weak well-ordering* if no initial segment embeds in a proper initial segment of itself. Over `RCA₀`: `X` is a well-ordering iff `ω^X` is a weak well-ordering; if every weak well-ordering is a well-ordering, then `ACA` | [`RCA₀.weakWO_omegaPow_iff`](##ReverseMath.RCA₀.weakWO_omegaPow_iff), [`RCA₀.aca_of_weakWOImpWO`](##ReverseMath.RCA₀.aca_of_weakWOImpWO) | [FreundManca2025], Theorem 3.1 and Corollary 3.3 |
 | König's lemma `KL ↔ ACA` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
 | `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | from Theorem III.7.2 |
 | Ramsey's theorem for triples: `RT³₂ ↔ ACA`, and `ACA₀ ⊢ RT³ₖ` for every `k` of the model | [`RCA₀.rt3_iff_aca`](##ReverseMath.RCA₀.rt3_iff_aca), [`ACA₀.rt3`](##ReverseMath.ACA₀.rt3) | Theorem III.7.6 and Lemma III.7.4 (Simpson, after [Jockusch1972]) |
@@ -543,6 +545,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.Lexicographic`](##ReverseMath.Principles.Lexicographic): the lexicographic ordering of finite sequences.
 * [`Principles.OmegaPower`](##ReverseMath.Principles.OmegaPower): the ordering `ω^X` of the finite non-increasing sequences in `X`; in `ACA₀`, `ω^X` is a well-ordering if `X` is one.
 * [`Principles.OmegaPowerReversal`](##ReverseMath.Principles.OmegaPowerReversal): "`ω^X` is a well-ordering for every well-ordering `X`" `↔ ACA`.
+* [`Principles.WeakWellOrder`](##ReverseMath.Principles.WeakWellOrder): weak well-orderings; `X` is a well-ordering iff `ω^X` is a weak well-ordering.
 * [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
 * [`Principles.IteratedJump`](##ReverseMath.Principles.IteratedJump): iterated Turing jumps and the systems `ACA₀′` and `ACA₀⁺`; `ATR₀ ⊢ ACA₀⁺`; Post's theorem.

@@ -91,6 +91,9 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     countable commutative rings, and of torsion subgroups of countable abelian groups; Ramsey's
     theorem for any standard exponent `n ≥ 3`; the statement that the ordinal power `ω^X` is a
     well-ordering for every well-ordering `X`.
+  - Implies `ACA`: the statement that every *weak well-ordering*, that is, every linear ordering in
+    which no initial segment embeds in a proper initial segment of itself, is a well-ordering. The
+    proof shows that a linear ordering `X` is a well-ordering iff `ω^X` is a weak well-ordering.
   - Equivalent to `ACA₀′` (the first `n` Turing jumps of every set exist, for every number `n` of
     the model): Ramsey's theorem for all exponents of the model, nonstandard ones included.
   - Equivalent to `ATR` (arithmetical transfinite recursion): the comparability of countable

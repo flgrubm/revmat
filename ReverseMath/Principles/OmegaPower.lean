@@ -119,6 +119,19 @@ theorem LO.omegaPow (hX : LO X) : LO (omegaPow X) :=
       (hX.total hx hy).imp (fun h ↦ ⟨h, hne⟩) fun h ↦ ⟨h, hne.symm⟩)
       hσ.seq hτ.seq hσ.mem_field hτ.mem_field
 
+/-- If the sequence `π⌢z`, that is, `π` followed by the entry `z`, is an element of `ω^X`, then so
+is `π`, and `π` is below `π⌢z`. -/
+lemma IsCantorSeq.ordLT_of_seqCons {π z : 𝔐.N} (h : IsCantorSeq X (π ⁀' z)) (hπ : Seq π) :
+    OrdLT (omegaPow X) π (π ⁀' z) := by
+  have hlt : lh π < lh (π ⁀' z) := by simp [hπ.lh_seqCons]
+  have hi {i : 𝔐.N} (hi : i < lh π) : znth (π ⁀' z) i = znth π i := hπ.znth_seqCons_of_lt hi
+  refine ordLT_omegaPow.2 ⟨⟨hπ, fun i h' ↦ ?_, fun i h' j hj ↦ ?_⟩, h,
+    .inl ⟨hlt, fun i h' ↦ (hi h').symm⟩⟩
+  · rw [← hi h']
+    exact h.mem_field i (h'.trans hlt)
+  · rw [← hi h', ← hi (hj.trans h')]
+    exact h.antitone i (h'.trans hlt) j hj
+
 end Model
 
 open Model
