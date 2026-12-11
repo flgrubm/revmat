@@ -137,14 +137,21 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   theorem for *stable* colorings `c` of pairs, in which every `x` has a limit color `lim_y c(x, y)`;
   `D²₂` asks only for an infinite set whose elements all have the same limit color.
 - **Reals without a rate:** Simpson's reals, used above, are Cauchy sequences of rationals with a
-  rate of convergence: the `k`-th rational is within `2⁻ᵏ` of all later ones. If every Cauchy
-  sequence of rationals is a real, with no rate, some theorems become weaker. `RCA₀` proves that the
-  reals without a rate are an ordered field, that Cauchy sequences and bounded monotone sequences of
-  them converge, and that bounded sequences of them have suprema; with a rate, each of these
-  statements about sequences is equivalent to `ACA`. Over `RCA₀`, Bolzano–Weierstrass is equivalent
-  to `COH + BΣ⁰₂` without a rate, and to `ACA` with one; finite sets of reals without a rate are
-  bounded iff `BΣ⁰₂` holds; and every real without a rate is equal to one with a rate iff `ACA`
-  holds.
+  rate of convergence: the `k`-th rational is within `2⁻ᵏ` of all later ones. Without a rate, every
+  Cauchy sequence of rationals is a real. `RCA₀` proves that these reals, too, are an ordered field,
+  but theorems about them can have a different strength. Some need weaker axioms than before, others
+  need axioms that they did not need before. Over `RCA₀`:
+
+  | theorem | with a rate | without a rate |
+  |---|---|---|
+  | Cauchy sequences converge; bounded monotone sequences converge; bounded sequences have suprema | each `↔ ACA` | provable |
+  | Bolzano–Weierstrass | `↔ ACA` | `↔ COH + BΣ⁰₂` |
+  | Heine–Borel; continuous functions on `[0, 1]` are uniformly continuous; are bounded; have a maximum and a minimum | each `↔ WKL` | each `↔ COH + BΣ⁰₂` |
+  | the intermediate value theorem | provable | `↔ BΣ⁰₂` |
+
+  `WKL₀` does not prove `COH`, so the theorems of the third row do not become weaker. Also over
+  `RCA₀`, every real without a rate is equal to one with a rate iff `ACA` holds, and finite sets of
+  reals without a rate are bounded iff `BΣ⁰₂` holds.
 - **Deduction:** the axiom systems as sets of sentences, soundness of a proof calculus for
   them, and `𝗥𝗖𝗔₀ ⊬` `Σ⁰₁` comprehension for the halting set.
 

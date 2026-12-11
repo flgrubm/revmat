@@ -1791,7 +1791,8 @@ section SlowReals
 
 /-! Reals as Cauchy sequences without a rate: ordered field, completeness, suprema and monotone
 convergence in `RCA₀`; a rate `↔ ACA`; finite sets and the intermediate value theorem `↔ BΣ⁰₂`;
-Bolzano–Weierstrass `↔ COH + BΣ⁰₂`. -/
+Bolzano–Weierstrass, Heine–Borel, uniform continuity, extreme values and boundedness
+`↔ COH + BΣ⁰₂`. -/
 
 variable {𝔐 : Model} [RCA₀ 𝔐]
 
@@ -1813,6 +1814,10 @@ example (h : ¬BSigma0 2 𝔐) : ∃ V ∈ 𝔐.funs, ∃ b, (∀ i, V i < b) �
     ∀ v, ∃ i₁, (∀ i, i₁ ≤ i → V i < v) ∨ ∀ i, i₁ ≤ i → v < V i :=
   RCA₀.exists_bounded_of_not_bSigma0_two h
 example : SlowIntermediateValue 𝔐 ↔ BSigma0 2 𝔐 := RCA₀.slowIntermediateValue_iff_bSigma0_two
+example : SlowHeineBorel 𝔐 ↔ COH 𝔐 ∧ BSigma0 2 𝔐 := RCA₀.slowHeineBorel_iff
+example : SlowUniformContinuity 𝔐 ↔ COH 𝔐 ∧ BSigma0 2 𝔐 := RCA₀.slowUniformContinuity_iff
+example : SlowExtremeValue 𝔐 ↔ COH 𝔐 ∧ BSigma0 2 𝔐 := RCA₀.slowExtremeValue_iff
+example : SlowBoundedness 𝔐 ↔ COH 𝔐 ∧ BSigma0 2 𝔐 := RCA₀.slowBoundedness_iff
 
 /--
 info: 'ReverseMath.SlowRealQuot.instIsStrictOrderedRing' depends on axioms:
@@ -1891,6 +1896,34 @@ info: 'ReverseMath.RCA₀.slowIntermediateValue_iff_bSigma0_two' depends on axio
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.slowIntermediateValue_iff_bSigma0_two
+
+/--
+info: 'ReverseMath.RCA₀.slowHeineBorel_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.slowHeineBorel_iff
+
+/--
+info: 'ReverseMath.RCA₀.slowUniformContinuity_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.slowUniformContinuity_iff
+
+/--
+info: 'ReverseMath.RCA₀.slowExtremeValue_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.slowExtremeValue_iff
+
+/--
+info: 'ReverseMath.RCA₀.slowBoundedness_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.slowBoundedness_iff
 
 end SlowReals
 

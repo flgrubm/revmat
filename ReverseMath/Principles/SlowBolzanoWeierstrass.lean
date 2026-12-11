@@ -41,6 +41,8 @@ provable in `RCA₀`: even `WKL₀` does not prove `COH`
   5.13).
 * `RT2.slowBolzanoWeierstrass`: Ramsey's theorem for pairs and two colors implies
   `SlowBolzanoWeierstrass`.
+* `RCA₀.exists_cauchy_of_accumulation`: a sequence of rationals with an accumulation point has a
+  Cauchy subsequence.
 
 ## Implementation notes
 
@@ -167,16 +169,100 @@ theorem SlowBolzanoWeierstrass.ratCauchySubsequence (h : SlowBolzanoWeierstrass 
   refine ⟨g, hg, hmono, ?_⟩
   simpa only [SlowRealSeq.val_comp, SlowRealSeq.val_ofRat] using hL.cauchy.seqCauchy_diag
 
+/-- It is enough to find Cauchy subsequences of sequences of rationals in `[0, 1]`: if `|q_n| ≤ b`,
+with `b > 0`, apply this to the rationals `(q_n + b) / (2 b)`. -/
+theorem RatCauchySubsequence.of_unit (h : ∀ q ∈ 𝔐.funs, ∀ hv : ∀ n, qValid (q n),
+    (∀ n, 0 ≤ QCode.mk (q n) (hv n) ∧ QCode.mk (q n) (hv n) ≤ 1) →
+    ∃ g ∈ 𝔐.funs, StrictMono g ∧ SeqCauchy fun n ↦ QCode.mk (q (g n)) (hv (g n))) :
+    RatCauchySubsequence 𝔐 := by
+  intro q hq hv ⟨B, hB⟩
+  set b : QCode 𝔐.N := max B 1
+  have hb : 0 < b := one_pos.trans_le (le_max_right _ _)
+  set c : QCode 𝔐.N := (2 * b)⁻¹ with hc
+  have hc0 : 0 < c := by positivity
+  have hcb : c * (2 * b) = 1 := _root_.inv_mul_cancel₀ (by positivity)
+  have hv' (n : 𝔐.N) : qValid (qMul c.rep (qAdd (q n) b.rep)) :=
+    qValid_qMul c.valid_rep (qValid_qAdd (hv n) b.valid_rep)
+  have hval (n : 𝔐.N) : QCode.mk _ (hv' n) = c * (QCode.mk (q n) (hv n) + b) := by
+    rw [QCode.mk_qMul c.valid_rep (qValid_qAdd (hv n) b.valid_rep),
+      QCode.mk_qAdd (hv n) b.valid_rep, QCode.mk_rep, QCode.mk_rep]
+  obtain ⟨g, hg, hmono, hC⟩ := h (fun n ↦ qMul c.rep (qAdd (q n) b.rep)) RCA₀.fun_mem hv'
+    fun n ↦ by
+      have hn := abs_le.1 ((hB n).trans (le_max_left B 1))
+      rw [hval]
+      refine ⟨mul_nonneg hc0.le (by linarith [hn.1]), hcb ▸ ?_⟩
+      exact mul_le_mul_of_nonneg_left (by linarith [hn.2]) hc0.le
+  refine ⟨g, hg, hmono, fun ε hε ↦ ?_⟩
+  obtain ⟨N, hN⟩ := hC (c * ε) (by positivity)
+  refine ⟨N, fun i j hi hj ↦ ?_⟩
+  have := hN i j hi hj
+  beta_reduce at this
+  rw [hval, hval, ← _root_.mul_sub, add_sub_add_right_eq_sub, abs_mul, abs_of_pos hc0] at this
+  exact lt_of_mul_lt_mul_left this hc0.le
+
+/-- The code `⟪k, n⟫` of a pair with `|q_n - x_j| < 2⁻ᵏ` for some `j` with `k ≤ j ≤ n`. -/
+private def NearSeq (q x : 𝔐.N → 𝔐.N) (p : 𝔐.N) : Prop :=
+  ∃ j ≤ π₂ p, π₁ p ≤ j ∧ qLt (qAbs (qSub (q (π₂ p)) (x j))) (qInvPow2 (π₁ p))
+
+private lemma nearSeq_pair {q x : 𝔐.N → 𝔐.N} (hq : ∀ n, qValid (q n)) (hx : ∀ n, qValid (x n))
+    {k n : 𝔐.N} : NearSeq q x ⟪k, n⟫ ↔
+      ∃ j ≤ n, k ≤ j ∧ |QCode.mk (q n) (hq n) - QCode.mk (x j) (hx j)| < QCode.twoInvPow k := by
+  unfold NearSeq
+  simp only [pi₁_pair, pi₂_pair]
+  refine exists_congr fun j ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
+  rw [← QCode.mk_qSub (hq n) (hx j), ← QCode.mk_qAbs (qValid_qSub (hq n) (hx j)),
+    QCode.twoInvPow, QCode.mk_lt_mk]
+
+/-- **Accumulation points give Cauchy subsequences.** Let `q_i` be rationals and `x` a real such
+that for every `N`, every ball with rational center and radius that contains `x` contains some `q_i`
+with `i ≥ N`. Then some subsequence of the `q_i` is Cauchy.
+
+For every `k` and `s` there are `i > s` and `j` with `k ≤ j ≤ i` and `|q_i - x_j| < 2⁻ᵏ`: first take
+`j` such that `x_j` is close to `x`, then a ball around `x_j` that contains `x`, then `i`. The
+search for these numbers gives the subsequence. -/
+theorem RCA₀.exists_cauchy_of_accumulation {q : 𝔐.N → 𝔐.N} (hq : q ∈ 𝔐.funs)
+    (hv : ∀ n, qValid (q n)) (x : SlowReal 𝔐)
+    (hacc : ∀ N, ∀ a r : QCode 𝔐.N, |SlowRealQuot.mk x - SlowRealQuot.ofQ a| < SlowRealQuot.ofQ r →
+      ∃ i, N ≤ i ∧ |QCode.mk (q i) (hv i) - a| < r) :
+    ∃ g ∈ 𝔐.funs, StrictMono g ∧ SeqCauchy fun n ↦ QCode.mk (q (g n)) (hv (g n)) := by
+  have := x.mem_funs
+  obtain ⟨g, hg, hmono, hgW⟩ := RCA₀.exists_strictMono_mem (W := {p | NearSeq q x.seq p})
+    (RCA₀.setOf_mem (by unfold NearSeq; rm_definability) (by unfold NearSeq; rm_definability))
+    fun k s ↦ by
+      obtain ⟨M, hM⟩ := x.exists_abs_mk_sub_ofQ_val_le (half_pos (QCode.twoInvPow_pos k))
+      have hj := hM (max M k) (le_max_left _ _)
+      obtain ⟨i, hi, hball⟩ := hacc (max (s + 1) (max M k)) _ (QCode.twoInvPow k)
+        (hj.trans_lt (SlowRealQuot.ofQ_lt_ofQ.2 (half_lt_self (QCode.twoInvPow_pos k))))
+      exact ⟨i, succ_le_iff_lt.1 ((le_max_left _ _).trans hi), (nearSeq_pair hv x.valid).2
+        ⟨max M k, (le_max_right _ _).trans hi, le_max_right _ _, hball⟩⟩
+  refine ⟨g, hg, hmono, fun ε hε ↦ ?_⟩
+  obtain ⟨N, hN⟩ := x.cauchy_val (ε / 3) (by positivity)
+  obtain ⟨k, hk⟩ := QCode.exists_twoInvPow_lt (ε := ε / 3) (by positivity)
+  refine ⟨max N k, fun m n hm hn ↦ ?_⟩
+  -- `q_(g m)` is close to some `x_j`, and `q_(g n)` to some `x_j'`
+  obtain ⟨j, -, hj, h₁⟩ := (nearSeq_pair hv x.valid).1 (hgW m)
+  obtain ⟨j', -, hj', h₂⟩ := (nearSeq_pair hv x.valid).1 (hgW n)
+  have h₃ := abs_lt.1 (hN j j' (((le_max_left _ _).trans hm).trans hj)
+    (((le_max_left _ _).trans hn).trans hj'))
+  have h₄ := QCode.twoInvPow_antitone ((le_max_right _ _).trans hm)
+  have h₅ := QCode.twoInvPow_antitone ((le_max_right _ _).trans hn)
+  have h₁ := abs_lt.1 h₁
+  have h₂ := abs_lt.1 h₂
+  change -(ε / 3) < QCode.mk _ _ - QCode.mk _ _ ∧ QCode.mk _ _ - QCode.mk _ _ < ε / 3 at h₃
+  rw [abs_lt]
+  constructor <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2, h₃.1, h₃.2]
+
 /-! ### Cauchy subsequences from cohesive sets and bounding -/
 
-/-- **`COH` and `BΣ⁰₂` give Cauchy subsequences.** Let `|q_n| ≤ B`, and let `C` be an infinite set
-that is cohesive for the sets `R_(k,j) = {n | q_n ≥ -B + j 2⁻ᵏ}`. Fix `k`. For every `j`, all large
-elements of `C` agree on membership in `R_(k,j)`. Only the `j` up to some `J` matter, since
+/-- **A cohesive set whose elements have close values.** Let `|q_n| ≤ B`, and let `C` be an infinite
+set that is cohesive for the sets `R_(k,j) = {n | q_n ≥ -B + j 2⁻ᵏ}`. Fix `k`. For every `j`, all
+large elements of `C` agree on membership in `R_(k,j)`. Only the `j` up to some `J` matter, since
 `-B + J 2⁻ᵏ > B`. By `BΣ⁰₂` one number `m` bounds the exceptions for all `j < J`. Two elements
-`n, n' > m` of `C` are then in the same sets `R_(k,j)`, so `|q_n - q_n'| < 2⁻ᵏ`. The elements of `C`
-in increasing order give the subsequence. -/
-theorem COH.ratCauchySubsequence (hcoh : COH 𝔐) (hB : BSigma0 2 𝔐) : RatCauchySubsequence 𝔐 := by
-  intro q hq hv ⟨B, hbd⟩
+`n, n' > m` of `C` are then in the same sets `R_(k,j)`, so `q_n < q_n' + 2⁻ᵏ`. -/
+private lemma COH.exists_close (hcoh : COH 𝔐) (hB : BSigma0 2 𝔐) {q : 𝔐.N → 𝔐.N} (hq : q ∈ 𝔐.funs)
+    (hv : ∀ n, qValid (q n)) {B : QCode 𝔐.N} (hbd : ∀ n, |QCode.mk (q n) (hv n)| ≤ B) :
+    ∃ C ∈ 𝔐.sets, IsInfinite C ∧ ∀ k, ∃ m, ∀ n ∈ C, ∀ n' ∈ C, m < n → m < n' →
+      QCode.mk (q n) (hv n) < QCode.mk (q n') (hv n') + QCode.twoInvPow k := by
   set a : 𝔐.N → QCode 𝔐.N := fun n ↦ QCode.mk (q n) (hv n) with ha
   -- `q_n ≥ -B + j 2⁻ᵏ`, and its code
   let R (k j n : 𝔐.N) : Prop :=
@@ -194,28 +280,31 @@ theorem COH.ratCauchySubsequence (hcoh : COH 𝔐) (hB : BSigma0 2 𝔐) : RatCa
       simpa [Model.column] using hm n' hn' hmn'
     · refine ⟨m, fun n n' hn _ hmn _ h ↦ absurd h ?_⟩
       simpa [Model.column] using hm n hn hmn
-  -- elements of `C` beyond some `m` are within `2⁻ᵏ`
-  have hclose (k : 𝔐.N) : ∃ m, ∀ n ∈ C, ∀ n' ∈ C, m < n → m < n' →
-      a n < a n' + QCode.twoInvPow k := by
-    have hp := QCode.twoInvPow_pos k
-    obtain ⟨J, hJ⟩ := QCode.exists_ofV_lt (2 * B / QCode.twoInvPow k)
-    rw [div_lt_iff₀ hp] at hJ
-    obtain ⟨m, hm⟩ := (bSigma0_succ_iff_bPi0.1 hB)
-      (fun j m ↦ ∀ n n', n ∈ C → n' ∈ C → m < n → m < n' → R k j n → R k j n')
-      (by rm_definability) J fun j _ ↦ hcol k j
-    refine ⟨m, fun n hn n' hn' hmn hmn' ↦ ?_⟩
-    have hJ' (n j : 𝔐.N) (h : R k j n) : j < J := by
-      have h₁ := (hR k j n).1 h
-      have h₂ := (abs_le.1 (hbd n)).2
-      exact QCode.ofV_lt_ofV.1 (lt_of_mul_lt_mul_right (by linarith) hp.le)
-    obtain ⟨j, hj, hjmax⟩ := RCA₀.exists_greatest (φ := fun j ↦ R k j n) (n := J)
-      ⟨0, (hR k 0 n).2 (by simpa using (abs_le.1 (hbd n)).1)⟩ (hJ' n)
-    obtain ⟨m', hm', hag⟩ := hm j (hJ' n j hj)
-    have h₁ := (hR k j n').1 (hag n n' hn hn' (hm'.trans hmn) (hm'.trans hmn') hj)
-    have h₂ : ¬R k (j + 1) n := fun h ↦ absurd (hjmax _ h) (not_le.2 (lt_add_one j))
-    rw [hR, _root_.not_le, map_add, map_one] at h₂
-    linarith
-  -- enumerate `C`
+  refine ⟨C, hC, hinf, fun k ↦ ?_⟩
+  have hp := QCode.twoInvPow_pos k
+  obtain ⟨J, hJ⟩ := QCode.exists_ofV_lt (2 * B / QCode.twoInvPow k)
+  rw [div_lt_iff₀ hp] at hJ
+  obtain ⟨m, hm⟩ := (bSigma0_succ_iff_bPi0.1 hB)
+    (fun j m ↦ ∀ n n', n ∈ C → n' ∈ C → m < n → m < n' → R k j n → R k j n')
+    (by rm_definability) J fun j _ ↦ hcol k j
+  refine ⟨m, fun n hn n' hn' hmn hmn' ↦ ?_⟩
+  have hJ' (n j : 𝔐.N) (h : R k j n) : j < J := by
+    have h₁ := (hR k j n).1 h
+    have h₂ := (abs_le.1 (hbd n)).2
+    exact QCode.ofV_lt_ofV.1 (lt_of_mul_lt_mul_right (by linarith) hp.le)
+  obtain ⟨j, hj, hjmax⟩ := RCA₀.exists_greatest (φ := fun j ↦ R k j n) (n := J)
+    ⟨0, (hR k 0 n).2 (by simpa using (abs_le.1 (hbd n)).1)⟩ (hJ' n)
+  obtain ⟨m', hm', hag⟩ := hm j (hJ' n j hj)
+  have h₁ := (hR k j n').1 (hag n n' hn hn' (hm'.trans hmn) (hm'.trans hmn') hj)
+  have h₂ : ¬R k (j + 1) n := fun h ↦ absurd (hjmax _ h) (not_le.2 (lt_add_one j))
+  rw [hR, _root_.not_le, map_add, map_one] at h₂
+  linarith
+
+/-- **`COH` and `BΣ⁰₂` give Cauchy subsequences**: the elements of the set `C` of `COH.exists_close`
+in increasing order give the subsequence. -/
+theorem COH.ratCauchySubsequence (hcoh : COH 𝔐) (hB : BSigma0 2 𝔐) : RatCauchySubsequence 𝔐 := by
+  intro q hq hv ⟨B, hbd⟩
+  obtain ⟨C, hC, hinf, hclose⟩ := hcoh.exists_close hB hq hv hbd
   obtain ⟨g, hg, hmono, hgC⟩ := RCA₀.exists_strictMono_mem (W := {p | π₂ p ∈ C}) RCA₀.setOf_mem
     fun k s ↦ by
       obtain ⟨n, hn, hsn⟩ := hinf s
@@ -229,7 +318,6 @@ theorem COH.ratCauchySubsequence (hcoh : COH 𝔐) (hB : BSigma0 2 𝔐) : RatCa
   refine ⟨m + 1, fun i j hi hj ↦ abs_lt.2 ?_⟩
   have h₁ := hm _ (hgC i) _ (hgC j) (hlt hi) (hlt hj)
   have h₂ := hm _ (hgC j) _ (hgC i) (hlt hj) (hlt hi)
-  change -ε < a (g i) - a (g j) ∧ a (g i) - a (g j) < ε
   constructor <;> linarith
 
 /-! ### The pigeonhole principle from Cauchy subsequences -/

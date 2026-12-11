@@ -21,12 +21,22 @@ bounded and increasing, so they are a Cauchy sequence, and `RCA₀` proves this.
 gives, for every `k`, an index from which on `f` no longer takes the value `k`. So it decides which
 numbers are values of `f`, and the set of these numbers need not be in a model of `RCA₀`.
 
-The second notion shows where the strength of a theorem comes from. A theorem that produces a real
-with a rate has to find the rate as well as the real. For monotone convergence the rate accounts for
-all of the strength: without it, `RCA₀` proves the theorem. For Bolzano–Weierstrass it accounts for
-a part ([`Principles.SlowBolzanoWeierstrass`](##ReverseMath.Principles.SlowBolzanoWeierstrass)):
-without it, the cohesive principle [`COH`](##ReverseMath.COH) and the bounding scheme `BΣ⁰₂` are
-still needed.
+The second notion shows where the strength of a theorem comes from. Dropping the rate changes it in
+two ways.
+
+* **The conclusion asks for less.** A theorem that produces a real with a rate has to find the rate
+  as well as the real. For monotone convergence the rate accounts for all of the strength: without
+  it, `RCA₀` proves the theorem. For Bolzano–Weierstrass it accounts for a part
+  ([`Principles.SlowBolzanoWeierstrass`](##ReverseMath.Principles.SlowBolzanoWeierstrass)): without
+  it, the cohesive principle [`COH`](##ReverseMath.COH) and the bounding scheme `BΣ⁰₂` are still
+  needed.
+* **The hypotheses say less.** With a rate, a search confirms that a real is in an open interval, or
+  that a continuous function is negative at a point. Without a rate, these are `Σ⁰₂` conditions,
+  which no search confirms. So the intermediate value theorem needs `BΣ⁰₂`
+  ([`Principles.SlowIntermediateValue`](##ReverseMath.Principles.SlowIntermediateValue)), and the
+  Heine–Borel theorem needs `COH` and `BΣ⁰₂`
+  ([`Principles.SlowHeineBorel`](##ReverseMath.Principles.SlowHeineBorel)), where `COH` does not
+  follow from weak König's lemma ([`not_wkl₀_entails_coh`](##ReverseMath.not_wkl₀_entails_coh)).
 
 | | with a rate, `ModelReal` | without a rate, `SlowReal` |
 |---|---|---|
@@ -35,6 +45,8 @@ still needed.
 | `x ≤ y` | `Π⁰₁` | `Π⁰₂` |
 | bounded increasing sequences of these reals converge | equivalent to `ACA` | provable in `RCA₀` |
 | Bolzano–Weierstrass for these reals | equivalent to `ACA` | equivalent to `COH` and `BΣ⁰₂` |
+| Heine–Borel for these reals | equivalent to `WKL` | equivalent to `COH` and `BΣ⁰₂` |
+| intermediate value theorem for these reals | provable in `RCA₀` | equivalent to `BΣ⁰₂` |
 
 ## Main definitions
 
