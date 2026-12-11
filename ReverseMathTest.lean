@@ -31,8 +31,8 @@ open ReverseMath FFL FFL.FirstOrder.Arithmetic
 section Layering
 
 /-! Each module imports only modules of its own or a lower layer, by top-level folder:
-`Syntax` < `Model`, `Meta` < `Theories` < `RCA0` < `Numbers`, `Principles` < `OmegaModel`,
-`NonstandardModel` < `Deduction` < `Theories.Zoo` < `Examples`. -/
+`Syntax` < `Model`, `Meta` < `Theories` < `RCA0` < `Numbers`, `Metric`, `Principles` <
+`OmegaModel`, `NonstandardModel` < `Deduction` < `Theories.Zoo` < `Examples`. -/
 
 open Lean Elab Command
 
@@ -46,7 +46,7 @@ def layerOf (m : Name) : Option Nat :=
     | "Model" | "Meta" => some 1
     | "Theories" => some 2
     | "RCA0" => some 3
-    | "Numbers" | "Principles" => some 4
+    | "Numbers" | "Metric" | "Principles" => some 4
     | "OmegaModel" | "NonstandardModel" => some 5
     | "Deduction" => some 6
     | "Examples" => some 8
@@ -1285,6 +1285,31 @@ info: 'ReverseMath.Zoo.not_rca₀_entails_heineBorel' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.Zoo.not_rca₀_entails_heineBorel
+
+section MetricSpaces
+
+variable {𝔐 : Model} [RCA₀ 𝔐]
+
+/-- The distance of two reals, as points of the space `ℝ`, is `|x - y|`. -/
+example (x y : ModelReal 𝔐) :
+    RealQuot.mk ((MetricCode.Point.ofReal x).dist (MetricCode.Point.ofReal y)) =
+      |RealQuot.mk x - RealQuot.mk y| := MetricCode.mk_dist_real _ _
+
+/-- A function maps equal points to equal points. -/
+example {X Y : MetricCode 𝔐} (F : ContFun X Y) {x x' : X.Point} (h : x ≈ x') : F x ≈ F x' :=
+  F.eval_congr h
+
+/-- `[0, 1]` is compact, provably in `RCA₀`. -/
+example : (MetricCode.unitInterval 𝔐).IsCompact := MetricCode.isCompact_unitInterval
+
+end MetricSpaces
+
+/--
+info: 'ReverseMath.MetricCode.ContCode.Defined.exists_hasValue' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.MetricCode.ContCode.Defined.exists_hasValue
 
 section RamseyTriples
 

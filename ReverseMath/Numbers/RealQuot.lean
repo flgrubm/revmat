@@ -1,6 +1,6 @@
 module
 
-public import ReverseMath.Numbers.RealOrder
+public import ReverseMath.Numbers.RealSeq
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -34,6 +34,12 @@ rationals `QCode 𝔐.N` embed as an ordered subfield.
 * `RealQuot.exists_lt_ofV`, `RealQuot.exists_lt_ofV_mul`: the Archimedean property relative to
   the natural numbers of `𝔐`: every real is below `n` (and below `n · y` for `y > 0`) for some
   `n : 𝔐.N`.
+* `RealQuot.exists_twoInvPow_lt`, `RealQuot.le_of_forall_mul_twoInvPow`: limits by powers of two:
+  `2⁻ᵏ` is below any positive real for some `k : 𝔐.N`, and `a ≤ b` follows from
+  `a ≤ b + c · 2⁻ᵐ` for all large `m`.
+* `RealQuot.abs_mk_sub_val_le`: a real is within `2⁻ᵏ` of its `k`-th rational.
+* `RealQuot.distLe_iff`: [`ModelReal.DistLe`](##ReverseMath.ModelReal.DistLe)` x y ε` says
+  `|x - y| ≤ ε` in the field.
 
 ## Implementation notes
 
@@ -279,6 +285,114 @@ theorem exists_lt_ofV_mul (x : RealQuot 𝔐) {y : RealQuot 𝔐} (hy : 0 < y) :
 
 /-- `ofV` of the `n`-th natural number of `𝔐` is the `n`-th natural number of the reals. -/
 lemma ofV_natCast (n : ℕ) : (ofV (Nat.cast n : 𝔐.N) : RealQuot 𝔐) = n := map_natCast ofV n
+
+/-! ### Powers of two and limits -/
+
+/-- `ofQ` preserves absolute values. -/
+@[simp] lemma ofQ_abs (q : QCode 𝔐.N) : (ofQ |q| : RealQuot 𝔐) = |ofQ q| := by
+  rcases abs_cases q with h | h
+  · rw [h.1, abs_of_nonneg]
+    rw [← map_zero ofQ, ofQ_le_ofQ]
+    exact h.2
+  · rw [h.1, abs_of_neg, map_neg]
+    rw [← map_zero ofQ, ofQ_lt_ofQ]
+    exact h.2
+
+/-- A rational is positive iff it is positive as a real. -/
+lemma ofQ_pos {q : QCode 𝔐.N} : 0 < (ofQ q : RealQuot 𝔐) ↔ 0 < q := by
+  rw [← map_zero ofQ, ofQ_lt_ofQ]
+
+/-- `2⁻ᵏ > 0` in the reals. -/
+lemma ofQ_twoInvPow_pos (k : 𝔐.N) : 0 < (ofQ (QCode.twoInvPow k) : RealQuot 𝔐) :=
+  ofQ_pos.2 (QCode.twoInvPow_pos k)
+
+/-- `2⁻⁽ᵏ⁺¹⁾ = 2⁻ᵏ / 2` in the reals. -/
+lemma ofQ_twoInvPow_succ (k : 𝔐.N) :
+    (ofQ (QCode.twoInvPow (k + 1)) : RealQuot 𝔐) = ofQ (QCode.twoInvPow k) / 2 := by
+  rw [QCode.twoInvPow_succ, map_div₀, map_ofNat]
+
+/-- `2⁻ᵏ ≤ 2⁻ʲ` for `j ≤ k` in the reals. -/
+lemma ofQ_twoInvPow_antitone {j k : 𝔐.N} (h : j ≤ k) :
+    (ofQ (QCode.twoInvPow k) : RealQuot 𝔐) ≤ ofQ (QCode.twoInvPow j) :=
+  ofQ_le_ofQ.2 (QCode.twoInvPow_antitone h)
+
+/-- Every positive real is above `2⁻ᵏ` for some `k : 𝔐.N`. -/
+theorem exists_twoInvPow_lt {ε : RealQuot 𝔐} (hε : 0 < ε) :
+    ∃ k : 𝔐.N, ofQ (QCode.twoInvPow k) < ε := by
+  obtain ⟨n, hn⟩ := exists_lt_ofV_mul 1 hε
+  have h1 : (1 : RealQuot 𝔐) < ofV (n + 1) * ε := by
+    rw [map_add, map_one, add_mul, one_mul]; linarith
+  have h2 := ofQ_lt_ofQ (𝔐 := 𝔐) |>.2 (QCode.twoInvPow_lt_inv (k := n + 1) (by simp))
+  rw [map_inv₀, ← ofV_apply] at h2
+  have hpos : (0 : RealQuot 𝔐) < ofV (n + 1) := by
+    rw [← map_zero ofV, ofV_lt_ofV]; simp
+  refine ⟨n + 1, h2.trans ?_⟩
+  rw [inv_lt_iff_one_lt_mul₀ hpos]
+  linarith
+
+/-- If `a ≤ b + c · 2⁻ᵐ` for all large `m`, then `a ≤ b`. -/
+theorem le_of_forall_mul_twoInvPow {a b c : RealQuot 𝔐} (hc : 0 ≤ c) (N : 𝔐.N)
+    (h : ∀ m, N ≤ m → a ≤ b + c * ofQ (QCode.twoInvPow m)) : a ≤ b := by
+  by_contra hab
+  obtain ⟨k, hk⟩ := exists_twoInvPow_lt (show 0 < (a - b) / (c + 1) from
+    div_pos (by linarith) (by linarith))
+  have h1 := h (max N k) (le_max_left _ _)
+  have h2 := ofQ_twoInvPow_antitone (𝔐 := 𝔐) (le_max_right N k)
+  have h3 := ofQ_twoInvPow_pos (𝔐 := 𝔐) (max N k)
+  rw [lt_div_iff₀ (by linarith)] at hk
+  nlinarith
+
+/-- A real is within `2⁻ᵏ` of its `k`-th rational. -/
+lemma abs_mk_sub_val_le (x : ModelReal 𝔐) (k : 𝔐.N) :
+    |mk x - ofQ (x.val k)| ≤ ofQ (QCode.twoInvPow k) := by
+  have key (m : 𝔐.N) (hm : k ≤ m) : x.val k ≤ x.val m + QCode.twoInvPow k ∧
+      x.val m ≤ x.val k + QCode.twoInvPow k := by
+    have := abs_le.1 (x.abs_sub_le hm)
+    constructor <;> linarith [this.1, this.2]
+  -- a strict inequality between `x` and a rational has a witness of any large index
+  have h1 : ofQ (x.val k - QCode.twoInvPow k) ≤ mk x := by
+    refine not_lt.1 fun h ↦ ?_
+    obtain ⟨m, hm⟩ := ModelReal.lt_def.1 (mk_lt_mk.1 h)
+    have hp := QCode.twoInvPow_pos m
+    have hk := QCode.twoInvPow_pos k
+    rw [ModelReal.val_ofQ] at hm
+    rcases le_total k m with h' | h'
+    · linarith [(key m h').1]
+    · have := abs_le.1 (x.abs_sub_le h')
+      linarith [this.1, this.2]
+  have h2 : mk x ≤ ofQ (x.val k + QCode.twoInvPow k) := by
+    refine not_lt.1 fun h ↦ ?_
+    obtain ⟨m, hm⟩ := ModelReal.lt_def.1 (mk_lt_mk.1 h)
+    have hp := QCode.twoInvPow_pos m
+    have hk := QCode.twoInvPow_pos k
+    rw [ModelReal.val_ofQ] at hm
+    rcases le_total k m with h' | h'
+    · linarith [(key m h').2]
+    · have := abs_le.1 (x.abs_sub_le h')
+      linarith [this.1, this.2]
+  rw [map_sub] at h1
+  rw [map_add] at h2
+  rw [abs_le]
+  constructor <;> linarith
+
+/-- `DistLe x y ε` is `|x - y| ≤ ε` in the field of reals. -/
+lemma distLe_iff {x y : ModelReal 𝔐} {ε : QCode 𝔐.N} :
+    x.DistLe y ε ↔ |mk x - mk y| ≤ ofQ ε := by
+  constructor
+  · intro h
+    refine le_of_forall_mul_twoInvPow (c := 4) (by norm_num) 0 fun m _ ↦ ?_
+    have h1 := abs_le.1 (abs_mk_sub_val_le x m)
+    have h2 := abs_le.1 (abs_mk_sub_val_le y m)
+    have h3 := ofQ_le_ofQ (𝔐 := 𝔐) |>.2 (h m)
+    rw [ofQ_abs, map_sub, map_add, map_mul, map_ofNat, abs_le] at h3
+    rw [abs_le]
+    constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
+  · intro h m
+    have h1 := abs_le.1 (abs_mk_sub_val_le x m)
+    have h2 := abs_le.1 (abs_mk_sub_val_le y m)
+    rw [abs_le] at h
+    rw [← ofQ_le_ofQ (𝔐 := 𝔐), ofQ_abs, map_sub, map_add, map_mul, map_ofNat, abs_le]
+    constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h.1, h.2]
 
 end RealQuot
 

@@ -32,6 +32,12 @@ public import ReverseMath.Numbers.RealQuot
 public import ReverseMath.Numbers.RealSeq
 public import ReverseMath.Numbers.Expansion
 public import ReverseMath.Numbers.RealCode
+public import ReverseMath.Metric.Space
+public import ReverseMath.Metric.Real
+public import ReverseMath.Metric.OpenSet
+public import ReverseMath.Metric.Function
+public import ReverseMath.Metric.RealFunction
+public import ReverseMath.Metric.Compact
 public import ReverseMath.Principles.Trees
 public import ReverseMath.Principles.WKL
 public import ReverseMath.Principles.TreePaths
@@ -199,6 +205,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Primitive recursion | [`RCA₀.primrec`](##ReverseMath.RCA₀.primrec) | Theorem II.3.4 |
 | `{i < n ∣ φ(i)}` is a set for `Σ⁰₁` formulas `φ` | [`RCA₀.bounded_sigma01_comprehension`](##ReverseMath.RCA₀.bounded_sigma01_comprehension) | Theorem II.3.9 |
 | The rationals, and the reals modulo `=ℝ`, of a model of `RCA₀` form ordered fields (Mathlib's `ring`, `field_simp`, `linarith` apply) | [`QCode.instField`](##ReverseMath.QCode.instField), [`RealQuot.instField`](##ReverseMath.RealQuot.instField) | Theorems II.4.2 and II.4.5 |
+| A continuous function between complete separable metric spaces, given by a code, has exactly one value at every point of its domain, up to equality of points | [`MetricCode.ContCode.Defined.exists_hasValue`](##ReverseMath.MetricCode.ContCode.Defined.exists_hasValue), [`MetricCode.ContCode.HasValue.unique`](##ReverseMath.MetricCode.ContCode.HasValue.unique) | §II.6 |
 
 ### Chapter III: `ACA₀`
 
@@ -381,6 +388,17 @@ Integers, rationals and real numbers coded in a model of `RCA₀`.
 * [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq): sequences of reals; fast Cauchy sequences converge in `RCA₀`.
 * [`Numbers.Expansion`](##ReverseMath.Numbers.Expansion): digit expansions in base `d + 1`; the real of a chain of binary sequences.
 * [`Numbers.RealCode`](##ReverseMath.Numbers.RealCode): comparisons of a real with a rational, as statements about codes.
+
+### Metric spaces
+
+Complete separable metric spaces and continuous functions, coded in a model of `RCA₀`.
+
+* [`Metric.Space`](##ReverseMath.Metric.Space): codes of complete separable metric spaces; points, distances, and sequences of points.
+* [`Metric.Real`](##ReverseMath.Metric.Real): the real line and the intervals `[p, q]` as metric spaces.
+* [`Metric.OpenSet`](##ReverseMath.Metric.OpenSet): open sets as unions of coded balls, and sequences of open sets.
+* [`Metric.Function`](##ReverseMath.Metric.Function): codes of continuous functions, and their values.
+* [`Metric.RealFunction`](##ReverseMath.Metric.RealFunction): uniform continuity; bounds and suprema of real-valued functions.
+* [`Metric.Compact`](##ReverseMath.Metric.Compact): compact metric spaces, and their nets; `[p, q]` is compact.
 
 ### Principles and reversals
 

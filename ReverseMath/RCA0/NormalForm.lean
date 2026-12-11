@@ -2,7 +2,7 @@ module
 
 public import ReverseMath.Model.DefinableFn
 public import ReverseMath.Theories.Collection
-public import ReverseMath.RCA0.Basic
+public import ReverseMath.RCA0.Functions
 
 /-!
 # The `Σ⁰₁` normal form
@@ -24,6 +24,9 @@ every `Σ⁰₁` predicate in the generalized sense is `∃ m, θ` for a bounded
 
 * `RCA₀.sigma01_normalForm`, `RCA₀.pi01_normalForm`: the normal forms.
 * `RCA₀.exists_set_pair`: a bounded relation is coded by a set of pairs.
+* `RCA₀.exists_set_proj`: a `Σ⁰₁` predicate is the projection of a set of the model.
+* `RCA₀.exists_fun_of_sigma01`: a `Σ⁰₁` relation `R` with `∀ n, ∃ m, R n m` contains a function of
+  the model.
 * `rca₀_iff_strictRCA₀`: the two definitions of `RCA₀` have the same models.
 
 ## Implementation notes
@@ -125,6 +128,28 @@ theorem sigma01_normalForm₁ {P : 𝔐.N → Prop} (h : 𝔐.DefinablePred (�
 theorem exists_set_pair {θ : 𝔐.N → 𝔐.N → Prop} (hθ : 𝔐.DefinableRel (𝚺⁰ 0) θ) :
     ∃ A ∈ 𝔐.sets, ∀ n m, ⟪n, m⟫ ∈ A ↔ θ n m :=
   ⟨{p | θ (π₁ p) (π₂ p)}, setOf_mem, fun n m ↦ by simp⟩
+
+/-- A `Σ⁰₁` predicate is the projection of a set of the model: `P n ↔ ∃ w, ⟪n, w⟫ ∈ A`. -/
+theorem exists_set_proj {P : 𝔐.N → Prop} (hP : 𝔐.DefinablePred (𝚺⁰ 1) P := by rm_definability) :
+    ∃ A ∈ 𝔐.sets, ∀ n, P n ↔ ∃ w, ⟪n, w⟫ ∈ A := by
+  obtain ⟨θ, hθ, h⟩ := sigma01_normalForm₁ hP
+  obtain ⟨A, hA, hAθ⟩ := exists_set_pair hθ
+  exact ⟨A, hA, fun n ↦ (h n).trans (exists_congr fun w ↦ (hAθ n w).symm)⟩
+
+/-- **`Σ⁰₁` selection**: if `R` is `Σ⁰₁` and every `n` has some `m` with `R n m`, then a function
+`f` of the model has `R n (f n)` for all `n`. With `R n m ↔ ∃ w, ⟪⟪n, m⟫, w⟫ ∈ A` for a set `A`,
+the function finds the least pair `⟪m, w⟫` with `⟪⟪n, m⟫, w⟫ ∈ A` and returns `m`. -/
+theorem exists_fun_of_sigma01 {R : 𝔐.N → 𝔐.N → Prop} (h : ∀ n, ∃ m, R n m)
+    (hR : 𝔐.DefinableRel (𝚺⁰ 1) R := by rm_definability) : ∃ f ∈ 𝔐.funs, ∀ n, R n (f n) := by
+  obtain ⟨A, hA, hAR⟩ := exists_set_proj (P := fun p ↦ R (π₁ p) (π₂ p))
+  have hl (n : 𝔐.N) : ∃ p, ⟪⟪n, π₁ p⟫, π₂ p⟫ ∈ A ∧ ∀ p' < p, ¬⟪⟪n, π₁ p'⟫, π₂ p'⟫ ∈ A := by
+    obtain ⟨m, hm⟩ := h n
+    obtain ⟨w, hw⟩ := (hAR ⟪n, m⟫).1 (by simpa using hm)
+    exact least_number (P := fun p ↦ ⟪⟪n, π₁ p⟫, π₂ p⟫ ∈ A) (a := ⟪m, w⟫) (by simpa using hw)
+  choose g hg hgmin using hl
+  have hgf : g ∈ 𝔐.funs := fun_mem (hf := definableFn_of_least
+    (P := fun n p ↦ ⟪⟪n, π₁ p⟫, π₂ p⟫ ∈ A) hg hgmin)
+  exact ⟨fun n ↦ π₁ (g n), fun_mem, fun n ↦ by simpa using (hAR ⟪n, π₁ (g n)⟫).2 ⟨_, hg n⟩⟩
 
 end RCA₀
 
