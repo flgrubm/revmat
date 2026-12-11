@@ -21,6 +21,8 @@ definition come from the model, so the choice of `𝓐` says which set parameter
 
 * `IsArith.eval_congr`: the truth of an arithmetical formula does not depend on the sets of the
   model, only on the sets that the formula mentions.
+* `IsArith.exists_list_eval_congr`: the truth of an arithmetical formula depends on only finitely
+  many of its set parameters.
 * `Model.exists_udefinable_of_withSets_singleton`: a relation defined with `X` as the only set
   parameter is the case `Z = X` of a family of relations, defined for all sets `Z` by one formula
   without set parameters.
@@ -47,6 +49,27 @@ lemma IsArith.eval_congr {M Ξ ξ : Type*} [ORingStructure M] {N n : ℕ}
     (F : Ξ → Set M) (f : ξ → M) (E : Fin N → Set M) (e : Fin n → M) :
     φ.Eval 𝓢 F f E e ↔ φ.Eval 𝓢' F f E e := by
   induction hφ <;> simp [*]
+
+/-- An arithmetical formula `φ` mentions only finitely many set parameters. The elements of `Ξ` are
+names for the parameters, and `F` assigns a set to each name. There is a finite list `L` of names
+such that the truth of `φ` stays the same if `F` is replaced by any `F'` that agrees with `F` on
+`L`. -/
+lemma IsArith.exists_list_eval_congr {M Ξ ξ : Type*} [ORingStructure M] {N n : ℕ}
+    {φ : SecondOrder.Semiformula ℒₒᵣ Ξ ξ N n} (hφ : IsArith φ) (𝓢 : Set (Set M)) (F : Ξ → Set M) :
+    ∃ L : List Ξ, ∀ F' : Ξ → Set M, (∀ X ∈ L, F' X = F X) → ∀ (f : ξ → M) (E : Fin N → Set M)
+      (e : Fin n → M), φ.Eval 𝓢 F' f E e ↔ φ.Eval 𝓢 F f E e := by
+  induction hφ with
+  | @fvar _ X t => exact ⟨[X], fun F' h f E e ↦ by simp [h X]⟩
+  | @nfvar _ X t => exact ⟨[X], fun F' h f E e ↦ by simp [h X]⟩
+  | and _ _ _ _ ih₁ ih₂ | or _ _ _ _ ih₁ ih₂ =>
+    obtain ⟨L₁, h₁⟩ := ih₁
+    obtain ⟨L₂, h₂⟩ := ih₂
+    refine ⟨L₁ ++ L₂, fun F' h f E e ↦ ?_⟩
+    simp [h₁ F' (fun X hX ↦ h X (by simp [hX])), h₂ F' (fun X hX ↦ h X (by simp [hX]))]
+  | all₁ _ _ ih | exs₁ _ _ ih =>
+    obtain ⟨L, h⟩ := ih
+    exact ⟨L, fun F' hF f E e ↦ by simp [h F' hF]⟩
+  | _ => exact ⟨[], fun F' h f E e ↦ by simp⟩
 
 namespace Model
 

@@ -1,5 +1,6 @@
 module
 
+public import ReverseMath.Model.Uniform
 public import ReverseMath.Model.WithSets
 public import ReverseMath.Principles.Trees
 public import Foundation.FirstOrder.Arithmetic.Bootstrapping.PartialTruth.General
@@ -30,6 +31,14 @@ is called *universal*. It is the basis of the Turing jump
 * `RCA₀.exists_index_param`: if the family also depends on a number `u`, its index is an explicit
   function of `u` (the s-m-n theorem of computability theory).
 * `RCA₀.exists_index_of_definable`: every predicate that is `Σ⁰₁` in a set `X` has an index.
+* `Model.exists_one_parameter`: one set parameter suffices. A family `Θ X v` defined by a `Σ⁰ₛ` or
+  `Π⁰ₛ` formula with any set parameters is a family of the same class without set parameters,
+  applied to the join `A ⊕ X`, where the set `A` codes the parameters. The join has the even part
+  `A` and the odd part `X`.
+* `Model.exists_arith_one_parameter`: the same for arithmetical formulas, with `A` and `X` as two
+  separate arguments instead of their join.
+* `RCA₀.exists_index_join`: every family defined by a `Σ⁰₁` formula with set parameters has an index
+  relative to `A ⊕ X`, where `A` codes the parameters.
 
 `Model.sigma01Satisfied_definableFamily` and `RCA₀.exists_index_param` determine the universal
 formula up to an explicit translation of indices. To use the formula, it is enough to know these
@@ -451,6 +460,102 @@ theorem exists_index_of_definable {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) {P : �
   obtain ⟨e, he⟩ := exists_index (𝔐 := 𝔐) (Θ := fun Z n ↦ Θ Z ![n]) (hΘ.of_iff fun V v ↦
     iff_of_eq (congrArg _ (funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl)))
   exact ⟨e, fun n ↦ (h ![n]).trans (he X hX n)⟩
+
+end RCA₀
+
+/-! ## Families with set parameters
+
+The universal formula above has an index for every family `Θ X n` that is defined without set
+parameters. A formula may also mention fixed sets of the model, its *set parameters*; for example,
+`n ∈ X ∧ n ∈ B ∧ n ∉ C` has the parameters `B` and `C`. These can be coded in one set `A`, and the
+universal formula then reads them from the join `A ⊕ X`, the set with even part `A` and odd part
+`X`.
+-/
+
+namespace Model
+
+variable {𝔐 : Model.{u}} [RCA₀ 𝔐] {k : ℕ}
+
+/-- Finitely many sets are coded in one set `A` of the model: for each of them, there is a term `t`
+of arithmetic such that `x` is in the set iff `t x ∈ A`. For example, `X ⊕ (Y ⊕ Z)` codes `X`, `Y`
+and `Z`, and `x ∈ Y` iff `2 (2 x) + 1 ∈ X ⊕ (Y ⊕ Z)`. -/
+private lemma exists_join_list (L : List 𝔐.sets) : ∃ A ∈ 𝔐.sets,
+    ∃ t : 𝔐.sets → Semiterm ℒₒᵣ 𝔐.N 1, ∀ X ∈ L, {x | (t X).val ![x] id ∈ A} = X := by
+  induction L with
+  | nil => exact ⟨∅, RCA₀.empty_mem, fun _ ↦ #0, by simp⟩
+  | cons X L ih =>
+    obtain ⟨A, hA, t, h⟩ := ih
+    refine ⟨RCA₀.join X A, RCA₀.join_mem X.2 hA,
+      fun Y ↦ if Y = X then ‘#0 + #0’ else ‘!!(t Y) + !!(t Y) + 1’, fun Y hY ↦ ?_⟩
+    by_cases hYX : Y = X
+    · subst hYX; ext x; simp
+    · have hY' := h Y (by simpa [hYX] using hY)
+      ext x
+      rw [← hY']
+      simp [hYX]
+
+/-- **One set parameter suffices.** Let the family `Θ Z v` be defined by a `Σ⁰ₛ` or `Π⁰ₛ` formula
+with any set parameters of the model. Then there are a set `A` of the model and a family `Ψ` of the
+same class without set parameters such that `Θ Z v` holds iff `Ψ (A ⊕ Z) v` holds. (A family defined
+in `𝔐.withSets ∅` has no set parameters, because this structure has no sets.)
+
+Proof: the formula that defines `Θ` mentions only finitely many sets. Let `A` code them. Every
+atomic formula `x ∈ X` for one of these sets `X` says the same as some `t x ∈ A`, that is,
+`2 (t x) ∈ A ⊕ Z`. And `x ∈ Z` says the same as `2 x + 1 ∈ A ⊕ Z`. Replace the atomic formulas in
+this way. -/
+theorem exists_one_parameter {Γ : Polarity} {s : ℕ}
+    {Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop} (hΘ : 𝔐.UDefinable (.arithHier Γ s) Θ) :
+    ∃ A ∈ 𝔐.sets, ∃ Ψ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop,
+      (𝔐.withSets ∅).UDefinable (.arithHier Γ s) Ψ ∧ ∀ Z v, Θ Z v ↔ Ψ (RCA₀.join A Z) v := by
+  obtain ⟨φ, hφ, hΘ⟩ := hΘ
+  obtain ⟨L, hL⟩ := (IsArithHier.isArith hφ).exists_list_eval_congr 𝔐.sets Subtype.val
+  obtain ⟨A, hA, t, ht⟩ := exists_join_list L
+  let Ω : SecondOrder.Rew ℒₒᵣ 𝔐.sets 1 (𝔐.withSets ∅).sets 1 𝔐.N :=
+    ⟨fun _ ↦ .bvar 0 ‘#0 + #0 + 1’, fun X ↦ .bvar 0 ‘!!(t X) + !!(t X)’⟩
+  have hΩ : IsArithHier Γ s (Ω.app φ) := IsArithHier.app ⟨fun _ ↦ .bvar _ _, fun _ ↦ .bvar _ _⟩ hφ
+  refine ⟨A, hA, fun Z v ↦ (𝔐.withSets ∅).SRealize (Ω.app φ) ![Z] v, ⟨Ω.app φ, hΩ, fun V v ↦ ?_⟩,
+    fun Z v ↦ (hΘ ![Z] v).trans ?_⟩
+  · rw [show V = ![V 0] from funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl]
+    rfl
+  refine Iff.trans ?_ ((hΩ.isArith.eval_congr ∅ 𝔐.sets _ _ _ _).trans (eval_app ..)).symm
+  refine (hL (fun X ↦ {x | (t X).val ![x] id ∈ A}) ht id ![Z] v).symm.trans ?_
+  refine iff_of_eq (congrArg₂ (fun F E ↦ SecondOrder.Semiformula.Eval 𝔐.sets F id E v φ) ?_ ?_)
+  · funext X; ext x; simp [Ω]
+  · funext i; ext x; simp [Ω]
+
+/-- **One set parameter suffices**, for arithmetical families: if `Θ Z v` is defined by an
+arithmetical formula with any set parameters of the model, then there are a set `A` of the model and
+an arithmetical family `Θ'` without set parameters such that `Θ Z v` holds iff `Θ' ![A, Z] v` holds.
+Here `![A, Z]` is the list of the two set arguments of `Θ'`. -/
+lemma exists_arith_one_parameter {Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop}
+    (hΘ : 𝔐.UDefinable .arith Θ) :
+    ∃ A ∈ 𝔐.sets, ∃ Θ' : (Fin 2 → Set 𝔐.N) → (Fin k → 𝔐.N) → Prop,
+      (𝔐.withSets ∅).DefinableFamily .arith Θ' ∧ ∀ Z v, Θ Z v ↔ Θ' ![A, Z] v := by
+  obtain ⟨φ, hφ, h⟩ := hΘ
+  obtain ⟨s, hs⟩ := hφ.exists_isArithHier
+  obtain ⟨A, hA, Ψ, hΨ, h⟩ := exists_one_parameter (Γ := 𝚺) ⟨φ, hs, h⟩
+  refine ⟨A, hA, fun V v ↦ Ψ (RCA₀.join (V 0) (V 1)) v, ?_, h⟩
+  refine DefinableFamily.comp_family (𝔐 := 𝔐.withSets ∅) hΨ.arith_of_arithHier (m := 2)
+    (F := fun _ V _ ↦ RCA₀.join (V 0) (V 1)) (t := fun i v ↦ v i) (fun _ ↦ ?_) fun i ↦ .var i
+  simp only [RCA₀.join, Set.mem_ofPred_eq]
+  rm_definability
+
+end Model
+
+namespace RCA₀
+
+variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
+
+/-- **Universality, with set parameters**: every family `Θ X n` defined by a `Σ⁰₁` formula has an
+index `e` relative to `A ⊕ X`, where the set `A` codes the set parameters of the formula. So `Θ X n`
+holds iff the universal formula holds for the set `A ⊕ X`, the index `e` and the number `n`. -/
+theorem exists_index_join {Θ : Set 𝔐.N → 𝔐.N → Prop}
+    (hΘ : 𝔐.UDefinablePred (𝚺⁰ 1) Θ) :
+    ∃ A ∈ 𝔐.sets, ∃ e, ∀ X ∈ 𝔐.sets, ∀ n, Θ X n ↔ Model.Sigma01Satisfied (join A X) e n := by
+  obtain ⟨A, hA, Ψ, hΨ, h⟩ := Model.exists_one_parameter hΘ
+  obtain ⟨e, he⟩ := exists_index (𝔐 := 𝔐) (Θ := fun Z n ↦ Ψ Z ![n]) (hΨ.of_iff fun V v ↦
+    iff_of_eq (congrArg _ (funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl)))
+  refine ⟨A, hA, e, fun X hX n ↦ (h X ![n]).trans (he _ (join_mem hA hX) n)⟩
 
 end RCA₀
 

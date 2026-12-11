@@ -33,15 +33,16 @@ universal `Σ⁰₁` formula; let `Wₑ(Z)` be the set with index `e`.
    formula with index `f i` holds at `n` and column `q * i` of `J`. This one arithmetical condition
    defines the whole sequence.
 
-If `Φ` has set parameters, they are first coded into one set `A`. The proof then iterates the
-operator `A ⊕ Z ↦ A ⊕ Φ(Z)`, which needs no parameters because it reads `A` from its argument. Here
-`A ⊕ Z` is the *join*, the set with even part `A` and odd part `Z`.
+These steps are for an operator `Φ` without set parameters. If `Φ` has some, they are first coded in
+one set `A` ([`Model.exists_arith_one_parameter`](##ReverseMath.Model.exists_arith_one_parameter)).
+Let `A ⊕ Z` be the *join*, the set with even part `A` and odd part `Z`. The proof then iterates the
+operator `A ⊕ Z ↦ A ⊕ Φ(Z)`, which needs no parameters, because it reads `A` from its argument and
+passes it on to the next step.
 
 ## Main results
 
 * `ACA₀Prime.exists_iterate`: in `ACA₀′`, iteration of an arithmetical operator up to a number `n`.
 * `ACA₀Plus.exists_iterate`: in `ACA₀⁺`, iteration along all numbers.
-* `Model.exists_arith_one_parameter`: an arithmetical definition needs only one set parameter.
 
 ## See also
 
@@ -66,7 +67,9 @@ variable {𝔐 : Model.{u}} {k : ℕ}
 
 namespace Model
 
-/-! ## One set parameter for all -/
+/-! ## The two halves of a join
+
+The sets `A` and `Z` can be read off from the join `A ⊕ Z` without set parameters. -/
 
 /-- The left half `A` of a join `A ⊕ Z` is arithmetical in the join. -/
 private lemma left_udefinable :
@@ -79,103 +82,6 @@ private lemma right_udefinable :
     𝔐.UDefinablePred .arith fun Z x ↦ x ∈ {y : 𝔐.N | y + y + 1 ∈ Z} := by
   simp only [Set.mem_ofPred_eq]
   rm_definability
-
-/-- `Θ Z v` is arithmetical with `A` as the only set parameter: it is `Θ' ![A, Z] v` for an
-arithmetical family `Θ'` with two set variables and no set parameters. -/
-private def ArithWith (A : Set 𝔐.N) (Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop) : Prop :=
-  ∃ Θ' : (Fin 2 → Set 𝔐.N) → (Fin k → 𝔐.N) → Prop,
-    (𝔐.withSets ∅).DefinableFamily .arith Θ' ∧ ∀ Z v, Θ Z v ↔ Θ' ![A, Z] v
-
-namespace ArithWith
-
-variable {A B : Set 𝔐.N} {Θ Ψ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop}
-
-/-- The parameter `A` can be replaced by a set `B` from which an arithmetical operator `F` computes
-it, such as a join with `A` as one half. -/
-private lemma change (h : ArithWith A Θ) {F : Set 𝔐.N → Set 𝔐.N}
-    (hF : (𝔐.withSets ∅).UDefinablePred .arith fun Z x ↦ x ∈ F Z) (hA : F B = A) :
-    ArithWith B Θ := by
-  obtain ⟨Θ', hΘ', h⟩ := h
-  refine ⟨fun V v ↦ Θ' ![F (V 0), V 1] v, ?_, fun Z v ↦ by simpa [hA] using h Z v⟩
-  refine (DefinableFamily.comp_family (𝔐 := 𝔐.withSets ∅) hΘ' (p := k) (m := 2)
-    (F := fun i V _ ↦ ![F (V 0), V 1] i) (t := fun i v ↦ v i) (fun i ↦ ?_) fun i ↦ .var i)
-  match i with
-  | 0 =>
-    exact (DefinableFamily.comp_sets (𝔐 := 𝔐.withSets ∅) (hF.comp_var (𝔐 := 𝔐.withSets ∅)
-      (fun _ ↦ (0 : Fin (k + 1)))) (fun _ ↦ (0 : Fin 2)))
-  | 1 =>
-    exact .memVar_fn (𝔐 := 𝔐.withSets ∅) 1 trivial (.var 0)
-
-/-- A family with parameter `A` and one with parameter `B` can both use the parameter `A ⊕ B`. -/
-private lemma of_join [RCA₀ 𝔐] (hA : ArithWith A Θ) (hB : ArithWith B Ψ) :
-    ArithWith (RCA₀.join A B) Θ ∧ ArithWith (RCA₀.join A B) Ψ := by
-  refine ⟨hA.change (F := fun Z ↦ {x | x + x ∈ Z}) (left_udefinable) ?_,
-    hB.change (F := fun Z ↦ {x | x + x + 1 ∈ Z}) (right_udefinable) ?_⟩ <;>
-  · ext x
-    simp
-
-/-- A formula without set parameters defines a family with parameter `A`, if its set variable `0` is
-read as `A` and its set variable `1` as `Z`. -/
-private lemma of_atom {φ : (𝔐.withSets ∅).SFormula 2 k} (hφ : IsArith φ)
-    (h : ∀ Z v, Θ Z v ↔ (𝔐.withSets ∅).SRealize φ ![A, Z] v) : ArithWith A Θ :=
-  ⟨_, ⟨φ, hφ, fun _ _ ↦ Iff.rfl⟩, h⟩
-
-end ArithWith
-
-/-- The induction on the formula for `exists_arith_one_parameter`: an atomic formula has at most one
-set parameter, and the parameters of two subformulas are joined. -/
-private lemma exists_arithWith_srealize [RCA₀ 𝔐] {φ : 𝔐.SFormula 1 k} (hφ : IsArith φ) :
-    ∃ A ∈ 𝔐.sets, ArithWith A fun Z v ↦ 𝔐.SRealize φ ![Z] v := by
-  have h0 := RCA₀.empty_mem (𝔐 := 𝔐)
-  induction hφ with
-  | rel R t => exact ⟨∅, h0, .of_atom (φ := .rel R t) (.rel R t) fun _ _ ↦ Iff.rfl⟩
-  | nrel R t => exact ⟨∅, h0, .of_atom (φ := .nrel R t) (.nrel R t) fun _ _ ↦ Iff.rfl⟩
-  | @bvar _ i t =>
-    obtain rfl : i = 0 := Subsingleton.elim _ _
-    exact ⟨∅, h0, .of_atom (φ := .bvar 1 t) .bvar fun _ _ ↦ Iff.rfl⟩
-  | @nbvar _ i t =>
-    obtain rfl : i = 0 := Subsingleton.elim _ _
-    exact ⟨∅, h0, .of_atom (φ := .nbvar 1 t) .nbvar fun _ _ ↦ Iff.rfl⟩
-  | @fvar _ X t => exact ⟨X, X.2, .of_atom (φ := .bvar 0 t) .bvar fun _ _ ↦ Iff.rfl⟩
-  | @nfvar _ X t => exact ⟨X, X.2, .of_atom (φ := .nbvar 0 t) .nbvar fun _ _ ↦ Iff.rfl⟩
-  | verum => exact ⟨∅, h0, .of_atom (φ := ⊤) .verum fun _ _ ↦ Iff.rfl⟩
-  | falsum => exact ⟨∅, h0, .of_atom (φ := ⊥) .falsum fun _ _ ↦ Iff.rfl⟩
-  | and _ _ _ _ ih₁ ih₂ =>
-    obtain ⟨A, hA, h₁⟩ := ih₁
-    obtain ⟨B, hB, h₂⟩ := ih₂
-    obtain ⟨⟨Θ, hΘ, h₁⟩, Ψ, hΨ, h₂⟩ := h₁.of_join h₂
-    exact ⟨_, RCA₀.join_mem hA hB, _, hΘ.arith_and (𝔐 := 𝔐.withSets ∅) hΨ, fun Z v ↦
-      srealize_and.trans (and_congr (h₁ Z v) (h₂ Z v))⟩
-  | or _ _ _ _ ih₁ ih₂ =>
-    obtain ⟨A, hA, h₁⟩ := ih₁
-    obtain ⟨B, hB, h₂⟩ := ih₂
-    obtain ⟨⟨Θ, hΘ, h₁⟩, Ψ, hΨ, h₂⟩ := h₁.of_join h₂
-    exact ⟨_, RCA₀.join_mem hA hB, _, hΘ.arith_or (𝔐 := 𝔐.withSets ∅) hΨ, fun Z v ↦
-      srealize_or.trans (or_congr (h₁ Z v) (h₂ Z v))⟩
-  | all₁ _ _ ih =>
-    obtain ⟨A, hA, Θ, hΘ, h⟩ := ih
-    refine ⟨A, hA, fun V v ↦ ∀ x, Θ V (x :> v), ?_, fun Z v ↦
-      srealize_all.trans (forall_congr' fun x ↦ h Z _)⟩
-    refine DefinableFamily.arith_all (𝔐 := 𝔐.withSets ∅) (P' := fun V x v ↦ Θ V (x :> v))
-      (hΘ.of_iff fun V w ↦ iff_of_eq (congrArg _ (funext fun i ↦ ?_)))
-    cases i using Fin.cases <;> rfl
-  | exs₁ _ _ ih =>
-    obtain ⟨A, hA, Θ, hΘ, h⟩ := ih
-    refine ⟨A, hA, fun V v ↦ ∃ x, Θ V (x :> v), ?_, fun Z v ↦
-      srealize_exs.trans (exists_congr fun x ↦ h Z _)⟩
-    refine DefinableFamily.arith_exs (𝔐 := 𝔐.withSets ∅) (P' := fun V x v ↦ Θ V (x :> v))
-      (hΘ.of_iff fun V w ↦ iff_of_eq (congrArg _ (funext fun i ↦ ?_)))
-    cases i using Fin.cases <;> rfl
-
-/-- **One set parameter suffices**: an arithmetical family `Θ Z v` with any set parameters of the
-model is `Θ' ![A, Z] v` for one set `A` of the model and a family `Θ'` without set parameters. -/
-lemma exists_arith_one_parameter [RCA₀ 𝔐] {Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop}
-    (hΘ : 𝔐.UDefinable .arith Θ) :
-    ∃ A ∈ 𝔐.sets, ∃ Θ' : (Fin 2 → Set 𝔐.N) → (Fin k → 𝔐.N) → Prop,
-      (𝔐.withSets ∅).DefinableFamily .arith Θ' ∧ ∀ Z v, Θ Z v ↔ Θ' ![A, Z] v := by
-  obtain ⟨φ, hφ, hΘ⟩ := hΘ
-  obtain ⟨A, hA, Θ', hΘ', h⟩ := exists_arithWith_srealize hφ
-  exact ⟨A, hA, Θ', hΘ', fun Z v ↦ (hΘ ![Z] v).trans (h Z v)⟩
 
 end Model
 
