@@ -16,6 +16,7 @@ public import ReverseMath.Principles.AnalyticSeparation
 public import ReverseMath.Principles.ComparabilityReversal
 public import ReverseMath.Principles.DeterminacyReversal
 public import ReverseMath.Principles.HeineBorel
+public import ReverseMath.Principles.Higman
 public import ReverseMath.Principles.LimitHomogeneous
 public import ReverseMath.Principles.ContinuousReversals
 public import ReverseMath.Principles.SequentialCompactness
@@ -86,6 +87,7 @@ principle, such as `CWO` or Ramsey's theorem, are theorems proved in `Principles
 | `ACA₀′` | Ramsey's theorem `RT` for all exponents of the model | `aca₀Prime_entails_rtAll` |
 | `RCA₀` + `RT` | `ACA₀′` | `rtAll_entails_aca₀Prime` |
 | `RCA₀` + (all `ω_n^X` are well-orderings) | `ACA₀′` | `iterOmegaPowWO_entails_aca₀Prime` |
+| `RCA₀` + Higman's lemma | `ACA₀` | `higmanLemma_entails_aca₀` |
 | `RCA₀` + generalized Higman lemma | `ACA₀′` | `generalizedHigman_entails_aca₀Prime` |
 | `RCA₀` + `RT²₂` | chain–antichain principle (`CAC`) | `rt2_entails_cac` |
 | `RCA₀` + `CAC` | ascending or descending sequences (`ADS`) | `cac_entails_ads` |
@@ -172,6 +174,7 @@ ring has a maximal ideal.
 | `RCA₀*` | `RCA₀` | `not_rca₀Star_entails_rca₀` (§) | nonstandard |
 | `RCA₀` | `WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | `REC` |
 | `WKL₀` | `ACA₀` | `not_wkl₀_entails_aca₀` | `WKL₀` model |
+| `WKL₀` | Higman's lemma | `not_wkl₀_entails_higmanLemma` | `WKL₀` model |
 | `ACA₀` | `ATR₀` | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | `ARITH` |
 | `ACA₀` | `ACA₀′` | `not_aca₀_entails_aca₀Prime` (†) | nonstandard |
 | `ACA₀′` | `ACA₀⁺` | `not_aca₀Prime_entails_aca₀Plus` (†) | `ARITH` |
@@ -531,6 +534,10 @@ theorem not_wkl₀_entails_torsionSubgroup :
 /-- `RCA₀` does not prove `ACA₀`, as `ACA₀` proves `WKL₀`. -/
 theorem not_rca₀_entails_aca₀ : ¬(RCA₀ ⊨ₛ ACA₀) :=
   not_entails_of_entails not_rca₀_entails_wkl₀ (fun _ h ↦ h) aca₀_entails_wkl₀
+
+/-- `WKL₀` does not prove Higman's lemma, as Higman's lemma implies `ACA₀` over `RCA₀`. -/
+theorem not_wkl₀_entails_higmanLemma : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, HigmanLemma 𝔐) :=
+  not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h) higmanLemma_entails_aca₀
 
 open FFL.FirstOrder.Arithmetic in
 /-- `WKL₀` does not prove `RT³ₖ` for any standard `k ≥ 2`: `RT³₂` implies `ACA₀`

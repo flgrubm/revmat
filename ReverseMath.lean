@@ -135,6 +135,7 @@ public import ReverseMath.Principles.Arrays
 public import ReverseMath.Principles.TrueStages
 public import ReverseMath.Principles.OmegaPowerJump
 public import ReverseMath.Principles.BetterQuasiOrder
+public import ReverseMath.Principles.Higman
 public import ReverseMath.Principles.LimitHomogeneousBounding
 public import ReverseMath.Principles.LimitHomogeneous
 public import ReverseMath.Principles.Cohesiveness
@@ -297,6 +298,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Every countable commutative ring has a maximal ideal, `↔ ACA`; the special case of integral domains, `↔ ACA` | [`RCA₀.maximalIdeal_iff_aca`](##ReverseMath.RCA₀.maximalIdeal_iff_aca), [`RCA₀.domainMaximalIdeal_iff_aca`](##ReverseMath.RCA₀.domainMaximalIdeal_iff_aca) | Theorem III.5.5 ([FriedmanSimpsonSmith1983]) |
 | Every countable abelian group has a subgroup that consists of its torsion elements, `↔ ACA` | [`RCA₀.torsionSubgroup_iff_aca`](##ReverseMath.RCA₀.torsionSubgroup_iff_aca) | Theorem III.6.2 ([FriedmanSimpsonSmith1983]) |
 | If `X` is a well-ordering, then so is `ω^X`, the ordering of the finite non-increasing sequences in `X`, `↔ ACA` | [`RCA₀.omegaPowWO_iff_aca`](##ReverseMath.RCA₀.omegaPowWO_iff_aca) | [Girard1987]; [Hirst1994]; [MarconeMontalban2011], Theorem 1.1 |
+| Higman's lemma, "if `Q` is a [well quasi-ordering](##ReverseMath.Model.WQO), then so is the ordering of the finite sequences in `Q`", implies `ACA` | [`RCA₀.aca_of_higmanLemma`](##ReverseMath.RCA₀.aca_of_higmanLemma) | half of Theorem X.3.22 |
 | A linear ordering is a *weak well-ordering* if no initial segment embeds in a proper initial segment of itself. Over `RCA₀`: `X` is a well-ordering iff `ω^X` is a weak well-ordering; if every weak well-ordering is a well-ordering, then `ACA` | [`RCA₀.weakWO_omegaPow_iff`](##ReverseMath.RCA₀.weakWO_omegaPow_iff), [`RCA₀.aca_of_weakWOImpWO`](##ReverseMath.RCA₀.aca_of_weakWOImpWO) | [FreundManca2025], Theorem 3.1 and Corollary 3.3 |
 | König's lemma `KL ↔ ACA` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
 | `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | from Theorem III.7.2 |
@@ -659,6 +661,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.TrueStages`](##ReverseMath.Principles.TrueStages): approximation of a Turing jump by finite strings; a map to `Y` that descends along the stages that look true for the jump gives a map to `ω^Y` that descends along the stages that look true for the set itself.
 * [`Principles.OmegaPowerJump`](##ReverseMath.Principles.OmegaPowerJump): "all `ω_n^X` are well-orderings, for well-orderings `X`" `→ ACA₀′`, hence `↔ RT`.
 * [`Principles.BetterQuasiOrder`](##ReverseMath.Principles.BetterQuasiOrder): barriers and better quasi-orderings; the generalized Higman lemma implies `RT`.
+* [`Principles.Higman`](##ReverseMath.Principles.Higman): well quasi-orderings; Higman's lemma implies `ACA`.
 * [`Principles.LimitHomogeneousBounding`](##ReverseMath.Principles.LimitHomogeneousBounding): `D²₂ → BΣ⁰₂`.
 * [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous): `SRT²₂ ↔ D²₂`.
 * [`Principles.Cohesiveness`](##ReverseMath.Principles.Cohesiveness): `ADS → COH` and `RT²₂ ↔ SRT²₂ + COH`.

@@ -1704,6 +1704,26 @@ info: 'ReverseMath.Zoo.not_rca₀_entails_rt2' depends on axioms:
 
 end RamseyExponents
 
+section Higman
+
+/-! Higman's lemma implies arithmetical comprehension over `RCA₀`. -/
+
+/-- The definition of a well quasi-ordering, written out. -/
+example (𝔐 : Model) [RCA₀ 𝔐] {Q : Set 𝔐.N} (h : Model.WQO Q) {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
+    (hQ : ∀ n, ⟪f n, f n⟫ ∈ Q) : ∃ i j, i < j ∧ ⟪f i, f j⟫ ∈ Q := h.good hf hQ
+example (𝔐 : Model) [RCA₀ 𝔐] {X : Set 𝔐.N} (h : Model.WO X) : Model.WQO X := RCA₀.wqo_of_wo h
+example (𝔐 : Model) [RCA₀ 𝔐] (h : HigmanLemma 𝔐) : ACA 𝔐 := RCA₀.aca_of_higmanLemma h
+example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, HigmanLemma 𝔐) := Zoo.not_wkl₀_entails_higmanLemma
+
+/--
+info: 'ReverseMath.RCA₀.aca_of_higmanLemma' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.aca_of_higmanLemma
+
+end Higman
+
 section RamseyAll
 
 /-! Ramsey's theorem `RT` for all exponents of the model, standard or not, is equivalent to `ACA₀′`

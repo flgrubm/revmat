@@ -29,9 +29,10 @@ quasi-ordering. So every better quasi-ordering is a well quasi-ordering.
 The *generalized Higman lemma* says that `Q^{<ω}` is a better quasi-ordering if `Q` is one. Compared
 with Higman's lemma, both the hypothesis and the conclusion are stronger, so neither statement is a
 special case of the other one. Over [`RCA₀`](##ReverseMath.RCA₀), Higman's lemma is equivalent to
-`ACA` ([Simpson2009], Theorem X.3.22; not formalized here). This file proves that the generalized
-lemma is stronger: it implies Ramsey's theorem for all exponents ([`RTAll`](##ReverseMath.RTAll)),
-and hence [`ACA₀`](##ReverseMath.ACA₀) does not prove it
+`ACA` ([Simpson2009], Theorem X.3.22). [`Principles.Higman`](##ReverseMath.Principles.Higman) proves
+that it implies `ACA`; the converse is not formalized. This file proves that the generalized lemma
+is stronger: it implies Ramsey's theorem for all exponents ([`RTAll`](##ReverseMath.RTAll)), and
+hence [`ACA₀`](##ReverseMath.ACA₀) does not prove it
 ([`Zoo.not_aca₀_entails_generalizedHigman`](##ReverseMath.Zoo.not_aca₀_entails_generalizedHigman)).
 This is a theorem of Freund ([Freund2024], Corollary 7).
 

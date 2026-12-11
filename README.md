@@ -98,6 +98,9 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     the model): Ramsey's theorem for all exponents of the model, nonstandard ones included.
     Also equivalent: if `X` is a well-ordering, then so is the iterated power `ω_n^X` for every
     number `n` of the model, where `ω_0^X = X` and `ω_{n+1}^X = ω^(ω_n^X)`.
+  - Implies `ACA`: *Higman's lemma*, which says that if `Q` is a well quasi-ordering (every infinite
+    sequence in `Q` has an element that is `≤` a later one), then so is the ordering of the finite
+    sequences in `Q`.
   - Implies `ACA₀′`: the *generalized Higman lemma*, which says that if `Q` is a better
     quasi-ordering (a strengthening of well quasi-orderings due to Nash-Williams), then so is the
     ordering of the finite sequences in `Q`.
