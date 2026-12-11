@@ -109,6 +109,7 @@ public import ReverseMath.Principles.RealFieldReversal
 public import ReverseMath.Principles.MaximalIdeal
 public import ReverseMath.Principles.Basis
 public import ReverseMath.Principles.Torsion
+public import ReverseMath.Principles.DivisibleClosure
 public import ReverseMath.Principles.Lexicographic
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.OmegaPower
@@ -324,6 +325,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Every countable commutative ring has a maximal ideal, `↔ ACA`; the special case of integral domains, `↔ ACA` | [`RCA₀.maximalIdeal_iff_aca`](##ReverseMath.RCA₀.maximalIdeal_iff_aca), [`RCA₀.domainMaximalIdeal_iff_aca`](##ReverseMath.RCA₀.domainMaximalIdeal_iff_aca) | Theorem III.5.5 ([FriedmanSimpsonSmith1983]) |
 | Every countable abelian group has a subgroup that consists of its torsion elements, `↔ ACA` | [`RCA₀.torsionSubgroup_iff_aca`](##ReverseMath.RCA₀.torsionSubgroup_iff_aca) | Theorem III.6.2 ([FriedmanSimpsonSmith1983]) |
 | `RCA₀` proves that every countable abelian group `A` has a divisible closure: a divisible group that contains a copy of `A` and is not larger than necessary | [`RCA₀.exists_isDivisibleClosure`](##ReverseMath.RCA₀.exists_isDivisibleClosure) | Theorem III.6.4 ([FriedmanSimpsonSmith1983]) |
+| Every countable divisible abelian group `D` is injective, that is, homomorphisms into `D` extend to larger countable abelian groups, `↔ ACA`; the divisible closure of a countable abelian group is unique, `↔ ACA` | [`RCA₀.divisibleInjective_iff_aca`](##ReverseMath.RCA₀.divisibleInjective_iff_aca), [`RCA₀.divisibleClosureUnique_iff_aca`](##ReverseMath.RCA₀.divisibleClosureUnique_iff_aca) | Theorem III.6.5 ([FriedmanSimpsonSmith1983]) |
 | If `X` is a well-ordering, then so is `ω^X`, the ordering of the finite non-increasing sequences in `X`, `↔ ACA` | [`RCA₀.omegaPowWO_iff_aca`](##ReverseMath.RCA₀.omegaPowWO_iff_aca) | [Girard1987]; [Hirst1994]; [MarconeMontalban2011], Theorem 1.1 |
 | Higman's lemma, "if `Q` is a [well quasi-ordering](##ReverseMath.Model.WQO), then so is the ordering of the finite sequences in `Q`", implies `ACA` | [`RCA₀.aca_of_higmanLemma`](##ReverseMath.RCA₀.aca_of_higmanLemma) | half of Theorem X.3.22 |
 | A linear ordering is a *weak well-ordering* if no initial segment embeds in a proper initial segment of itself. Over `RCA₀`: `X` is a well-ordering iff `ω^X` is a weak well-ordering; if every weak well-ordering is a well-ordering, then `ACA` | [`RCA₀.weakWO_omegaPow_iff`](##ReverseMath.RCA₀.weakWO_omegaPow_iff), [`RCA₀.aca_of_weakWOImpWO`](##ReverseMath.RCA₀.aca_of_weakWOImpWO) | [FreundManca2025], Theorem 3.1 and Corollary 3.3 |
@@ -685,6 +687,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.MaximalIdeal`](##ReverseMath.Principles.MaximalIdeal): the existence of maximal ideals in countable commutative rings is equivalent to `ACA`, already for integral domains.
 * [`Principles.Basis`](##ReverseMath.Principles.Basis): the existence of bases for countable vector spaces is equivalent to `ACA`, already over the rational numbers.
 * [`Principles.Torsion`](##ReverseMath.Principles.Torsion): the existence of torsion subgroups of countable abelian groups is equivalent to `ACA`.
+* [`Principles.DivisibleClosure`](##ReverseMath.Principles.DivisibleClosure): that countable divisible abelian groups are injective, and that divisible closures are unique, are each equivalent to `ACA`.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.Lexicographic`](##ReverseMath.Principles.Lexicographic): the lexicographic ordering of finite sequences.
 * [`Principles.OmegaPower`](##ReverseMath.Principles.OmegaPower): the ordering `ω^X` of the finite non-increasing sequences in `X`; in `ACA₀`, `ω^X` is a well-ordering if `X` is one.

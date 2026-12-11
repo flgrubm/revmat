@@ -736,6 +736,9 @@ example (𝔐 : Model) [RCA₀ 𝔐] (A : AbGroupCode 𝔐) :
 example (𝔐 : Model) [RCA₀ 𝔐] : VectorSpaceBasis 𝔐 ↔ ACA 𝔐 := RCA₀.vectorSpaceBasis_iff_aca
 example (𝔐 : Model) [RCA₀ 𝔐] : RatVectorSpaceBasis 𝔐 ↔ ACA 𝔐 := RCA₀.ratVectorSpaceBasis_iff_aca
 example (𝔐 : Model) [RCA₀ 𝔐] : TorsionSubgroup 𝔐 ↔ ACA 𝔐 := RCA₀.torsionSubgroup_iff_aca
+example (𝔐 : Model) [RCA₀ 𝔐] : DivisibleInjective 𝔐 ↔ ACA 𝔐 := RCA₀.divisibleInjective_iff_aca
+example (𝔐 : Model) [RCA₀ 𝔐] : DivisibleClosureUnique 𝔐 ↔ ACA 𝔐 :=
+  RCA₀.divisibleClosureUnique_iff_aca
 example (𝔐 : Model) [RCA₀ 𝔐] : MaximalIdeal 𝔐 ↔ ACA 𝔐 := RCA₀.maximalIdeal_iff_aca
 example (𝔐 : Model) [RCA₀ 𝔐] : DomainMaximalIdeal 𝔐 ↔ ACA 𝔐 := RCA₀.domainMaximalIdeal_iff_aca
 
@@ -748,6 +751,7 @@ example (𝔐 : Model) [RCA₀ 𝔐] : RealFieldOrderable 𝔐 ↔ WKL 𝔐 := R
 example (𝔐 : Model) [ACA₀ 𝔐] : VectorSpaceBasis 𝔐 := ACA₀.vectorSpaceBasis
 example (𝔐 : Model) [ACA₀ 𝔐] : MaximalIdeal 𝔐 := ACA₀.maximalIdeal
 example (𝔐 : Model) [ACA₀ 𝔐] : TorsionSubgroup 𝔐 := ACA₀.torsionSubgroup
+example (𝔐 : Model) [ACA₀ 𝔐] : DivisibleInjective 𝔐 := ACA₀.divisibleInjective
 
 /-- Countable algebra in `WKL₀`. -/
 example (𝔐 : Model) [WKL₀ 𝔐] : RealFieldOrderable 𝔐 := WKL₀.realFieldOrderable
@@ -762,6 +766,10 @@ example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, VectorSpaceBasis �
   Zoo.not_wkl₀_entails_vectorSpaceBasis
 example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, TorsionSubgroup 𝔐) :=
   Zoo.not_wkl₀_entails_torsionSubgroup
+example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, DivisibleInjective 𝔐) :=
+  Zoo.not_wkl₀_entails_divisibleInjective
+example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, DivisibleClosureUnique 𝔐) :=
+  Zoo.not_wkl₀_entails_divisibleClosureUnique
 
 end Algebra
 
@@ -2148,6 +2156,20 @@ info: 'ReverseMath.RCA₀.exists_isDivisibleClosure' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.exists_isDivisibleClosure
+
+/--
+info: 'ReverseMath.RCA₀.divisibleInjective_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.divisibleInjective_iff_aca
+
+/--
+info: 'ReverseMath.RCA₀.divisibleClosureUnique_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.divisibleClosureUnique_iff_aca
 
 /--
 info: 'ReverseMath.RCA₀.realFieldOrderable_iff_wkl' depends on axioms:
