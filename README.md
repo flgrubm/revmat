@@ -96,6 +96,11 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     proof shows that a linear ordering `X` is a well-ordering iff `ω^X` is a weak well-ordering.
   - Equivalent to `ACA₀′` (the first `n` Turing jumps of every set exist, for every number `n` of
     the model): Ramsey's theorem for all exponents of the model, nonstandard ones included.
+    Also equivalent: if `X` is a well-ordering, then so is the iterated power `ω_n^X` for every
+    number `n` of the model, where `ω_0^X = X` and `ω_{n+1}^X = ω^(ω_n^X)`.
+  - Implies `ACA₀′`: the *generalized Higman lemma*, which says that if `Q` is a better
+    quasi-ordering (a strengthening of well quasi-orderings due to Nash-Williams), then so is the
+    ordering of the finite sequences in `Q`.
   - Equivalent to `ATR` (arithmetical transfinite recursion): the comparability of countable
     well-orderings (of any two, one is isomorphic to an initial segment of the other); `Σ¹₁`
     separation (disjoint `Σ¹₁` predicates of numbers are separated by a set); `Σ¹₁` bounding (every
@@ -123,8 +128,8 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   ω-model of `WKL₀`, so `WKL₀` has no minimum ω-model.
 - **Nonstandard models:** `RCA₀* ⊬ RCA₀`, where `RCA₀*` is `RCA₀` with `Σ⁰₁` induction weakened to
   induction for bounded formulas and the totality of `2ˣ`; `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`;
-  `ACA₀ ⊬ ACA₀′`, hence `ACA₀` does not prove Ramsey's theorem for all exponents of the model. No
-  ω-model can show any of these.
+  `ACA₀ ⊬ ACA₀′`, hence `ACA₀` does not prove Ramsey's theorem for all exponents of the model or
+  the generalized Higman lemma. No ω-model can show any of these.
 - **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RTⁿₖ`
   for every standard exponent `n`, `RTⁿ₂ ↔ ACA` for every standard `n ≥ 3`,
   `RT²₂ → CAC → ADS → COH`, the decomposition `RT²₂ ↔ SRT²₂ + COH` into a stable and a cohesive

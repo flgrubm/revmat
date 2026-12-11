@@ -1649,6 +1649,48 @@ example (𝔐 : Model) [RCA₀ 𝔐] (n : ℕ) (k : 𝔐.N) : RTInternal 𝔐 (n
   RCA₀.rtInternal_natCast_iff n k
 example : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RTAll 𝔐) := Zoo.not_aca₀_entails_rtAll
 
+/-! Equivalents of `RT` about the iterated powers `ω_n^X` and about arrays `[ℕ]ⁿ⁺¹ → ℕⁿ × X`, and
+the generalized Higman lemma, which implies `RT`. -/
+
+example (𝔐 : Model) [RCA₀ 𝔐] : IterOmegaPowWO 𝔐 ↔ RTAll 𝔐 := RCA₀.iterOmegaPowWO_iff_rtAll
+example (𝔐 : Model) [RCA₀ 𝔐] : GoodArrays 𝔐 ↔ RTAll 𝔐 := RCA₀.goodArrays_iff_rtAll
+example (𝔐 : Model) [RCA₀ 𝔐] (h : GeneralizedHigman 𝔐) : RTAll 𝔐 :=
+  RCA₀.rtAll_of_generalizedHigman h
+example (𝔐 : Model) [RCA₀ 𝔐] {X : Set 𝔐.N} (h : Model.WO X) : Model.BQO X := RCA₀.bqo_of_wo h
+example (𝔐 : Model) [RCA₀ 𝔐] : Model.IsBarrier {s : 𝔐.N | Model.IsIncTuple 2 Set.univ s} :=
+  RCA₀.isBarrier_isIncTuple (by simp)
+example : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, GeneralizedHigman 𝔐) :=
+  Zoo.not_aca₀_entails_generalizedHigman
+
+/-- The generalized Higman lemma written out: let `≤_Q` be a better quasi-ordering of a set of
+numbers, `B` a barrier and `f` a map that gives a finite sequence in `Q` for every `s` in `B`. Then
+there are `s` and `t` in `B` with `s ◁ t` (`t` continues `s` after its first entry) and a strictly
+increasing map `e` of the places of `f s` to places of `f t`, such that the entry of `f s` at every
+place `i` is `≤_Q` the entry of `f t` at the place `e i`. -/
+example (𝔐 : Model) [RCA₀ 𝔐] (h : GeneralizedHigman 𝔐) {Q B : Set 𝔐.N} {f : 𝔐.N → 𝔐.N}
+    (hQ : Q ∈ 𝔐.sets) (hQb : Model.BQO Q) (hB : B ∈ 𝔐.sets) (hBb : Model.IsBarrier B)
+    (hf : f ∈ 𝔐.funs) (hfQ : ∀ s ∈ B, Seq (f s) ∧ ∀ i < lh (f s), znth (f s) i ∈ Model.field Q) :
+    ∃ s ∈ B, ∃ t ∈ B, Model.ShiftLT s t ∧
+      ∃ e, Model.IsIncTuple (lh (f s)) {j | j < lh (f t)} e ∧
+        ∀ i < lh (f s), ⟪znth (f s) i, znth (f t) (znth e i)⟫ ∈ Q := by
+  obtain ⟨s, hs, t, ht, hst, hle⟩ := (h Q hQ hQb).good hB hBb hf fun s hs ↦
+    RCA₀.mem_field_higman.2 (hfQ s hs)
+  exact ⟨s, hs, t, ht, hst, (Model.pair_mem_higman.1 hle).2.2⟩
+
+/--
+info: 'ReverseMath.RCA₀.goodArrays_iff_rtAll' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.goodArrays_iff_rtAll
+
+/--
+info: 'ReverseMath.Zoo.not_aca₀_entails_generalizedHigman' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_aca₀_entails_generalizedHigman
+
 /-- `RT` written out, as proved in `ACA₀′`: for all numbers `n` and `k` of the model, every coloring
 of the increasing sequences of length `n` with `k` colors has an infinite homogeneous set. -/
 example (𝔐 : Model) [ACA₀Prime 𝔐] (n k : 𝔐.N) (c : 𝔐.N → 𝔐.N) (hc : c ∈ 𝔐.funs)

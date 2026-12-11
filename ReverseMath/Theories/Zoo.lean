@@ -27,6 +27,7 @@ public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.WeakWellOrder
 public import ReverseMath.Principles.RamseyTriples
 public import ReverseMath.Principles.RamseyJump
+public import ReverseMath.Principles.BetterQuasiOrder
 public import ReverseMath.NonstandardModel.ExponentialCut
 public import ReverseMath.NonstandardModel.IteratedJump
 public import ReverseMath.Theories.RCA0Star
@@ -78,6 +79,8 @@ principle, such as `CWO` or Ramsey's theorem, are theorems proved in `Principles
 | `RCA₀` + `RTⁿ₂` (`n ≥ 3`) | `ACA₀` | `rt_entails_aca₀` |
 | `ACA₀′` | Ramsey's theorem `RT` for all exponents of the model | `aca₀Prime_entails_rtAll` |
 | `RCA₀` + `RT` | `ACA₀′` | `rtAll_entails_aca₀Prime` |
+| `RCA₀` + (all `ω_n^X` are well-orderings) | `ACA₀′` | `iterOmegaPowWO_entails_aca₀Prime` |
+| `RCA₀` + generalized Higman lemma | `ACA₀′` | `generalizedHigman_entails_aca₀Prime` |
 | `RCA₀` + `RT²₂` | chain–antichain principle (`CAC`) | `rt2_entails_cac` |
 | `RCA₀` + `CAC` | ascending or descending sequences (`ADS`) | `cac_entails_ads` |
 | `RCA₀` + `ADS` | cohesive sets (`COH`) | `ads_entails_coh` |
@@ -115,7 +118,8 @@ The other two have nonstandard numbers, because the systems that they separate h
 ω-models:
 
 * The countermodel for `ACA₀ ⊭ ACA₀′` consists of a nonstandard model of `𝗣𝗔` and its first-order
-  definable sets. It is also the countermodel for `ACA₀ ⊭ RT`, as `RT` implies `ACA₀′`.
+  definable sets. It is also the countermodel for `ACA₀ ⊭ RT` and for the other statements in the
+  table that imply `ACA₀′`.
 * The countermodel for `RCA₀* ⊭ RCA₀` is an initial segment of a model of `RCA₀` with a nonstandard
   number `a`: the numbers below one of `a, 2^a, 2^(2^a), …`
   ([`Model.exists_rca₀Star_not_iSigma0_one`](##ReverseMath.Model.exists_rca₀Star_not_iSigma0_one)).
@@ -164,6 +168,8 @@ ring has a maximal ideal.
 | `ACA₀` | `ACA₀⁺` | `not_aca₀_entails_aca₀Plus` | `ARITH` |
 | `ACA₀′` | `ATR₀` | `not_aca₀Prime_entails_atr₀` | `ARITH` |
 | `ACA₀` | `RT` | `not_aca₀_entails_rtAll` | nonstandard |
+| `ACA₀` | all `ω_n^X` are well-orderings | `not_aca₀_entails_iterOmegaPowWO` | nonstandard |
+| `ACA₀` | generalized Higman lemma | `not_aca₀_entails_generalizedHigman` | nonstandard |
 | `RCA₀` | `ACA₀` | `not_rca₀_entails_aca₀` | `REC` |
 | `WKL₀` | `ATR₀` | `not_wkl₀_entails_atr₀` | `WKL₀` model |
 | `RCA₀` | `ATR₀` | `not_rca₀_entails_atr₀` | `REC` |
@@ -557,6 +563,23 @@ Corollary 6.24), as `RT` implies `ACA₀′`. By contrast, `ACA₀` proves `RT�
 ([`ACA₀.rt`](##ReverseMath.ACA₀.rt)). -/
 theorem not_aca₀_entails_rtAll : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RTAll 𝔐) :=
   not_entails_of_entails not_aca₀_entails_aca₀Prime (fun _ h ↦ h) rtAll_entails_aca₀Prime
+
+/-- `ACA₀` does not prove that the iterated ordinal powers `ω_n^X` of every well-ordering `X` are
+well-orderings, for all numbers `n` of the model, as this implies `ACA₀′`. Here `ω_0^X = X` and
+`ω_{n+1}^X = ω^(ω_n^X)`. By contrast, `ACA₀` proves it for each standard `n`
+([`ACA₀.wo_iterOmegaPow`](##ReverseMath.ACA₀.wo_iterOmegaPow)). -/
+theorem not_aca₀_entails_iterOmegaPowWO :
+    ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, IterOmegaPowWO 𝔐) :=
+  not_entails_of_entails not_aca₀_entails_aca₀Prime (fun _ h ↦ h) iterOmegaPowWO_entails_aca₀Prime
+
+/-- `ACA₀` does not prove the generalized Higman lemma, "if `Q` is a [better
+quasi-ordering](##ReverseMath.Model.BQO), then so is the ordering of the finite sequences in `Q`"
+([Freund2024], Corollary 7), as it implies `ACA₀′`. By contrast, `ACA₀` proves Higman's lemma, the
+same statement for well quasi-orderings ([Simpson2009], Theorem X.3.22; not formalized here). -/
+theorem not_aca₀_entails_generalizedHigman :
+    ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, GeneralizedHigman 𝔐) :=
+  not_entails_of_entails not_aca₀_entails_aca₀Prime (fun _ h ↦ h)
+    generalizedHigman_entails_aca₀Prime
 
 /-- `ACA₀′` does not prove `ATR₀`, as `ATR₀` proves `ACA₀⁺`. -/
 theorem not_aca₀Prime_entails_atr₀ : ¬(ACA₀Prime ⊨ₛ ATR₀) :=
