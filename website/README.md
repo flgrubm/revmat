@@ -200,11 +200,11 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   necessarily Lean. Its tone is that of a paper's abstract: it explains the Lean notation, not the
   systems or what a reversal is.
   - *Content*: a page title like every other, two sentences, then a list of theorems beside a column
-    of the systems. The bands of the column fill up to the system of the theorem picked; a disc marks
-    an equivalence, a ring a theorem that is only proved there. A panel
+    of the systems. The column colours the systems that prove the theorem picked, from Z₂ down to the
+    weakest; a disc there marks an equivalence, a ring a theorem that is only proved there. A panel
     gives the statement, its strength and the Lean name. Which step of the column is strict, and by
-    which countermodel, is left to the graph in the guide. Below 64rem the panel stands above the column, so that a click
-    in the list and its answer are seen together.
+    which countermodel, is left to the graph in the guide. Below 64rem the panel stands above the
+    column, so that a click in the list and its answer are seen together.
   - *Mechanism*: the theorems are radio buttons, so the column works with the keyboard and without
     scripts (`:has()` in `site.css` reads which one is checked). A theorem's level is
     where `src/data/strata.ts` lists it.

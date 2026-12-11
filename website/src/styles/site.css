@@ -1551,13 +1551,13 @@ a .br-via-code {
   min-height: 2.75rem;
 }
 
-/* The column. The reader picks a theorem (radio buttons); the bands up to
-   the theorem's level fill with their colours, the others stay outlines, and
-   a mark stands at the level: a disc where the theorem is equivalent to the
-   system and a ring where it is only provable in it, the marks of the strata
-   figure, in the colour of the band's text. `--level` is the checked
-   theorem's level, 0 to 6; a band's `--i` is its own, and its `--on` is 1
-   when it is filled and 0 when not. */
+/* The column. The reader picks a theorem (radio buttons); the systems that
+   prove it, from Z₂ down to the theorem's level, fill with their colours, the
+   others stay outlines, and a mark stands at the level: a disc where the
+   theorem is equivalent to the system and a ring where it is only provable in
+   it, in the colour of the band's text. `--level` is the checked theorem's
+   level, 0 to 6; a band's `--i` is its own, and its `--on` is 1 when it is
+   filled and 0 when not. A band fills from the top, the strongest first. */
 .probe {
   --level: 3;
   --mark: var(--stratum-ink-3);
@@ -1767,8 +1767,8 @@ a .br-via-code {
 }
 
 .band {
-  --on: clamp(0, var(--level) - var(--i) + 1, 1);
-  --wait: calc((var(--on) * var(--i) + (1 - var(--on)) * (6 - var(--i))) * var(--step-time));
+  --on: clamp(0, var(--i) - var(--level) + 1, 1);
+  --wait: calc((var(--on) * (6 - var(--i)) + (1 - var(--on)) * var(--i)) * var(--step-time));
   position: relative;
   isolation: isolate;
   display: grid;
@@ -1795,7 +1795,7 @@ a .br-via-code {
   z-index: -1;
   background: var(--band-fill);
   transform: scaleY(var(--on));
-  transform-origin: bottom;
+  transform-origin: top;
   transition: transform 320ms cubic-bezier(0.3, 0, 0.2, 1) var(--wait);
 }
 
@@ -1874,9 +1874,9 @@ a .br-via-code {
   background: var(--mark);
   transform: translateY(calc((6 - var(--level)) * var(--band)));
   transition:
-    transform 320ms cubic-bezier(0.3, 0, 0.2, 1) calc(var(--level) * var(--step-time)),
-    background-color 150ms calc(var(--level) * var(--step-time) + 160ms),
-    border-color 150ms calc(var(--level) * var(--step-time) + 160ms);
+    transform 320ms cubic-bezier(0.3, 0, 0.2, 1) calc((6 - var(--level)) * var(--step-time)),
+    background-color 150ms calc((6 - var(--level)) * var(--step-time) + 160ms),
+    border-color 150ms calc((6 - var(--level)) * var(--step-time) + 160ms);
 }
 
 .probe:has([data-kind="proved"]:checked) .level-mark {
@@ -1950,7 +1950,8 @@ a .br-via-code {
   flex-basis: 100%;
 }
 
-/* When the page opens, the column fills once to the first theorem's level. */
+/* When the page opens, the column fills once, from the top down to the first
+   theorem's level. */
 @keyframes band-fill {
   from {
     transform: scaleY(0);
@@ -1970,11 +1971,12 @@ a .br-via-code {
 }
 
 .band {
-  animation: band-ink 250ms ease-out calc(150ms + var(--i) * 110ms) backwards;
+  animation: band-ink 250ms ease-out calc(150ms + (6 - var(--i)) * 110ms) backwards;
 }
 
 .band::before {
-  animation: band-fill 280ms cubic-bezier(0.3, 0, 0.2, 1) calc(150ms + var(--i) * 110ms) backwards;
+  animation: band-fill 280ms cubic-bezier(0.3, 0, 0.2, 1) calc(150ms + (6 - var(--i)) * 110ms)
+    backwards;
 }
 
 .level-mark {
