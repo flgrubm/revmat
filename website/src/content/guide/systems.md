@@ -279,18 +279,23 @@ an instance such as `RCA₀ 𝔐` is to prove its fields for `𝔐`. `lake test`
 `#print axioms` that the headline results use only Lean's standard axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
-The library proves the fields for the following models. The first four are ω-models,
+The library proves the fields for the following models. The first five are ω-models,
 `Model.omega 𝓢`: their numbers are the natural numbers, and only the collection `𝓢` of sets
 varies.
 
-| model                                                           | its sets                                           | satisfies                                                           | fails                                                                                        |
-| --------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `Model.full`                                                    | all subsets of $\mathbb{N}$                        | `Z₂`, `WKL₀`, `ATR₀`, `Sigma1AC₀ k` and `Sigma1DC₀ k` for every `k` |                                                                                              |
-| `Model.REC`                                                     | the computable sets                                | `RCA₀` (`Model.rec_rca₀`)                                           | `WKL₀` (`Model.not_wkl₀_rec`), `ACA₀` (`Model.not_aca₀_rec`)                                 |
-| `Model.ARITH`                                                   | the arithmetical sets                              | `ACA₀`                                                              | `ATR₀` (`Model.not_atr₀_arith`), `Sigma1AC₀ k` for every `k` (`Model.not_sigma1AC₀_arith`)   |
-| an ω-model from cone avoidance                                  | a collection that omits a given non-computable set | `WKL₀` (`Model.exists_wkl₀_not_mem`)                                | arithmetical comprehension, when the omitted set is the halting set (`not_wkl₀_entails_aca`) |
-| `Model.ofFirstOrder M`, for `M` a model of $\mathsf{I}\Sigma_1$ | the $\Delta_1$-definable subsets of `M`            | `RCA₀` (`Model.ofFirstOrder_rca₀`)                                  |                                                                                              |
-| `Model.ofFirstOrderArith M`, for `M` a model of $\mathsf{PA}$   | the definable subsets of `M`                       | `ACA₀` (`Model.ofFirstOrderArith_aca₀`)                             |                                                                                              |
+| model                                                           | its sets                                                                                | satisfies                                                           | fails                                                                                                                                 |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `Model.full`                                                    | all subsets of $\mathbb{N}$                                                             | `Z₂`, `WKL₀`, `ATR₀`, `Sigma1AC₀ k` and `Sigma1DC₀ k` for every `k` |                                                                                                                                       |
+| `Model.REC`                                                     | the computable sets                                                                     | `RCA₀` (`Model.rec_rca₀`)                                           | `WKL₀` (`Model.not_wkl₀_rec`), `ACA₀` (`Model.not_aca₀_rec`)                                                                          |
+| `Model.ARITH`                                                   | the arithmetical sets                                                                   | `ACA₀`                                                              | `ATR₀` (`Model.not_atr₀_arith`), `Sigma1AC₀ k` for every `k` (`Model.not_sigma1AC₀_arith`)                                            |
+| an ω-model from cone avoidance                                  | a collection that omits a given non-computable set                                      | `WKL₀` (`Model.exists_wkl₀_not_mem`)                                | arithmetical comprehension, when the omitted set is the halting set (`not_wkl₀_entails_aca`)                                          |
+| an ω-model of low sets                                          | a collection of low sets: every set that is $\Sigma^0_1$ in one of them is $\Delta^0_2$ | `WKL₀` (`Model.exists_wkl₀_low`)                                    | `ACA₀` (`Model.not_aca₀_of_low`); $\mathsf{COH}$ (`Model.not_coh_of_low`), hence $\mathsf{ADS}$, $\mathsf{CAC}$ and $\mathsf{RT}^2_2$ |
+| `Model.ofFirstOrder M`, for `M` a model of $\mathsf{I}\Sigma_1$ | the $\Delta_1$-definable subsets of `M`                                                 | `RCA₀` (`Model.ofFirstOrder_rca₀`)                                  |                                                                                                                                       |
+| `Model.ofFirstOrderArith M`, for `M` a model of $\mathsf{PA}$   | the definable subsets of `M`                                                            | `ACA₀` (`Model.ofFirstOrderArith_aca₀`)                             |                                                                                                                                       |
+
+$\mathsf{RT}^2_2$ is Ramsey's theorem for pairs and two colors; $\mathsf{CAC}$, $\mathsf{ADS}$ and
+$\mathsf{COH}$ are consequences of it, explained on the page on
+[Hirst's theorem](/examples/hirst/).
 
 In an ω-model induction holds for every formula
 (`Model.omega_inductionScheme`), so $\mathsf{RCA}_0$ and $\mathsf{ACA}_0$ reduce to closure
@@ -361,8 +366,8 @@ Reading `⊨ₛ` as provability needs three remarks:
   for smaller $k$.
 - **Separations.** $\mathsf{RCA}_0 \nvdash \mathsf{WKL}_0$ (`Model.REC`), $\mathsf{WKL}_0
   \nvdash \mathsf{ACA}_0$ (the cone-avoiding ω-model), $\mathsf{ACA}_0 \nvdash \mathsf{ATR}_0$ and
-  $\mathsf{ACA}_0 \nvdash \Sigma^1_k\text{-}\mathsf{AC}_0$ (`Model.ARITH`). The remaining rows
-  follow by `not_entails_of_entails`.
+  $\mathsf{ACA}_0 \nvdash \Sigma^1_k\text{-}\mathsf{AC}_0$ (`Model.ARITH`). The remaining
+  separations between the systems follow by `not_entails_of_entails`.
 
 From `ReverseMathTest.lean`:
 

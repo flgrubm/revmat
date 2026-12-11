@@ -257,15 +257,24 @@ satisfies `𝗜𝚺₁`, and that knowledge comes from a proof of `RCA₀ 𝔐`.
 
 ## Hirst's theorem among the Ramsey results of the library
 
-| result                                                                       | over             | Lean                                                                            |
-| ---------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------- |
-| $\mathsf{RT}^1_k$ for each standard $k$                                      | $\mathsf{RCA}_0$ | [`RCA₀.rt1_nat`](lean:ReverseMath.RCA₀.rt1_nat)                                 |
-| $\mathsf{RT}^1_{<\infty} \leftrightarrow \mathsf{B}\Sigma^0_2$               | $\mathsf{RCA}_0$ | [`RCA₀.rt1_all_iff_bSigma0_two`](lean:ReverseMath.RCA₀.rt1_all_iff_bSigma0_two) |
-| $\mathsf{RT}^2_k \to \mathsf{RT}^1_k$, $\mathsf{RT}^3_k \to \mathsf{RT}^2_k$ | $\mathsf{RCA}_0$ | [`RT2.rt1`](lean:ReverseMath.RT2.rt1), [`RT3.rt2`](lean:ReverseMath.RT3.rt2)    |
-| $\mathsf{RT}^2_k$ for every $k$ of the model                                 | $\mathsf{ACA}_0$ | [`ACA₀.rt2`](lean:ReverseMath.ACA₀.rt2)                                         |
-| $\mathsf{RT}^3_k$ for every $k$ of the model                                 | $\mathsf{ACA}_0$ | [`ACA₀.rt3`](lean:ReverseMath.ACA₀.rt3)                                         |
-| $\mathsf{RT}^3_2 \leftrightarrow \mathsf{ACA}$                               | $\mathsf{RCA}_0$ | [`RCA₀.rt3_iff_aca`](lean:ReverseMath.RCA₀.rt3_iff_aca)                         |
-| $\mathsf{RT}^2_2 \to \mathsf{CAC} \to \mathsf{ADS}$                          | $\mathsf{RCA}_0$ | [`RT2.cac`](lean:ReverseMath.RT2.cac), [`CAC.ads`](lean:ReverseMath.CAC.ads)    |
+| result                                                                       | over             | Lean                                                                                                                |
+| ---------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------- |
+| $\mathsf{RT}^1_k$ for each standard $k$                                      | $\mathsf{RCA}_0$ | [`RCA₀.rt1_nat`](lean:ReverseMath.RCA₀.rt1_nat)                                                                     |
+| $\mathsf{RT}^1_{<\infty} \leftrightarrow \mathsf{B}\Sigma^0_2$               | $\mathsf{RCA}_0$ | [`RCA₀.rt1_all_iff_bSigma0_two`](lean:ReverseMath.RCA₀.rt1_all_iff_bSigma0_two)                                     |
+| $\mathsf{RT}^2_k \to \mathsf{RT}^1_k$, $\mathsf{RT}^3_k \to \mathsf{RT}^2_k$ | $\mathsf{RCA}_0$ | [`RT2.rt1`](lean:ReverseMath.RT2.rt1), [`RT3.rt2`](lean:ReverseMath.RT3.rt2)                                        |
+| $\mathsf{RT}^2_k$ for every $k$ of the model                                 | $\mathsf{ACA}_0$ | [`ACA₀.rt2`](lean:ReverseMath.ACA₀.rt2)                                                                             |
+| $\mathsf{RT}^n_k$ for each standard $n$ and every $k$ of the model           | $\mathsf{ACA}_0$ | [`ACA₀.rt`](lean:ReverseMath.ACA₀.rt)                                                                               |
+| $\mathsf{RT}^n_2 \leftrightarrow \mathsf{ACA}$ for each standard $n \ge 3$   | $\mathsf{RCA}_0$ | [`RCA₀.rt_iff_aca`](lean:ReverseMath.RCA₀.rt_iff_aca)                                                               |
+| $\mathsf{RT}^2_2 \to \mathsf{CAC} \to \mathsf{ADS} \to \mathsf{COH}$         | $\mathsf{RCA}_0$ | [`RT2.cac`](lean:ReverseMath.RT2.cac), [`CAC.ads`](lean:ReverseMath.CAC.ads), [`ADS.coh`](lean:ReverseMath.ADS.coh) |
+| $\mathsf{RT}^2_2 \leftrightarrow \mathsf{SRT}^2_2 + \mathsf{COH}$            | $\mathsf{RCA}_0$ | [`RCA₀.rt2_iff_srt2_and_coh`](lean:ReverseMath.RCA₀.rt2_iff_srt2_and_coh)                                           |
+
+Here $\mathsf{CAC}$ is the chain–antichain principle and $\mathsf{ADS}$ the
+ascending–descending sequence principle ([`Principles.ADS`](lean:ReverseMath.Principles.ADS));
+$\mathsf{COH}$ says that for every sequence of sets there is an infinite set $C$ such that, for
+each set $R$ of the sequence, all but finitely many elements of $C$ lie in $R$, or all but
+finitely many lie outside $R$; and $\mathsf{SRT}^2_2$ is $\mathsf{RT}^2_2$ for stable colorings,
+those in which, for each $i$, the pairs $\{i, j\}$ have the same color for all large $j$
+([`Principles.Ramsey`](lean:ReverseMath.Principles.Ramsey)).
 
 The easy direction is used inside the proof of $\mathsf{ACA}_0 \vdash \mathsf{RT}^2_k$. There
 $\mathsf{RT}^1_k$ is applied to a coloring with $k$ colors for a $k$ of the model, possibly

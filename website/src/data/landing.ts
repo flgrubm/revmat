@@ -48,16 +48,20 @@ the last separation.`;
 export const PROVED = `The results span Chapters II to X of [Simpson2009].
 
 - **Mathematics in $\\mathsf{RCA}_0$.** Comprehension, induction, the least number principle,
-  bounding and primitive recursion; the integers, rationals and reals as ordered rings and fields
+  bounding and primitive recursion; the integers, rationals and reals as ordered rings and fields;
+  complete separable metric spaces, continuous functions and the intermediate value theorem
   (Chapter II). $\\mathsf{RCA}_0$ is equivalent to $\\mathsf{RCA}_0^*$ ($\\mathsf{RCA}_0$ with
   $\\Sigma^0_1$ induction weakened to $\\Sigma^0_0$ induction plus exponentiation) together with
   $\\Sigma^0_1$ induction (Chapter X).
 - **Reversals.** A reversal shows that a theorem is equivalent, over $\\mathsf{RCA}_0$, to the axiom
   used to prove it. Arithmetical comprehension is equivalent to $\\Sigma^0_1$ comprehension, to
   the existence of the range of every injection, and to König's lemma, monotone convergence,
-  Cauchy completeness, least upper bounds of bounded sequences, Bolzano–Weierstrass and Ramsey's
-  theorem for triples. Weak König's lemma is equivalent to $\\Sigma^0_1$ separation, to the
-  Heine–Borel covering lemma for $[0, 1]$ and to bounded König's lemma (Chapters III and IV).
+  Cauchy completeness, least upper bounds of bounded sequences, Bolzano–Weierstrass, sequential
+  compactness of compact metric spaces and Ramsey's theorem for $n$-element sets, for each
+  standard $n \\ge 3$. Weak König's lemma is equivalent to $\\Sigma^0_1$ separation, to bounded
+  König's lemma, to the Heine–Borel theorem, for $[0, 1]$ or for compact metric spaces, and to
+  each of the statements that every continuous function $[0, 1] \\to \\mathbb{R}$ is uniformly
+  continuous, is bounded, or has a maximum (Chapters III and IV).
 - **Between the systems.** $\\Pi^1_1\\text{-}\\mathsf{CA}_0$ proves $\\mathsf{ATR}_0$, and
   $\\mathsf{ATR}_0$ proves that countable well-orderings are comparable (Chapter V).
   $\\Sigma^1_2\\text{-}\\mathsf{AC}_0$ proves $\\Pi^1_1\\text{-}\\mathsf{CA}_0$, and $\\Sigma^1_k$
@@ -81,8 +85,13 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   proves $\\mathsf{RT}^1_k$ for each standard $k$; over $\\mathsf{RCA}_0$, $\\mathsf{RT}^1_{<\\infty}$
   ($k$ colors for every number $k$ of the model, nonstandard ones included) is equivalent to
   $\\Sigma^0_2$ bounding, $\\mathsf{B}\\Sigma^0_2$ (Hirst's theorem); $\\mathsf{ACA}_0$ proves
-  $\\mathsf{RT}^2_k$ and $\\mathsf{RT}^3_k$; $\\mathsf{RT}^2_2$ implies the chain–antichain principle,
-  which implies the ascending–descending sequence principle.
+  $\\mathsf{RT}^n_k$ for each standard $n$, and $\\mathsf{RT}^n_2$ is equivalent to arithmetical
+  comprehension for each standard $n \\ge 3$. For pairs, $\\mathsf{RT}^2_2$ implies the
+  chain–antichain principle, which implies the ascending–descending sequence principle, which
+  implies the cohesive set principle $\\mathsf{COH}$; and $\\mathsf{RT}^2_2$ is equivalent to
+  $\\mathsf{COH}$ together with $\\mathsf{SRT}^2_2$, its restriction to stable colorings (those in
+  which, for each $i$, the pairs $\\{i, j\\}$ have the same color for all large $j$).
+  $\\mathsf{WKL}_0$ proves neither $\\mathsf{COH}$ nor $\\mathsf{RT}^2_2$.
 - **Proof calculus.** $\\mathsf{RCA}_0$ and $\\mathsf{ACA}_0$ are also given as sets of
   sentences, with a proof calculus proved sound, so a countermodel shows that a sentence cannot
   be derived: $\\mathsf{RCA}_0$ does not derive $\\Sigma^0_1$ comprehension for the halting set.
@@ -91,7 +100,7 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
 separations between the systems, and the [module \`ReverseMath\`](lean:module:ReverseMath) every
 headline result with its place in Simpson's book. Not yet proved: the reversals to
 $\\mathsf{ATR}_0$, the separation of $\\mathsf{ATR}_0$ from $\\Pi^1_1\\text{-}\\mathsf{CA}_0$,
-completeness of the proof calculus, and the coding of continuous functions; the
+completeness of the proof calculus, and the coding of countable algebraic structures; the
 [roadmap](https://github.com/flgrubm/revmat/blob/main/DESIGN.md#8-roadmap) lists the rest.`;
 
 export const TRUST = `- **Lean checks every proof.** Lean's kernel, a small program, checks each proof down to the

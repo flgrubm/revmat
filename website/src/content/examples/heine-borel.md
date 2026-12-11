@@ -391,8 +391,17 @@ theory about $\mathrm{REC}$. The table of all separations is in
 ## What to try next
 
 - **Other equivalents of $\mathsf{WKL}$** in the library: $\Sigma^0_1$ separation
-  ([`RCA₀.wkl_iff_sigma01Sep`](lean:ReverseMath.RCA₀.wkl_iff_sigma01Sep)) and bounded König's
-  lemma ([`RCA₀.boundedKL_iff_wkl`](lean:ReverseMath.RCA₀.boundedKL_iff_wkl)).
+  ([`RCA₀.wkl_iff_sigma01Sep`](lean:ReverseMath.RCA₀.wkl_iff_sigma01Sep)), bounded König's
+  lemma ([`RCA₀.boundedKL_iff_wkl`](lean:ReverseMath.RCA₀.boundedKL_iff_wkl)), and the
+  Heine–Borel theorem for compact metric spaces
+  ([`RCA₀.compactHeineBorel_iff_wkl`](lean:ReverseMath.RCA₀.compactHeineBorel_iff_wkl)), whose
+  reversal uses the one on this page.
+- **Continuous functions on $[0,1]$.** $\mathsf{WKL}$ is also equivalent to each of the
+  statements that every continuous function $[0,1] \to \mathbb{R}$ is uniformly continuous, is
+  bounded, or has a maximum, in
+  [`Principles.ContinuousReversals`](lean:ReverseMath.Principles.ContinuousReversals). The
+  reversals again turn an infinite binary tree without a path into a counterexample, this time a
+  continuous function.
 - **Analysis at the level of $\mathsf{ACA}_0$**, with the same reals: monotone convergence
   ([`RCA₀.mct_iff_aca`](lean:ReverseMath.RCA₀.mct_iff_aca)), Cauchy completeness, least upper
   bounds and Bolzano–Weierstrass
@@ -403,9 +412,10 @@ theory about $\mathrm{REC}$. The table of all separations is in
   arithmetic of `ModelReal` and `QCode` is in
   [`Numbers.Real`](lean:ReverseMath.Numbers.Real) and
   [`Numbers.RealOrder`](lean:ReverseMath.Numbers.RealOrder).
-- **Open territory.** Continuous functions and metric spaces are not coded yet, so the other
-  equivalents of $\mathsf{WKL}$ in [Simpson2009], Chapter IV, such as boundedness of continuous
-  functions on $[0,1]$, are still to be formalized.
+- **Open territory.** Further equivalents of $\mathsf{WKL}$ in [Simpson2009], Chapter IV, are
+  still to be formalized: that every continuous function on a closed bounded interval has a
+  Riemann integral (§IV.2), Brouwer's fixed point theorem (§IV.7) and the Hahn–Banach theorem for
+  separable Banach spaces (§IV.9).
 - **Separations by ω-models in depth:** [$\mathsf{WKL}_0$ does not prove
 $\mathsf{ACA}$](/examples/cone-avoidance/) builds an ω-model of $\mathsf{WKL}_0$ that omits
   the halting set.
