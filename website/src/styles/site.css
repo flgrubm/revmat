@@ -1306,27 +1306,12 @@ mtable.tml-small mtd {
   stroke-width: 1.3;
 }
 
-.sy-not {
-  stroke: var(--muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 2 4;
-}
-
-.sy-stroke {
-  stroke: var(--ink);
-  stroke-width: 2;
-}
-
 .sy-head-strict {
   fill: var(--ink);
 }
 
 .sy-head-open {
   fill: var(--rule-strong);
-}
-
-.sy-head-not {
-  fill: var(--muted);
 }
 
 a:hover .sy-line {

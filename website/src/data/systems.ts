@@ -10,9 +10,9 @@
  *     the theorem over RCA₀ it comes from. A principle P stands for RCA₀ + P,
  *     so RCA₀ follows from it by definition (`lean` is left out there);
  *   - `strict` is the theorem that the converse fails, with its countermodel.
- *     An implication without it may be strict on paper;
- *   - a non-implication (`NOT`) is drawn where the converse is not proved
- *     either, so that no arrow can show it.
+ *     An implication without it may be strict on paper.
+ * Other non-implications that the library proves, such as that WKL₀ does not
+ * prove COH, are in the tables of the page, not in the graph.
  *
  * `col` and `row` place a node on a grid of five columns; the main chain runs
  * down the middle one. A stronger node is always above a weaker one.
@@ -272,10 +272,8 @@ export interface Arrow {
   out?: number;
   in?: number;
   /** Where the countermodel stands: right of the line if left out; `wide`
-   * only in the wide drawing, `none` in the tooltip alone. */
-  label?: "left" | "wide" | "none";
-  /** Too short to be read on a phone, where it is left out. */
-  short?: boolean;
+   * only in the wide drawing. */
+  label?: "left" | "wide";
 }
 
 const zoo = (name: string) => `ReverseMath.Zoo.${name}`;
@@ -387,25 +385,4 @@ export const ARROWS: Arrow[] = [
   { from: "bs2", to: "rca", route: "under", in: 1 },
   { from: "sads", to: "rca", route: "under", in: -1 },
   { from: "cads", to: "rca", route: "under", in: -1 },
-];
-
-/** What the library shows not to follow, beside the arrows. */
-export const NOT: Arrow[] = [
-  {
-    from: "wkl",
-    to: "coh",
-    route: "under",
-    out: -1,
-    strict: not("not_wkl₀_entails_coh", "low sets"),
-    label: "left",
-  },
-  {
-    from: "plus",
-    to: "ac1",
-    route: "over",
-    in: -2,
-    strict: not("not_aca₀Plus_entails_sigma1AC₀", "iterated ω-jumps"),
-    label: "none",
-    short: true,
-  },
 ];

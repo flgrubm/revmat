@@ -5,20 +5,19 @@
  * node to one it proves:
  *   - heavy: strictly; the label names the countermodel to the converse;
  *   - light: the library does not settle the converse.
- * A dotted line with a stroke through it says that the upper node does not
- * prove the lower. A system has its colour of the strata ramp (site.css,
- * `--stratum-*`), or a mixture of two for one between two levels; a principle
- * is an outline. Nodes link to the section of the guide with their theorems,
- * arrows and labels to the theorem behind them.
+ * A system has its colour of the strata ramp (site.css, `--stratum-*`), or a
+ * mixture of two for one between two levels; a principle is an outline. Nodes
+ * link to the section of the guide with their theorems, arrows and labels to
+ * the theorem behind them.
  *
  * The same graph is drawn three times, on the same grid, and site.css shows
  * the one that fits: wide, with a few words in each node; medium and narrow,
  * with the names only.
  */
-import { ARROWS, type Arrow, NODES, NOT, type Node } from "../data/systems";
+import { ARROWS, type Arrow, NODES, type Node } from "../data/systems";
 import type { Drawn, FigureContext } from "./index";
 import { linkFor, uniqueId } from "./index";
-import { arrowMarker, esc, g, line, link, path, rect, svg, tag, text, textWidth } from "./svg";
+import { arrowMarker, esc, g, link, path, rect, svg, tag, text, textWidth } from "./svg";
 
 interface Layout {
   /** The grid's pitch, and a node's size. */
@@ -61,15 +60,13 @@ const cx = (n: Node, l: Layout) => n.col * l.colW + l.w / 2 + 1;
 const cy = (n: Node, l: Layout) => (n.row - TOP) * l.rowH + l.h / 2 + 1;
 
 /** What an arrow says, in words. */
-function words(a: Arrow, refuted: boolean): string {
+function words(a: Arrow): string {
   const [p, q] = [node(a.from).name, node(a.to).name];
-  if (refuted) return `${p} does not prove ${q} (countermodel: ${a.strict?.countermodel})`;
   return `${p} proves ${q}${a.strict ? `, but not conversely (countermodel: ${a.strict.countermodel})` : ""}`;
 }
 
-/** An arrow's course: its path, where its label stands, and where the
- * stroke through it goes if it says "does not prove". */
-function course(a: Arrow, l: Layout): { d: string; x: number; y: number; bar: [number, number] } {
+/** An arrow's course: its path, and where its label stands. */
+function course(a: Arrow, l: Layout): { d: string; x: number; y: number } {
   const [p, q] = [node(a.from), node(a.to)];
   const dir = Math.sign(q.col - p.col);
   const gap = 4;
@@ -78,8 +75,7 @@ function course(a: Arrow, l: Layout): { d: string; x: number; y: number; bar: [n
   if (a.route === "down") {
     const x = cx(p, l);
     const [y0, y1] = [cy(p, l) + l.h / 2, cy(q, l) - l.h / 2 - gap];
-    const y = (y0 + y1) / 2;
-    return { d: `M ${x} ${y0} V ${y1}`, x, y, bar: [x, y] };
+    return { d: `M ${x} ${y0} V ${y1}`, x, y: (y0 + y1) / 2 };
   }
   if (a.route === "over") {
     const x0 = cx(p, l) + (dir * l.w) / 2;
@@ -87,49 +83,40 @@ function course(a: Arrow, l: Layout): { d: string; x: number; y: number; bar: [n
     const x1 = cx(q, l) + (into * l.w) / 5;
     const y1 = cy(q, l) - l.h / 2 - gap;
     const d = `M ${x0} ${y0} H ${x1 - dir * l.r} Q ${x1} ${y0} ${x1} ${y0 + l.r} V ${y1}`;
-    return { d, x: x1, y: (y0 + l.r + y1) / 2, bar: [(x0 + x1) / 2, y0] };
+    return { d, x: x1, y: (y0 + l.r + y1) / 2 };
   }
   const x0 = cx(p, l) + ((a.out ?? 0) * l.w) / 5;
   const y0 = cy(p, l) + l.h / 2;
   const x1 = cx(q, l) - dir * (l.w / 2 + gap);
   const y1 = cy(q, l) + (into * l.h) / 4;
   const d = `M ${x0} ${y0} V ${y1 - l.r} Q ${x0} ${y1} ${x0 + dir * l.r} ${y1} H ${x1}`;
-  const y = (y0 + y1 - l.r) / 2;
-  return { d, x: x0, y, bar: [x0, y] };
+  return { d, x: x0, y: (y0 + y1 - l.r) / 2 };
 }
 
-function drawArrow(ctx: FigureContext, a: Arrow, l: Layout, id: string, refuted = false): string {
+function drawArrow(ctx: FigureContext, a: Arrow, l: Layout, id: string): string {
   const c = course(a, l);
-  const [bx, by] = c.bar;
-  const kind = refuted ? "not" : a.strict ? "strict" : "open";
-  const tip = words(a, refuted);
+  const kind = a.strict ? "strict" : "open";
+  const tip = words(a);
   const body =
     tag("title", {}, esc(tip)) +
     path(c.d, "sy-reach") +
-    path(c.d, `sy-line sy-${kind}`, { "marker-end": `url(#${id}-${kind})` }) +
-    (refuted ? line(bx - 4, by + 6, bx + 4, by - 6, "sy-stroke") : "");
-  const lean = refuted ? a.strict?.lean : a.lean;
-  const href = lean ? linkFor(ctx, lean) : undefined;
+    path(c.d, `sy-line sy-${kind}`, { "marker-end": `url(#${id}-${kind})` });
+  const href = a.lean ? linkFor(ctx, a.lean) : undefined;
   return href ? link(href, tip, body) : g({}, body);
 }
 
 /** The countermodel of a strict arrow, beside its upright part. */
-function drawLabel(ctx: FigureContext, a: Arrow, l: Layout, refuted = false): string {
-  if (!a.strict || a.label === "none" || (l !== WIDE && a.label === "wide")) return "";
-  // On a phone there is no room beside a dotted line; its tooltip says it.
-  if (refuted && l === NARROW) return "";
+function drawLabel(ctx: FigureContext, a: Arrow, l: Layout): string {
+  if (!a.strict || (l !== WIDE && a.label === "wide")) return "";
   const c = course(a, l);
-  const off = refuted ? 14 : 10;
   const left = a.label === "left";
-  const x = left ? c.x - off : c.x + off;
+  const x = left ? c.x - 10 : c.x + 10;
   const t = text(x, c.y + l.label * 0.33, a.strict.countermodel, "sy-label", {
     "font-size": l.label,
     "text-anchor": left ? "end" : undefined,
   });
   const href = linkFor(ctx, a.strict.lean);
-  const tip = refuted
-    ? words(a, true)
-    : `${node(a.to).name} does not prove ${node(a.from).name} (countermodel: ${a.strict.countermodel})`;
+  const tip = `${node(a.to).name} does not prove ${node(a.from).name} (countermodel: ${a.strict.countermodel})`;
   return href ? link(href, tip, t) : t;
 }
 
@@ -152,15 +139,11 @@ function drawNode(ctx: FigureContext, n: Node, l: Layout): string {
   );
 }
 
-const DESC = `An arrow says that one proves the other. ${[
-  ...ARROWS.map((a) => words(a, false)),
-  ...NOT.map((a) => words(a, true)),
-].join(". ")}.`;
+const DESC = `An arrow says that one proves the other. ${ARROWS.map(words).join(". ")}.`;
 
 function draw(ctx: FigureContext, l: Layout, variant: string): string {
   const id = uniqueId(ctx, `systems-${variant}`);
-  const kinds = ["strict", "open", "not"];
-  const refuted = NOT.filter((a) => l !== NARROW || !a.short);
+  const kinds = ["strict", "open"];
   const body =
     tag(
       "defs",
@@ -169,15 +152,13 @@ function draw(ctx: FigureContext, l: Layout, variant: string): string {
     ) +
     // The nodes first, so that a keyboard reaches them before the arrows.
     NODES.map((n) => drawNode(ctx, n, l)).join("") +
-    refuted.map((a) => drawArrow(ctx, a, l, id, true)).join("") +
     ARROWS.filter((a) => !a.strict)
       .map((a) => drawArrow(ctx, a, l, id))
       .join("") +
     ARROWS.filter((a) => a.strict)
       .map((a) => drawArrow(ctx, a, l, id))
       .join("") +
-    ARROWS.map((a) => drawLabel(ctx, a, l)).join("") +
-    refuted.map((a) => drawLabel(ctx, a, l, true)).join("");
+    ARROWS.map((a) => drawLabel(ctx, a, l)).join("");
   return svg(
     id,
     (COLS - 1) * l.colW + l.w + 2,

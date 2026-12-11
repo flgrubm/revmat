@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LAYERS } from "../data/layers";
 import { STRATA } from "../data/strata";
-import { ARROWS, NODES, NOT } from "../data/systems";
+import { ARROWS, NODES } from "../data/systems";
 import { LeanDocs } from "../lib/lean-docs";
 import { readRepo, repoHas } from "../lib/repo";
 import { FIGURE_NAMES, type FigureContext, renderFigure } from "./index";
@@ -86,22 +86,18 @@ describe("the systems' graph", () => {
     if (!docs.available) return;
     const names = [
       ...NODES.map((n) => n.lean),
-      ...[...ARROWS, ...NOT].flatMap((a) => [a.lean, a.strict?.lean]),
+      ...ARROWS.flatMap((a) => [a.lean, a.strict?.lean]),
     ].filter((n) => n !== undefined);
     expect(names.filter((n) => !docs.exact(n))).toEqual([]);
   });
 
   it("has every arrow lead down, between two of its nodes", () => {
-    for (const a of [...ARROWS, ...NOT])
+    for (const a of ARROWS)
       expect(row.get(a.from), `${a.from} to ${a.to}`).toBeLessThan(row.get(a.to) ?? -Infinity);
   });
 
   it("leaves a proof out only where RCA₀ is part of the principle", () => {
     expect(ARROWS.filter((a) => !a.lean).every((a) => a.to === "rca")).toBe(true);
-  });
-
-  it("names a theorem for each thing that is not proved", () => {
-    expect(NOT.every((a) => a.strict)).toBe(true);
   });
 });
 

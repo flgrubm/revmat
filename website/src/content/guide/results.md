@@ -25,6 +25,10 @@ because the library does not settle whether $\mathsf{RT}^2_2$ proves $\mathsf{AC
 mean that the question is open: by Seetapun's theorem, $\mathsf{RT}^2_2$ does not prove
 $\mathsf{ACA}_0$, but the library has [not proved it yet](#not-proved-yet).
 
+Where no path leads down from one box to another, the library proves no implication. For some pairs
+it proves that there is none: for example, $\mathsf{WKL}_0$ does not prove $\mathsf{COH}$
+(`not_wkl₀_entails_coh`).
+
 In the labels, $\mathsf{REC}$ is the model of the computable sets and $\mathsf{ARITH}$ that of the
 arithmetical sets. The [section on separations](#separations-and-their-countermodels) describes all
 the countermodels. Boxes link to the sections with their theorems, arrows and labels to the proofs
