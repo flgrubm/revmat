@@ -53,6 +53,8 @@ public import ReverseMath.Principles.BolzanoWeierstrass
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.IntermediateValue
+public import ReverseMath.Principles.FanTheorem
+public import ReverseMath.Principles.MetricHeineBorel
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
@@ -229,6 +231,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `WKL ↔ Σ⁰₁` separation over `RCA₀` | [`RCA₀.wkl_iff_sigma01Sep`](##ReverseMath.RCA₀.wkl_iff_sigma01Sep) | Lemma IV.4.4 |
 | `WKL` with paths as sets `↔` with Simpson's paths as functions | [`RCA₀.wkl_iff_wklFun`](##ReverseMath.RCA₀.wkl_iff_wklFun) | Definition I.10.1 |
 | Heine–Borel: every covering of `[0, 1]` by a sequence of open intervals with rational endpoints has a finite subcovering, `↔ WKL` | [`RCA₀.heineBorel_iff_wkl`](##ReverseMath.RCA₀.heineBorel_iff_wkl) | Theorem IV.1.2 |
+| Heine–Borel for compact metric spaces: every cover by a sequence of open sets has a finite subcover, `↔ WKL` | [`RCA₀.compactHeineBorel_iff_wkl`](##ReverseMath.RCA₀.compactHeineBorel_iff_wkl) | Theorem IV.1.5 ([Brown1987]) |
 | Bounded König's lemma `↔ WKL` | [`RCA₀.boundedKL_iff_wkl`](##ReverseMath.RCA₀.boundedKL_iff_wkl) | Lemma IV.1.4 |
 
 ### Chapter V: `ATR₀`
@@ -421,6 +424,8 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence, Cauchy completeness, least upper bounds and Bolzano–Weierstrass are each equivalent to `ACA`.
 * [`Principles.HeineBorel`](##ReverseMath.Principles.HeineBorel): the Heine–Borel covering lemma for `[0, 1]` is equivalent to `WKL`.
 * [`Principles.IntermediateValue`](##ReverseMath.Principles.IntermediateValue): `RCA₀` proves the intermediate value theorem.
+* [`Principles.FanTheorem`](##ReverseMath.Principles.FanTheorem): `WKL` proves the fan theorem, the combinatorial core of compactness: if every function below a given bound has a marked initial segment, then one length suffices for all of them.
+* [`Principles.MetricHeineBorel`](##ReverseMath.Principles.MetricHeineBorel): the Heine–Borel theorem for compact metric spaces is equivalent to `WKL`.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.

@@ -1306,6 +1306,9 @@ example : (MetricCode.unitInterval 𝔐).IsCompact := MetricCode.isCompact_unitI
 example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, IntermediateValue 𝔐 :=
   fun _ h ↦ ⟨h, RCA₀.intermediateValue⟩
 
+example : CompactHeineBorel 𝔐 ↔ WKL 𝔐 := RCA₀.compactHeineBorel_iff_wkl
+example : WKL₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, CompactHeineBorel 𝔐 := wkl₀_iff_compactHeineBorel 𝔐
+
 end MetricSpaces
 
 /--
@@ -1321,6 +1324,20 @@ info: 'ReverseMath.RCA₀.intermediateValue' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.intermediateValue
+
+/--
+info: 'ReverseMath.RCA₀.compactHeineBorel_iff_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.compactHeineBorel_iff_wkl
+
+/--
+info: 'ReverseMath.RCA₀.exists_uniform_subcover_of_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.exists_uniform_subcover_of_wkl
 
 section RamseyTriples
 
