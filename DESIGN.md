@@ -306,7 +306,8 @@ What is not formalized, with what each item needs. Everything else is on the lan
    `Σ¹₁-AC₀ ⊬ Σ¹₂-AC₀`.
 4. **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `BΣ⁰ₙ₊₁ ⊬ IΣ⁰ₙ₊₁`): each needs a
    further family of nonstandard models. Done: the case `n = 0` of the second
-   (`RCA₀* + BΣ⁰₁ ⊬ IΣ⁰₁`), hence `RCA₀* ⊬ RCA₀`.
+   (`RCA₀* + BΣ⁰₁ ⊬ IΣ⁰₁`), hence `RCA₀* ⊬ RCA₀`, and the case `n = 1` of the first
+   (`RCA₀ ⊬ BΣ⁰₂`, with the `Σ₂`-definable elements of a model of `𝗣𝗔`).
 5. **Codings**: products of metric spaces and sequences of continuous functions. Done: the number
    systems, sequences of reals, complete separable metric spaces, open sets, closed sets (as
    complements of open sets), continuous functions on a space or on a closed set, and countable

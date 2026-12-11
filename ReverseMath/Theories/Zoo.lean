@@ -42,6 +42,7 @@ public import ReverseMath.Principles.RamseyJump
 public import ReverseMath.Principles.BetterQuasiOrder
 public import ReverseMath.NonstandardModel.ExponentialCut
 public import ReverseMath.NonstandardModel.IteratedJump
+public import ReverseMath.NonstandardModel.SigmaBounding
 public import ReverseMath.Theories.RCA0Star
 
 /-!
@@ -126,7 +127,7 @@ Chaining with `Entails.trans` gives the others:
 
 ## Separations
 
-All countermodels but two are ω-models (the set variables range over a family of subsets of `ℕ`):
+All countermodels but three are ω-models (the set variables range over a family of subsets of `ℕ`):
 
 * `REC`, the computable sets ([`Model.REC`](##ReverseMath.Model.REC)): a model of `RCA₀` without
   `WKL₀` ([`Model.not_wkl₀_rec`](##ReverseMath.Model.not_wkl₀_rec)), without `SADS`
@@ -151,7 +152,7 @@ All countermodels but two are ω-models (the set variables range over a family o
   ([`OmegaModel.BetaModel`](##ReverseMath.OmegaModel.BetaModel)). It is a model of `ATR₀` without
   `Π¹₁-CA₀`.
 
-The other two have nonstandard numbers, because the systems that they separate have the same
+The other three have nonstandard numbers, because the systems that they separate have the same
 ω-models:
 
 * The countermodel for `ACA₀ ⊭ ACA₀′` consists of a nonstandard model of `𝗣𝗔` and its first-order
@@ -160,12 +161,15 @@ The other two have nonstandard numbers, because the systems that they separate h
 * The countermodel for `RCA₀* ⊭ RCA₀` is an initial segment of a model of `RCA₀` with a nonstandard
   number `a`: the numbers below one of `a, 2^a, 2^(2^a), …`
   ([`Model.exists_rca₀Star_not_iSigma0_one`](##ReverseMath.Model.exists_rca₀Star_not_iSigma0_one)).
+* The countermodel for `RCA₀ ⊭ BΣ⁰₂` consists of the elements that are definable by `Σ₂`
+  formulas in a model of `𝗣𝗔` in which `Con(𝗣𝗔)` fails, with their `Δ₁`-definable sets
+  ([`Model.exists_rca₀_not_bSigma0_two`](##ReverseMath.Model.exists_rca₀_not_bSigma0_two)).
 
 Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base cases
-are the first two rows for `RCA₀*`, `RCA₀ ⊭ WKL₀`, `RCA₀ ⊭ SADS`, `RCA₀ ⊭ CADS`, `WKL₀ ⊭ ACA₀`,
-`WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`, `ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺`, `ACA₀⁺ ⊭ ATR₀`, `ATR₀ ⊭ Π¹₁-CA₀` and
-the four rows marked (‡), together with the `Σ¹ₖ` rows, which use `ARITH` or `omegaJumpSets`
-directly. The other rows follow with
+are the first two rows for `RCA₀*`, `RCA₀ ⊭ BΣ⁰₂`, `RCA₀ ⊭ WKL₀`, `RCA₀ ⊭ SADS`, `RCA₀ ⊭ CADS`,
+`WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`, `ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺`, `ACA₀⁺ ⊭ ATR₀`,
+`ATR₀ ⊭ Π¹₁-CA₀` and the four rows marked (‡), together with the `Σ¹ₖ` rows, which use `ARITH` or
+`omegaJumpSets` directly. The other rows follow with
 [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an implication
 of the tables above. The rows for monotone convergence, Cauchy completeness, least upper bounds and
 Bolzano–Weierstrass follow from the equivalences of
@@ -283,6 +287,7 @@ ring has a maximal ideal.
 | `RCA₀` | `RTⁿₖ` (`n, k ≥ 2`) | `not_rca₀_entails_rt` | low sets |
 | `RCA₀` | `SADS` | `not_rca₀_entails_sads` | `REC` |
 | `RCA₀` | `CADS` | `not_rca₀_entails_cads` | `REC` |
+| `RCA₀` | `Σ⁰₂` bounding (`BΣ⁰₂`) | `not_rca₀_entails_bSigma0_two` | nonstandard |
 
 (*) [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) is in
 [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails `Σ¹ₖ-AC` for every
@@ -318,9 +323,11 @@ Not covered:
 
 ## References
 
+* [DzhafarovMummert2022]
 * [Freund2020]
 * [Hirschfeldt2014]
 * [JockuschStephan1993]
+* [ParisKirby1978]
 * [Simpson2009]
 -/
 
@@ -690,6 +697,15 @@ computable linear ordering that is stable on no infinite computable set, so `CAD
 a model of `RCA₀`. -/
 theorem not_rca₀_entails_cads : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CADS 𝔐) := fun h ↦
   Model.not_cads_rec (h Model.REC inferInstance).2
+
+/-- `RCA₀` does not prove `Σ⁰₂` bounding `BΣ⁰₂`: the case `n = 1` of Parsons' theorem
+`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁` ([ParisKirby1978]; [DzhafarovMummert2022], Theorem 6.3.4). The countermodel
+([`Model.exists_rca₀_not_bSigma0_two`](##ReverseMath.Model.exists_rca₀_not_bSigma0_two)) consists
+of the elements that are definable by `Σ₂` formulas in a model of `𝗣𝗔` in which `Con(𝗣𝗔)` fails,
+with their `Δ₁`-definable sets. -/
+theorem not_rca₀_entails_bSigma0_two : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, BSigma0 2 𝔐) := by
+  obtain ⟨𝔐, h𝔐, hB⟩ := Model.exists_rca₀_not_bSigma0_two
+  exact not_entails_of_model 𝔐 h𝔐 fun ⟨_, h⟩ ↦ hB h
 
 /-- `WKL₀` does not prove `ATR₀`, as `ATR₀` proves `ACA₀`. -/
 theorem not_wkl₀_entails_atr₀ : ¬(WKL₀ ⊨ₛ ATR₀) :=

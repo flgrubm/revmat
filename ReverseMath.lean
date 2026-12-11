@@ -191,6 +191,8 @@ public import ReverseMath.NonstandardModel.Peano
 public import ReverseMath.NonstandardModel.Incompleteness
 public import ReverseMath.NonstandardModel.IteratedJump
 public import ReverseMath.NonstandardModel.ExponentialCut
+public import ReverseMath.NonstandardModel.DefinableElements
+public import ReverseMath.NonstandardModel.SigmaBounding
 public import ReverseMath.Theories.Zoo
 public import ReverseMath.Deduction.Soundness
 public import ReverseMath.Deduction.Axioms
@@ -788,6 +790,8 @@ Countermodels with numbers beyond `ℕ`, built from first-order models.
 * [`NonstandardModel.Incompleteness`](##ReverseMath.NonstandardModel.Incompleteness): `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)`.
 * [`NonstandardModel.IteratedJump`](##ReverseMath.NonstandardModel.IteratedJump): `ACA₀ ⊬ ACA₀′` and `ACA₀′ ⊬ ACA₀⁺`.
 * [`NonstandardModel.ExponentialCut`](##ReverseMath.NonstandardModel.ExponentialCut): initial segments, closed under `2ˣ`, of models of `RCA₀`; `RCA₀* ⊬ RCA₀`.
+* [`NonstandardModel.DefinableElements`](##ReverseMath.NonstandardModel.DefinableElements): the elements of a model of `𝗣𝗔` that are definable by `Σₙ₊₁` formulas without parameters; they satisfy `𝗜𝚺ₙ`.
+* [`NonstandardModel.SigmaBounding`](##ReverseMath.NonstandardModel.SigmaBounding): `RCA₀ ⊬ BΣ⁰₂`, by the `Σ₂`-definable elements of a model of `𝗣𝗔` in which `Con(𝗣𝗔)` fails.
 
 ### The zoo
 

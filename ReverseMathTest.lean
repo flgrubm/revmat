@@ -2501,6 +2501,44 @@ info: 'ReverseMath.not_aca₀Plus_entails_sigma1AC₀' depends on axioms:
 
 end IteratedJump
 
+section SigmaBounding
+
+/-! The `Σₙ₊₁`-definable elements of a model of `𝗣𝗔` and `RCA₀ ⊬ BΣ⁰₂`. -/
+
+open FFL.FirstOrder
+
+variable {M : Type} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+
+/-- The `Σₛ₊₁`-definable elements satisfy `𝗜𝚺ₛ`. -/
+example (s : ℕ) : (SigmaDefinable (s + 1) M)↓[ℒₒᵣ] ⊧* 𝗜𝚺 s := inferInstance
+
+/-- Absoluteness for formulas that are both `Σₛ₊₁` and `Πₛ₊₁`. -/
+example {s n : ℕ} (φ : ArithmeticSemisentence n)
+    (hσ : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 (s + 1) φ)
+    (hπ : ℬ[<, ℒₒᵣ].Hierarchy 𝚷 (s + 1) φ)
+    (v : Fin n → SigmaDefinable (s + 1) M) :
+    (SigmaDefinable (s + 1) M) ⊧/v φ ↔ M ⊧/(fun i ↦ (v i : M)) φ :=
+  SigmaDefinable.evalb_iff φ hσ hπ v
+
+example : ∃ 𝔐 : Model.{0}, RCA₀ 𝔐 ∧ ¬BSigma0 2 𝔐 := Model.exists_rca₀_not_bSigma0_two
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, BSigma0 2 𝔐) := Zoo.not_rca₀_entails_bSigma0_two
+
+/--
+info: 'ReverseMath.SigmaDefinable.evalb_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.SigmaDefinable.evalb_iff
+
+/--
+info: 'ReverseMath.Zoo.not_rca₀_entails_bSigma0_two' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_rca₀_entails_bSigma0_two
+
+end SigmaBounding
+
 section AnalyticNormalForm
 
 open Model
