@@ -122,13 +122,14 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   normal form); a tree has no path iff its Kleene–Brouwer ordering is a well-ordering; "`X` is a
   well-ordering" is not `Σ¹₁`; the existence of pseudohierarchies, which are hierarchies along
   linear orderings that are not well-orderings.
-- **Separations:** `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀′ ⊬ ACA₀⁺`, `ACA₀ ⊬ ATR₀`,
-  `ACA₀ ⊬ Σ¹ₖ-AC₀`, `Σ¹₁-AC₀ ⊬ Σ¹₂-AC₀`, and `Π¹₁-CA₀` proves none of `Δ¹₂` comprehension,
+- **Separations:** `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀′ ⊬ ACA₀⁺`, `Σ¹₁-AC₀ ⊬ Σ¹₂-AC₀`; `ACA₀⁺`, and
+  hence `ACA₀`, proves neither `ATR₀` nor `Σ¹ₖ-AC₀`; `Π¹₁-CA₀` proves none of `Δ¹₂` comprehension,
   `Σ¹₂-AC₀` and `Z₂`. The countermodels are the computable sets, an ω-model omitting the halting set
-  (cone avoidance), the arithmetical sets, and the sets computable from some iterated hyperjump of
-  `∅` (the hyperjump is to `Σ¹₁` definitions what the Turing jump is to `Σ⁰₁` definitions). Also the
-  low basis theorem and an ω-model of `WKL₀` of low sets; a set is computable iff it lies in every
-  ω-model of `WKL₀`, so `WKL₀` has no minimum ω-model.
+  (cone avoidance), the arithmetical sets, the sets computable from some iterated `ω`-jump of `∅`
+  (the `ω`-jump of `X` is the sequence of all Turing jumps of `X`), and the sets computable from
+  some iterated hyperjump of `∅` (the hyperjump is to `Σ¹₁` definitions what the Turing jump is to
+  `Σ⁰₁` definitions). Also the low basis theorem and an ω-model of `WKL₀` of low sets; a set is
+  computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no minimum ω-model.
 - **Nonstandard models:** `RCA₀* ⊬ RCA₀`, where `RCA₀*` is `RCA₀` with `Σ⁰₁` induction weakened to
   induction for bounded formulas and the totality of `2ˣ`; `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`;
   `ACA₀ ⊬ ACA₀′`, hence `ACA₀` does not prove Ramsey's theorem for all exponents of the model or
@@ -177,7 +178,7 @@ the complete tables of implications and separations.
 ## Not yet
 
 - Completeness of the second-order proof calculus, so that `⊨ₛ` coincides with `⊢`.
-- The separations above `ACA₀⁺`: `ACA₀⁺ ⊬ ATR₀` and `ATR₀ ⊬ Π¹₁-CA₀`.
+- The separation `ATR₀ ⊬ Π¹₁-CA₀`.
 - Algebraic and real closures of countable fields, and the uniqueness of the algebraic closure.
 - In analysis, the Ascoli lemma, fixed point theorems and the Hahn–Banach theorem.
 

@@ -156,6 +156,7 @@ public import ReverseMath.OmegaModel.LowCohesive
 public import ReverseMath.OmegaModel.Arith
 public import ReverseMath.OmegaModel.ArithChoice
 public import ReverseMath.OmegaModel.Hyperjump
+public import ReverseMath.OmegaModel.IteratedOmegaJump
 public import ReverseMath.NonstandardModel.Basic
 public import ReverseMath.NonstandardModel.Peano
 public import ReverseMath.NonstandardModel.Incompleteness
@@ -374,6 +375,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `ACA₀ ⊬ ATR₀` (the arithmetical sets) | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | Proposition V.2.5 |
 | `ACA₀ ⊬ Σ¹ₖ-AC₀` (the arithmetical sets fail arithmetical choice) | [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) | from Corollary VIII.4.17 |
 | `ACA₀ ⊬ ACA₀′` (the definable sets of a nonstandard model of `𝗣𝗔`) and `ACA₀′ ⊬ ACA₀⁺` (the arithmetical sets), where `ACA₀′` is `ACA₀` plus the existence of the first `n` Turing jumps of every set, for every number `n` of the model | [`not_aca₀_entails_aca₀Prime`](##ReverseMath.not_aca₀_entails_aca₀Prime), [`not_aca₀Prime_entails_aca₀Plus`](##ReverseMath.not_aca₀Prime_entails_aca₀Plus) | [DzhafarovMummert2022], Propositions 5.6.6 and 5.6.9 |
+| `ACA₀⁺ ⊬ ATR₀`, and `ACA₀⁺ ⊬ Σ¹ₖ-AC₀` for every `k` (the sets computable from some iterated `ω`-jump of `∅`, where the `ω`-jump of `X` is the sequence of all Turing jumps `X, X′, X″, …`) | [`not_aca₀Plus_entails_atr₀`](##ReverseMath.not_aca₀Plus_entails_atr₀), [`not_aca₀Plus_entails_sigma1AC₀`](##ReverseMath.not_aca₀Plus_entails_sigma1AC₀) | — |
 | `Π¹₁-CA₀` does not prove `Δ¹₂` comprehension, hence `Π¹₁-CA₀ ⊬ Σ¹₂-AC₀` and `Π¹₁-CA₀ ⊬ Z₂` (the sets computable from some iterated [hyperjump](##ReverseMath.Model.hyperjump) of `∅`) | [`not_pi11CA₀_entails_delta1CA_two`](##ReverseMath.not_pi11CA₀_entails_delta1CA_two), [`not_pi11CA₀_entails_sigma1AC₀_two`](##ReverseMath.not_pi11CA₀_entails_sigma1AC₀_two), [`not_pi11CA₀_entails_z₂`](##ReverseMath.not_pi11CA₀_entails_z₂) | from Corollary VII.1.10 |
 | The full model satisfies `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀` for every `k` | [`Model.sigma1AC_full`](##ReverseMath.Model.sigma1AC_full), [`Model.sigma1DC_full`](##ReverseMath.Model.sigma1DC_full) | — |
 
@@ -682,6 +684,7 @@ Countermodels whose numbers are `ℕ`: the sets form a family of subsets of `ℕ
 * [`OmegaModel.LowCohesive`](##ReverseMath.OmegaModel.LowCohesive): `WKL₀` does not prove `COH`, `ADS`, `CAC` or `RT²₂`.
 * [`OmegaModel.Arith`](##ReverseMath.OmegaModel.Arith): `ARITH`; `ACA₀ ⊬ ATR₀`.
 * [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails arithmetical choice; `ACA₀ ⊬ Σ¹ₖ-AC₀`.
+* [`OmegaModel.IteratedOmegaJump`](##ReverseMath.OmegaModel.IteratedOmegaJump): the model of the iterated `ω`-jumps of `∅`; `ACA₀⁺ ⊬ ATR₀` and `ACA₀⁺ ⊬ Σ¹ₖ-AC₀`.
 * [`OmegaModel.Hyperjump`](##ReverseMath.OmegaModel.Hyperjump): the hyperjump and the model of its iterates; `Π¹₁-CA₀ ⊬ Z₂`.
 
 ### Nonstandard models

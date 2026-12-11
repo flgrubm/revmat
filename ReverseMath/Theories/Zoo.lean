@@ -4,6 +4,7 @@ public import ReverseMath.OmegaModel.Arith
 public import ReverseMath.OmegaModel.ArithChoice
 public import ReverseMath.OmegaModel.Full
 public import ReverseMath.OmegaModel.Hyperjump
+public import ReverseMath.OmegaModel.IteratedOmegaJump
 public import ReverseMath.OmegaModel.Separation
 public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.OmegaModel.LowCohesive
@@ -115,6 +116,10 @@ All countermodels but two are ω-models (the set variables range over a family o
 * `ARITH`, the arithmetical sets ([`Model.ARITH`](##ReverseMath.Model.ARITH)): a model of `ACA₀`
   without `ATR₀` ([`Model.not_atr₀_arith`](##ReverseMath.Model.not_atr₀_arith)), and a model of
   `ACA₀′` without `ACA₀⁺`.
+* `omegaJumpSets`, the sets computable from some iterated `ω`-jump of `∅`
+  ([`Model.omegaJumpSets`](##ReverseMath.Model.omegaJumpSets)): a model of `ACA₀⁺` without `ATR₀`
+  and without `Σ¹ₖ-AC₀`, for every `k`. The `ω`-jump of `X` is the sequence of all Turing jumps
+  `X, X′, X″, …`.
 * `hyperSets`, the sets computable from some iterated hyperjump of `∅`
   ([`Model.hyperSets`](##ReverseMath.Model.hyperSets)): a model of `Π¹₁-CA₀` without `Δ¹₂`
   comprehension. The hyperjump of `W` decides which trees computable in `W` have a path.
@@ -131,8 +136,8 @@ The other two have nonstandard numbers, because the systems that they separate h
 
 Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base
 cases are the two rows for `RCA₀*`, `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`,
-`ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺` and the four rows with `Π¹₁-CA₀` as `T`, together with the `Σ¹ₖ`
-rows, which use `ARITH` directly. The other rows follow with
+`ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺`, `ACA₀⁺ ⊭ ATR₀` and the four rows with `Π¹₁-CA₀` as `T`, together
+with the `Σ¹ₖ` rows, which use `ARITH` or `omegaJumpSets` directly. The other rows follow with
 [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
 implication of the tables above. The rows for monotone convergence, Cauchy completeness, least
 upper bounds and Bolzano–Weierstrass follow from the equivalences of
@@ -172,6 +177,9 @@ ring has a maximal ideal.
 | `ACA₀′` | `ACA₀⁺` | `not_aca₀Prime_entails_aca₀Plus` (†) | `ARITH` |
 | `ACA₀` | `ACA₀⁺` | `not_aca₀_entails_aca₀Plus` | `ARITH` |
 | `ACA₀′` | `ATR₀` | `not_aca₀Prime_entails_atr₀` | `ARITH` |
+| `ACA₀⁺` | `ATR₀` | `not_aca₀Plus_entails_atr₀` (¶) | `omegaJumpSets` |
+| `ACA₀⁺` | `Σ¹ₖ-AC₀` | `not_aca₀Plus_entails_sigma1AC₀` (¶) | `omegaJumpSets` |
+| `ACA₀⁺` | `Π¹₁-CA₀` | `not_aca₀Plus_entails_pi11CA₀` | `omegaJumpSets` |
 | `ACA₀` | `RT` | `not_aca₀_entails_rtAll` | nonstandard |
 | `ACA₀` | all `ω_n^X` are well-orderings | `not_aca₀_entails_iterOmegaPowWO` | nonstandard |
 | `ACA₀` | generalized Higman lemma | `not_aca₀_entails_generalizedHigman` | nonstandard |
@@ -242,9 +250,11 @@ rows. For `k ≥ 2` they also follow from `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀ ⇒ A
 
 (‡) In [`OmegaModel.Hyperjump`](##ReverseMath.OmegaModel.Hyperjump).
 
+(¶) In [`OmegaModel.IteratedOmegaJump`](##ReverseMath.OmegaModel.IteratedOmegaJump).
+
 Not covered:
 
-* `¬(ACA₀⁺ ⊨ₛ ATR₀)` and `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)`.
+* `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)`.
 * Separations between `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`.
 * Strictness of the `Σ¹ₖ-AC₀` hierarchy beyond `k = 1`: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)` for `k ≥ 2`.
 
@@ -612,6 +622,10 @@ theorem not_aca₀Prime_entails_atr₀ : ¬(ACA₀Prime ⊨ₛ ATR₀) :=
 /-- `ACA₀` does not prove `Π¹₁-CA₀`, as `Π¹₁-CA₀` proves `ATR₀`. -/
 theorem not_aca₀_entails_pi11CA₀ : ¬(ACA₀ ⊨ₛ Pi11CA₀) :=
   not_entails_of_entails not_aca₀_entails_atr₀ (fun _ h ↦ h) pi11CA₀_entails_atr₀
+
+/-- `ACA₀⁺` does not prove `Π¹₁-CA₀`, as `Π¹₁-CA₀` proves `ATR₀`. -/
+theorem not_aca₀Plus_entails_pi11CA₀ : ¬(ACA₀Plus ⊨ₛ Pi11CA₀) :=
+  not_entails_of_entails not_aca₀Plus_entails_atr₀ (fun _ h ↦ h) pi11CA₀_entails_atr₀
 
 /-- `WKL₀` does not prove `Π¹₁-CA₀`. -/
 theorem not_wkl₀_entails_pi11CA₀ : ¬(WKL₀ ⊨ₛ Pi11CA₀) :=

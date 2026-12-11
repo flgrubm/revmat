@@ -2126,6 +2126,8 @@ example : ATR₀ ⊨ₛ ACA₀Plus := Zoo.atr₀_entails_aca₀Plus
 example : ¬(ACA₀ ⊨ₛ ACA₀Prime) := not_aca₀_entails_aca₀Prime
 example : ¬(ACA₀Prime ⊨ₛ ACA₀Plus) := not_aca₀Prime_entails_aca₀Plus
 example : ¬(ACA₀ ⊨ₛ ACA₀Plus) := Zoo.not_aca₀_entails_aca₀Plus
+example : ¬(ACA₀Plus ⊨ₛ ATR₀) := not_aca₀Plus_entails_atr₀
+example (k : ℕ) : ¬(ACA₀Plus ⊨ₛ Sigma1AC₀ k) := not_aca₀Plus_entails_sigma1AC₀ k
 example : ¬(@RCA₀Star ⊨ₛ RCA₀) := not_rca₀Star_entails_rca₀
 example : ¬(@RCA₀Star ⊨ₛ ISigma0 1) := not_rca₀Star_entails_iSigma0_one
 example : ¬((fun 𝔐 ↦ RCA₀Star 𝔐 ∧ BSigma0 1 𝔐) ⊨ₛ ISigma0 1) :=
@@ -2207,6 +2209,20 @@ info: 'ReverseMath.RCA₀.exists_turingLE_column_of_arith' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.exists_turingLE_column_of_arith
+
+/--
+info: 'ReverseMath.not_aca₀Plus_entails_atr₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_aca₀Plus_entails_atr₀
+
+/--
+info: 'ReverseMath.not_aca₀Plus_entails_sigma1AC₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_aca₀Plus_entails_sigma1AC₀
 
 end IteratedJump
 

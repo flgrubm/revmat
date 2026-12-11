@@ -241,21 +241,16 @@ private lemma jump_mem_hyperSets {X : Set ℕ} (hX : X ∈ hyperSets) :
 instance hyperSets_aca₀ : ACA₀ (omega hyperSets) :=
   (aca₀_iff _).2 ⟨inferInstance, RCA₀.aca_iff_jump_mem.2 fun _ hX ↦ jump_mem_hyperSets hX⟩
 
-/-- Every `X ≤_T W` is a column of `W′`. -/
-private lemma exists_column_jump {X W : Set ℕ} (h : TuringLE (𝔐 := full) X W) :
-    ∃ e : ℕ, X = column (𝔐 := full) (jump (𝔐 := full) W) e := by
-  obtain ⟨e, he⟩ := RCA₀.exists_index_of_definable (𝔐 := full) (Set.mem_univ _) h.1
-  exact ⟨e, by
-    ext n; change _ ↔ (⟪e, n⟫ : full.N) ∈ jump (𝔐 := full) W; rw [pair_mem_jump]; exact he n⟩
-
 /-- For codes `A` and sets `X` of `hyperSets`, the nodes on paths of the trees `T_A(X)ₙ` form a set
 of `hyperSets`: if `A` and `X` are computable in `HJ(k, ∅)`, it is computable in `HJ(k + 1, ∅)`. -/
 private lemma pathNodes_sectionTree_mem {A X : Set ℕ} (hA : A ∈ hyperSets) (hX : X ∈ hyperSets) :
     {q : ℕ | π₂ q ∈ pathNodes (sectionTree (𝔐 := full) A X (π₁ q))} ∈ hyperSets := by
   obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hA
   obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hX
-  obtain ⟨a, rfl⟩ := exists_column_jump (monotone_hyperjumpIter (le_max_left i j) hi)
-  obtain ⟨x, rfl⟩ := exists_column_jump (monotone_hyperjumpIter (le_max_right i j) hj)
+  obtain ⟨a, rfl⟩ := RCA₀.exists_eq_column_jump (𝔐 := full) (Set.mem_univ _)
+    (monotone_hyperjumpIter (le_max_left i j) hi).1
+  obtain ⟨x, rfl⟩ := RCA₀.exists_eq_column_jump (𝔐 := full) (Set.mem_univ _)
+    (monotone_hyperjumpIter (le_max_right i j) hj).1
   have hs : hyperjumpIter (max i j + 1) ∈ (omega hyperSets).sets := hyperjumpIter_mem _
   have : {q : ℕ | ⟪(1 : ℕ), ⟪⟪⟪a, x⟫, π₁ q⟫, π₂ q⟫⟫ ∈ hyperjumpIter (max i j + 1)} ∈
       (omega hyperSets).sets := RCA₀.setOf_mem (𝔐 := omega hyperSets)

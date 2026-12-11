@@ -164,12 +164,18 @@ lemma mem_of_turingLE (hX : X ∈ 𝔐.sets) (h : TuringLE Y X) : Y ∈ 𝔐.set
   exact RCA₀.setOf_mem (P := (· ∈ Y)) (h₁.of_iff fun v ↦ (h (v 0)).1.symm)
     ((Definable.not_pi h₀).of_iff fun v ↦ not_iff_comm.1 (h (v 0)).2)
 
-/-- Every set that is `Σ⁰₁` in `X` is Turing reducible to `X′`: it is a column of `X′`. -/
+/-- Every set `Y` that is `Σ⁰₁` in `X` is a column of `X′`: if `e` is an index of a `Σ⁰₁` definition
+of `Y` from `X`, then `Y = {n | ⟪e, n⟫ ∈ X′}`. -/
+lemma exists_eq_column_jump (hX : X ∈ 𝔐.sets)
+    (h : (𝔐.withSets {X}).DefinablePred (𝚺⁰ 1) (· ∈ Y)) : ∃ e, Y = column (jump X) e := by
+  obtain ⟨e, he⟩ := exists_index_of_definable hX h
+  exact ⟨e, by ext n; simp [he n]⟩
+
+/-- Every set that is `Σ⁰₁` in `X` is Turing reducible to `X′`, because it is a column of `X′`. -/
 theorem turingLE_jump_of_sigma01 (hX : X ∈ 𝔐.sets)
     (h : (𝔐.withSets {X}).DefinablePred (𝚺⁰ 1) (· ∈ Y)) : TuringLE Y (jump X) := by
-  obtain ⟨e, he⟩ := exists_index_of_definable hX h
-  have hcol : Y = column (jump X) e := by ext n; simp [he n]
-  exact hcol ▸ column_turingLE (jump X) e
+  obtain ⟨e, rfl⟩ := exists_eq_column_jump hX h
+  exact column_turingLE (jump X) e
 
 /-- `X ≤_T X′` ([DzhafarovMummert2022], Theorem 2.5.4). -/
 theorem turingLE_jump (hX : X ∈ 𝔐.sets) : TuringLE X (jump X) :=
