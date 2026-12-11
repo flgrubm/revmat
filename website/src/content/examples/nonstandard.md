@@ -1,9 +1,14 @@
 ---
-
 title: '$\mathsf{RCA}_0$ does not prove $\mathrm{Con}(\mathsf{I}\Sigma_1)$: nonstandard models'
 summary: A model of $\mathsf{RCA}_0$ in which the sentence $\mathrm{Con}(\mathsf{I}\Sigma_1)$ is false, built from Gödel's second incompleteness theorem and the $\Delta_1$-definable sets of a model of $\mathsf{I}\Sigma_1$; likewise $\mathsf{ACA}_0$ does not prove $\mathrm{Con}(\mathsf{PA})$.
 order: 8
 group: Separations by countermodels
+place:
+  - axiom: '$\mathrm{Con}(\mathsf{I}\Sigma_1)$'
+    says: fails in the model
+    open: true
+  - system: RCA₀
+    says: holds in the model
 ---
 
 $\mathsf{RCA}_0$ does not prove $\mathrm{Con}(\mathsf{I}\Sigma_1)$, the arithmetical sentence that

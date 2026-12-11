@@ -1,10 +1,11 @@
 ---
 // A page of the guide or of the examples: the section's pages in reading
 // order (beside the text on a wide screen, folded above it on a phone),
-// the title and summary, the text, and the previous and next page. The
+// the title and summary, the systems it is about, the text, and the previous and next page. The
 // page's sections are in the right margin on a very wide screen, under the
 // page's entry in the reading order on a wide one, and folded above the text
 // on a phone; site.css shows one of the three.
+import Place from "../components/Place.astro";
 import Base from "./Base.astro";
 import { type Page, pagesOf, renderPage, SECTIONS } from "../lib/content";
 
@@ -33,7 +34,7 @@ const navSection = page.section === "fixtures" ? undefined : page.section;
         {
           pages.map((p) => (
             <li>
-              <a href={p.href} aria-current={p.slug === page.slug ? "page" : undefined}><Fragment set:html={p.titleHtml} /></a>
+              <a href={p.href} aria-current={p.slug === page.slug ? "page" : undefined}><span class="order-title" set:html={p.titleHtml} /></a>
               {p.slug === page.slug && contents.length > 0 && (
                 <ol class="order-sections" aria-label="On this page">
                   {contents.map((h) => <li><a href={`#${h.id}`}><Fragment set:html={h.html} /></a></li>)}
@@ -52,7 +53,7 @@ const navSection = page.section === "fixtures" ? undefined : page.section;
             {
               pages.map((p) => (
                 <li>
-                  <a href={p.href} aria-current={p.slug === page.slug ? "page" : undefined}><Fragment set:html={p.titleHtml} /></a>
+                  <a href={p.href} aria-current={p.slug === page.slug ? "page" : undefined}><span class="order-title" set:html={p.titleHtml} /></a>
                 </li>
               ))
             }
@@ -62,6 +63,7 @@ const navSection = page.section === "fixtures" ? undefined : page.section;
       <header>
         <h1 class="page-title" set:html={page.titleHtml} />
         <p class="page-summary" set:html={page.summaryHtml} />
+        {page.place.length > 0 && <Place place={page.place} />}
       </header>
       {
         contents.length > 0 && (

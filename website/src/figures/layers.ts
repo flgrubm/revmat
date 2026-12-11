@@ -101,8 +101,12 @@ function draw(ctx: FigureContext, l: Layout, variant: string): string {
     const descW = l.descX ? l.width - l.descX - 8 : l.width - FOLDERS_X - 8;
     const lines = wrap(layer.holds, descW, (t) => textWidth(t, DESC));
     const dx = l.descX || FOLDERS_X;
+    // Level with the middle of the first box, but not above its top.
     const dy0 = l.descX
-      ? 10 + BOX_H / 2 + DESC * 0.36 - ((lines.length - 1) * DESC * 1.3) / 2
+      ? Math.max(
+          10 + BOX_H / 2 + DESC * 0.36 - ((lines.length - 1) * DESC * 1.3) / 2,
+          10 + DESC * 0.8,
+        )
       : foldersBottom + DESC * 1.35;
     lines.forEach((t, i) => {
       out += text(dx, dy0 + i * DESC * 1.3, t, "ly-desc");

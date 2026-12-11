@@ -1,0 +1,25 @@
+---
+// The systems a page is about, as bands of the landing page's column, the
+// strongest first (site.css, `.place`): filled with the system's colour for
+// what the page's system or model has, open for what it lacks, with a disc
+// for an equivalence.
+import type { Place } from "../lib/content";
+
+interface Props {
+  place: Place[];
+}
+
+const { place } = Astro.props;
+---
+
+<ol class="place" aria-label="The systems of this page, the strongest first">
+  {
+    place.map((p) => (
+      <li class:list={["place-band", { open: p.open }]} data-level={p.level}>
+        <span class="place-name" set:html={p.nameHtml} />
+        <span class="place-says" set:html={p.saysHtml} />
+        {p.equivalent && <span class="place-mark" aria-hidden="true" />}
+      </li>
+    ))
+  }
+</ol>

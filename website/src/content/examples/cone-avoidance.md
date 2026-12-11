@@ -1,9 +1,14 @@
 ---
-
 title: '$\mathsf{WKL}_0$ does not prove $\mathsf{ACA}$: a countermodel'
 summary: An ω-model of $\mathsf{WKL}_0$ that omits the halting set, built with the cone-avoidance basis theorem of Jockusch and Soare, with computability read as $\Delta^0_1$ definability and no oracle machines.
 order: 7
 group: Separations by countermodels
+place:
+  - system: ACA₀
+    says: fails in the model
+    open: true
+  - system: WKL₀
+    says: holds in the model
 ---
 
 To show that a system $T$ does not prove a principle $P$, written $T \nvdash P$, one needs a

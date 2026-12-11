@@ -113,7 +113,7 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
   it.
   - *What the theme sets*: the site's colours in both schemes, and in the scheme a reader picks
     in the docs' settings; its fonts, type scale, measure and links; no motion. A declaration
-    has a bar beside it in the colour of its kind: green for a theorem, the blue of names for a
+    has a bar beside it in the colour of its kind: ink for a theorem, the blue of names for a
     structure, inductive type or class, the red of constants for an axiom, grey for a
     definition. Names in a signature are coloured as in the site's Lean and break where they
     must on a phone.
@@ -136,13 +136,23 @@ API docs), `website-unit`, `website-typecheck`, `website-lint` and `website-csp`
 
 - **Colours.** Paper `#F1F4F2`, ink `#13202A`, muted `#4F5E66`, rule `#C9D3D0`, links violet
   `#5A3E9E` (dark scheme: `#10181D`, `#E3EAE7`, `#A3B1AE`, `#2E3D42`, `#B8A4F2`). The strata ramp,
-  weakest first: RCA₀* `#E6EEEA`, RCA₀ `#DCE8E3`, WKL₀ `#B7D2C9`, ACA₀ `#86B3A8`, ATR₀ `#579188`,
-  Π¹₁-CA₀ `#2F6A66`, Z₂ `#1C4645`; ink on the five pale bands, paper on the two dark ones. ATR₀ is
-  `#579188`, not the sketch's `#558F86`, which gave ink only 4.46:1. In the dark scheme the ramp
-  runs from `#141F22` to `#A9D2C7`, light text on the five dark bands and dark text on the two
+  weakest first: RCA₀* `#F0EBC5`, RCA₀ `#CEDEAB`, WKL₀ `#9ECCA0`, ACA₀ `#70B39E`, ATR₀ `#4D969E`,
+  Π¹₁-CA₀ `#286180`, Z₂ `#1D3459`, from straw over green to navy. The lightness falls at every step,
+  so the order shows without the hues too, and the hue stops short of the links' violet. Ink on the
+  five pale bands, paper on the two dark ones. In the dark scheme the same hues run from dark,
+  `#302F1A`, to light, `#A8CDE8`, with light text on the five dark bands and dark text on the two
   light ones.
+  - *A colour of the ramp means its system, and nothing else*: in the landing page's column, in the
+    strata figure, and in the bands and chips of the examples. The system's name stands in every
+    band, so the colour is never the only sign. Only the wordmark and the favicon use three of the
+    colours, as a picture of the whole.
+  - *Examples* (`place` in the frontmatter, `src/components/Place.astro`, `Chips.astro`): a page has
+    under its summary a band for each system it is about, the strongest on top. A band is filled for
+    what the page's system or model has and open for what it lacks; a disc marks an equivalence.
+    The index shows the same systems as chips beside the titles. Pages without a system have no
+    band.
 - **Contrast** (WCAG AA, 4.5:1 for text): ink on paper 15.0 (dark 14.7), muted 6.1 (8.1), links
-  7.2 (8.2); the weakest text on a band is ink on ATR₀, 4.58 (dark: light text on ATR₀, 5.95);
+  7.2 (8.2); the weakest text on a band is ink on ATR₀, 4.87 (dark: light text on ATR₀, 5.19);
   code colours on the code background at least 5.3; borders that must be seen 3.2 (3.8). Links
   inside a band are underlined in the band's text colour, since violet fails on the darker bands.
 - **Type.** STIX Two Text for prose, STIX Two Math for formulas and for symbols STIX Two Text

@@ -2,6 +2,7 @@
 // The index of the guide or of the examples: its pages in reading order,
 // each with its summary, under the heading of its group if it has one. The
 // numbers run on from group to group.
+import Chips from "../components/Chips.astro";
 import Base from "./Base.astro";
 import { pagesOf, type Section, SECTIONS } from "../lib/content";
 
@@ -32,8 +33,9 @@ const groups = [...new Set(pages.map((p) => p.group))].map((name) => ({
             {g.pages.map((p) => (
               <li>
                 <div>
-                  <a href={p.href}><Fragment set:html={p.titleHtml} /></a>
-                  <p set:html={p.summaryHtml} />
+                  <p class="page-entry"><a href={p.href}><Fragment set:html={p.titleHtml} /></a></p>
+                  {p.place.length > 0 && <Chips place={p.place} />}
+                  <p class="page-about" set:html={p.summaryHtml} />
                 </div>
               </li>
             ))}

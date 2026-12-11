@@ -1,9 +1,14 @@
 ---
-
 title: '$\mathsf{ATR}_0$ does not prove $\Pi^1_1\text{-}\mathsf{CA}_0$: β-models'
 summary: A β-model is a family of sets that is never wrong about which orderings are well-orderings. A small β-model satisfies arithmetical transfinite recursion but not $\Pi^1_1$ comprehension.
 order: 10
 group: Separations by countermodels
+place:
+  - system: Π¹₁-CA₀
+    says: fails in the model
+    open: true
+  - system: ATR₀
+    says: holds in the model
 ---
 
 $\mathsf{ATR}_0$ and $\Pi^1_1\text{-}\mathsf{CA}_0$ are the two strongest of the five main systems of

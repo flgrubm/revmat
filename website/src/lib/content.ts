@@ -6,6 +6,7 @@
  * example quotes which declaration (for the strata figure's marks).
  */
 import { getCollection } from "astro:content";
+import { LEVELS } from "../data/landing";
 import { bibliography } from "./bib";
 import { leanDocs } from "./lean-docs";
 import { type Heading, type RenderContext, renderInline, renderMarkdown } from "./markdown";
@@ -14,6 +15,16 @@ import { withBase } from "./repo";
 import { smartString } from "./typeset";
 
 export type Section = "guide" | "examples" | "fixtures";
+
+/** A system (or another axiom) that a page is about. */
+export interface Place {
+  /** Its level, 0 to 6; none for an axiom that is not one of the systems. */
+  level: number | undefined;
+  nameHtml: string;
+  saysHtml: string;
+  equivalent: boolean;
+  open: boolean;
+}
 
 export interface Page {
   section: Section;
@@ -27,6 +38,8 @@ export interface Page {
   titleHtml: string;
   summaryHtml: string;
   summary: string;
+  /** The systems the page is about, the strongest first. */
+  place: Place[];
   body: string;
   /** The source file, for error messages. */
   from: string;
@@ -58,6 +71,19 @@ async function load(section: Section): Promise<Page[]> {
         titleHtml: await renderInline(e.data.title, { ...ctx, from }),
         summary: smartString(plainText(e.data.summary)),
         summaryHtml: await renderInline(e.data.summary, { ...ctx, from }),
+        place: await Promise.all(
+          (e.data.place ?? []).map(async (p) => {
+            const level = p.system ? LEVELS.findIndex((l) => l.system === p.system) : undefined;
+            const name = level === undefined ? (p.axiom ?? "") : `$${LEVELS[level]?.tex}$`;
+            return {
+              level,
+              nameHtml: await renderInline(name, { ...ctx, from }),
+              saysHtml: await renderInline(p.says, { ...ctx, from }),
+              equivalent: p.equivalent,
+              open: p.open,
+            };
+          }),
+        ),
         body: e.body ?? "",
         from,
       };

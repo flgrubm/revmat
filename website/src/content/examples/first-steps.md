@@ -1,9 +1,11 @@
 ---
-
 title: Working in $\mathsf{RCA}_0$
 summary: $\Delta^0_1$ comprehension, the least number principle and primitive recursion, each on paper and in Lean, in a model of $\mathsf{RCA}_0$ that may be nonstandard.
 order: 1
 group: First steps
+place:
+  - system: RCA₀
+    says: the base system
 ---
 
 $\mathsf{RCA}_0$ is the base system of reverse mathematics: the other systems and principles are

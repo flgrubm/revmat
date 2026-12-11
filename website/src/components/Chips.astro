@@ -1,0 +1,25 @@
+---
+// The systems a page is about, by name, for its entry in the index (site.css,
+// `.chips`): those its theorem is equivalent to, or, on a page with a
+// countermodel, the system that holds in the model and then, open, what fails.
+import type { Place } from "../lib/content";
+
+interface Props {
+  place: Place[];
+}
+
+const { place } = Astro.props;
+const equivalent = place.filter((p) => p.equivalent);
+const shown = (equivalent.length > 0 ? equivalent : place).toReversed();
+---
+
+<p class="chips">
+  {
+    shown.map((p) => (
+      <span class:list={["chip", { open: p.open }]} data-level={p.level}>
+        {p.open && !p.equivalent && <span class="chip-not">not </span>}
+        <Fragment set:html={p.nameHtml} />
+      </span>
+    ))
+  }
+</p>

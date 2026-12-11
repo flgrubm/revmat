@@ -1,9 +1,12 @@
 ---
-
 title: Bases of vector spaces are arithmetical comprehension
 summary: Over $\mathsf{RCA}_0$, the theorem that every countable vector space has a basis is equivalent to arithmetical comprehension; how a vector space is coded in a model, and a space whose bases compute the range of an injection.
 order: 4
 group: Equivalences
+place:
+  - system: ACA₀
+    says: equivalent to the existence of bases
+    equivalent: true
 ---
 
 Every vector space has a basis. For a countable space the textbook proof needs no axiom of choice:

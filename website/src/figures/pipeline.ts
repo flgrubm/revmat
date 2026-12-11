@@ -108,6 +108,6 @@ export function pipeline(ctx: FigureContext): Drawn {
   return {
     svg: draw(ctx, WIDE, "wide") + draw(ctx, NARROW, "narrow"),
     caption:
-      "The README's first example on its way to the kernel. Only the statement, the definitions it uses and the kernel need trust; the dashed stages produce a proof term that the kernel checks.",
+      "The README’s first example on its way to the kernel. Only the statement, the definitions it uses and the kernel need trust; the dashed stages produce a proof term that the kernel checks.",
   };
 }

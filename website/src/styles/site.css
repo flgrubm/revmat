@@ -1,6 +1,6 @@
 /*
  * The website's look (website/README.md, "Design"): pale paper and blue-black
- * ink, a ramp of greens for the strata of second-order arithmetic (RCA₀*
+ * ink, a ramp of colours for the strata of second-order arithmetic (RCA₀*
  * palest, Z₂ darkest), one violet for links. STIX Two Text for prose, STIX
  * Two Math for formulas, JuliaMono for Lean. Tailwind's own colours are
  * turned off; every colour is a role below, redefined for the dark scheme.
@@ -65,14 +65,14 @@
   --focus: #5a3e9e;
 
   /* The strata, weakest first: RCA₀*, RCA₀, WKL₀, ACA₀, ATR₀, Π¹₁-CA₀, Z₂.
-     ATR₀ is #579188, not the #558F86 of the first sketch, for 4.5:1 with ink. */
-  --stratum-0: #e6eeea;
-  --stratum-1: #dce8e3;
-  --stratum-2: #b7d2c9;
-  --stratum-3: #86b3a8;
-  --stratum-4: #579188;
-  --stratum-5: #2f6a66;
-  --stratum-6: #1c4645;
+     From straw over green to navy, darker at every step (README, "Design"). */
+  --stratum-0: #f0ebc5;
+  --stratum-1: #cedeab;
+  --stratum-2: #9ecca0;
+  --stratum-3: #70b39e;
+  --stratum-4: #4d969e;
+  --stratum-5: #286180;
+  --stratum-6: #1d3459;
   /* The text on each: ink on the pale ones, paper on the dark ones. */
   --stratum-ink-0: var(--ink);
   --stratum-ink-1: var(--ink);
@@ -174,13 +174,13 @@
     --link-hover: #d6cbf8;
     --focus: #b8a4f2;
 
-    --stratum-0: #141f22;
-    --stratum-1: #18272a;
-    --stratum-2: #1e3433;
-    --stratum-3: #26473f;
-    --stratum-4: #2f5f55;
-    --stratum-5: #7fb3a6;
-    --stratum-6: #a9d2c7;
+    --stratum-0: #302f1a;
+    --stratum-1: #333e22;
+    --stratum-2: #304d34;
+    --stratum-3: #2d5b4e;
+    --stratum-4: #2a6870;
+    --stratum-5: #619fba;
+    --stratum-6: #a8cde8;
     --stratum-ink-5: var(--paper);
     --stratum-ink-6: var(--paper);
 
@@ -252,7 +252,7 @@ a:hover {
    with one gets its line as a background, at the same depth. The lists below
    have rules of their own. */
 a:not(:is(.order-list, .order-sections, .toc, .pager) a):has(math),
-.pager-title:has(math) {
+:is(.pager-title, .order-list a[aria-current] .order-title):has(math) {
   padding-block: 0.1em;
   background:
     linear-gradient(currentColor, currentColor) 0 calc(50% + 0.56em) / 100% var(--under) no-repeat;
@@ -369,7 +369,7 @@ a > code {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.3em;
-  text-decoration-color: var(--stratum-4);
+  text-decoration-color: currentColor;
 }
 
 .wordmark svg {
@@ -415,7 +415,7 @@ a > code {
 }
 
 .site-nav a[aria-current] {
-  text-decoration-color: var(--stratum-4);
+  text-decoration-color: currentColor;
 }
 
 .site-nav a[aria-current]:hover {
@@ -586,7 +586,7 @@ main {
 }
 
 .prose blockquote {
-  border-left: 3px solid var(--stratum-3);
+  border-left: 3px solid var(--rule-strong);
   padding-left: 1em;
   color: var(--muted);
 }
@@ -652,11 +652,11 @@ main {
   border-bottom-color: var(--rule-strong);
 }
 
-/* The first column, which the reader goes through, keeps a width that can be
-   read. On a wide screen a name in a table is not broken, unless the table has
+/* A first column of sentences, which the reader goes through, keeps a width
+   that can be read. On a wide screen a name in a table is not broken, unless the table has
    four columns or more. */
 @media (min-width: 40rem) {
-  .prose tr:has(:nth-child(3)) td:first-child {
+  .prose .table-lead tr:has(:nth-child(3)) td:first-child {
     min-width: 13rem;
   }
 }
@@ -667,7 +667,7 @@ main {
     white-space: nowrap;
   }
 
-  .prose tr:has(:nth-child(3)):not(:has(:nth-child(4))) td:first-child {
+  .prose .table-lead tr:has(:nth-child(3)):not(:has(:nth-child(4))) td:first-child {
     min-width: 17rem;
   }
 }
@@ -1425,11 +1425,11 @@ a .ly-folder {
 }
 
 .ly-base {
-  fill: var(--stratum-2);
+  fill: var(--paper-2);
 }
 
 .ly-base-text {
-  fill: var(--stratum-ink-2);
+  fill: var(--ink);
   font-size: 15px;
   font-style: italic;
 }
@@ -1522,7 +1522,7 @@ a .pl-title {
 }
 
 .br-library {
-  fill: var(--stratum-1);
+  fill: var(--paper);
 }
 
 .br-label {
@@ -1568,7 +1568,7 @@ a .br-via-code {
 
 .br-bracket {
   fill: none;
-  stroke: var(--stratum-4);
+  stroke: var(--muted);
   stroke-width: 2;
 }
 
@@ -2149,6 +2149,130 @@ a .br-via-code {
   text-wrap: pretty;
 }
 
+/* The systems a page is about (its frontmatter's `place`), as bands of the
+   landing page's column, the strongest on top: filled with the system's colour
+   for what the page's system or model has, open for what it lacks, and a disc
+   for an equivalence. The name in the band says what the colour says. */
+:is(.place-band, .chip):not(.open) {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+
+[data-level="0"] {
+  --fill: var(--stratum-0);
+  --on-fill: var(--stratum-ink-0);
+}
+
+[data-level="1"] {
+  --fill: var(--stratum-1);
+  --on-fill: var(--stratum-ink-1);
+}
+
+[data-level="2"] {
+  --fill: var(--stratum-2);
+  --on-fill: var(--stratum-ink-2);
+}
+
+[data-level="3"] {
+  --fill: var(--stratum-3);
+  --on-fill: var(--stratum-ink-3);
+}
+
+[data-level="4"] {
+  --fill: var(--stratum-4);
+  --on-fill: var(--stratum-ink-4);
+}
+
+[data-level="5"] {
+  --fill: var(--stratum-5);
+  --on-fill: var(--stratum-ink-5);
+}
+
+[data-level="6"] {
+  --fill: var(--stratum-6);
+  --on-fill: var(--stratum-ink-6);
+}
+
+:is(.place-band, .chip).open {
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
+  color: var(--muted);
+}
+
+.place {
+  display: grid;
+  max-width: var(--measure);
+  margin-top: var(--space-m);
+}
+
+.place-band {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  align-content: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: 0.45rem var(--space-xs);
+}
+
+@media (min-width: 30rem) {
+  .place-band {
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    gap: var(--space-s);
+    padding-inline: var(--space-s);
+  }
+}
+
+/* Two filled bands are two systems, each with a theorem of its own. */
+.place-band:not(.open) + .place-band:not(.open) {
+  margin-top: var(--space-3xs);
+}
+
+.place-name {
+  font-size: var(--step-1);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.place-says {
+  font-size: var(--step--1);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.place-mark {
+  align-self: center;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* The same in the index of the examples: the systems' names. */
+.chips {
+  display: flex;
+  align-items: baseline;
+  margin-top: var(--space-2xs);
+}
+
+.chip {
+  padding-inline: 0.6rem;
+  font-size: var(--step--1);
+  line-height: 1.75rem;
+  white-space: nowrap;
+}
+
+.chip:not(.open) + .chip:not(.open) {
+  margin-left: var(--space-3xs);
+}
+
+.chip-not {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* A reading page: the section's pages in reading order in the side column,
    the text, and on a very wide screen the page's sections in a column on
    the right. */
@@ -2341,8 +2465,12 @@ a .br-via-code {
 .order-list a[aria-current="page"] {
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--stratum-4);
   text-decoration-thickness: 2px;
+}
+
+.order-list a[aria-current="page"]:has(math) {
+  --under: 2px;
+  text-decoration: none;
 }
 
 .toc {
@@ -2531,17 +2659,44 @@ a .br-via-code {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.page-list a {
+.page-entry {
   font-size: var(--step-1);
   font-weight: 600;
   line-height: 1.25;
   text-wrap: balance;
 }
 
-.page-list p {
+.page-about {
   margin-top: var(--space-2xs);
   color: var(--muted);
   text-wrap: pretty;
+}
+
+/* An entry: on a wide screen its systems stand in a column of their own beside
+   the text, so that the column can be read down the page. */
+@media (min-width: 80rem) {
+  .page-groups .page-list {
+    max-width: none;
+  }
+
+  .page-list li {
+    grid-template-columns: 2.25rem minmax(0, calc(var(--measure) - 2.25rem)) minmax(0, 1fr);
+  }
+
+  .page-list li > div {
+    display: contents;
+  }
+
+  .page-list :is(.page-entry, .page-about) {
+    grid-column: 2;
+  }
+
+  .page-list .chips {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    align-self: start;
+    margin: 0 0 0 var(--column-gap);
+  }
 }
 
 /* The references: each key in a column of its own on a wide screen, above

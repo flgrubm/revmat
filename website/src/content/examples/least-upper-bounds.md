@@ -1,9 +1,15 @@
 ---
-
 title: Least upper bounds, for sequences and for classes of reals
 summary: Over $\mathsf{RCA}_0$, least upper bounds of bounded sequences of reals are equivalent to arithmetical comprehension, and least upper bounds of all classes of reals that a formula defines are equivalent to $\mathsf{Z}_2$, full second-order arithmetic.
 order: 6
 group: Equivalences
+place:
+  - system: Z₂
+    says: equivalent, for definable classes of reals
+    equivalent: true
+  - system: ACA₀
+    says: equivalent, for sequences of reals
+    equivalent: true
 ---
 
 Analysis begins with the least upper bound principle: every nonempty set of real numbers that is

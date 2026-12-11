@@ -1,9 +1,12 @@
 ---
-
 title: König's lemma is arithmetical comprehension
 summary: Over $\mathsf{RCA}_0$, König's lemma for finitely branching trees is equivalent to arithmetical comprehension; both directions, on paper and in Lean.
 order: 2
 group: Equivalences
+place:
+  - system: ACA₀
+    says: equivalent to König's lemma
+    equivalent: true
 ---
 
 König's lemma says that every infinite, finitely branching tree has a path. Over

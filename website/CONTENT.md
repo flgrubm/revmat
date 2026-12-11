@@ -23,7 +23,28 @@ group: Equivalences
 
 `order` sets the place in the guide's or the examples' reading order. `group`, which a page may leave
 out, is the heading the page stands under in the section's index; the pages of a group follow each
-other in the reading order. The page's title is the only first-level heading; the text uses `##` and `###`.
+other in the reading order. An example also says which systems it is about (below).
+The page's title is the only first-level heading; the text uses `##` and `###`.
+
+### The systems of an example
+
+`place` in the frontmatter of an example lists the systems it is about, the strongest first. Each
+becomes a band under the summary, in the system's colour, and a chip in the index:
+
+```yaml
+place:
+  - system: ACA₀
+    says: fails in the model
+    open: true
+  - system: WKL₀
+    says: holds in the model
+```
+
+- `system` is a name of `src/data/strata.ts`, from `RCA₀*` to `Z₂`; the build fails on another.
+  An axiom that is none of them is written `axiom: '$\mathsf{B}\Sigma^0_2$'`, and is open.
+- `says` is a few words on the system's part in the page; it may hold formulas.
+- `equivalent: true` marks an equivalence with the page's theorem, shown as a disc.
+- `open: true` marks what the page's system or model lacks, shown as an outline without a colour.
 
 ## Mathematics
 

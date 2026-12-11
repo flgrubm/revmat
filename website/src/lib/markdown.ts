@@ -118,7 +118,8 @@ const SELF_EVIDENT = new Set(["Lean", "place"]);
  * What a table needs to be read on a phone, where site.css stacks the cells of
  * a row: the roles that `display: block` would take from its elements, and in a
  * table of three or more columns the column's name on every cell but the
- * first (`data-label`), which site.css shows before it.
+ * first (`data-label`), which site.css shows before it. A first column with
+ * sentences in it is marked (`table-lead`), so that it keeps its width.
  */
 function tableCells(table: Element) {
   table.properties["role"] = "table";
@@ -128,11 +129,13 @@ function tableCells(table: Element) {
     if (node.tagName === "tr") rows.push(node);
   });
   let names: string[] = [];
+  let lead = false;
   for (const row of rows) {
     row.properties["role"] = "row";
     const cells = row.children.filter((c): c is Element => c.type === "element");
     const head = cells.every((c) => c.tagName === "th");
     if (head) names = cells.map((c) => text(c).trim());
+    else if (cells[0] && text(cells[0]).trim().length > 40) lead = true;
     cells.forEach((cell, i) => {
       cell.properties["role"] = head ? "columnheader" : "cell";
       const name = names[i] ?? "";
@@ -141,6 +144,7 @@ function tableCells(table: Element) {
       }
     });
   }
+  if (lead) table.properties["className"] = ["table-lead"];
 }
 
 /** Nodes with their links replaced by their content: for a heading's entry

@@ -1,9 +1,14 @@
 ---
-
 title: 'Below $\mathsf{RCA}_0$: infinitely many primes, and lists of infinite sets'
 summary: A system with less induction than $\mathsf{RCA}_0$ still proves that there are infinitely many primes, but not that every infinite set can be listed in increasing order; with a model in which such a list is missing.
 order: 9
 group: Separations by countermodels
+place:
+  - system: RCA₀
+    says: fails in the model
+    open: true
+  - system: RCA₀*
+    says: holds in the model
 ---
 
 Reverse mathematics usually starts from the base system $\mathsf{RCA}_0$ and asks which axioms a

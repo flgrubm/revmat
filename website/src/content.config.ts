@@ -12,6 +12,33 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { STRATA } from "./data/strata";
+
+const SYSTEMS = STRATA.map((s) => s.name);
+
+/** A band under an example's title (src/layouts/Place.astro). */
+const place = z
+  .strictObject({
+    /** A system of the strata, by its name there (`ACA₀`), or … */
+    system: z
+      .string()
+      .refine((s) => SYSTEMS.includes(s), { error: `one of ${SYSTEMS.join(", ")}` })
+      .optional(),
+    /** … an axiom that is none of them, as a formula. */
+    axiom: z.string().min(1).optional(),
+    /** What holds there, in a few words. */
+    says: z.string().min(1),
+    /** It is equivalent to the theorem of the page. */
+    equivalent: z.boolean().default(false),
+    /** The page's system or model lacks it. */
+    open: z.boolean().default(false),
+  })
+  .refine((p) => (p.system === undefined) !== (p.axiom === undefined), {
+    error: "either system or axiom",
+  })
+  .refine((p) => p.axiom === undefined || p.open, {
+    error: "an axiom that is not a system has no colour: open: true",
+  });
 
 const page = z.object({
   /** The page's title; it may hold `$…$` formulas. */
@@ -23,6 +50,8 @@ const page = z.object({
   /** The heading it stands under on the section's index. Pages of one group
    * follow each other in the reading order. */
   group: z.string().min(1).optional(),
+  /** The systems the page is about, the strongest first. */
+  place: z.array(place).min(1).optional(),
 });
 
 const pages = (base: string) =>
