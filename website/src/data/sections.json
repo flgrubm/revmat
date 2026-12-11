@@ -1,0 +1,6 @@
+[
+  { "id": "guide", "label": "Guide", "path": "guide/" },
+  { "id": "examples", "label": "Examples", "path": "examples/" },
+  { "id": "docs", "label": "API docs", "path": "docs/ReverseMath.html" },
+  { "id": "references", "label": "References", "path": "references/" }
+]

@@ -3,6 +3,7 @@
 // the page, and the footer. No page ships a script.
 import "../styles/site.css";
 import Mark from "../components/Mark.astro";
+import SECTIONS from "../data/sections.json";
 import { GITHUB } from "../lib/repo";
 
 interface Props {
@@ -15,12 +16,8 @@ interface Props {
 
 const { title, description, section } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const nav = [
-  ["guide", "Guide", `${base}guide/`],
-  ["examples", "Examples", `${base}examples/`],
-  ["docs", "API docs", `${base}docs/`],
-  ["references", "References", `${base}references/`],
-] as const;
+// The API docs' pages get the same sections (scripts/docs_theme.py).
+const nav = SECTIONS.map((s) => [s.id, s.label, base + s.path] as const);
 const full = title === "revmat" ? "revmat: reverse mathematics in Lean 4" : `${title}, revmat`;
 const here = Astro.url.pathname;
 const current = (id: string, href: string) => (section !== id ? undefined : here === href ? "page" : "true");
@@ -63,11 +60,11 @@ const current = (id: string, href: string) => (section !== id ? undefined : here
     </main>
     <footer class="site-footer">
       <div class="frame">
-        <p>Reverse mathematics in Lean 4, after Simpson's <cite>Subsystems of Second Order Arithmetic</cite>.</p>
+        <p>Reverse mathematics in Lean 4, after Simpson’s <cite>Subsystems of Second Order Arithmetic</cite>.</p>
         <nav aria-label="Elsewhere">
           <ul>
             <li><a href={GITHUB}>GitHub</a></li>
-            <li><a href={`${base}docs/`}>API docs</a></li>
+            <li><a href={`${base}docs/ReverseMath.html`}>API docs</a></li>
             <li><a href={`${base}references/`}>References</a></li>
             <li><a href={`${GITHUB}/blob/main/LICENSE`}>Licence: Apache-2.0</a></li>
           </ul>

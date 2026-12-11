@@ -64,7 +64,7 @@
   --leading: 1.55;
   --line: calc(var(--text) * var(--leading));
   --mono: 0.86;
-  --measure: 60ch;
+  --measure: calc(29.7 * var(--text));
   --code-measure: 52rem;
 
   --space-3xs: 0.25rem;
@@ -75,13 +75,21 @@
   --space-l: 2rem;
   --space-xl: 3rem;
   --gutter: var(--space-s);
+  /* The margin of the website's frame, which is at most 96rem wide. */
+  --frame-margin: max(var(--gutter), calc((100vw - 96rem) / 2 + var(--gutter)));
 
   /* doc-gen4's layout: the header's height, and the width of the column
      between the two side columns (52rem at most, the website's widest
      block of code). */
-  --header-height: 3.5rem;
+  --header-height: 6rem;
   --fragment-offset: calc(var(--header-height) + var(--space-s));
   --content-width: clamp(20rem, 55vw, var(--code-measure));
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --header-height: 3.75rem;
+  }
 }
 
 /* The light scheme: by default, and when a reader picks it. */
@@ -96,7 +104,9 @@
   --link: #5a3e9e;
   --link-hover: #3f2878;
   --focus: #5a3e9e;
+  --stratum-2: #b7d2c9;
   --stratum-4: #579188;
+  --stratum-6: #1c4645;
   --code-bg: #e9eeec;
   --tk-keyword: #6a2c8f;
   --tk-name: #0e5a73;
@@ -126,7 +136,9 @@
     --link: #b8a4f2;
     --link-hover: #d6cbf8;
     --focus: #b8a4f2;
+    --stratum-2: #1e3433;
     --stratum-4: #2f5f55;
+    --stratum-6: #a9d2c7;
     --code-bg: #162127;
     --tk-keyword: #d3a8f0;
     --tk-name: #8fd0e6;
@@ -149,7 +161,9 @@
   --link: #b8a4f2;
   --link-hover: #d6cbf8;
   --focus: #b8a4f2;
+  --stratum-2: #1e3433;
   --stratum-4: #2f5f55;
+  --stratum-6: #a9d2c7;
   --code-bg: #162127;
   --tk-keyword: #d3a8f0;
   --tk-name: #8fd0e6;
@@ -183,6 +197,12 @@
 @media (min-width: 40rem) {
   :root {
     --gutter: var(--space-m);
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: var(--space-l);
   }
 }
 
@@ -223,6 +243,7 @@ input,
 button {
   font-family: var(--font-serif);
   color: var(--ink);
+  accent-color: var(--link);
 }
 
 /* Links: violet. In prose they are underlined, as on the website; in a
@@ -354,22 +375,147 @@ pre code a:visited,
 
 /* ---------------------------------------------------------------- header */
 
-/* The header: "Documentation" like the website's wordmark, the page's
-   module in small muted code, the search field; a rule under it. */
+/* The header: the website's wordmark and sections, which
+   scripts/docs_theme.py adds, then the page's module in small muted code and
+   the search field; a rule under it. From 80rem all of it is one row; below,
+   the wordmark and the sections are a row of their own, as high as the
+   website's header. */
 header {
+  box-sizing: border-box;
   height: var(--header-height);
-  --header-side-padding: var(--gutter);
+  --header-side-padding: var(--frame-margin);
   background: var(--paper);
   border-bottom: 1px solid var(--rule);
+  flex-wrap: wrap;
+  align-content: center;
   column-gap: var(--space-m);
 }
 
+.site-bar {
+  display: flex;
+  align-items: center;
+  column-gap: var(--space-l);
+  flex: 0 0 100%;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
+header .wordmark:is(:link, :visited, :hover) {
+  color: var(--ink);
+}
+
+.wordmark:hover {
+  text-decoration: none;
+}
+
+.wordmark:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--stratum-4);
+}
+
+.wordmark svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.wordmark .mark-0 {
+  fill: var(--stratum-2);
+}
+
+.wordmark .mark-1 {
+  fill: var(--stratum-4);
+}
+
+.wordmark .mark-2 {
+  fill: var(--stratum-6);
+}
+
+.site-sections ul {
+  display: flex;
+  column-gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+
+.site-sections a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+header .site-sections a:is(:link, :visited, :hover) {
+  color: var(--ink);
+}
+
+.site-sections a:is(:hover, [aria-current]) {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.site-sections a[aria-current] {
+  text-decoration-color: var(--stratum-4);
+}
+
+@media (min-width: 80rem) {
+  .site-bar {
+    flex: none;
+  }
+
+  header {
+    flex-wrap: nowrap;
+  }
+}
+
+/* A phone: the wordmark without its word, the sections over the width. */
+@media (max-width: 40rem) {
+  .site-bar {
+    column-gap: var(--space-s);
+  }
+
+  .wordmark span {
+    display: none;
+  }
+
+  .site-sections {
+    flex: 1;
+  }
+
+  .site-sections ul {
+    justify-content: space-between;
+    column-gap: var(--space-2xs);
+  }
+}
+
+/* doc-gen4's title, "Documentation", is said by the section that is marked;
+   it stays for screen readers. The button that opens the modules is in the
+   same heading. */
 header h1 {
   display: flex;
   align-items: center;
   font-size: var(--text);
-  font-weight: 600;
   line-height: 1.2;
+}
+
+header h1 span {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 header .header_filename {
@@ -499,6 +645,10 @@ nav a:hover {
    page scrolls (sideways too) instead of the column inside it. */
 .navframe {
   --header-height: 0px;
+}
+
+.navframe .nav {
+  padding-left: var(--space-s);
 }
 
 .nav h3 {
@@ -655,6 +805,10 @@ main h4 {
   font-style: italic;
   font-weight: 400;
   margin: var(--line) 0 calc(0.4 * var(--line));
+}
+
+main h2 + * {
+  margin-top: calc(0.4 * var(--line));
 }
 
 @media (min-width: 64rem) {
