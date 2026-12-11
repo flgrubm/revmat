@@ -91,6 +91,8 @@ public import ReverseMath.Principles.IteratedJump
 public import ReverseMath.Principles.ArithIteration
 public import ReverseMath.Principles.AnalyticNormalForm
 public import ReverseMath.Principles.Pseudohierarchy
+public import ReverseMath.Principles.OrderingSum
+public import ReverseMath.Principles.AnalyticSeparation
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.Analytic
 public import ReverseMath.Principles.Choice
@@ -296,6 +298,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Pseudohierarchies in `ACA₀`: if along every well-ordering there is a hierarchy with a given `Σ¹₁` property, there is also one along a linear ordering that is not a well-ordering | [`ACA₀.exists_pseudohierarchy`](##ReverseMath.ACA₀.exists_pseudohierarchy) | Lemma V.4.12 |
 | The hierarchy `H_θ(X, Y)` is unique in `ACA₀` | [`ACA₀.isHierarchy_unique`](##ReverseMath.ACA₀.isHierarchy_unique) | Lemma V.2.3 |
 | `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §I.11 |
+| `Σ¹₁` separation (disjoint `Σ¹₁` predicates of numbers are separated by a set) `↔ ATR` over `RCA₀` | [`RCA₀.atr_iff_sigma11Sep`](##ReverseMath.RCA₀.atr_iff_sigma11Sep) | Theorem V.5.1 |
 | `ATR₀` proves the comparability of countable well-orderings | [`ATR₀.cwo`](##ReverseMath.ATR₀.cwo) | Lemma V.2.9 |
 
 ### Chapters I and VII: analytical comprehension and choice
@@ -523,6 +526,8 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.ArithIteration`](##ReverseMath.Principles.ArithIteration): `ACA₀′` and `ACA₀⁺` iterate every arithmetical operator.
 * [`Principles.AnalyticNormalForm`](##ReverseMath.Principles.AnalyticNormalForm): the `Σ¹₁` normal form: in `ACA₀`, every `Σ¹₁` formula says that a tree has a path; "`X` is a well-ordering" is not `Σ¹₁`.
 * [`Principles.Pseudohierarchy`](##ReverseMath.Principles.Pseudohierarchy): pseudohierarchies, that is, hierarchies along linear orderings that are not well-orderings.
+* [`Principles.OrderingSum`](##ReverseMath.Principles.OrderingSum): the sum `L₀ + L₁ + ⋯` of a sequence of countable orderings; a sum of well-orderings is a well-ordering.
+* [`Principles.AnalyticSeparation`](##ReverseMath.Principles.AnalyticSeparation): `Σ¹₁` separation is equivalent to `ATR` over `RCA₀`.
 * [`Principles.Comparability`](##ReverseMath.Principles.Comparability): `ATR₀` proves the comparability of countable well-orderings.
 * [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
 * [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`; they prove `Δ¹ₖ-CA` and `Π¹ₖ₋₁-CA`.

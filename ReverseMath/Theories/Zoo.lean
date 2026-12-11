@@ -8,6 +8,7 @@ public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.OmegaModel.LowCohesive
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.ATR
+public import ReverseMath.Principles.AnalyticSeparation
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.ContinuousReversals
@@ -56,6 +57,8 @@ or Ramsey's theorem, are theorems proved in `Principles`.
 | `Σ¹ₖ'-DC₀` | `Σ¹ₖ-DC₀` (`k ≤ k'`) | `sigma1DC₀_entails_of_le` |
 | `Σ¹₂-AC₀` | `Π¹₁-CA₀` | `sigma1AC₀_two_entails_pi11CA₀` |
 | `ATR₀` | comparability of countable well-orderings (`CWO`) | `atr₀_entails_cwo` |
+| `ATR₀` | `Σ¹₁` separation | `atr₀_entails_sigma11Sep` |
+| `RCA₀` + `Σ¹₁` separation | `ATR₀` | `sigma11Sep_entails_atr₀` |
 | `ACA₀` | Ramsey's theorem for triples `RT³ₖ` | `aca₀_entails_rt3` |
 | `RCA₀` + `RT³₂` | `ACA₀` | `rt3_entails_aca₀` |
 | `ACA₀` | Ramsey's theorem `RTⁿₖ` for every standard exponent `n` | `aca₀_entails_rt` |
@@ -142,6 +145,7 @@ ring has a maximal ideal.
 | `ACA₀` | `Π¹₁-CA₀` | `not_aca₀_entails_pi11CA₀` | `ARITH` |
 | `WKL₀` | `Π¹₁-CA₀` | `not_wkl₀_entails_pi11CA₀` | `WKL₀` model |
 | `RCA₀` | `Π¹₁-CA₀` | `not_rca₀_entails_pi11CA₀` | `REC` |
+| `ACA₀` | `Σ¹₁` separation | `not_aca₀_entails_sigma11Sep` | `ARITH` |
 | `ACA₀` | `Z₂` | `not_aca₀_entails_z₂` | `ARITH` |
 | `WKL₀` | `Z₂` | `not_wkl₀_entails_z₂` | `WKL₀` model |
 | `RCA₀` | `Z₂` | `not_rca₀_entails_z₂` | `REC` |
@@ -288,6 +292,16 @@ theorem sigma1DC₀_entails_aca₀ (k : ℕ) : Sigma1DC₀ k ⊨ₛ ACA₀ :=
 [`ATR₀.cwo`](##ReverseMath.ATR₀.cwo)). -/
 theorem atr₀_entails_cwo : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CWO 𝔐 :=
   fun _ (h : ATR₀ _) ↦ have := h; ⟨inferInstance, ATR₀.cwo⟩
+
+/-- `ATR₀` proves `Σ¹₁` separation: disjoint `Σ¹₁` predicates of numbers are separated by a set
+([Simpson2009], Theorem V.5.1; see [`ATR₀.sigma11Sep`](##ReverseMath.ATR₀.sigma11Sep)). -/
+theorem atr₀_entails_sigma11Sep : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Sep 𝔐 :=
+  fun _ (h : ATR₀ _) ↦ have := h; ⟨inferInstance, ATR₀.sigma11Sep⟩
+
+/-- Conversely, `RCA₀` with `Σ¹₁` separation proves `ATR₀` ([Simpson2009], Theorem V.5.1; see
+[`RCA₀.atr_of_sigma11Sep`](##ReverseMath.RCA₀.atr_of_sigma11Sep)). -/
+theorem sigma11Sep_entails_atr₀ : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Sep 𝔐) ⊨ₛ ATR₀ :=
+  fun _ ⟨_, h⟩ ↦ RCA₀.atr₀_iff.2 (RCA₀.atr_of_sigma11Sep h)
 
 /-! ## Separations -/
 
@@ -477,6 +491,10 @@ theorem not_wkl₀_entails_pi11CA₀ : ¬(WKL₀ ⊨ₛ Pi11CA₀) :=
 /-- `RCA₀` does not prove `Π¹₁-CA₀`. -/
 theorem not_rca₀_entails_pi11CA₀ : ¬(RCA₀ ⊨ₛ Pi11CA₀) :=
   not_entails_of_entails not_rca₀_entails_atr₀ (fun _ h ↦ h) pi11CA₀_entails_atr₀
+
+/-- `ACA₀` does not prove `Σ¹₁` separation, as `Σ¹₁` separation implies `ATR₀` over `RCA₀`. -/
+theorem not_aca₀_entails_sigma11Sep : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Sep 𝔐) :=
+  not_entails_of_entails not_aca₀_entails_atr₀ (fun _ h ↦ h) sigma11Sep_entails_atr₀
 
 /-- `ACA₀` does not prove `Z₂`. -/
 theorem not_aca₀_entails_z₂ : ¬(ACA₀ ⊨ₛ Z₂) :=

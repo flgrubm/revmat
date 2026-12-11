@@ -1967,6 +1967,63 @@ info: 'ReverseMath.ACA₀.exists_pseudohierarchy' depends on axioms:
 
 end AnalyticNormalForm
 
+section AnalyticSeparation
+
+open Model
+
+variable {𝔐 : Model}
+
+/-- Over `RCA₀`, `ATR` is equivalent to `Σ¹₁` separation, here written out. -/
+example [RCA₀ 𝔐] : ATR 𝔐 ↔ ∀ P Q : 𝔐.N → Prop, 𝔐.DefinablePred (𝚺¹ 1) P →
+    𝔐.DefinablePred (𝚺¹ 1) Q → (∀ n, P n → ¬Q n) →
+      ∃ X ∈ 𝔐.sets, (∀ n, P n → n ∈ X) ∧ ∀ n, Q n → n ∉ X :=
+  RCA₀.atr_iff_sigma11Sep
+
+example [RCA₀ 𝔐] : ATR₀ 𝔐 ↔ ATR 𝔐 := RCA₀.atr₀_iff
+
+/-- Transfinite recursion with a step that uses its index `j`: the column `j` contains `j` itself
+and the indices below `j` whose column contains `0`. -/
+example [ATR₀ 𝔐] {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hwo : WO X) :
+    ∃ Y ∈ 𝔐.sets, ∀ j n, ⟪j, n⟫ ∈ Y ↔ j ∈ field X ∧ (n = j ∨ ⟪n, 0⟫ ∈ colsBelow (OrdLT X) Y j) :=
+  ATR₀.exists_transfiniteRec (Θ := fun Z j n ↦ n = j ∨ ⟪n, 0⟫ ∈ Z) hX hwo
+
+/-- A sum of well-orderings is a well-ordering. -/
+example [RCA₀ 𝔐] {L : Set 𝔐.N} (h : ∀ i, WO (column L i)) : WO (ordSum L) := RCA₀.wo_ordSum h
+
+example : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Sep 𝔐 := Zoo.atr₀_entails_sigma11Sep
+example : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Sep 𝔐) ⊨ₛ ATR₀ := Zoo.sigma11Sep_entails_atr₀
+example : ¬(ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Sigma11Sep 𝔐) := Zoo.not_aca₀_entails_sigma11Sep
+
+/--
+info: 'ReverseMath.RCA₀.atr_iff_sigma11Sep' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.atr_iff_sigma11Sep
+
+/--
+info: 'ReverseMath.ATR₀.exists_transfiniteRec' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ATR₀.exists_transfiniteRec
+
+/--
+info: 'ReverseMath.RCA₀.wo_ordSum' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.wo_ordSum
+
+/--
+info: 'ReverseMath.Zoo.not_aca₀_entails_sigma11Sep' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_aca₀_entails_sigma11Sep
+
+end AnalyticSeparation
+
 section SetVariables
 
 variable {𝔐 : Model} [RCA₀ 𝔐] {X : Set 𝔐.N}

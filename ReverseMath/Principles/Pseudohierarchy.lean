@@ -18,11 +18,12 @@ hierarchies along well-orderings, but the definition makes sense for every linea
 well-orderings. Since no `Σ¹₁` formula defines the well-orderings, it also holds for some `X` that
 is not a well-ordering. The same argument works for hierarchies with an additional `Σ¹₁` property.
 
-**What they are for.** They are a tool for proofs in [`ATR₀`](##ReverseMath.ATR₀). A typical argument iterates an operator until a stage with some
-property is reached, for example an empty stage. If no well-ordering is long enough for this, then
-there is a pseudohierarchy without such a stage. Its ordering has a descending sequence, and the
-stages along this sequence are used to build an object step by step. Simpson proves the perfect set
-theorem in this way, and the determinacy of open games ([Simpson2009], Theorem V.4.3 and §V.8).
+**What they are for.** They are a tool for proofs in [`ATR₀`](##ReverseMath.ATR₀). A typical
+argument iterates an operator until a stage with some property is reached, for example an empty
+stage. If no well-ordering is long enough for this, then there is a pseudohierarchy without such a
+stage. Its ordering has a descending sequence, and the stages along this sequence are used to build
+an object step by step. Simpson proves the perfect set theorem in this way, and the determinacy of
+open games ([Simpson2009], Theorem V.4.3 and §V.8).
 
 ## Main results
 

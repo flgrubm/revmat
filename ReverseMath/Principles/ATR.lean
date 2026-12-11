@@ -21,7 +21,10 @@ that [`Π¹₁-CA₀`](##ReverseMath.Pi11CA₀) proves `ATR₀`.
 ## Main results
 
 * `ACA₀.isHierarchy_unique`: hierarchies are unique ([Simpson2009], Lemma V.2.3).
+* `RCA₀.atr₀_iff`: over `RCA₀`, the scheme `ATR` implies `ACA`, so it alone axiomatizes `ATR₀`.
 * `ATR₀.exists_isHierarchy`: the hierarchy exists along every well-ordering.
+* `ATR₀.exists_transfiniteRec`: the same for an operator that may also use the index `j` of the
+  column it defines.
 * `Pi11CA₀.atr`, `Pi11CA₀.toATR₀`: `Π¹₁-CA₀` proves `ATR₀`.
 * `Model.exists_isHierarchy_of_wellFounded`: along a (really) well-founded ordering, hierarchies
   exist as sets of numbers. Hence the full ω-model is a model of `ATR₀`
@@ -95,7 +98,7 @@ def IsHierarchyBelow (Θ : Set 𝔐.N → 𝔐.N → Prop) (X : Set 𝔐.N) (j :
 
 /-- Along a linear ordering, the part below `i` of the part below `j`, for `i ≤_X j`, is the part
 below `i`. -/
-private lemma colsBelow_colsBelow (hlo : LO X) (hij : ⟪i, j⟫ ∈ X) :
+lemma colsBelow_colsBelow (hlo : LO X) (hij : ⟪i, j⟫ ∈ X) :
     colsBelow (OrdLT X) (colsBelow (OrdLT X) Y j) i = colsBelow (OrdLT X) Y i := by
   ext p
   simp only [mem_colsBelow]
@@ -150,9 +153,36 @@ namespace RCA₀
 variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
 
 /-- The part of a set of the model below `j` is a set of the model. -/
-private lemma colsBelow_mem {X Y : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) (j : 𝔐.N) :
+lemma colsBelow_mem {X Y : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) (j : 𝔐.N) :
     colsBelow (OrdLT X) Y j ∈ 𝔐.sets :=
   setOf_mem (P := fun p ↦ OrdLT X (π₁ p) j ∧ p ∈ Y)
+
+/-- `ATR` implies arithmetical comprehension over `RCA₀`. For an arithmetical `P`, take the constant
+operator `Z ↦ {n | P n}` and the ordering with the single element `0`: the column `0` of the
+hierarchy is `{n | P n}`. -/
+theorem aca_of_atr (h : ATR 𝔐) : ACA 𝔐 := by
+  intro P hP
+  have hX : WO {p : 𝔐.N | p = ⟪0, 0⟫} := by
+    refine ⟨⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩, fun ⟨f, _, hf⟩ ↦ (hf 0).ne ?_⟩
+    · simp +contextual
+    · simp +contextual
+    · simp +contextual
+    · simp +contextual
+    · simp +contextual
+    · have h1 := (hf 0).mem
+      simp only [Set.mem_ofPred_eq, pair_ext_iff] at h1
+      rw [h1.1, h1.2]
+  obtain ⟨Y, hY, hh⟩ := h (fun _ ↦ P) (by rm_definability) _ setOf_mem hX
+  have : {n | P n} = {n | ⟪0, n⟫ ∈ Y} := by
+    ext n
+    simp [hh 0 n]
+  rw [this]
+  exact setOf_mem
+
+/-- Over `RCA₀`, the scheme `ATR` alone axiomatizes `ATR₀`, as it implies arithmetical
+comprehension. -/
+theorem atr₀_iff : ATR₀ 𝔐 ↔ ATR 𝔐 :=
+  ⟨fun h ↦ h.atr, fun h ↦ { arith_comprehension := aca_of_atr h, atr := h }⟩
 
 end RCA₀
 
@@ -182,8 +212,9 @@ theorem isHierarchy_unique (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.
     (hY' : Y' ∈ 𝔐.sets) (h : IsHierarchy Θ X Y) (h' : IsHierarchy Θ X Y') : Y = Y' :=
   eq_of_mem_iff_colsBelow hX hwf hY hY' h h'
 
-/-- Uniqueness of hierarchies below `j`. -/
-private theorem isHierarchyBelow_unique {j : 𝔐.N} (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
+/-- **Uniqueness of hierarchies below `j`**: in `ACA₀`, two hierarchies below `j` along a
+well-founded `X` that are sets of the model are equal, whatever `Θ`. -/
+theorem isHierarchyBelow_unique {j : 𝔐.N} (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
     (hY' : Y' ∈ 𝔐.sets) (h : IsHierarchyBelow Θ X j Y) (h' : IsHierarchyBelow Θ X j Y') :
     Y = Y' :=
   eq_of_mem_iff_colsBelow hX hwf hY hY' h h'
@@ -208,6 +239,30 @@ theorem existsUnique_isHierarchy {Θ : Set 𝔐.N → 𝔐.N → Prop} (hX : X �
   obtain ⟨Y, hY, h⟩ := exists_isHierarchy hX hwo hΘ
   exact ⟨Y, ⟨hY, h⟩, fun Y' ⟨hY', h'⟩ ↦
     ACA₀.isHierarchy_unique hX hwo.wf hY' hY h' h⟩
+
+/-- **Transfinite recursion whose step may use the index**: for an arithmetical `Θ(Z, j, n)` and a
+well-ordering `X` there is a set `Y` whose column `j` is `{n | Θ(Yʲ, j, n)}` for every `j` in the
+field of `X`, where `Yʲ` is the part of `Y` below `j`. Simpson uses such a recursion in the proof of
+[Simpson2009], Lemma V.4.6.
+
+In the scheme `ATR`, the operator receives only the part below `j`, not the index `j` itself. So the
+proof takes a hierarchy whose step answers for every possible index `i` at once: its column `j`
+consists of the pairs `⟪i, n⟫` with `Θ(Yʲ, i, n)`. The column `j` of `Y` is read off from the pairs
+with `i = j`. -/
+theorem exists_transfiniteRec {Θ : Set 𝔐.N → 𝔐.N → 𝔐.N → Prop} (hX : X ∈ 𝔐.sets) (hwo : WO X)
+    (hΘ : 𝔐.UDefinable .arith (k := 2) fun Z v ↦ Θ Z (v 0) (v 1) := by rm_definability) :
+    ∃ Y ∈ 𝔐.sets, ∀ j n, ⟪j, n⟫ ∈ Y ↔ j ∈ field X ∧ Θ (colsBelow (OrdLT X) Y j) j n := by
+  obtain ⟨Y, hY, h⟩ := exists_isHierarchy hX hwo
+    (Θ := fun Z m ↦ Θ {p | ⟪π₁ p, p⟫ ∈ Z} (π₁ m) (π₂ m))
+  refine ⟨{p | ⟪π₁ p, p⟫ ∈ Y}, RCA₀.setOf_mem, fun j n ↦ ?_⟩
+  have hj : {p | ⟪π₁ p, p⟫ ∈ colsBelow (OrdLT X) Y j} =
+      colsBelow (OrdLT X) {p | ⟪π₁ p, p⟫ ∈ Y} j := by
+    ext p
+    simp [mem_colsBelow]
+  have := h j ⟪j, n⟫
+  beta_reduce at this
+  rw [hj, pi₁_pair, pi₂_pair] at this
+  simpa using this
 
 end ATR₀
 

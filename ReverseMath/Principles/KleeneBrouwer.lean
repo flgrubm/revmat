@@ -176,6 +176,14 @@ lemma Model.field_kleeneBrouwer {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* �
   ext σ
   simp [pair_mem_kleeneBrouwer]
 
+/-- The children of a node of a tree come before it in the Kleene–Brouwer ordering. -/
+lemma Model.ordLT_kleeneBrouwer_seqCons {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : Set 𝔐.N}
+    {σ x : 𝔐.N} (hσ : Seq σ) (h : σ ⁀' x ∈ T) (h' : σ ∈ T) :
+    Model.OrdLT (kleeneBrouwer T) (σ ⁀' x) σ := by
+  have : KBLT (σ ⁀' x) σ :=
+    .inl ⟨by rw [hσ.lh_seqCons]; exact lt_add_one _, fun i hi ↦ hσ.znth_seqCons_of_lt hi⟩
+  exact ⟨pair_mem_kleeneBrouwer.2 ⟨h, h', .inr this⟩, fun he ↦ KBLT.irrefl σ (by rwa [he] at this)⟩
+
 /-- **`KB(T)` is a linear ordering** of `T` ([Simpson2009], Definition V.1.2), for every tree `T`,
 in `𝗜𝚺₁`: `<_KB` is asymmetric and transitive, and any two sequences are comparable. -/
 theorem Model.lo_kleeneBrouwer {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : Set 𝔐.N}

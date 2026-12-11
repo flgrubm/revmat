@@ -177,6 +177,7 @@ mathematics is stated, so upstreaming needs a conversation with the maintainers 
 | The universal `Σ⁰₁` formula from coded first-order truth and the use principle (`Model.Sigma01Satisfied`) | Foundation has a truth predicate inside the model for coded `Σ₁` formulas of first-order arithmetic, but these have no set variable, and adding atoms `t ∈ X` to the coding would mean redoing it. Instead, a `Σ⁰₁` fact about `X` is expressed as a `Σ₁` fact about a finite initial segment of `X`, which is coded by a number (the use principle). Number parameters are part of the index. So the formula is universal also for nonstandard parameters, and the index of a family is an explicit function of its parameters (the s-m-n theorem). |
 | `ACA₀′` and `ACA₀⁺` by the columns of one set (`Model.IsJumpSeq`, `Model.IsOmegaJump`) | Iterating `Model.jump` by recursion in Lean defines the `n`-th jump only for standard `n`, but in `ACA₀′` the number `n` may be nonstandard. So "the first `n` jumps of `X` exist" says that some set of the model has the columns `X, X′, …, X⁽ⁿ⁾`. Both systems iterate every arithmetical operator (`ACA₀Prime.exists_iterate`, `ACA₀Plus.exists_iterate`), in particular the jump defined from any other universal `Σ⁰₁` formula. In Simpson's `ω`-jump, each column is the jump of all earlier columns together, not of the previous one alone. |
 | The `Σ¹₁` normal form through Turing jumps (`Principles/AnalyticNormalForm.lean`) | Simpson (Lemma V.1.4) removes the number quantifiers of the arithmetical part with the Skolem functions of a prenex form. The formulas here are not prenex. Post's theorem (`Model.exists_jumpReducible`) already says that an arithmetical property of `Z` is membership in some jump of `Z`. So one function that describes the jumps of `Z`, with a witness for each element, replaces all Skolem functions, and the proof needs no further induction on formulas. Any set `A` can serve as the code of the trees: `Model.sectionTree A X n` is a tree by definition, so there is no predicate "`A` is a code". |
+| `Σ¹₁` separation by one transfinite recursion (`Principles/AnalyticSeparation.lean`) | Simpson derives it from Lusin's theorem, which separates disjoint analytic sets by a Borel set. One transfinite recursion, along a tree of pairs of finite sequences, builds a code of the Borel set, and another one evaluates the code. Here a single recursion along that tree does both: it computes the winning positions of a game in which each of two players builds a path through a tree. So no Borel codes are needed. The recursion treats all numbers `n` at once, along the sum of the Kleene–Brouwer orderings of their trees. |
 | Two forms of Ramsey's theorem for `n`-tuples: `RT 𝔐 n k` for `n : ℕ`, and `RTInternal 𝔐 n k` for a number `n` of the model (`Principles/RamseyAll.lean`) | In `RT`, an `n`-tuple is a map `Fin n → 𝔐.N`. This is convenient for a fixed exponent, but `n` is then standard. In the single statement "for all `n`, `RTⁿ`", which is equivalent to `ACA₀′`, the exponent also takes nonstandard values. So in `RTInternal` an `n`-tuple is a sequence coded by a number of the model. `RCA₀.rtInternal_natCast_iff` proves that the two forms are equivalent for standard `n`. |
 
 ### Tactic performance
@@ -287,10 +288,10 @@ What is not formalized, with what each item needs. Everything else is on the lan
    Henkin construction, or Foundation's first-order completeness through a one-sorted
    translation). It would turn `⊨ₛ` into `⊢` and likely needs a change to Foundation (§4).
 2. **`ATR₀` theory**: `ATR₀ ⊢ Σ¹₁-AC₀`, the reversal from comparability of countable
-   well-orderings to `ATR₀`, `Σ¹₁` separation, and the other equivalences of Simpson's Chapter V.
+   well-orderings to `ATR₀`, and the other equivalences of Simpson's Chapter V.
    Done: the hierarchies `H_θ(X, Y)` and their uniqueness in `ACA₀`, `Π¹₁-CA₀ ⊢ ATR₀`,
-   `ATR₀` ⊢ comparability, the Kleene–Brouwer ordering, the `Σ¹₁` normal form and
-   pseudohierarchies.
+   `ATR₀` ⊢ comparability, the Kleene–Brouwer ordering, the `Σ¹₁` normal form,
+   pseudohierarchies, and the equivalence of `Σ¹₁` separation with `ATR`.
 3. **Separations above `ACA₀`**: `ACA₀⁺` versus `ATR₀`, `ATR₀` versus `Π¹₁-CA₀` and the
    hyperarithmetic ω-models; strictness of the `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies.
    Done: `ACA₀ ⊬ ACA₀′` and `ACA₀′ ⊬ ACA₀⁺`.

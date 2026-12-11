@@ -206,6 +206,28 @@ lemma IsPath.mono {X : Set V} (h : IsPath E X) (hET : E ⊆ T) : IsPath T X :=
 lemma IsFunPath.mono {f : V → V} (h : IsFunPath E f) (hET : E ⊆ T) : IsFunPath T f :=
   fun n ↦ (h n).imp fun _ hs ↦ ⟨hET hs.1, hs.2⟩
 
+/-- A tree with a function path contains the empty sequence. -/
+lemma IsFunPath.empty_mem {f : V → V} (h : IsFunPath T f) (hT : IsTree T) : ∅ ∈ T :=
+  have ⟨t, ht, _⟩ := h 0
+  hT.mem_of_subset ht seq_empty (empty_subset t)
+
+/-- If `s` is the initial segment `⟨f 0, …, f (n - 1)⟩` of `f`, then `s` followed by `f n` is the
+initial segment of length `n + 1`. -/
+lemma znth_seqCons_eq_of_forall {f : V → V} (hs : Seq s) (hf : ∀ i < lh s, znth s i = f i) :
+    ∀ i < lh (s ⁀' f (lh s)), znth (s ⁀' f (lh s)) i = f i := fun i hi ↦ by
+  rw [hs.lh_seqCons, lt_succ_iff_le] at hi
+  rcases hi.eq_or_lt with rfl | hi
+  · rw [hs.znth_seqCons_lh]
+  · rw [hs.znth_seqCons_of_lt hi, hf i hi]
+
+/-- If `s` is the initial segment `⟨f 0, …, f (n - 1)⟩` of a function path `f` through a tree, then
+`s` followed by `f n` is in the tree. -/
+lemma IsFunPath.seqCons_mem {f : V → V} (h : IsFunPath T f) (hT : IsTree T) (hs : Seq s)
+    (hf : ∀ i < lh s, znth s i = f i) : s ⁀' f (lh s) ∈ T := by
+  obtain ⟨t, ht, hl, htf⟩ := h (lh s + 1)
+  rwa [(hs.seqCons _).ext_znth (hT.seq ht) (by rw [hs.lh_seqCons, hl]) fun i hi ↦
+    (znth_seqCons_eq_of_forall hs hf i hi).trans (htf i (by rwa [hs.lh_seqCons] at hi)).symm]
+
 /-- A path `X` through `T` has, for every length `n`, an initial segment in `T` of length `n`
 that agrees with `X`. -/
 lemma IsPath.exists_agreesWith {X : Set V} (h : IsPath T X) (n : V) :

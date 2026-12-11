@@ -83,7 +83,7 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   recursion), `RCA₀*`, the integers, rationals and reals as ordered rings and fields, complete
   separable metric spaces, continuous functions, the intermediate value theorem, and countable
   abelian groups, commutative rings, fields and vector spaces (Simpson, Chapters II and III).
-- **Reversals over `RCA₀`** (Chapters III and IV):
+- **Reversals over `RCA₀`** (Chapters III–V):
   - Equivalent to `ACA`: `Σ⁰₁` comprehension; the existence of the ranges of injections; the
     existence of the Turing jump of every set; König's lemma; monotone convergence, Cauchy
     completeness, least upper bounds and Bolzano–Weierstrass; sequential compactness of compact
@@ -92,6 +92,8 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     theorem for any standard exponent `n ≥ 3`.
   - Equivalent to `ACA₀′` (the first `n` Turing jumps of every set exist, for every number `n` of
     the model): Ramsey's theorem for all exponents of the model, nonstandard ones included.
+  - Equivalent to `ATR` (arithmetical transfinite recursion): `Σ¹₁` separation, that is, disjoint
+    `Σ¹₁` predicates of numbers are separated by a set.
   - Equivalent to `WKL`: `Σ⁰₁` separation; bounded König's lemma; the Heine–Borel theorem, for
     `[0, 1]` or for compact metric spaces; each of the statements that every continuous function
     `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum; the existence of prime
@@ -137,8 +139,8 @@ the complete tables of implications and separations.
 ## Not yet
 
 - Completeness of the second-order proof calculus, so that `⊨ₛ` coincides with `⊢`.
-- The reversals to `ATR₀` (comparability of well-orderings implies `ATR₀`, `Σ¹₁` separation) and
-  the separations above `ACA₀⁺` (`ACA₀⁺` versus `ATR₀`, `ATR₀` versus `Π¹₁-CA₀`).
+- The reversal from comparability of well-orderings to `ATR₀`, and the separations above `ACA₀⁺`
+  (`ACA₀⁺` versus `ATR₀`, `ATR₀` versus `Π¹₁-CA₀`).
 - Algebraic and real closures of countable fields, and the uniqueness of the algebraic closure.
 - In analysis, the Ascoli lemma, fixed point theorems and the Hahn–Banach theorem.
 
