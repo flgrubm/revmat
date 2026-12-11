@@ -163,6 +163,10 @@ mathematics is stated, so upstreaming needs a conversation with the maintainers 
 | Complete separable metric spaces as codes `MetricCode 𝔐`: a nonempty set `A` of the model, the dense set, with one sequence of reals for the distances (`Metric/Space.lean`) | Simpson's Definition II.5.1. The space `ℝ` has the rational codes as `A`. The interval `[p, q]` is a space of its own, with the codes of the rationals in `[p, q]` as `A`, so a theorem about compact metric spaces applies to `[0, 1]` directly. Points are the fast Cauchy sequences in `A`, with their own equality `≈`, and not classes of a quotient. Estimates of distances use the quotient field `RealQuot`, where `linarith` applies. |
 | Continuous functions as codes: sets of facts `(a, r) Φ (b, s)`, "the ball `B(a, r)` is mapped into the closed ball of radius `s` around `b`"; partial (`ContCode`) or total (`ContFun`) (`Metric/Function.lean`) | Simpson's Definition II.6.1. The theorems of his §IV.2 are formalized for functions defined on the whole space; his Theorem IV.2.2 also covers functions defined on a closed subset. The value `F x` is chosen with `Classical.choose` among the points that satisfy the definition of a value at `x`; they are all equal (`≈`). A function is constructed from a `Σ⁰₁` relation with the three properties (`MetricCode.exists_contCode`), as in Simpson's Lemma II.6.2, so no proof builds a set of quintuples by hand. |
 | The counterexample of the reversals on `[0, 1]`: a supremum of bumps (`Principles/BumpFunction.lean`) | The reversals to `WKL` turn an infinite binary tree without a path into a continuous function on `[0, 1]` that is, for example, unbounded. Simpson's function interpolates linearly between intervals given by the minimal sequences outside the tree; a direct construction of a code for it has to find the intervals next to a point. The supremum of piecewise linear bumps, one for each sequence in the tree, serves the same purpose, and its code speaks only about the finitely many bumps near a point. |
+| Countable algebraic structures as codes (`AbGroupCode`, `RingCode`, `FieldCode`, `VectorSpaceCode`): a set of the model with operations in `𝔐.funs`; the elements form a Lean type with Mathlib's `AddCommGroup`, `CommRing`, `Field` or `Module` instance (`Algebra/`) | Simpson's §§II.9, III.4–III.6. With the instances, `ring`, `field_simp` and Mathlib's ideals and localizations apply to a coded structure. Sums are defined by primitive recursion in the model, because their length may be nonstandard. For the same reason `FieldCode.FormallyReal` ("`-1` is not a sum of squares") is not Mathlib's `IsFormallyReal`, which is about sums of standard length. |
+| Structures for reversals as Lean types with a presentation (`Algebra/Presentation.lean`) | A reversal applies a theorem to a structure built for the purpose, usually a quotient or a ring of fractions. This structure is defined with Mathlib's constructions, which prove the axioms of a ring or a field, and then transferred to a code. For the transfer, a presentation gives every element one or more numbers as names, such that the pairs of names of the same element form a set of the model; the least name of an element is its code. So only the definability of equality and of the operations has to be proved. |
+| Polynomials in the variables `x₀, x₁, …` with positive numbers as monomials and primes as variables (`Algebra/Monomial.lean`) | The product of two monomials is the product of two numbers, so the cancellation laws are those of numbers, and divisibility by a variable is divisibility by a prime. Monomials need not be coded as finite sequences of exponents. |
+| The reversal for formally real fields with polynomials over the Gaussian integers (`Principles/RealFieldReversal.lean`) | Simpson adjoins roots of primes to the rational numbers inside an algebraically closed field, which needs the real closure of §II.9. The polynomials need no closure: to show that the field is formally real, it is enough to look at the greatest monomial that occurs in a sum of squares. |
 | Choice schemes `Σ¹ₖ-AC`, `Σ¹ₖ-DC` with `θ` uniformly `Σ¹ₖ`, and the relation `η(n, X, Y)` of `DC` uniformly `Σ¹ₖ` in its two set variables | Simpson's Definition VII.6.1, with `DC` in his indexed form `∀n ∀X ∃Y η(n, X, Y) → ∃Z ∀n η(n, Zⁿ, Z_n)` (`Principles/Choice.lean`); the systems take the level first, `Sigma1AC₀ k 𝔐`, like `ISigma0 n 𝔐`. |
 | `RCA₀*` with Foundation's `Exponential x y` for totality of `2ˣ` | `Σ⁰₀` formula with the library of Foundation's `𝗜𝚺₀ + exp`; the first-order part of a model of `RCA₀*` is a model of `𝗜𝚺₀`, so that library applies without a choice of coding. |
 | Induction and bounding fragments for the generalized classes, over `𝗣𝗔⁻` | the proofs use only closure of the classes under `∧`, `∨`, bounded quantifiers and duality; for `n ≥ 2` the classes differ from Simpson's strict ones unless `BΣ⁰ₙ` holds (`Collection.lean` shows that over `BΠ⁰ₙ` the generalized `Σ⁰ₙ₊₁` predicates are `∃ m, θ` with `θ` in `Π⁰ₙ`). |
@@ -267,8 +271,9 @@ What guarantees correctness is the Lean kernel, not the process:
   tutorial) elaborating, and checks that every theorem has a docstring; `lake lint` does the same
   for definitions.
 
-Humans should check the statements: the definitions in `Theories/`, `Metric/`, `Principles/`
-and `OmegaModel/`, and the statements of the headline theorems.
+Humans should check the statements: the definitions in `Theories/`, `Metric/`, `Principles/` and
+`OmegaModel/`, the codes of algebraic structures in `Algebra/` (`Group`, `Ring` and `VectorSpace`),
+and the statements of the headline theorems.
 
 ## 8. Roadmap
 
@@ -286,15 +291,24 @@ What is not formalized, with what each item needs. Everything else is on the lan
    strictness of the `Σ¹ₖ` choice and `Δ¹ₖ` comprehension hierarchies.
 4. **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `BΣ⁰ₙ₊₁ ⊬ IΣ⁰ₙ₊₁`,
    `RCA₀* ⊬ IΣ⁰₁`): each needs a further family of nonstandard models.
-5. **Codings**: countable algebraic structures; products of metric spaces and sequences of
-   continuous functions; theorems about closed sets (complements of open sets), such as those on
-   continuous functions defined on a closed set. Done: the number systems, sequences of reals,
-   complete separable metric spaces, open sets and continuous functions.
-6. **More equivalences**: the algebraic ones of Chapters III and IV (bases of vector spaces,
-   maximal and prime ideals), and in analysis the Ascoli lemma, the fixed point theorems, the
-   Hahn–Banach theorem and the Riemann integral; they need item 5. Done: convergence of sequences
-   of reals and of points, the Heine–Borel theorem, and the theorems about continuous functions on
-   `[0, 1]` (uniform continuity, boundedness, suprema, maxima).
+5. **Codings**: products of metric spaces and sequences of continuous functions; theorems about
+   closed sets (complements of open sets), such as those on continuous functions defined on a closed
+   set. Done: the number systems, sequences of reals, complete separable metric spaces, open sets,
+   continuous functions, and countable abelian groups, commutative rings, fields and vector spaces.
+6. **More equivalences**:
+   - *Algebraic and real closures* (Simpson, §§II.9, IV.4 and IV.5): the uniqueness of the algebraic
+     closure and the existence of real closures of formally real fields, both equivalent to `WKL`.
+     They need the existence in `RCA₀` of algebraic closures and of real closures of ordered fields.
+     Simpson proves it with elimination of quantifiers, which would have to be formalized inside a
+     model, for formulas of nonstandard length.
+   - *Abelian groups* (§§III.6 and V.7): divisible closures and Ulm's theorem.
+   - *Analysis*: the Ascoli lemma, the fixed point theorems, the Hahn–Banach theorem and the Riemann
+     integral, which need item 5.
+
+   Done in algebra: bases of vector spaces, torsion subgroups, maximal and prime ideals, and
+   orderings of formally real fields. Done in analysis: convergence of sequences of reals and of
+   points, the Heine–Borel theorem, and the theorems about continuous functions on `[0, 1]` (uniform
+   continuity, boundedness, suprema, maxima).
 7. **Analytical automation**: `rm_definability` for `↔` over set quantifiers, for a `∀` number
    quantifier before an `∃` set quantifier (which needs choice) and for substitution of set
    families that depend on number variables; a `#rm_level`-style command reporting the classes

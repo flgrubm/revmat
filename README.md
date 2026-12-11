@@ -81,14 +81,18 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
 
 - **`RCA₀`:** the toolkit (comprehension, induction, least number, bounding, primitive
   recursion), `RCA₀*`, the integers, rationals and reals as ordered rings and fields, complete
-  separable metric spaces, continuous functions, and the intermediate value theorem (Simpson,
-  Chapter II).
-- **Reversals over `RCA₀`:** `ACA` ↔ `Σ⁰₁` comprehension ↔ ranges of injections ↔ König's
-  lemma ↔ monotone convergence ↔ Cauchy completeness ↔ least upper bounds ↔ Bolzano–Weierstrass
-  ↔ sequential compactness of compact metric spaces ↔ Ramsey's theorem for any standard exponent
-  `n ≥ 3`; `WKL` ↔ `Σ⁰₁` separation ↔ bounded König's lemma ↔ the Heine–Borel theorem, for `[0, 1]`
-  or for compact metric spaces ↔ each of the statements that every continuous function
-  `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum (Chapters III and IV).
+  separable metric spaces, continuous functions, the intermediate value theorem, and countable
+  abelian groups, commutative rings, fields and vector spaces (Simpson, Chapters II and III).
+- **Reversals over `RCA₀`** (Chapters III and IV):
+  - Equivalent to `ACA`: `Σ⁰₁` comprehension; the existence of the ranges of injections; König's
+    lemma; monotone convergence, Cauchy completeness, least upper bounds and Bolzano–Weierstrass;
+    sequential compactness of compact metric spaces; the existence of bases of countable vector
+    spaces, of maximal ideals in countable commutative rings, and of torsion subgroups of countable
+    abelian groups; Ramsey's theorem for any standard exponent `n ≥ 3`.
+  - Equivalent to `WKL`: `Σ⁰₁` separation; bounded König's lemma; the Heine–Borel theorem, for
+    `[0, 1]` or for compact metric spaces; each of the statements that every continuous function
+    `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum; the existence of prime
+    ideals in countable commutative rings, and of orderings of countable, formally real fields.
 - **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀`; `ATR₀` proves that countable well-orderings are
   comparable; the `Σ¹ₖ` choice schemes and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`; `Π¹ₖ-CA ↔ Σ¹ₖ-CA`; in `ACA₀`, a
   tree has no path iff its Kleene–Brouwer ordering is a well-ordering.
@@ -126,8 +130,8 @@ the complete tables of implications and separations.
 - The reversals to `ATR₀` (comparability of well-orderings implies `ATR₀`, `Σ¹₁` separation) and
   the separations above `ACA₀` (`ATR₀` versus `Π¹₁-CA₀`).
 - The Turing jump in arbitrary models, hence `ACA₀⁺`.
-- Coding of countable algebraic structures, hence the algebraic equivalences of Chapters III
-  and IV; the Ascoli lemma, fixed point theorems and the Hahn–Banach theorem.
+- Algebraic and real closures of countable fields, and the uniqueness of the algebraic closure.
+- In analysis, the Ascoli lemma, fixed point theorems and the Hahn–Banach theorem.
 
 The roadmap in [DESIGN.md](DESIGN.md) has the complete list.
 
