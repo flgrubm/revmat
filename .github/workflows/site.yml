@@ -48,7 +48,8 @@ jobs:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           skipPush: true
       # The dependencies' API docs from the cache, if this toolchain and
-      # these dependencies were documented before (.github/docs-cache.sh).
+      # these dependencies and bibliography were documented before
+      # (.github/docs-cache.sh).
       - name: Restore the dependencies' API docs
         continue-on-error: true
         run: .github/docs-cache.sh restore

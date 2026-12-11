@@ -2,10 +2,12 @@
 # The API docs' data for the dependencies (Mathlib, Foundation, Lean, ...)
 # and the build of doc-gen4 itself, kept in the Cachix cache `revmat` so
 # that a run of site.yml documents only this library's modules (about two
-# minutes instead of about sixteen). They depend only on the toolchain and
-# the dependencies' versions, so the key is a hash of `lean-toolchain' and
-# `lake-manifest.json'. The data is one store path, found by a Cachix pin
-# named after the key.
+# minutes instead of about sixteen). They depend on the toolchain, the
+# dependencies' versions and this library's bibliography (every module's docs
+# link into it), so the key is a hash of `lean-toolchain',
+# `lake-manifest.json' and `docs/references.bib'. The data is one store path,
+# found by a Cachix pin named after the key. It has to be made in CI: the
+# docs data records the hash of the doc-gen4 binary that made it.
 #
 #   docs-cache.sh restore   put the cached data in .lake, if there is any
 #   docs-cache.sh save      store the data of a finished docs build
@@ -15,7 +17,7 @@
 set -euo pipefail
 
 cache=revmat
-key=$(cat lean-toolchain lake-manifest.json | sha256sum | cut -c1-16)
+key=$(cat lean-toolchain lake-manifest.json docs/references.bib | sha256sum | cut -c1-16)
 pin=docs-deps-$key
 # The packages that only the docs need, built from source otherwise.
 tools=(doc-gen4 leansqlite MD4Lean BibtexQuery Cli UnicodeBasic)
