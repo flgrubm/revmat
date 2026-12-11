@@ -45,6 +45,8 @@ The closure lemmas for `DefinableFamily`; those with a number of sets `m = 0` ar
 * Number quantifiers: `ball`, `bexs`, `exs`, `all`, bounded and unbounded.
 * Substitution of term functions (`comp`) and renaming of set variables (`comp_sets`).
 * Set quantifiers (`exs_sets`, `all_sets`): `m + 1` set variables to `m`.
+* The class of all formulas: `all_class_not`, `all_class_and`, `all_class_exs`,
+  `all_class_exs_sets`.
 * `Definability.exs_comm`, `Definability.all_comm`: a number quantifier commutes with a quantifier
   over a collection of sets (used by `rm_definability` for `Σ¹ₛ`, `Π¹ₛ`).
 
@@ -509,6 +511,39 @@ lemma all_sets_of_sigma {Φ : (Fin m → Set 𝔐.N) → Set 𝔐.N → (Fin k �
   refine ⟨∀² φ, IsAnalHier.pi hφ, fun V v ↦ ?_⟩
   rw [srealize_all₂]
   exact forall_congr' fun Y ↦ imp_congr_right fun _ ↦ by simpa using hΦ (Y :> V) v
+
+/-! ### The class of all formulas -/
+
+/-- Definability by any formula is closed under negation. -/
+lemma all_class_not (hP : 𝔐.DefinableFamily .all P) :
+    𝔐.DefinableFamily .all fun V v ↦ ¬P V v := by
+  obtain ⟨φ, -, hP⟩ := hP
+  exact ⟨∼φ, trivial, fun V v ↦ by simp only [srealize_neg, hP]⟩
+
+/-- Definability by any formula is closed under conjunction. -/
+lemma all_class_and (hP : 𝔐.DefinableFamily .all P) (hQ : 𝔐.DefinableFamily .all Q) :
+    𝔐.DefinableFamily .all fun V v ↦ P V v ∧ Q V v := by
+  obtain ⟨φ, -, hP⟩ := hP
+  obtain ⟨ψ, -, hQ⟩ := hQ
+  exact ⟨φ ⋏ ψ, trivial, fun V v ↦ by simp only [srealize_and, hP, hQ]⟩
+
+/-- Definability by any formula is closed under existential number quantification. -/
+lemma all_class_exs {P' : (Fin m → Set 𝔐.N) → 𝔐.N → (Fin k → 𝔐.N) → Prop}
+    (hP : 𝔐.DefinableFamily .all fun V w ↦ P' V (w 0) fun i ↦ w i.succ) :
+    𝔐.DefinableFamily .all fun V v ↦ ∃ x, P' V x v := by
+  obtain ⟨φ, -, hP⟩ := hP
+  refine ⟨∃¹ φ, trivial, fun V v ↦ ?_⟩
+  rw [srealize_exs]
+  exact exists_congr fun x ↦ by simpa using hP V (x :> v)
+
+/-- Definability by any formula is closed under existential set quantification. -/
+lemma all_class_exs_sets {Φ : (Fin m → Set 𝔐.N) → Set 𝔐.N → (Fin k → 𝔐.N) → Prop}
+    (h : 𝔐.DefinableFamily .all (m := m + 1) fun W v ↦ Φ (fun i ↦ W i.succ) (W 0) v) :
+    𝔐.DefinableFamily .all fun V v ↦ ∃ Y ∈ 𝔐.sets, Φ V Y v := by
+  obtain ⟨φ, -, hΦ⟩ := h
+  refine ⟨∃² φ, trivial, fun V v ↦ ?_⟩
+  rw [srealize_exs₂]
+  exact exists_congr fun Y ↦ and_congr_right fun _ ↦ by simpa using hΦ (Y :> V) v
 
 end DefinableFamily
 
