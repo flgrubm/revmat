@@ -73,6 +73,7 @@ public import ReverseMath.Principles.Supremum
 public import ReverseMath.Principles.BolzanoWeierstrass
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.SlowRealRate
+public import ReverseMath.Principles.SlowRealBounding
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.IntermediateValue
 public import ReverseMath.Principles.FanTheorem
@@ -405,6 +406,7 @@ statements of the first two rows and of the last row are each equivalent to `ACA
 | Cauchy sequences of reals without a rate converge, in `RCA₀` | [`SlowRealSeq.Cauchy.exists_converges`](##ReverseMath.SlowRealSeq.Cauchy.exists_converges) | [FreundPischkeUftring2026], Proposition 7.4 |
 | Bounded sequences of reals without a rate have a supremum, and bounded monotone ones converge, in `RCA₀` | [`SlowRealSeq.BoundedAbove.exists_isSup`](##ReverseMath.SlowRealSeq.BoundedAbove.exists_isSup), [`SlowRealSeq.Bounded.exists_converges_of_monotone`](##ReverseMath.SlowRealSeq.Bounded.exists_converges_of_monotone) | [FreundPischkeUftring2026], Proposition 7.5, Corollary 7.6 |
 | Every real without a rate is equal to one with a rate `↔ ACA` | [`RCA₀.slowRealRate_iff_aca`](##ReverseMath.RCA₀.slowRealRate_iff_aca) | [FreundPischkeUftring2026], Remark 2.2 |
+| Finite sets of reals without a rate are bounded `↔ BΣ⁰₂` | [`RCA₀.finiteSlowRealsBounded_iff_bSigma0_two`](##ReverseMath.RCA₀.finiteSlowRealsBounded_iff_bSigma0_two) | [FreundPischkeUftring2026], Lemma 2.13 |
 
 ### Deduction
 
@@ -560,6 +562,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.BolzanoWeierstrass`](##ReverseMath.Principles.BolzanoWeierstrass): `ACA` proves the Bolzano–Weierstrass theorem.
 * [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence, Cauchy completeness, least upper bounds and Bolzano–Weierstrass are each equivalent to `ACA`.
 * [`Principles.SlowRealRate`](##ReverseMath.Principles.SlowRealRate): every real without a rate is equal to one with a rate `↔ ACA`.
+* [`Principles.SlowRealBounding`](##ReverseMath.Principles.SlowRealBounding): finite sets of reals without a rate are bounded `↔ BΣ⁰₂`.
 * [`Principles.HeineBorel`](##ReverseMath.Principles.HeineBorel): the Heine–Borel covering lemma for `[0, 1]` is equivalent to `WKL`.
 * [`Principles.IntermediateValue`](##ReverseMath.Principles.IntermediateValue): `RCA₀` proves the intermediate value theorem.
 * [`Principles.FanTheorem`](##ReverseMath.Principles.FanTheorem): `WKL` proves the fan theorem, the combinatorial core of compactness: if every function below a given bound has a marked initial segment, then one length suffices for all of them.
