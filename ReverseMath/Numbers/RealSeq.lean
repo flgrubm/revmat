@@ -347,6 +347,11 @@ lemma val_comp (g : 𝔐.N → 𝔐.N) (hg : g ∈ 𝔐.funs) (n k : 𝔐.N) :
     (x.comp g hg).val n k = x.val (g n) k := by
   simp only [val_eq, comp, pi₁_pair, pi₂_pair]
 
+/-- The `n`-th real of `x.comp g hg` is the real of `x` at `g n`. -/
+lemma row_comp (x : RealSeq 𝔐) {g : 𝔐.N → 𝔐.N} (hg : g ∈ 𝔐.funs) (n : 𝔐.N) :
+    (x.comp g hg).row n = x.row (g n) := by
+  simp [row, comp]
+
 /-- The sequence of constant reals `n ↦ q_n`, for a function `q` of the model with valid
 rational codes as values. -/
 noncomputable def ofRat (q : 𝔐.N → 𝔐.N) (hq : q ∈ 𝔐.funs) (hv : ∀ n, qValid (q n)) :

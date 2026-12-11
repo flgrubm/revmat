@@ -44,6 +44,8 @@ This file defines codes, their domains and their values, and proves in
 * `MetricCode.exists_contCode`: a `Σ⁰₁` relation with the properties 1 to 3 of [Simpson2009],
   Definition II.6.1, which are stated in `ContCode`, is the relation of a code. This is how
   continuous functions are constructed.
+* `ContCode.exists_comp`: the composition of `φ` with a map from `Y` to `Z` that increases no
+  distance. The map is given by its values on the dense set of `Y`.
 
 ## Implementation notes
 
@@ -191,6 +193,13 @@ lemma HasValue.congr {x x' : X.Point} {y : Y.Point} (h : F.HasValue x y) (hx : x
     rw [← RealQuot.mk_lt_mk, ← RealQuot.mk_lt_mk, mk_dist_congr_left hx]
   exact ⟨fun ε hε ↦ let ⟨a, r, b, s, h1, h2, h3⟩ := h.1 ε hε; ⟨a, r, b, s, h1, (e a r).2 h2, h3⟩,
     fun a r b s hR hlt ↦ h.2 a r b s hR ((e a r).1 hlt)⟩
+
+/-- A point equal to a value is a value. -/
+lemma HasValue.congr_value {x : X.Point} {y y' : Y.Point} (h : F.HasValue x y) (hy : y ≈ y') :
+    F.HasValue x y' :=
+  ⟨h.1, fun a r b s hR hlt ↦ by
+    rw [← RealQuot.mk_le_mk, ← mk_dist_congr_left hy]
+    exact RealQuot.mk_le_mk.2 (h.2 a r b s hR hlt)⟩
 
 /-! ### The quintuples of a code
 
@@ -391,6 +400,118 @@ theorem exists_contCode {P : X.Dense → QCode 𝔐.N → Y.Dense → QCode 𝔐
     exact (consistent ((key _ _ _ _).1 h) ((key _ _ _ _).1 h')).trans_eq (map_add _ _ _).symm
   · exact RealQuot.mk_lt_mk.2 h''
   · exact RealQuot.mk_lt_mk.2 h'
+
+/-! ### Composition with a map that increases no distance -/
+
+section Comp
+
+open ContCode
+
+variable {Z : MetricCode 𝔐} {F : ContCode X Y} {g : 𝔐.N → 𝔐.N}
+  {hgZ : ∀ b ∈ Y.carrier, g b ∈ Z.carrier}
+
+/-- The relation `(a, r) Ψ (c, s)` of the composition of `φ` with `g`: there is a fact
+`(a, r) Φ (b, t)` with `d(g(b), c) + t < s`. -/
+private def CompRel (F : ContCode X Y) (hgZ : ∀ b ∈ Y.carrier, g b ∈ Z.carrier) (a : X.Dense)
+    (r : QCode 𝔐.N) (c : Z.Dense) (s : QCode 𝔐.N) : Prop :=
+  0 < s ∧ ∃ b t, F.Rel a r b t ∧
+    RealQuot.mk (Z.d ⟨g b, hgZ b b.2⟩ c) + RealQuot.ofQ t < RealQuot.ofQ s
+
+/-- `CompRel` is `Σ⁰₁`. -/
+private lemma compRel_definable (hg : g ∈ 𝔐.funs) : 𝔐.Definable (𝚺⁰ 1) fun v : Fin 4 → 𝔐.N ↦
+    OnCodes (CompRel F hgZ) (v 0) (v 1) (v 2) (v 3) := by
+  have hΦ := F.code_mem
+  have hd := Z.distSeq.mem_funs
+  have hA := X.carrier_mem
+  have hB := Y.carrier_mem
+  have hC := Z.carrier_mem
+  have h : 𝔐.Definable (𝚺⁰ 1) fun v : Fin 4 → 𝔐.N ↦
+      (v 0 ∈ X.carrier ∧ qValid (v 1) ∧ v 2 ∈ Z.carrier ∧ qValid (v 3)) ∧
+      qLt (qOfZ (zNat 0)) (v 3) ∧ ∃ p, F.IsFact p ∧ factA p = v 0 ∧
+        (qLe (factR p) (v 1) ∧ qLe (v 1) (factR p)) ∧
+        ∃ m, qLt (qAdd (Z.distSeq.seq ⟪⟪g (factB p), v 2⟫, m⟫)
+          (qMul (qOfZ (zNat 2)) (qInvPow2 m))) (qSub (v 3) (factS p)) := by
+    unfold ContCode.IsFact factA factR factB factS
+    rm_definability
+  refine h.of_iff fun v ↦ ?_
+  have key {p : 𝔐.N} (hp : F.IsFact p) (hc : v 2 ∈ Z.carrier) (hs : qValid (v 3)) :
+      RealQuot.mk (Z.d ⟨g hp.b, hgZ hp.b hp.b.2⟩ ⟨_, hc⟩) + RealQuot.ofQ hp.s <
+        RealQuot.ofQ (QCode.mk _ hs) ↔ ∃ m, qLt (qAdd (Z.distSeq.seq ⟪⟪g (factB p), v 2⟫, m⟫)
+          (qMul (qOfZ (zNat 2)) (qInvPow2 m))) (qSub (v 3) (factS p)) := by
+    have hv := hp.2.2.2.2.1
+    refine Iff.trans ?_ (ModelReal.lt_ofQ_mk_iff_code (x := Z.distSeq.row ⟪g (factB p), v 2⟫)
+      (qValid_qSub hs hv))
+    rw [← lt_sub_iff_add_lt, ← map_sub, ← RealQuot.mk_lt_mk, QCode.mk_qSub hs hv]
+    rfl
+  constructor
+  · rintro ⟨⟨ha, hr, hc, hs⟩, h0, p, hp, e1, ⟨e2, e3⟩, h⟩
+    refine ⟨ha, hr, hc, hs, ?_, hp.b, hp.s, ?_, (key hp hc hs).2 h⟩
+    · rw [← map_zero QCode.ofV, ← QCode.mk_qOfZ_zNat]
+      exact QCode.mk_lt_mk.2 h0
+    · have e4 : hp.a = ⟨_, ha⟩ := Subtype.ext e1
+      have e5 : hp.r = QCode.mk _ hr :=
+        le_antisymm (QCode.mk_le_mk.2 e2) (QCode.mk_le_mk.2 e3)
+      rw [← e4, ← e5]
+      exact hp.rel
+  · rintro ⟨ha, hr, hc, hs, h0, b, t, hR, h⟩
+    obtain ⟨p, hp, e1, e2, rfl, rfl⟩ := ContCode.exists_isFact_of_rel hR
+    refine ⟨⟨ha, hr, hc, hs⟩, ?_, p, hp, congrArg Subtype.val e1,
+      ⟨QCode.mk_le_mk.1 e2.le, QCode.mk_le_mk.1 e2.ge⟩, (key hp hc hs).1 h⟩
+    rw [← map_zero QCode.ofV, ← QCode.mk_qOfZ_zNat] at h0
+    exact QCode.mk_lt_mk.1 h0
+
+/-- The relation `CompRel` has property 1 of a code: two facts about the same ball are
+compatible. -/
+private lemma CompRel.consistent (hgd : ∀ b b' : Y.Dense,
+      RealQuot.mk (Z.d ⟨g b, hgZ b b.2⟩ ⟨g b', hgZ b' b'.2⟩) ≤ RealQuot.mk (Y.d b b'))
+    {a r c s c' s'} (h : CompRel F hgZ a r c s) (h' : CompRel F hgZ a r c' s') :
+    RealQuot.mk (Z.d c c') ≤ RealQuot.ofQ s + RealQuot.ofQ s' := by
+  obtain ⟨-, b, t, hR, h1⟩ := h
+  obtain ⟨-, b', t', hR', h2⟩ := h'
+  have h3 := (RealQuot.mk_le_mk.2 (F.consistent hR hR')).trans_eq (map_add RealQuot.ofQ _ _)
+  have h4 := mk_d_triangle c ⟨g b, hgZ b b.2⟩ c'
+  have h5 := mk_d_triangle ⟨g b, hgZ b b.2⟩ ⟨g b', hgZ b' b'.2⟩ c'
+  rw [mk_d_comm c ⟨g b, _⟩] at h4
+  linarith [hgd b b']
+
+/-- **Composition with a map that increases no distance**: let `φ` be a continuous partial function
+from `X` to `Y`, and let `g` be a function of the model that maps the dense set of `Y` to the dense
+set of `Z` with `d(g(b), g(b')) ≤ d(b, b')`. Then some continuous partial function `ψ` from `X` to
+`Z` is the composition of `φ` with the extension of `g` to `Y`: if `φ(x) = y`, and `z` is the image
+of `y`, then `ψ(x) = z`. Here "`z` is the image of `y`" is expressed by the condition
+`d(z, g(b)) ≤ d(y, b)` for all `b`. It determines `z`, since `b` can be chosen close to `y`.
+
+Proof: the relation `CompRel` has the properties 1 to 3 of a code. -/
+theorem ContCode.exists_comp (F : ContCode X Y) (hg : g ∈ 𝔐.funs)
+    (hgZ : ∀ b ∈ Y.carrier, g b ∈ Z.carrier) (hgd : ∀ b b' : Y.Dense,
+      RealQuot.mk (Z.d ⟨g b, hgZ b b.2⟩ ⟨g b', hgZ b' b'.2⟩) ≤ RealQuot.mk (Y.d b b')) :
+    ∃ G : ContCode X Z, ∀ x y (z : Z.Point), F.HasValue x y →
+      (∀ b : Y.Dense, RealQuot.mk (z.dist (ofDense ⟨g b, hgZ b b.2⟩)) ≤ RealQuot.mk (y.dist b)) →
+        G.HasValue x z := by
+  obtain ⟨G, hG⟩ := exists_contCode (compRel_definable (F := F) (hgZ := hgZ) hg)
+    (fun ⟨h0, _, _, hR, _⟩ ↦ ⟨hR.1, h0⟩) (CompRel.consistent hgd)
+    (fun ⟨h0, b, t, hR, h⟩ hr' ha ↦ ⟨h0, b, t, F.shrink hR hr' (RealQuot.mk_lt_mk.1 ha), h⟩)
+    (fun {a r c s c' s'} ⟨h0, b, t, hR, h⟩ hc ↦ by
+      have h1 := mk_d_triangle ⟨g b, hgZ b b.2⟩ c c'
+      have h2 := mk_d_nonneg c c'
+      have h3 := RealQuot.ofQ_lt_ofQ (𝔐 := 𝔐) |>.2 h0
+      exact ⟨RealQuot.ofQ_lt_ofQ (𝔐 := 𝔐) |>.1 (by linarith), b, t, hR, by linarith⟩)
+  refine ⟨G, fun x y z hx hz ↦ ⟨fun ε hε ↦ ?_, fun a r c s hR hlt ↦ ?_⟩⟩
+  · obtain ⟨a, r, b, t, hR, hlt, ht⟩ := hx.1 ε hε
+    obtain ⟨s, h1, h2⟩ := exists_between ht
+    refine ⟨a, r, ⟨g b, hgZ b b.2⟩, s, (hG _ _ _ _).2 ⟨hR.2.1.trans h1, b, t, hR, ?_⟩, hlt, h2⟩
+    rw [mk_d_self, _root_.zero_add]
+    exact RealQuot.ofQ_lt_ofQ.2 h1
+  · obtain ⟨-, b, t, hR, h⟩ := (hG _ _ _ _).1 hR
+    have h1 := RealQuot.mk_le_mk.2 (hx.2 a r b t hR hlt)
+    have h2 := mk_dist_triangle z (ofDense ⟨g b, hgZ b b.2⟩) c
+    rw [mk_dist_ofDense] at h2
+    change _ ≤ RealQuot.ofQ t at h1
+    rw [← RealQuot.mk_le_mk]
+    change _ ≤ RealQuot.ofQ s
+    linarith [hz b]
+
+end Comp
 
 end MetricCode
 

@@ -39,12 +39,16 @@ public import ReverseMath.Numbers.SlowRealSup
 public import ReverseMath.Numbers.SlowRealFunction
 public import ReverseMath.Numbers.Expansion
 public import ReverseMath.Numbers.RealCode
+public import ReverseMath.Numbers.RealCut
 public import ReverseMath.Numbers.Prime
 public import ReverseMath.Metric.Space
 public import ReverseMath.Metric.Real
 public import ReverseMath.Metric.OpenSet
 public import ReverseMath.Metric.Function
 public import ReverseMath.Metric.RealFunction
+public import ReverseMath.Metric.Depth
+public import ReverseMath.Metric.SignChange
+public import ReverseMath.Metric.LevelSet
 public import ReverseMath.Metric.Compact
 public import ReverseMath.Algebra.Group
 public import ReverseMath.Algebra.Ring
@@ -83,6 +87,7 @@ public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.IntermediateValue
 public import ReverseMath.Principles.BaireCategory
 public import ReverseMath.Principles.Uncountable
+public import ReverseMath.Principles.Urysohn
 public import ReverseMath.Principles.FanTheorem
 public import ReverseMath.Principles.MetricHeineBorel
 public import ReverseMath.Principles.SequentialCompactness
@@ -292,6 +297,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Intermediate value theorem | [`RCA₀.intermediateValue`](##ReverseMath.RCA₀.intermediateValue) | Theorem II.6.6 |
 | The reals are uncountable: every sequence of reals misses some real; the same for the points of a complete separable metric space without isolated points | [`RCA₀.realUncountable`](##ReverseMath.RCA₀.realUncountable), [`RCA₀.perfectUncountable`](##ReverseMath.RCA₀.perfectUncountable) | Theorem II.4.9, Corollary II.5.9 |
 | Baire category theorem: in a complete separable metric space, the intersection of a sequence of dense open sets is dense | [`RCA₀.baireCategory`](##ReverseMath.RCA₀.baireCategory) | Theorem II.5.8 |
+| Urysohn's lemma: for disjoint closed sets `C₀` and `C₁` of a complete separable metric space there is a continuous function to `[0, 1]` that is `0` exactly on `C₀` and `1` exactly on `C₁` | [`RCA₀.urysohnLemma`](##ReverseMath.RCA₀.urysohnLemma) | Lemma II.7.3 |
 
 ### Chapter III: `ACA₀`
 
@@ -581,6 +587,7 @@ Integers, rationals and real numbers coded in a model of `RCA₀`.
 * [`Numbers.SlowRealFunction`](##ReverseMath.Numbers.SlowRealFunction): continuous functions on the reals without a rate.
 * [`Numbers.Expansion`](##ReverseMath.Numbers.Expansion): digit expansions in base `d + 1`; the real of a chain of binary sequences.
 * [`Numbers.RealCode`](##ReverseMath.Numbers.RealCode): comparisons of a real with a rational, as statements about codes.
+* [`Numbers.RealCut`](##ReverseMath.Numbers.RealCut): reals given by the rationals below and above them (cuts), or by approximations.
 * [`Numbers.Prime`](##ReverseMath.Numbers.Prime): in a model of `RCA₀*`, the prime numbers form a set, and every number greater than `1` has a prime divisor.
 
 ### Metric spaces
@@ -592,6 +599,9 @@ Complete separable metric spaces and continuous functions, coded in a model of `
 * [`Metric.OpenSet`](##ReverseMath.Metric.OpenSet): open sets as unions of coded balls, and sequences of open sets.
 * [`Metric.Function`](##ReverseMath.Metric.Function): codes of continuous functions, and their values.
 * [`Metric.RealFunction`](##ReverseMath.Metric.RealFunction): uniform continuity; bounds and suprema of real-valued functions.
+* [`Metric.Depth`](##ReverseMath.Metric.Depth): the depth of a point in an open set, a replacement for the distance to the complement.
+* [`Metric.SignChange`](##ReverseMath.Metric.SignChange): continuous functions given by the place where a function of the rationals changes its sign.
+* [`Metric.LevelSet`](##ReverseMath.Metric.LevelSet): the open sets `{φ < q}` and `{φ > q}`; every open set is `{φ > 0}` for a continuous `φ`.
 * [`Metric.Compact`](##ReverseMath.Metric.Compact): compact metric spaces, and their nets; `[p, q]` is compact.
 
 ### Countable algebra
@@ -642,6 +652,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.IntermediateValue`](##ReverseMath.Principles.IntermediateValue): `RCA₀` proves the intermediate value theorem.
 * [`Principles.BaireCategory`](##ReverseMath.Principles.BaireCategory): `RCA₀` proves the Baire category theorem for complete separable metric spaces.
 * [`Principles.Uncountable`](##ReverseMath.Principles.Uncountable): `RCA₀` proves that the reals, and the complete separable metric spaces without isolated points, are uncountable.
+* [`Principles.Urysohn`](##ReverseMath.Principles.Urysohn): `RCA₀` proves Urysohn's lemma for complete separable metric spaces.
 * [`Principles.FanTheorem`](##ReverseMath.Principles.FanTheorem): `WKL` proves the fan theorem, the combinatorial core of compactness: if every function below a given bound has a marked initial segment, then one length suffices for all of them.
 * [`Principles.MetricHeineBorel`](##ReverseMath.Principles.MetricHeineBorel): the Heine–Borel theorem for compact metric spaces is equivalent to `WKL`.
 * [`Principles.SequentialCompactness`](##ReverseMath.Principles.SequentialCompactness): the convergence of Cauchy sequences in complete separable metric spaces, and convergent subsequences in compact ones, are each equivalent to `ACA`.

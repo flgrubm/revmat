@@ -39,6 +39,7 @@ the reals between `p` and `q`.
 * `MetricCode.mk_dist_real`, `MetricCode.mk_dist_interval`: the distance of two points is `|x - y|`.
 * `MetricCode.intervalReal_mem`, `MetricCode.exists_intervalReal`: the points of `[p, q]` are, up
   to `=ℝ`, the reals between `p` and `q`.
+* `MetricCode.mk_clampPt`: the point `clampPt h x` is the real `max(p, min(x, q))`.
 * `MetricCode.exists_grid_near`: every rational of `[p, q]` is within `2⁻ᵏ · (q - p)` of a point of
   the `k`-th level of the grid.
 
@@ -59,6 +60,13 @@ the reals between `p` and `q`.
 universe u
 
 namespace ReverseMath
+
+/-- Moving two elements of a linearly ordered field into the interval from `a` to `b` does not
+increase their distance. -/
+lemma abs_clamp_sub_clamp_le {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    (a b x y : K) : |max a (min x b) - max a (min y b)| ≤ |x - y| := by
+  refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le (by simp) ?_)
+  exact (abs_min_sub_min_le_max _ _ _ _).trans (by simp)
 
 open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic.PeanoMinus
@@ -330,9 +338,7 @@ noncomputable def clampPt (h : p ≤ q) (x : ModelReal 𝔐) : (interval p q h).
     rw [ratOf, ratOf, mk_clamp_val h, mk_clamp_val h, ← map_sub, ← RealQuot.ofQ_abs] at e
     rw [← RealQuot.mk_le_mk]
     refine e.trans_le (RealQuot.ofQ_le_ofQ.2 ?_)
-    refine le_trans ?_ (x.abs_sub_le hij.le)
-    refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le (by simp) ?_)
-    exact (abs_min_sub_min_le_max _ _ _ _).trans (by simp)
+    exact (abs_clamp_sub_clamp_le _ _ _ _).trans (x.abs_sub_le hij.le)
 
 /-- If `x` is between `p` and `q`, then the real of the point `clampPt h x` is `=ℝ x`. -/
 lemma rEq_clampPt (h : p ≤ q) {x : ModelReal 𝔐} (h1 : ModelReal.ofQ p ≤ x)
@@ -353,6 +359,29 @@ lemma rEq_clampPt (h : p ≤ q) {x : ModelReal 𝔐} (h1 : ModelReal.ofQ p ≤ x
     constructor
     · linarith
     · linarith [min_le_left (x.val k) q]
+
+/-- The real of the point `clampPt h x` is `max p (min x q)`. -/
+lemma mk_clampPt (h : p ≤ q) (x : ModelReal 𝔐) : RealQuot.mk (intervalReal (clampPt h x)) =
+    max (RealQuot.ofQ p) (min (RealQuot.mk x) (RealQuot.ofQ q)) := by
+  refine eq_of_abs_sub_nonpos <|
+    RealQuot.le_of_forall_mul_twoInvPow (c := 2) (by norm_num) (0 : 𝔐.N) fun k _ ↦ ?_
+  have hmono : Monotone (RealQuot.ofQ (𝔐 := 𝔐)) := fun _ _ h ↦ RealQuot.ofQ_le_ofQ.2 h
+  have e : RealQuot.ofQ ((intervalReal (clampPt h x)).val k) =
+      max (RealQuot.ofQ p) (min (RealQuot.ofQ (x.val k)) (RealQuot.ofQ q)) := by
+    rw [← hmono.map_min, ← hmono.map_max]
+    exact congrArg _ (mk_clamp_val h x k)
+  have h1 := RealQuot.abs_mk_sub_val_le (intervalReal (clampPt h x)) k
+  have h2 := RealQuot.abs_mk_sub_val_le x k
+  have h3 : |max (RealQuot.ofQ p) (min (RealQuot.ofQ (x.val k)) (RealQuot.ofQ q)) -
+      max (RealQuot.ofQ p) (min (RealQuot.mk x) (RealQuot.ofQ q))| ≤
+        |RealQuot.ofQ (x.val k) - RealQuot.mk x| :=
+    abs_clamp_sub_clamp_le _ _ _ _
+  rw [abs_sub_comm (RealQuot.ofQ (x.val k))] at h3
+  rw [e] at h1
+  have h4 := abs_sub_le (RealQuot.mk (intervalReal (clampPt h x)))
+    (max (RealQuot.ofQ p) (min (RealQuot.ofQ (x.val k)) (RealQuot.ofQ q)))
+    (max (RealQuot.ofQ p) (min (RealQuot.mk x) (RealQuot.ofQ q)))
+  linarith
 
 /-- Every real `x` between `p` and `q` is, up to `=ℝ`, the real of a point of `[p, q]`. -/
 theorem exists_intervalReal (h : p ≤ q) (x : ModelReal 𝔐) (h1 : ModelReal.ofQ p ≤ x)

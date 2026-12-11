@@ -30,6 +30,10 @@ IV.2).
   distance of the values.
 * `ContFun.abs_re_sub_le_of_rel`: a fact `(a, r) Φ (b, s)` of the code of `F` gives `|F x - b| ≤ s`
   for `d(x, a) < r`.
+* `MetricCode.ContCode.exists_toReal`: a partial function with values in `[p, q]`, read as a partial
+  function with values in `ℝ`.
+* `MetricCode.ContCode.exists_clamp`, `ContFun.exists_clamp`: from a partial or total function `φ`
+  with values in `ℝ`, the function `max(p, min(φ, q))` with values in `[p, q]`.
 
 ## References
 
@@ -130,5 +134,51 @@ lemma isBounded_iff : F.IsBounded ↔ ∃ b : 𝔐.N, ∀ x, |RealQuot.mk (F.re 
     RealQuot.ofV_apply, e, e, map_neg RealQuot.ofQ]
 
 end ContFun
+
+/-! ### Functions to `ℝ` and to an interval -/
+
+namespace MetricCode.ContCode
+
+variable {p q : QCode 𝔐.N} {h : p ≤ q}
+
+/-- A continuous partial function `φ` from `X` to `[p, q]` is also one from `X` to `ℝ`, with the
+same values. -/
+theorem exists_toReal (F : ContCode X (interval p q h)) :
+    ∃ G : ContCode X (real 𝔐), ∀ x y, F.HasValue x y → G.HasValue x y.ofRestrict := by
+  obtain ⟨G, hG⟩ := F.exists_comp (Z := real 𝔐) (g := fun c ↦ c) RCA₀.fun_mem (fun _ h ↦ h.1)
+    fun _ _ ↦ le_rfl
+  exact ⟨G, fun x y hy ↦ hG x y _ hy fun _ ↦ le_rfl⟩
+
+/-- For every continuous partial function `φ` from `X` to `ℝ` there is a continuous partial function
+from `X` to `[p, q]` with the values `max(p, min(φ(x), q))`. -/
+theorem exists_clamp (F : ContCode X (real 𝔐)) (h : p ≤ q) :
+    ∃ G : ContCode X (interval p q h), ∀ x y, F.HasValue x y →
+      G.HasValue x (clampPt h y.toReal) := by
+  have e (b : (real 𝔐).Dense) : RealQuot.mk (intervalReal (ofDense (intervalPt h b.2))) =
+      max (RealQuot.ofQ p) (min (RealQuot.ofQ (ratOf b)) (RealQuot.ofQ (𝔐 := 𝔐) q)) := by
+    have hmono : Monotone (RealQuot.ofQ (𝔐 := 𝔐)) := fun _ _ h ↦ RealQuot.ofQ_le_ofQ.2 h
+    rw [mk_intervalReal_ofDense, show intervalRat (intervalPt h b.2) = max p (min (ratOf b) q) from
+      intervalRat_intervalPt_eq h b.2, hmono.map_max, hmono.map_min]
+  obtain ⟨G, hG⟩ := F.exists_comp (Z := interval p q h) (g := clamp p q) RCA₀.fun_mem
+    (fun _ hb ↦ clamp_mem h hb) fun b b' ↦ by
+      have := mk_dist_interval (ofDense (intervalPt h b.2)) (ofDense (intervalPt h b'.2))
+      rw [mk_dist_ofDense, e, e] at this
+      rw [mk_d_real]
+      exact this.trans_le (abs_clamp_sub_clamp_le _ _ _ _)
+  refine ⟨G, fun x y hy ↦ hG x y _ hy fun b ↦ ?_⟩
+  have := mk_dist_interval (clampPt h y.toReal) (ofDense (intervalPt h b.2))
+  rw [mk_clampPt, e] at this
+  rw [mk_dist_real_dense]
+  exact this.trans_le (abs_clamp_sub_clamp_le _ _ _ _)
+
+end MetricCode.ContCode
+
+/-- For every continuous function `φ : X → ℝ` there is a continuous function from `X` to `[p, q]`
+with the values `max(p, min(φ(x), q))`. -/
+theorem ContFun.exists_clamp (F : ContFun X (real 𝔐)) {p q : QCode 𝔐.N} (h : p ≤ q) :
+    ∃ G : ContFun X (interval p q h), ∀ x, G x ≈ clampPt h (F.re x) := by
+  obtain ⟨G, hG⟩ := F.toContCode.exists_clamp h
+  let G' : ContFun X (interval p q h) := ⟨G, fun x ↦ (hG x _ (F.hasValue x)).1⟩
+  exact ⟨G', fun x ↦ (G'.hasValue x).unique (hG x _ (F.hasValue x))⟩
 
 end ReverseMath
