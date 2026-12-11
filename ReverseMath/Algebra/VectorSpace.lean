@@ -212,6 +212,17 @@ lemma IsCoeff.lin_eq (hc : IsCoeff E n c) (hnm : n ≤ m) : V.lin c m = V.lin c 
   refine AbGroupCode.sum_of_le hnm fun i hi _ ↦ ?_
   rw [not_not.1 (mt (hc.lt_of_ne_zero i) (not_lt.2 hi)), zero_smul]
 
+/-- If `v` and `w` are linear combinations of elements of `E` with the coefficients `c` and `d`,
+then `p v + q w` is the one with the coefficients `p c + q d`. -/
+lemma IsCoeff.lin_combination (p q : K.Elem) (hc : IsCoeff E n c) (hd : IsCoeff E m d) :
+    IsCoeff E (max n m) (fun i ↦ p * c i + q * d i) ∧
+      V.lin (fun i ↦ p * c i + q * d i) (max n m) = p • V.lin c n + q • V.lin d m := by
+  have hc' := (hc.mono subset_rfl (le_max_left n m)).mul p
+  have hd' := (hd.mono subset_rfl (le_max_right n m)).mul q
+  refine ⟨hc'.add hd', ?_⟩
+  rw [lin_add hc'.definable hd'.definable, lin_mul _ hc.definable, lin_mul _ hd.definable,
+    hc.lin_eq (le_max_left n m), hd.lin_eq (le_max_right n m)]
+
 /-- The family with the single coefficient `1` at `e` gives the vector `e`. -/
 lemma lin_single [DecidableEq 𝔐.N] {e : 𝔐.N} (hn : e < n) :
     V.lin (fun i ↦ if i = e then 1 else 0) n = V.ofCode e := by
@@ -220,38 +231,14 @@ lemma lin_single [DecidableEq 𝔐.N] {e : 𝔐.N} (hn : e < n) :
   · simp [hi]
   · simp
 
-/-- The family of coefficients listed by the finite sequence `s`: the coefficient of `i` is the
-`i`-th entry of `s`, and `0` from the end of `s` on. A formula can thus speak about all families of
-coefficients by quantifying over numbers `s`, without quantifying over functions. -/
-noncomputable def coeffs (K : FieldCode 𝔐) (s i : 𝔐.N) : K.Elem :=
-  K.ofCode (if i < lh s then znth s i else K.zero)
-
-/-- The families listed by finite sequences are definable. -/
-@[rm_definability] lemma _root_.ReverseMath.Model.DefinableFn.code_coeffs {k : ℕ}
-    {f g : (Fin k → 𝔐.N) → 𝔐.N} (hf : Model.DefinableFn f) (hg : Model.DefinableFn g) :
-    Model.DefinableFn fun v ↦ (coeffs K (f v) (g v)).code := by
-  unfold coeffs
-  rm_definability
-
 /-- Every family below `n` is listed by a sequence of length `n`. -/
-lemma IsCoeff.exists_coeffs (hc : IsCoeff E n c) : ∃ s, lh s = n ∧ coeffs K s = c := by
+lemma IsCoeff.exists_entry (hc : IsCoeff E n c) : ∃ s, lh s = n ∧ K.entry s = c := by
   have := hc.definable
-  obtain ⟨s, -, hl, hs⟩ := RCA₀.exists_seq (f := fun i ↦ (c i).code) n
-  refine ⟨s, hl, funext fun i ↦ ?_⟩
-  unfold coeffs
-  split_ifs with h
-  · rw [hs i (hl ▸ h), AbGroupCode.ofCode_code]
-  · rw [not_not.1 (mt (hc.lt_of_ne_zero i) (hl ▸ h))]
-    exact AbGroupCode.ofCode_code 0
+  exact RingCode.exists_entry_eq fun i hi ↦ not_not.1 (mt (hc.lt_of_ne_zero i) hi.not_gt)
 
 /-- The family listed by a sequence of length `n` is a family below `n`. -/
-lemma isCoeff_coeffs (s : 𝔐.N) (hE : ∀ i, coeffs K s i ≠ 0 → i ∈ E) :
-    IsCoeff E (lh s) (coeffs K s) := by
-  refine ⟨by rm_definability, hE, fun i h ↦ ?_⟩
-  by_contra hi
-  refine h ?_
-  rw [coeffs, ite_eq_right hi]
-  exact AbGroupCode.ofCode_code 0
+lemma isCoeff_entry (s : 𝔐.N) (hE : ∀ i, K.entry s i ≠ 0 → i ∈ E) : IsCoeff E (lh s) (K.entry s) :=
+  ⟨by rm_definability, hE, fun _ h ↦ not_le.1 fun hi ↦ h (RingCode.entry_of_le hi)⟩
 
 /-- `E` is a basis if it spans `V` and is linearly independent: only the zero family of coefficients
 on `E` gives the vector `0`. -/

@@ -166,7 +166,8 @@ theorem aca_iff_sigma01CA : ACA 𝔐 ↔ Sigma01CA 𝔐 :=
 
 /-! ### Ranges of injections -/
 
-private lemma two_mul_add_one_ne_two_mul (a b : 𝔐.N) : 2 * a + 1 ≠ 2 * b := by
+/-- Odd numbers are not even. -/
+lemma two_mul_add_one_ne_two_mul (a b : 𝔐.N) : 2 * a + 1 ≠ 2 * b := by
   intro h
   rcases lt_or_ge a b with hab | hab
   · exact (two_mul_add_one_lt_two_mul_of_lt hab).ne h

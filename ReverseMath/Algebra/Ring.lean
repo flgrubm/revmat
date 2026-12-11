@@ -21,6 +21,7 @@ coded field it is a field, so tactics such as `ring` and `field_simp` apply.
 
 * `RingCode 𝔐`: a countable commutative ring with `0 ≠ 1`.
 * `FieldCode 𝔐`: a countable field.
+* `RingCode.entry R s i`: the `i`-th entry of the finite sequence `s` as an element of `R`.
 * `RingCode.IsCoded I`: the ideal `I` is a set of the model.
 * `FieldCode.FormallyReal`: `-1` is not a sum of squares ([Simpson2009], Definition IV.4.1).
 * `FieldCode.Orderable`: some relation of the model makes the field an ordered field
@@ -185,6 +186,42 @@ lemma sum_mul (a : R.Elem) (n : 𝔐.N)
   rw [_root_.mul_comm, mul_sum]
   exact AbGroupCode.sum_congr fun i _ ↦ _root_.mul_comm _ _
 
+/-! ### Finite sequences of elements -/
+
+section Entry
+
+variable {𝔐 : Model.{u}} [RCA₀ 𝔐] {R : RingCode 𝔐}
+
+/-- The entry with index `i` of the finite sequence `s`, read as an element of `R`; it is `0` from
+the end of `s` on. A formula can thus speak about all families of elements that are `0` from some
+number on by quantifying over numbers `s`, without quantifying over functions. -/
+noncomputable def entry (R : RingCode 𝔐) (s i : 𝔐.N) : R.Elem :=
+  R.ofCode (if i < lh s then znth s i else R.zero)
+
+/-- The entry of a finite sequence is definable from the sequence and the index. -/
+@[rm_definability] lemma _root_.ReverseMath.Model.DefinableFn.code_entry {k : ℕ}
+    {f g : (Fin k → 𝔐.N) → 𝔐.N} (hf : Model.DefinableFn f) (hg : Model.DefinableFn g) :
+    Model.DefinableFn fun v ↦ (R.entry (f v) (g v)).code := by
+  unfold entry
+  rm_definability
+
+/-- Entries beyond the length are `0`. -/
+lemma entry_of_le {s i : 𝔐.N} (h : lh s ≤ i) : R.entry s i = 0 := by
+  rw [entry, ite_eq_right h.not_gt]
+  exact AbGroupCode.ofCode_code 0
+
+/-- A family of elements that is `0` from `n` on is listed by a sequence of length `n`. -/
+lemma exists_entry_eq {c : 𝔐.N → R.Elem} {n : 𝔐.N} (hn : ∀ i, n ≤ i → c i = 0)
+    (hc : Model.DefinableFn (k := 1) fun v ↦ (c (v 0)).code := by rm_definability) :
+    ∃ s, lh s = n ∧ R.entry s = c := by
+  obtain ⟨s, -, hl, hs⟩ := RCA₀.exists_seq (f := fun i ↦ (c i).code) n
+  refine ⟨s, hl, funext fun i ↦ ?_⟩
+  rcases lt_or_ge i n with h | h
+  · rw [entry, ite_eq_left (hl ▸ h), hs i h, AbGroupCode.ofCode_code]
+  · rw [entry_of_le (hl ▸ h), hn i h]
+
+end Entry
+
 end RingCode
 
 namespace FieldCode
@@ -222,6 +259,30 @@ noncomputable instance instField : Field K.Elem where
   nnqsmul_def _ _ := rfl
   qsmul := _
   qsmul_def _ _ := rfl
+
+/-- The code of `a⁻¹` is definable from that of `a`: search for an element `b` with `a b = 1`. For
+`a = 0`, the inverse is `0`, as everywhere in Mathlib. -/
+@[rm_definability] lemma _root_.ReverseMath.Model.DefinableFn.code_inv {k : ℕ}
+    {f : (Fin k → 𝔐.N) → K.Elem} (hf : Model.DefinableFn fun v ↦ (f v).code) :
+    Model.DefinableFn fun v ↦ ((f v)⁻¹).code := by
+  have h : Model.DefinableFn (k := 1) fun v ↦ ((K.ofCode (v 0))⁻¹).code := by
+    have hcar := K.carrier_mem
+    have h' : 𝔐.Definable (𝚺⁰ 1) fun w : Fin 2 → 𝔐.N ↦ w 0 ∈ K.carrier ∧
+        (K.ofCode (w 1) * K.ofCode (w 0) = 1 ∨ K.ofCode (w 1) = 0 ∧ w 0 = K.zero) := by
+      rm_definability
+    refine h'.of_iff fun w ↦ ⟨fun ⟨h0, h⟩ ↦ ?_, fun h ↦ ?_⟩
+    · change w 0 = ((K.ofCode (w 1))⁻¹).code
+      rcases h with h | ⟨h, hz⟩
+      · rw [← eq_inv_of_mul_eq_one_right h, AbGroupCode.code_ofCode_of_mem h0]
+      · rw [h, hz, inv_zero]
+        rfl
+    · change w 0 = ((K.ofCode (w 1))⁻¹).code at h
+      rw [h, AbGroupCode.ofCode_code]
+      refine ⟨AbGroupCode.Elem.code_mem _, (eq_or_ne (K.ofCode (w 1)) 0).symm.imp
+        mul_inv_cancel₀ fun h ↦ ⟨h, ?_⟩⟩
+      rw [h, inv_zero]
+      rfl
+  simpa using h.comp₁ (g := fun x ↦ ((K.ofCode x)⁻¹).code) hf
 
 /-- `K` is *formally real*: `-1` is not a sum of squares `c₀² + … + cₙ₋₁²`
 ([Simpson2009], Definition IV.4.1). The length `n` is any number of the model, and `c` is a function

@@ -661,6 +661,11 @@ example (R : RingCode 𝔐) (a : R.Elem) (n : 𝔐.N) : 𝔐.DefinablePred (𝚺
 
 end RCA
 
+/-- Countable algebra equivalent to `ACA`. -/
+example (𝔐 : Model) [RCA₀ 𝔐] : VectorSpaceBasis 𝔐 ↔ ACA 𝔐 := RCA₀.vectorSpaceBasis_iff_aca
+example (𝔐 : Model) [RCA₀ 𝔐] : RatVectorSpaceBasis 𝔐 ↔ ACA 𝔐 := RCA₀.ratVectorSpaceBasis_iff_aca
+example (𝔐 : Model) [RCA₀ 𝔐] : TorsionSubgroup 𝔐 ↔ ACA 𝔐 := RCA₀.torsionSubgroup_iff_aca
+
 /-- Countable algebra in `ACA₀`. -/
 example (𝔐 : Model) [ACA₀ 𝔐] : VectorSpaceBasis 𝔐 := ACA₀.vectorSpaceBasis
 example (𝔐 : Model) [ACA₀ 𝔐] : MaximalIdeal 𝔐 := ACA₀.maximalIdeal
@@ -1655,11 +1660,11 @@ info: 'ReverseMath.not_wkl₀_entails_rt2' depends on axioms:
 #print axioms ReverseMath.not_wkl₀_entails_rt2
 
 /--
-info: 'ReverseMath.ACA₀.vectorSpaceBasis' depends on axioms:
+info: 'ReverseMath.RCA₀.vectorSpaceBasis_iff_aca' depends on axioms:
 [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms ReverseMath.ACA₀.vectorSpaceBasis
+#print axioms ReverseMath.RCA₀.vectorSpaceBasis_iff_aca
 
 /--
 info: 'ReverseMath.ACA₀.maximalIdeal' depends on axioms:
@@ -1669,11 +1674,11 @@ info: 'ReverseMath.ACA₀.maximalIdeal' depends on axioms:
 #print axioms ReverseMath.ACA₀.maximalIdeal
 
 /--
-info: 'ReverseMath.ACA₀.torsionSubgroup' depends on axioms:
+info: 'ReverseMath.RCA₀.torsionSubgroup_iff_aca' depends on axioms:
 [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms ReverseMath.ACA₀.torsionSubgroup
+#print axioms ReverseMath.RCA₀.torsionSubgroup_iff_aca
 
 /--
 info: 'ReverseMath.WKL₀.realFieldOrderable' depends on axioms:
