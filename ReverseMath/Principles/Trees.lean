@@ -37,6 +37,7 @@ numbers and `𝔐.sets`, `𝔐.funs` are the sets and the functions of the model
 * `IsPath T X`: the set `X` is a path through `T`: its characteristic function has every
   initial segment in `T`. `IsFunPath T f`: likewise for a function `f`, Simpson's paths.
 * `IsLeftmost T s`, `leftmostPath T`: the leftmost path through the extendible nodes.
+* `IsPruned T E`: every element of `E` is a node of `T` and has a child in `E`.
 * `IsLeftmostNode E s`: `s` is an initial segment of the path that always takes the least child.
 
 ## Main results
@@ -52,6 +53,7 @@ numbers and `𝔐.sets`, `𝔐.funs` are the sets and the functions of the model
   recursion.
 * `RCA₀.exists_leftmost_isFunPath`: if every node has a child, the leftmost path exists in `RCA₀`,
   and its range has an arithmetical definition from the set of nodes.
+* `IsPruned.exists_isFunPath`: in `RCA₀`, every node of a pruned set of nodes lies on a path.
 
 ## Implementation notes
 
@@ -117,6 +119,11 @@ def IsPath (T : Set V) (X : Set V) : Prop :=
 `f` is in `T`. -/
 def IsFunPath (T : Set V) (f : V → V) : Prop :=
   ∀ n, ∃ s ∈ T, lh s = n ∧ ∀ i < n, znth s i = f i
+
+/-- `E` is a pruned set of nodes of `T`: every element of `E` is in `T` and has a child in `E`, that
+is, an extension by one entry. So from a node in `E` one can go from child to child forever without
+leaving `E`. The set `E` need not be closed under initial segments. -/
+def IsPruned (T E : Set V) : Prop := (∀ t ∈ E, t ∈ T) ∧ ∀ t ∈ E, ∃ x, t ⁀' x ∈ E
 
 /-- `s` is a node on the leftmost function path through the set `E` of sequences, the path that
 always takes the least child: for each `i < lh s`, the initial segment `t` of `s` of length `i` is
@@ -571,6 +578,45 @@ theorem exists_isFunPath {E : Set 𝔐.N} (hE : E ∈ 𝔐.sets)
     (hroot : ∅ ∈ E) (hchild : ∀ s ∈ E, ∃ x, s ⁀' x ∈ E) : ∃ f ∈ 𝔐.funs, IsFunPath E f :=
   let ⟨f, hf, hpath, _⟩ := exists_leftmost_isFunPath hE hroot hchild
   ⟨f, hf, hpath⟩
+
+/-- In `RCA₀`, every node `s` of a pruned set `E` of nodes of a tree `T` is an initial segment of a
+function path through `T`.
+
+Proof: the initial segments of `s` together with the extensions of `s` in `E` form a set in which
+every node has a child, so there is a path through this set. The path has the initial segment `s`,
+because `s` is the only sequence of its length in the set. -/
+theorem _root_.ReverseMath.IsPruned.exists_isFunPath {T E : Set 𝔐.N} (hT : IsTree T)
+    (hE : E ∈ 𝔐.sets) (h : IsPruned T E) {s : 𝔐.N} (hs : s ∈ E) :
+    ∃ f ∈ 𝔐.funs, IsFunPath T f ∧ ∀ i < lh s, znth s i = f i := by
+  have hsT := h.1 s hs
+  have hsq := hT.seq hsT
+  let F : Set 𝔐.N := {t | Seq t ∧ (t ⊆ s ∨ (s ⊆ t ∧ t ∈ E))}
+  have hF : F ∈ 𝔐.sets := RCA₀.setOf_mem
+  obtain ⟨f, hf, hpath⟩ := RCA₀.exists_isFunPath hF ⟨seq_empty, .inl (by simp)⟩ (by
+    rintro t ⟨ht, hts | ⟨hst, htE⟩⟩
+    · rcases ((ht.subset_iff hsq).1 hts).1.lt_or_eq with hl | hl
+      · refine ⟨znth s (lh t), ht.seqCons _, .inl (((ht.seqCons _).subset_iff hsq).2 ⟨?_, ?_⟩)⟩
+        · rw [ht.lh_seqCons]; exact succ_le_iff_lt.2 hl
+        · intro i hi
+          rw [ht.lh_seqCons] at hi
+          rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
+          · rw [ht.znth_seqCons_of_lt hi]; exact ((ht.subset_iff hsq).1 hts).2 i hi
+          · rw [ht.znth_seqCons_lh]
+      · obtain rfl : t = s := ht.ext_znth hsq hl ((ht.subset_iff hsq).1 hts).2
+        obtain ⟨x, hx⟩ := h.2 t hs
+        exact ⟨x, ht.seqCons x, .inr ⟨Seq.subset_seqCons t x, hx⟩⟩
+    · obtain ⟨x, hx⟩ := h.2 t htE
+      exact ⟨x, ht.seqCons x, .inr ⟨subset_trans hst (Seq.subset_seqCons t x), hx⟩⟩)
+  refine ⟨f, hf, hpath.mono ?_, ?_⟩
+  · rintro t ⟨ht, hts | ⟨-, htE⟩⟩
+    · exact hT.mem_of_subset hsT ht hts
+    · exact h.1 t htE
+  · obtain ⟨t, ⟨ht, hts⟩, hl, hz⟩ := hpath (lh s)
+    obtain rfl : t = s := by
+      rcases hts with hts | ⟨hst, -⟩
+      · exact ht.ext_znth hsq hl ((ht.subset_iff hsq).1 hts).2
+      · exact (hsq.ext_znth ht hl.symm ((hsq.subset_iff ht).1 hst).2).symm
+    exact hz
 
 end RCA₀
 

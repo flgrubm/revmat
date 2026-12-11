@@ -111,10 +111,12 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   well-ordering" is not `Σ¹₁`; the existence of pseudohierarchies, which are hierarchies along
   linear orderings that are not well-orderings.
 - **Separations:** `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀′ ⊬ ACA₀⁺`, `ACA₀ ⊬ ATR₀`,
-  `ACA₀ ⊬ Σ¹ₖ-AC₀`, with the computable sets, an ω-model omitting the halting set (cone
-  avoidance), and the arithmetical sets as countermodels; the low basis theorem and an ω-model of
-  `WKL₀` of low sets; a set is computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no
-  minimum ω-model.
+  `ACA₀ ⊬ Σ¹ₖ-AC₀`, and `Π¹₁-CA₀` proves neither `Σ¹₂` comprehension nor `Z₂`. The countermodels are
+  the computable sets, an ω-model omitting the halting set (cone avoidance), the arithmetical sets,
+  and the sets computable from some iterated hyperjump of `∅` (the hyperjump is to `Σ¹₁` definitions
+  what the Turing jump is to `Σ⁰₁` definitions). Also the low basis theorem and an ω-model of `WKL₀`
+  of low sets; a set is computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no minimum
+  ω-model.
 - **Nonstandard models:** `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)` and `ACA₀ ⊬ ACA₀′`; hence `ACA₀`
   does not prove Ramsey's theorem for all exponents of the model. No ω-model can show any of these.
 - **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RTⁿₖ`

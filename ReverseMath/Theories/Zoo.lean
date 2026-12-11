@@ -3,6 +3,7 @@ module
 public import ReverseMath.OmegaModel.Arith
 public import ReverseMath.OmegaModel.ArithChoice
 public import ReverseMath.OmegaModel.Full
+public import ReverseMath.OmegaModel.Hyperjump
 public import ReverseMath.OmegaModel.Separation
 public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.OmegaModel.LowCohesive
@@ -102,14 +103,18 @@ Each countermodel but one is an ω-model (the set variables range over a family 
 * `ARITH`, the arithmetical sets ([`Model.ARITH`](##ReverseMath.Model.ARITH)): a model of `ACA₀`
   without `ATR₀` ([`Model.not_atr₀_arith`](##ReverseMath.Model.not_atr₀_arith)), and a model of
   `ACA₀′` without `ACA₀⁺`.
+* `hyperSets`, the sets computable from some iterated hyperjump of `∅`
+  ([`Model.hyperSets`](##ReverseMath.Model.hyperSets)): a model of `Π¹₁-CA₀` without `Σ¹₂`
+  comprehension. The hyperjump of `W` decides which trees computable in `W` have a path.
 
 The exception is the countermodel for `ACA₀ ⊭ ACA₀′`. These two systems have the same ω-models, so
 it is nonstandard: it consists of a nonstandard model of `𝗣𝗔` and its first-order definable sets. It
 is also the countermodel for `ACA₀ ⊭ RT`, as `RT` implies `ACA₀′`.
 
 Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base
-cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`, `ACA₀ ⊭ ACA₀′` and
-`ACA₀′ ⊭ ACA₀⁺`, and the `Σ¹ₖ` rows, which use `ARITH` directly. The other rows follow with
+cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`, `ACA₀ ⊭ ACA₀′`,
+`ACA₀′ ⊭ ACA₀⁺` and the two rows for `Π¹₁-CA₀`, together with the `Σ¹ₖ` rows, which use `ARITH`
+directly. The other rows follow with
 [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
 implication of the tables above. The rows for monotone convergence, Cauchy completeness, least
 upper bounds and Bolzano–Weierstrass follow from the equivalences of
@@ -161,6 +166,9 @@ ring has a maximal ideal.
 | `ACA₀` | `Z₂` | `not_aca₀_entails_z₂` | `ARITH` |
 | `WKL₀` | `Z₂` | `not_wkl₀_entails_z₂` | `WKL₀` model |
 | `RCA₀` | `Z₂` | `not_rca₀_entails_z₂` | `REC` |
+| `Π¹₁-CA₀` | `Σ¹₂` comprehension | `not_pi11CA₀_entails_sigma12_comprehension` (‡) | `hyperSets` |
+| `Π¹₁-CA₀` | `Z₂` | `not_pi11CA₀_entails_z₂` (‡) | `hyperSets` |
+| `ATR₀` | `Z₂` | `not_atr₀_entails_z₂` | `hyperSets` |
 | `ACA₀` | `Σ¹ₖ-AC₀` | `not_aca₀_entails_sigma1AC₀` (*) | `ARITH` |
 | `WKL₀` | `Σ¹ₖ-AC₀` | `not_wkl₀_entails_sigma1AC₀` | `ARITH` |
 | `RCA₀` | `Σ¹ₖ-AC₀` | `not_rca₀_entails_sigma1AC₀` | `ARITH` |
@@ -202,10 +210,12 @@ rows. For `k ≥ 2` they also follow from `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀ ⇒ A
 
 (†) In [`NonstandardModel.IteratedJump`](##ReverseMath.NonstandardModel.IteratedJump).
 
+(‡) In [`OmegaModel.Hyperjump`](##ReverseMath.OmegaModel.Hyperjump).
+
 Not covered:
 
 * `¬(RCA₀* ⊨ₛ RCA₀)`: it needs nonstandard models of `RCA₀*`.
-* `¬(ACA₀⁺ ⊨ₛ ATR₀)`, `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)` and `¬(Π¹₁-CA₀ ⊨ₛ Z₂)`.
+* `¬(ACA₀⁺ ⊨ₛ ATR₀)` and `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)`.
 * Separations between `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`.
 * Strictness of the `Σ¹ₖ-AC₀` hierarchy: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)`.
 
@@ -566,6 +576,10 @@ theorem not_wkl₀_entails_z₂ : ¬(WKL₀ ⊨ₛ Z₂) :=
 /-- `RCA₀` does not prove `Z₂`. -/
 theorem not_rca₀_entails_z₂ : ¬(RCA₀ ⊨ₛ Z₂) :=
   not_entails_of_entails not_rca₀_entails_atr₀ (fun _ h ↦ h) z₂_entails_atr₀
+
+/-- `ATR₀` does not prove `Z₂`, as even the stronger `Π¹₁-CA₀` does not. -/
+theorem not_atr₀_entails_z₂ : ¬(ATR₀ ⊨ₛ Z₂) :=
+  not_entails_of_entails not_pi11CA₀_entails_z₂ pi11CA₀_entails_atr₀ fun _ h ↦ h
 
 /-- For `k ≥ 2`, `Σ¹ₖ-AC₀` proves `ATR₀` (through `Σ¹₂-AC₀`). -/
 theorem sigma1AC₀_entails_atr₀ {k : ℕ} (hk : 2 ≤ k) : Sigma1AC₀ k ⊨ₛ ATR₀ :=
