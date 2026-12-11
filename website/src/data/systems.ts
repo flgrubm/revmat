@@ -390,6 +390,18 @@ export const ARROWS: Arrow[] = [
     strict: not("Zoo.not_rca₀_entails_bSigma0_two", "a nonstandard model"),
     label: "wide",
   },
-  { from: "sads", to: "rca", route: "under", in: -1 },
-  { from: "cads", to: "rca", route: "under", in: -1 },
+  {
+    from: "sads",
+    to: "rca",
+    route: "under",
+    in: -1,
+    strict: not("Zoo.not_rca₀_entails_sads", "REC"),
+  },
+  {
+    from: "cads",
+    to: "rca",
+    route: "under",
+    in: -1,
+    strict: not("Zoo.not_rca₀_entails_cads", "REC"),
+  },
 ];
