@@ -727,6 +727,11 @@ example (R : RingCode 𝔐) (a : R.Elem) (n : 𝔐.N) : 𝔐.DefinablePred (𝚺
 
 end RCA
 
+/-- Countable algebra in `RCA₀`: every countable abelian group has a divisible closure. -/
+example (𝔐 : Model) [RCA₀ 𝔐] (A : AbGroupCode 𝔐) :
+    ∃ (D : AbGroupCode 𝔐) (h : A.Elem →+ D.Elem), AbGroupCode.IsDivisibleClosure h :=
+  RCA₀.exists_isDivisibleClosure A
+
 /-- Countable algebra equivalent to `ACA`. -/
 example (𝔐 : Model) [RCA₀ 𝔐] : VectorSpaceBasis 𝔐 ↔ ACA 𝔐 := RCA₀.vectorSpaceBasis_iff_aca
 example (𝔐 : Model) [RCA₀ 𝔐] : RatVectorSpaceBasis 𝔐 ↔ ACA 𝔐 := RCA₀.ratVectorSpaceBasis_iff_aca
@@ -2136,6 +2141,13 @@ info: 'ReverseMath.RCA₀.torsionSubgroup_iff_aca' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.torsionSubgroup_iff_aca
+
+/--
+info: 'ReverseMath.RCA₀.exists_isDivisibleClosure' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.exists_isDivisibleClosure
 
 /--
 info: 'ReverseMath.RCA₀.realFieldOrderable_iff_wkl' depends on axioms:

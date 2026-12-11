@@ -1,10 +1,9 @@
 module
 
-public import ReverseMath.RCA0.Basic
-public import ReverseMath.Model.DefinableFn
+public import ReverseMath.RCA0.Functions
 
 /-!
-# Bounded `Σ⁰₁` comprehension and maximal finite sets in `RCA₀`
+# Bounded `Σ⁰₁` comprehension and maximal sets in `RCA₀`
 
 Proves that `{i | i < n ∧ φ i}` is a set of the model for every `Σ⁰₁` predicate `φ` with parameters
 ([Simpson2009], Theorem II.3.9), and the `Π⁰₁` version.
@@ -20,6 +19,12 @@ property `G`, the one with the greatest code is maximal, because adding an eleme
 code. Such sets are, for example, finite approximations to prime ideals
 ([`Principles.PrimeIdeal`](##ReverseMath.Principles.PrimeIdeal)).
 
+A set that may be infinite is constructed greedily: go through the numbers `0, 1, …` and take every
+number that can be added to those taken so far without losing the property `G`. If all subsets of a
+set with the property `G` have it too, no further number can be added to the result, so it is
+maximal. The construction makes a decision about `G` for every number, so `G` must be decidable, not
+only `Π⁰₁`.
+
 ## Main results
 
 * `RCA₀.exists_code_of_sigma01`: a `Σ⁰₁` predicate bounded by `n` is coded by a finite set `s`.
@@ -30,6 +35,8 @@ code. Such sets are, for example, finite approximations to prime ideals
   number for which it holds.
 * `RCA₀.exists_maximal`: a finite set with a given `Π⁰₁` property that is lost when any element is
   added.
+* `RCA₀.exists_greedy`: the greedy construction of a set, which goes through the numbers and takes
+  every number that can be added without losing a given decidable property.
 
 ## References
 
@@ -141,6 +148,55 @@ theorem exists_maximal {G : 𝔐.N → Prop} {n a : 𝔐.N} (ha : G a)
   by_contra! hzd
   have h : y < insert i y := hins ▸ lt_add_of_pos_right _ (exp_pos _)
   exact absurd (hyz.trans hd) (add_lt_add_of_lt_of_le h hzd).ne
+
+/-- **Greedy construction.** Let `G` be a property of finite sets that holds for `∅`, and let it be
+decidable: the finite sets with the property `G` form a set of the model. Go through the numbers
+`0, 1, …` and put `i` into `X` if `G` still holds after adding `i` to the numbers chosen so far.
+`RCA₀` proves by primitive recursion that this set `X` exists.
+
+In the statement, `t n` is the part of `X` below `n`, a finite set. It has the property `G` for
+every `n`, and a number `i` is missing from `X` only if `t i ∪ {i}` does not have the property `G`.
+-/
+theorem exists_greedy {G : 𝔐.N → Prop} (hG0 : G ∅) (hG : {y | G y} ∈ 𝔐.sets) :
+    ∃ X ∈ 𝔐.sets, ∃ t : 𝔐.N → 𝔐.N, (∀ n i, i ∈ t n ↔ i < n ∧ i ∈ X) ∧ (∀ n, G (t n)) ∧
+      ∀ i, i ∉ X → ¬G (insert i (t i)) := by
+  classical
+  obtain ⟨S, hS, hSG⟩ : ∃ S ∈ 𝔐.sets, ∀ y, y ∈ S ↔ G y := ⟨_, hG, fun _ ↦ Iff.rfl⟩
+  simp only [← hSG] at hG0 ⊢
+  obtain ⟨t, ht, ht0, htS⟩ := primrec (∅ : 𝔐.N) (g := fun n y ↦
+    if insert n y ∈ S then insert n y else y)
+  have hlt (n : 𝔐.N) : ∀ i < t n, i ∈ t n → i < n := by
+    refine induction (P := fun n ↦ ∀ i < t n, i ∈ t n → i < n) ?_ (fun n ih i _ hi ↦ ?_) n
+    · rw [ht0]
+      exact fun i _ hi ↦ absurd hi (by simp)
+    · rw [htS] at hi
+      split_ifs at hi
+      · rcases mem_bitInsert_iff.1 hi with rfl | hi
+        · exact lt_add_one _
+        · exact (ih i (lt_of_mem hi) hi).trans (lt_add_one _)
+      · exact (ih i (lt_of_mem hi) hi).trans (lt_add_one _)
+  have hstep (n i : 𝔐.N) (hi : i < n) : i ∈ t (n + 1) ↔ i ∈ t n := by
+    rw [htS]
+    split_ifs
+    · exact mem_bitInsert_iff.trans (or_iff_right hi.ne)
+    · rfl
+  have hstable (i d : 𝔐.N) : i ∈ t (i + 1 + d) ↔ i ∈ t (i + 1) := by
+    refine induction (P := fun d ↦ i ∈ t (i + 1 + d) ↔ i ∈ t (i + 1)) (by simp)
+      (fun d ih ↦ ?_) d
+    rw [← _root_.add_assoc, hstep _ _ ((lt_add_one i).trans_le (by simp)), ih]
+  refine ⟨{i | i ∈ t (i + 1)}, setOf_mem, t, fun n i ↦ ⟨fun hi ↦ ?_, fun ⟨hin, hi⟩ ↦ ?_⟩,
+    fun n ↦ ?_, fun i hi h ↦ hi ?_⟩
+  · have hin := hlt n i (lt_of_mem hi) hi
+    obtain ⟨d, rfl⟩ := le_iff_exists_add.1 (succ_le_iff_lt.2 hin)
+    exact ⟨hin, (hstable i d).1 hi⟩
+  · obtain ⟨d, rfl⟩ := le_iff_exists_add.1 (succ_le_iff_lt.2 hin)
+    exact (hstable i d).2 hi
+  · refine induction (P := fun n ↦ t n ∈ S) (by rwa [ht0]) (fun n ih ↦ ?_) n
+    rw [htS]
+    split_ifs with h
+    exacts [h, ih]
+  · rw [Set.mem_ofPred_eq, htS, ite_eq_left h]
+    exact mem_bitInsert_iff.2 (.inl rfl)
 
 end RCA₀
 

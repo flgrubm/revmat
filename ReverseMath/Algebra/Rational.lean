@@ -25,8 +25,9 @@ rational number, and its least name is its code in the ring or the field
 
 ## Implementation notes
 
-* `intRing` and `ratField` are irreducible: Lean does not unfold their definitions, which would make
-  type checking slow. `intRingEquiv` and `ratFieldEquiv` say all that is needed about them.
+* `intRing`, `ratField`, `intOf` and `ratOf` are irreducible: Lean does not unfold their
+  definitions, which would make type checking slow. `intRingEquiv` and `ratFieldEquiv` say all that
+  is needed about them.
 
 ## References
 
@@ -173,6 +174,26 @@ noncomputable def ratOf (n : 𝔐.N) : (ratField 𝔐).Elem := (ratFieldEquiv �
 @[simp] lemma ratFieldEquiv_ratOf (n : 𝔐.N) : ratFieldEquiv 𝔐 (ratOf n) = .ofV n :=
   (ratFieldEquiv 𝔐).apply_symm_apply _
 
+/-- `ratOf 0` is `0`. -/
+@[simp] lemma ratOf_zero : ratOf (0 : 𝔐.N) = 0 := (ratFieldEquiv 𝔐).injective (by simp)
+
+/-- `ratOf 1` is `1`. -/
+@[simp] lemma ratOf_one : ratOf (1 : 𝔐.N) = 1 := (ratFieldEquiv 𝔐).injective (by simp)
+
+/-- `ratOf` preserves sums. -/
+lemma ratOf_add (m n : 𝔐.N) : ratOf (m + n) = ratOf m + ratOf n :=
+  (ratFieldEquiv 𝔐).injective (by simp)
+
+/-- `ratOf` preserves products. -/
+lemma ratOf_mul (m n : 𝔐.N) : ratOf (m * n) = ratOf m * ratOf n :=
+  (ratFieldEquiv 𝔐).injective (by simp)
+
+/-- `ratOf` is injective. -/
+@[simp] lemma ratOf_inj {m n : 𝔐.N} : ratOf m = ratOf n ↔ m = n := by
+  refine ⟨fun h ↦ ?_, congrArg _⟩
+  have h : (QCode.ofV m : QCode 𝔐.N) = .ofV n := by simpa using congrArg (ratFieldEquiv 𝔐) h
+  exact le_antisymm (QCode.ofV_le_ofV.1 h.le) (QCode.ofV_le_ofV.1 h.ge)
+
 private lemma definableFn_ratOf :
     Model.DefinableFn (k := 1) fun v ↦ (ratPres 𝔐).code (.ofV (v 0)) :=
   (ratPres 𝔐).definableFn_code_of_val (t := fun v ↦ qOfZ (zNat (v 0))) (by rm_definability)
@@ -202,7 +223,7 @@ lemma le_code_ratOf (n : 𝔐.N) : n ≤ (ratOf n).code := by
     rw [← le_antisymm (QCode.ofV_le_ofV.1 hc.le) (QCode.ofV_le_ofV.1 hc.ge)]
     exact zero_le
 
--- Outside this file, the two are used only through `intRingEquiv` and `ratFieldEquiv`.
-attribute [irreducible] intRing ratField
+-- Outside this file, these are used only through `intRingEquiv` and `ratFieldEquiv`.
+attribute [irreducible] intRing ratField intOf ratOf
 
 end ReverseMath

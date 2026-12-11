@@ -317,15 +317,17 @@ What is not formalized, with what each item needs. Everything else is on the lan
      They need the existence in `RCA₀` of algebraic closures and of real closures of ordered fields.
      Simpson proves it with elimination of quantifiers, which would have to be formalized inside a
      model, for formulas of nonstandard length.
-   - *Abelian groups* (§§III.6 and V.7): divisible closures and Ulm's theorem.
+   - *Abelian groups* (§§III.6 and V.7): the uniqueness of divisible closures and the injectivity of
+     divisible groups (Theorem III.6.5), strong divisible closures, in which the copy of the group
+     is a set (their existence is equivalent to `ACA`, Remark III.6.6), and Ulm's theorem.
    - *Analysis*: the Ascoli lemma, the fixed point theorems, the Hahn–Banach theorem and the Riemann
      integral, which need item 5.
 
-   Done in algebra: bases of vector spaces, torsion subgroups, maximal and prime ideals, and
-   orderings of formally real fields. Done in analysis: convergence of sequences of reals and of
-   points, the Baire category theorem, paracompactness, Urysohn's lemma, the Tietze extension
-   theorem, the Heine–Borel theorem, and the theorems about continuous functions on `[0, 1]`
-   (uniform continuity, boundedness, suprema, maxima).
+   Done in algebra: bases of vector spaces, torsion subgroups, the existence of divisible closures,
+   maximal and prime ideals, and orderings of formally real fields. Done in analysis: convergence of
+   sequences of reals and of points, the Baire category theorem, paracompactness, Urysohn's lemma,
+   the Tietze extension theorem, the Heine–Borel theorem, and the theorems about continuous
+   functions on `[0, 1]` (uniform continuity, boundedness, suprema, maxima).
 7. **Analytical automation**: `rm_definability` for `↔` over set quantifiers, for a `∀` number
    quantifier before an `∃` set quantifier (which needs choice) and for substitution of set
    families that depend on number variables; a `#rm_level`-style command reporting the classes

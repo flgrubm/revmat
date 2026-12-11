@@ -58,6 +58,10 @@ public import ReverseMath.Algebra.Cone
 public import ReverseMath.Algebra.Presentation
 public import ReverseMath.Algebra.Rational
 public import ReverseMath.Algebra.FiniteSupport
+public import ReverseMath.Algebra.GroupConstructions
+public import ReverseMath.Algebra.MaximalSubgroup
+public import ReverseMath.Algebra.RationalVectors
+public import ReverseMath.Algebra.DivisibleClosure
 public import ReverseMath.Algebra.Monomial
 public import ReverseMath.Algebra.Polynomial
 public import ReverseMath.Algebra.Localization
@@ -319,6 +323,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Every countable vector space over a countable field has a basis, `↔ ACA`; the special case of the field of rational numbers, `↔ ACA` | [`RCA₀.vectorSpaceBasis_iff_aca`](##ReverseMath.RCA₀.vectorSpaceBasis_iff_aca), [`RCA₀.ratVectorSpaceBasis_iff_aca`](##ReverseMath.RCA₀.ratVectorSpaceBasis_iff_aca) | Theorem III.4.3 ([FriedmanSimpsonSmith1983]) |
 | Every countable commutative ring has a maximal ideal, `↔ ACA`; the special case of integral domains, `↔ ACA` | [`RCA₀.maximalIdeal_iff_aca`](##ReverseMath.RCA₀.maximalIdeal_iff_aca), [`RCA₀.domainMaximalIdeal_iff_aca`](##ReverseMath.RCA₀.domainMaximalIdeal_iff_aca) | Theorem III.5.5 ([FriedmanSimpsonSmith1983]) |
 | Every countable abelian group has a subgroup that consists of its torsion elements, `↔ ACA` | [`RCA₀.torsionSubgroup_iff_aca`](##ReverseMath.RCA₀.torsionSubgroup_iff_aca) | Theorem III.6.2 ([FriedmanSimpsonSmith1983]) |
+| `RCA₀` proves that every countable abelian group `A` has a divisible closure: a divisible group that contains a copy of `A` and is not larger than necessary | [`RCA₀.exists_isDivisibleClosure`](##ReverseMath.RCA₀.exists_isDivisibleClosure) | Theorem III.6.4 ([FriedmanSimpsonSmith1983]) |
 | If `X` is a well-ordering, then so is `ω^X`, the ordering of the finite non-increasing sequences in `X`, `↔ ACA` | [`RCA₀.omegaPowWO_iff_aca`](##ReverseMath.RCA₀.omegaPowWO_iff_aca) | [Girard1987]; [Hirst1994]; [MarconeMontalban2011], Theorem 1.1 |
 | Higman's lemma, "if `Q` is a [well quasi-ordering](##ReverseMath.Model.WQO), then so is the ordering of the finite sequences in `Q`", implies `ACA` | [`RCA₀.aca_of_higmanLemma`](##ReverseMath.RCA₀.aca_of_higmanLemma) | half of Theorem X.3.22 |
 | A linear ordering is a *weak well-ordering* if no initial segment embeds in a proper initial segment of itself. Over `RCA₀`: `X` is a well-ordering iff `ω^X` is a weak well-ordering; if every weak well-ordering is a well-ordering, then `ACA` | [`RCA₀.weakWO_omegaPow_iff`](##ReverseMath.RCA₀.weakWO_omegaPow_iff), [`RCA₀.aca_of_weakWOImpWO`](##ReverseMath.RCA₀.aca_of_weakWOImpWO) | [FreundManca2025], Theorem 3.1 and Corollary 3.3 |
@@ -624,6 +629,10 @@ so Mathlib's lemmas and tactics apply to them.
 * [`Algebra.Presentation`](##ReverseMath.Algebra.Presentation): turns a group, ring, field or vector space that is given as a Lean type into a coded one, for the constructions in reversals.
 * [`Algebra.Rational`](##ReverseMath.Algebra.Rational): the integers of a model as a coded ring, and its rational numbers as a coded field.
 * [`Algebra.FiniteSupport`](##ReverseMath.Algebra.FiniteSupport): the free module on countably many generators, from which structures given by generators and relations are obtained.
+* [`Algebra.GroupConstructions`](##ReverseMath.Algebra.GroupConstructions): homomorphisms, subgroups, quotients and products of countable abelian groups.
+* [`Algebra.MaximalSubgroup`](##ReverseMath.Algebra.MaximalSubgroup): given subgroups `K ⊆ C` of a countable abelian group, constructs a subgroup that is maximal among those whose intersection with `C` is `K`.
+* [`Algebra.RationalVectors`](##ReverseMath.Algebra.RationalVectors): the vector space over the rational numbers with the basis `x₀, x₁, …`, and its subgroup of the vectors with integer coefficients, from which divisible closures are constructed.
+* [`Algebra.DivisibleClosure`](##ReverseMath.Algebra.DivisibleClosure): every countable abelian group has a divisible closure.
 * [`Algebra.Monomial`](##ReverseMath.Algebra.Monomial): monomials in countably many variables, coded by numbers, with prime numbers as the variables.
 * [`Algebra.Polynomial`](##ReverseMath.Algebra.Polynomial): the polynomials in countably many variables over a coded ring, used in the reversals for rings and fields.
 * [`Algebra.Localization`](##ReverseMath.Algebra.Localization): presentations of subrings and of rings of fractions, in which chosen elements are invertible; fraction fields as coded fields.

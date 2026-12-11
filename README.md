@@ -83,8 +83,8 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   recursion), `RCA₀*`, the integers, rationals and reals as ordered rings and fields, complete
   separable metric spaces, continuous functions, the intermediate value theorem, the Baire category
   theorem, the uncountability of the reals, paracompactness, Urysohn's lemma and the Tietze
-  extension theorem, and countable abelian groups, commutative rings, fields and vector spaces
-  (Simpson, Chapters II and III).
+  extension theorem; countable abelian groups, commutative rings, fields and vector spaces, and the
+  existence of divisible closures of countable abelian groups (Simpson, Chapters II and III).
 - **Reversals over `RCA₀`** (Chapters III–V):
   - Equivalent to `ACA`: `Σ⁰₁` comprehension; the existence of the ranges of injections; the
     existence of the Turing jump of every set; König's lemma; monotone convergence, Cauchy

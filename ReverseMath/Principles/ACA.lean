@@ -3,6 +3,7 @@ module
 public import ReverseMath.RCA0.Functions
 public import ReverseMath.RCA0.NormalForm
 public import ReverseMath.Principles.Trees
+import ReverseMath.RCA0.Finite
 
 /-!
 # Arithmetical comprehension and the `ACA₀` toolkit
@@ -297,51 +298,18 @@ theorem exists_fun_of_forall_mem {D : 𝔐.N → Prop} {R : 𝔐.N → 𝔐.N �
 
 /-- **Greedy construction.** Let `G` be an arithmetical property of finite sets that holds for `∅`.
 Go through the numbers `0, 1, …` and put `i` into `X` if `G` still holds after adding `i` to the
-numbers chosen so far. `ACA₀` proves that this set `X` exists. In the statement, `t n` is the part
-of `X` below `n`, a finite set. It has the property `G` for every `n`, and a number `i` is missing
-from `X` only if `t i ∪ {i}` does not have the property `G`. -/
+numbers chosen so far. `ACA₀` proves that this set `X` exists: by arithmetical comprehension, the
+finite sets with the property `G` form a set, so
+[`RCA₀.exists_greedy`](##ReverseMath.RCA₀.exists_greedy) applies.
+
+In the statement, `t n` is the part of `X` below `n`, a finite set. It has the property `G` for
+every `n`, and a number `i` is missing from `X` only if `t i ∪ {i}` does not have the property `G`.
+-/
 theorem exists_greedy {G : 𝔐.N → Prop} (hG0 : G ∅)
     (hG : 𝔐.DefinablePred .arith G := by rm_definability) :
     ∃ X ∈ 𝔐.sets, ∃ t : 𝔐.N → 𝔐.N, (∀ n i, i ∈ t n ↔ i < n ∧ i ∈ X) ∧ (∀ n, G (t n)) ∧
-      ∀ i, i ∉ X → ¬G (insert i (t i)) := by
-  classical
-  obtain ⟨S, hS, hSG⟩ : ∃ S ∈ 𝔐.sets, ∀ n y, ⟪n, y⟫ ∈ S ↔ G (insert n y) :=
-    ⟨{p | G (insert (π₁ p) (π₂ p))}, setOf_mem, fun n y ↦ by simp⟩
-  obtain ⟨t, ht, ht0, htS⟩ := RCA₀.primrec (∅ : 𝔐.N) (g := fun n y ↦
-    if ⟪n, y⟫ ∈ S then insert n y else y)
-  simp only [hSG] at htS
-  have hlt (n : 𝔐.N) : ∀ i < t n, i ∈ t n → i < n := by
-    refine RCA₀.induction (P := fun n ↦ ∀ i < t n, i ∈ t n → i < n) ?_ (fun n ih i _ hi ↦ ?_) n
-    · rw [ht0]
-      exact fun i _ hi ↦ absurd hi (by simp)
-    · rw [htS] at hi
-      split_ifs at hi
-      · rcases mem_bitInsert_iff.1 hi with rfl | hi
-        · exact lt_add_one _
-        · exact (ih i (lt_of_mem hi) hi).trans (lt_add_one _)
-      · exact (ih i (lt_of_mem hi) hi).trans (lt_add_one _)
-  have hstep (n i : 𝔐.N) (hi : i < n) : i ∈ t (n + 1) ↔ i ∈ t n := by
-    rw [htS]
-    split_ifs
-    · exact mem_bitInsert_iff.trans (or_iff_right hi.ne)
-    · rfl
-  have hstable (i d : 𝔐.N) : i ∈ t (i + 1 + d) ↔ i ∈ t (i + 1) := by
-    refine RCA₀.induction (P := fun d ↦ i ∈ t (i + 1 + d) ↔ i ∈ t (i + 1)) (by simp)
-      (fun d ih ↦ ?_) d
-    rw [← _root_.add_assoc, hstep _ _ ((lt_add_one i).trans_le (by simp)), ih]
-  refine ⟨{i | i ∈ t (i + 1)}, RCA₀.setOf_mem, t, fun n i ↦ ⟨fun hi ↦ ?_, fun ⟨hin, hi⟩ ↦ ?_⟩,
-    fun n ↦ ?_, fun i hi h ↦ hi ?_⟩
-  · have hin := hlt n i (lt_of_mem hi) hi
-    obtain ⟨d, rfl⟩ := le_iff_exists_add.1 (succ_le_iff_lt.2 hin)
-    exact ⟨hin, (hstable i d).1 hi⟩
-  · obtain ⟨d, rfl⟩ := le_iff_exists_add.1 (succ_le_iff_lt.2 hin)
-    exact (hstable i d).2 hi
-  · refine induction (P := fun n ↦ G (t n)) (by rwa [ht0]) (fun n ih ↦ ?_) n
-    rw [htS]
-    split_ifs with h
-    exacts [h, ih]
-  · rw [Set.mem_ofPred_eq, htS, ite_eq_left h]
-    exact mem_bitInsert_iff.2 (.inl rfl)
+      ∀ i, i ∉ X → ¬G (insert i (t i)) :=
+  RCA₀.exists_greedy hG0 (setOf_mem hG)
 
 /-- Pigeonhole in `ACA₀`: if `g` takes values below `k` on the infinite set `Y`, some `x ∈ Y` has
 infinitely many larger `z ∈ Y` with `g z = g x`. Otherwise each of the finitely many values `a < k`
