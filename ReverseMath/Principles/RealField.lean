@@ -31,6 +31,11 @@ The approximation below `n` is a maximal set of nonzero elements below `n` whose
   for every choice, multiplied out and added up over all choices, would give `0` as a nontrivial sum
   of squares.
 
+## See also
+
+* [`Principles.RealFieldReversal`](##ReverseMath.Principles.RealFieldReversal): the converse, that
+  `RealFieldOrderable` implies weak König's lemma. So the two are equivalent over `RCA₀`.
+
 ## References
 
 * [Simpson2009], §IV.4

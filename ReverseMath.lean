@@ -33,6 +33,7 @@ public import ReverseMath.Numbers.RealQuot
 public import ReverseMath.Numbers.RealSeq
 public import ReverseMath.Numbers.Expansion
 public import ReverseMath.Numbers.RealCode
+public import ReverseMath.Numbers.Prime
 public import ReverseMath.Metric.Space
 public import ReverseMath.Metric.Real
 public import ReverseMath.Metric.OpenSet
@@ -47,6 +48,10 @@ public import ReverseMath.Algebra.Cone
 public import ReverseMath.Algebra.Presentation
 public import ReverseMath.Algebra.Rational
 public import ReverseMath.Algebra.FiniteSupport
+public import ReverseMath.Algebra.Monomial
+public import ReverseMath.Algebra.Polynomial
+public import ReverseMath.Algebra.Localization
+public import ReverseMath.Algebra.Gaussian
 public import ReverseMath.Principles.Trees
 public import ReverseMath.Principles.WKL
 public import ReverseMath.Principles.TreePaths
@@ -72,6 +77,7 @@ public import ReverseMath.Principles.ContinuousReversals
 public import ReverseMath.Principles.FiniteApproximations
 public import ReverseMath.Principles.PrimeIdeal
 public import ReverseMath.Principles.RealField
+public import ReverseMath.Principles.RealFieldReversal
 public import ReverseMath.Principles.MaximalIdeal
 public import ReverseMath.Principles.Basis
 public import ReverseMath.Principles.Torsion
@@ -242,7 +248,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Every sequence of points in a compact metric space has a convergent subsequence, `↔ ACA` | [`RCA₀.compactSeqCompact_iff_aca`](##ReverseMath.RCA₀.compactSeqCompact_iff_aca) | Theorem III.2.7 |
 | Every Cauchy sequence of points in a complete separable metric space converges, `↔ ACA` | [`RCA₀.metricCauchyComplete_iff_aca`](##ReverseMath.RCA₀.metricCauchyComplete_iff_aca) | Theorem III.2.7 |
 | Every countable vector space over a countable field has a basis, `↔ ACA`; the special case of the field of rational numbers, `↔ ACA` | [`RCA₀.vectorSpaceBasis_iff_aca`](##ReverseMath.RCA₀.vectorSpaceBasis_iff_aca), [`RCA₀.ratVectorSpaceBasis_iff_aca`](##ReverseMath.RCA₀.ratVectorSpaceBasis_iff_aca) | Theorem III.4.3 ([FriedmanSimpsonSmith1983]) |
-| `ACA₀` proves that every countable commutative ring has a maximal ideal | [`ACA₀.maximalIdeal`](##ReverseMath.ACA₀.maximalIdeal) | Lemma III.5.4 ([FriedmanSimpsonSmith1983]) |
+| Every countable commutative ring has a maximal ideal, `↔ ACA`; the special case of integral domains, `↔ ACA` | [`RCA₀.maximalIdeal_iff_aca`](##ReverseMath.RCA₀.maximalIdeal_iff_aca), [`RCA₀.domainMaximalIdeal_iff_aca`](##ReverseMath.RCA₀.domainMaximalIdeal_iff_aca) | Theorem III.5.5 ([FriedmanSimpsonSmith1983]) |
 | Every countable abelian group has a subgroup that consists of its torsion elements, `↔ ACA` | [`RCA₀.torsionSubgroup_iff_aca`](##ReverseMath.RCA₀.torsionSubgroup_iff_aca) | Theorem III.6.2 ([FriedmanSimpsonSmith1983]) |
 | König's lemma `KL ↔ ACA` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
 | `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | from Theorem III.7.2 |
@@ -261,8 +267,8 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Every continuous `F : [0, 1] → ℝ` is uniformly continuous, `↔ WKL`; every such `F` is bounded, `↔ WKL` | [`RCA₀.unitUniformContinuity_iff_wkl`](##ReverseMath.RCA₀.unitUniformContinuity_iff_wkl), [`RCA₀.unitBoundedness_iff_wkl`](##ReverseMath.RCA₀.unitBoundedness_iff_wkl) | Theorem IV.2.3 |
 | Every bounded, uniformly continuous `F : [0, 1] → ℝ` has a supremum, `↔ WKL`; every such `F` that has a supremum attains it, `↔ WKL` | [`RCA₀.unitSupremum_iff_wkl`](##ReverseMath.RCA₀.unitSupremum_iff_wkl), [`RCA₀.unitSupremumAttained_iff_wkl`](##ReverseMath.RCA₀.unitSupremumAttained_iff_wkl) | Theorem IV.2.3 |
 | Every continuous `F : [0, 1] → ℝ` has a maximum, `↔ WKL` | [`RCA₀.unitMaximum_iff_wkl`](##ReverseMath.RCA₀.unitMaximum_iff_wkl) | from Theorem IV.2.3 |
-| `WKL₀` proves that every countable, formally real field (`-1` is not a sum of squares) is orderable | [`WKL₀.realFieldOrderable`](##ReverseMath.WKL₀.realFieldOrderable) | Lemma IV.4.3 ([FriedmanSimpsonSmith1983]) |
-| `WKL₀` proves that every countable commutative ring has a prime ideal | [`WKL₀.primeIdeal`](##ReverseMath.WKL₀.primeIdeal) | Lemma IV.6.2 ([FriedmanSimpsonSmith1983]) |
+| Every countable, formally real field (`-1` is not a sum of squares) is orderable, `↔ WKL` | [`RCA₀.realFieldOrderable_iff_wkl`](##ReverseMath.RCA₀.realFieldOrderable_iff_wkl) | Theorem IV.4.5 ([FriedmanSimpsonSmith1983]) |
+| Every countable commutative ring has a prime ideal, `↔ WKL`; every such ring has a radical ideal that does not contain `1`, `↔ WKL` | [`RCA₀.primeIdeal_iff_wkl`](##ReverseMath.RCA₀.primeIdeal_iff_wkl), [`RCA₀.radicalIdeal_iff_wkl`](##ReverseMath.RCA₀.radicalIdeal_iff_wkl) | Theorem IV.6.4 ([FriedmanSimpsonSmith1983]) |
 | Bounded König's lemma `↔ WKL` | [`RCA₀.boundedKL_iff_wkl`](##ReverseMath.RCA₀.boundedKL_iff_wkl) | Lemma IV.1.4 |
 
 ### Chapter V: `ATR₀`
@@ -425,6 +431,7 @@ Integers, rationals and real numbers coded in a model of `RCA₀`.
 * [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq): sequences of reals; fast Cauchy sequences converge in `RCA₀`.
 * [`Numbers.Expansion`](##ReverseMath.Numbers.Expansion): digit expansions in base `d + 1`; the real of a chain of binary sequences.
 * [`Numbers.RealCode`](##ReverseMath.Numbers.RealCode): comparisons of a real with a rational, as statements about codes.
+* [`Numbers.Prime`](##ReverseMath.Numbers.Prime): in a model of `RCA₀`, every number greater than `1` has a prime factor, and there are arbitrarily large primes.
 
 ### Metric spaces
 
@@ -451,6 +458,10 @@ so Mathlib's lemmas and tactics apply to them.
 * [`Algebra.Presentation`](##ReverseMath.Algebra.Presentation): turns a group, ring, field or vector space that is given as a Lean type into a coded one, for the constructions in reversals.
 * [`Algebra.Rational`](##ReverseMath.Algebra.Rational): the integers of a model as a coded ring, and its rational numbers as a coded field.
 * [`Algebra.FiniteSupport`](##ReverseMath.Algebra.FiniteSupport): the free module on countably many generators, from which structures given by generators and relations are obtained.
+* [`Algebra.Monomial`](##ReverseMath.Algebra.Monomial): monomials in countably many variables, coded by numbers, with prime numbers as the variables.
+* [`Algebra.Polynomial`](##ReverseMath.Algebra.Polynomial): the polynomials in countably many variables over a coded ring, used in the reversals for rings and fields.
+* [`Algebra.Localization`](##ReverseMath.Algebra.Localization): presentations of subrings and of rings of fractions, in which chosen elements are invertible; fraction fields as coded fields.
+* [`Algebra.Gaussian`](##ReverseMath.Algebra.Gaussian): the Gaussian integers `x + y i` of a model as a coded ring.
 
 ### Principles and reversals
 
@@ -479,9 +490,10 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.BumpFunction`](##ReverseMath.Principles.BumpFunction): a continuous function on `[0, 1]` from an infinite binary tree without a path.
 * [`Principles.ContinuousReversals`](##ReverseMath.Principles.ContinuousReversals): uniform continuity, boundedness, suprema and maxima on `[0, 1]` are each equivalent to `WKL`.
 * [`Principles.FiniteApproximations`](##ReverseMath.Principles.FiniteApproximations): `WKL` in a form without trees, which obtains a set from finite approximations of every length.
-* [`Principles.PrimeIdeal`](##ReverseMath.Principles.PrimeIdeal): `WKL` proves that every countable commutative ring has a prime ideal.
+* [`Principles.PrimeIdeal`](##ReverseMath.Principles.PrimeIdeal): the existence of prime ideals in countable commutative rings is equivalent to `WKL`.
 * [`Principles.RealField`](##ReverseMath.Principles.RealField): `WKL` proves that every countable, formally real field is orderable.
-* [`Principles.MaximalIdeal`](##ReverseMath.Principles.MaximalIdeal): `ACA` proves that every countable commutative ring has a maximal ideal.
+* [`Principles.RealFieldReversal`](##ReverseMath.Principles.RealFieldReversal): conversely, the orderability of countable, formally real fields implies `WKL`, so the two are equivalent.
+* [`Principles.MaximalIdeal`](##ReverseMath.Principles.MaximalIdeal): the existence of maximal ideals in countable commutative rings is equivalent to `ACA`, already for integral domains.
 * [`Principles.Basis`](##ReverseMath.Principles.Basis): the existence of bases for countable vector spaces is equivalent to `ACA`, already over the rational numbers.
 * [`Principles.Torsion`](##ReverseMath.Principles.Torsion): the existence of torsion subgroups of countable abelian groups is equivalent to `ACA`.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.

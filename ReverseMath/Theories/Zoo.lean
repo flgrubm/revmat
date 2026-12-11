@@ -12,6 +12,11 @@ public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.ContinuousReversals
 public import ReverseMath.Principles.SequentialCompactness
+public import ReverseMath.Principles.Basis
+public import ReverseMath.Principles.MaximalIdeal
+public import ReverseMath.Principles.PrimeIdeal
+public import ReverseMath.Principles.RealFieldReversal
+public import ReverseMath.Principles.Torsion
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.RamseyTriples
@@ -93,6 +98,22 @@ boundedness and maxima on `[0, 1]` follow from the equivalences with `WKL` in
 [`Principles.SequentialCompactness`](##ReverseMath.Principles.SequentialCompactness) and from
 `WKL₀ ⊬ ACA₀`.
 
+The rows about countable algebra follow in the same way. All rings, fields, vector spaces and
+groups in them are countable, and the rings and groups are commutative.
+
+* The existence of prime ideals ([`Principles.PrimeIdeal`](##ReverseMath.Principles.PrimeIdeal)) and
+  of orderings of formally real fields
+  ([`Principles.RealFieldReversal`](##ReverseMath.Principles.RealFieldReversal)) is equivalent to
+  `WKL`, and `RCA₀ ⊬ WKL₀`.
+* The existence of maximal ideals
+  ([`Principles.MaximalIdeal`](##ReverseMath.Principles.MaximalIdeal)), of bases of vector spaces
+  ([`Principles.Basis`](##ReverseMath.Principles.Basis)) and of torsion subgroups
+  ([`Principles.Torsion`](##ReverseMath.Principles.Torsion)) is equivalent to `ACA`, and
+  `WKL₀ ⊬ ACA₀`.
+
+So `WKL₀` proves that every countable commutative ring has a prime ideal, but not that every such
+ring has a maximal ideal.
+
 | `T` | `P` | theorem | countermodel |
 |---|---|---|---|
 | `RCA₀` | `WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | `REC` |
@@ -123,6 +144,11 @@ boundedness and maxima on `[0, 1]` follow from the equivalences with `WKL` in
 | `RCA₀` | boundedness on `[0, 1]` | `not_rca₀_entails_unitBoundedness` | `REC` |
 | `RCA₀` | maximum principle on `[0, 1]` | `not_rca₀_entails_unitMaximum` | `REC` |
 | `WKL₀` | sequential compactness | `not_wkl₀_entails_compactSeqCompact` | `WKL₀` model |
+| `RCA₀` | prime ideals in countable rings | `not_rca₀_entails_primeIdeal` | `REC` |
+| `RCA₀` | orderings of formally real fields | `not_rca₀_entails_realFieldOrderable` | `REC` |
+| `WKL₀` | maximal ideals in countable rings | `not_wkl₀_entails_maximalIdeal` | `WKL₀` model |
+| `WKL₀` | bases of countable vector spaces | `not_wkl₀_entails_vectorSpaceBasis` | `WKL₀` model |
+| `WKL₀` | torsion subgroups of abelian groups | `not_wkl₀_entails_torsionSubgroup` | `WKL₀` model |
 | `WKL₀` | `RT³ₖ` (`k ≥ 2`) | `not_wkl₀_entails_rt3` | `WKL₀` model |
 | `RCA₀` | `RT³ₖ` (`k ≥ 2`) | `not_rca₀_entails_rt3` | `REC` |
 | `WKL₀` | `COH` | [`not_wkl₀_entails_coh`](##ReverseMath.not_wkl₀_entails_coh) | low sets |
@@ -306,6 +332,36 @@ theorem not_wkl₀_entails_compactSeqCompact :
     ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CompactSeqCompact 𝔐) :=
   not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h)
     fun 𝔐 h ↦ (aca₀_iff_compactSeqCompact 𝔐).2 h
+
+/-- `RCA₀` does not prove that every countable commutative ring has a prime ideal. -/
+theorem not_rca₀_entails_primeIdeal : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, PrimeIdeal 𝔐) :=
+  not_entails_of_entails not_rca₀_entails_wkl₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (wkl₀_iff_primeIdeal 𝔐).2 h
+
+/-- `RCA₀` does not prove that every countable, formally real field is orderable. -/
+theorem not_rca₀_entails_realFieldOrderable :
+    ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RealFieldOrderable 𝔐) :=
+  not_entails_of_entails not_rca₀_entails_wkl₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (wkl₀_iff_realFieldOrderable 𝔐).2 h
+
+/-- `WKL₀` does not prove that every countable commutative ring has a maximal ideal, although it
+proves that every such ring has a prime ideal. -/
+theorem not_wkl₀_entails_maximalIdeal : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, MaximalIdeal 𝔐) :=
+  not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (aca₀_iff_maximalIdeal 𝔐).2 h
+
+/-- `WKL₀` does not prove that every countable vector space has a basis. -/
+theorem not_wkl₀_entails_vectorSpaceBasis :
+    ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, VectorSpaceBasis 𝔐) :=
+  not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (aca₀_iff_vectorSpaceBasis 𝔐).2 h
+
+/-- `WKL₀` does not prove that every countable abelian group has a subgroup that consists of its
+torsion elements. -/
+theorem not_wkl₀_entails_torsionSubgroup :
+    ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, TorsionSubgroup 𝔐) :=
+  not_entails_of_entails not_wkl₀_entails_aca₀ (fun _ h ↦ h)
+    fun 𝔐 h ↦ (aca₀_iff_torsionSubgroup 𝔐).2 h
 
 /-- `RCA₀` does not prove `ACA₀`, as `ACA₀` proves `WKL₀`. -/
 theorem not_rca₀_entails_aca₀ : ¬(RCA₀ ⊨ₛ ACA₀) :=

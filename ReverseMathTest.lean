@@ -665,6 +665,13 @@ end RCA
 example (𝔐 : Model) [RCA₀ 𝔐] : VectorSpaceBasis 𝔐 ↔ ACA 𝔐 := RCA₀.vectorSpaceBasis_iff_aca
 example (𝔐 : Model) [RCA₀ 𝔐] : RatVectorSpaceBasis 𝔐 ↔ ACA 𝔐 := RCA₀.ratVectorSpaceBasis_iff_aca
 example (𝔐 : Model) [RCA₀ 𝔐] : TorsionSubgroup 𝔐 ↔ ACA 𝔐 := RCA₀.torsionSubgroup_iff_aca
+example (𝔐 : Model) [RCA₀ 𝔐] : MaximalIdeal 𝔐 ↔ ACA 𝔐 := RCA₀.maximalIdeal_iff_aca
+example (𝔐 : Model) [RCA₀ 𝔐] : DomainMaximalIdeal 𝔐 ↔ ACA 𝔐 := RCA₀.domainMaximalIdeal_iff_aca
+
+/-- Countable algebra equivalent to `WKL`. -/
+example (𝔐 : Model) [RCA₀ 𝔐] : PrimeIdeal 𝔐 ↔ WKL 𝔐 := RCA₀.primeIdeal_iff_wkl
+example (𝔐 : Model) [RCA₀ 𝔐] : RadicalIdeal 𝔐 ↔ WKL 𝔐 := RCA₀.radicalIdeal_iff_wkl
+example (𝔐 : Model) [RCA₀ 𝔐] : RealFieldOrderable 𝔐 ↔ WKL 𝔐 := RCA₀.realFieldOrderable_iff_wkl
 
 /-- Countable algebra in `ACA₀`. -/
 example (𝔐 : Model) [ACA₀ 𝔐] : VectorSpaceBasis 𝔐 := ACA₀.vectorSpaceBasis
@@ -674,6 +681,16 @@ example (𝔐 : Model) [ACA₀ 𝔐] : TorsionSubgroup 𝔐 := ACA₀.torsionSub
 /-- Countable algebra in `WKL₀`. -/
 example (𝔐 : Model) [WKL₀ 𝔐] : RealFieldOrderable 𝔐 := WKL₀.realFieldOrderable
 example (𝔐 : Model) [WKL₀ 𝔐] : PrimeIdeal 𝔐 := WKL₀.primeIdeal
+
+/-- Countable algebra that a subsystem does not prove. -/
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, PrimeIdeal 𝔐) := Zoo.not_rca₀_entails_primeIdeal
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RealFieldOrderable 𝔐) :=
+  Zoo.not_rca₀_entails_realFieldOrderable
+example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, MaximalIdeal 𝔐) := Zoo.not_wkl₀_entails_maximalIdeal
+example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, VectorSpaceBasis 𝔐) :=
+  Zoo.not_wkl₀_entails_vectorSpaceBasis
+example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, TorsionSubgroup 𝔐) :=
+  Zoo.not_wkl₀_entails_torsionSubgroup
 
 end Algebra
 
@@ -1667,11 +1684,39 @@ info: 'ReverseMath.RCA₀.vectorSpaceBasis_iff_aca' depends on axioms:
 #print axioms ReverseMath.RCA₀.vectorSpaceBasis_iff_aca
 
 /--
-info: 'ReverseMath.ACA₀.maximalIdeal' depends on axioms:
+info: 'ReverseMath.RCA₀.maximalIdeal_iff_aca' depends on axioms:
 [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms ReverseMath.ACA₀.maximalIdeal
+#print axioms ReverseMath.RCA₀.maximalIdeal_iff_aca
+
+/--
+info: 'ReverseMath.RCA₀.domainMaximalIdeal_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.domainMaximalIdeal_iff_aca
+
+/--
+info: 'ReverseMath.RCA₀.radicalIdeal_iff_wkl' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.radicalIdeal_iff_wkl
+
+/--
+info: 'ReverseMath.Zoo.not_wkl₀_entails_maximalIdeal' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_wkl₀_entails_maximalIdeal
+
+/--
+info: 'ReverseMath.Zoo.not_rca₀_entails_realFieldOrderable' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_rca₀_entails_realFieldOrderable
 
 /--
 info: 'ReverseMath.RCA₀.torsionSubgroup_iff_aca' depends on axioms:
@@ -1681,18 +1726,18 @@ info: 'ReverseMath.RCA₀.torsionSubgroup_iff_aca' depends on axioms:
 #print axioms ReverseMath.RCA₀.torsionSubgroup_iff_aca
 
 /--
-info: 'ReverseMath.WKL₀.realFieldOrderable' depends on axioms:
+info: 'ReverseMath.RCA₀.realFieldOrderable_iff_wkl' depends on axioms:
 [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms ReverseMath.WKL₀.realFieldOrderable
+#print axioms ReverseMath.RCA₀.realFieldOrderable_iff_wkl
 
 /--
-info: 'ReverseMath.WKL₀.primeIdeal' depends on axioms:
+info: 'ReverseMath.RCA₀.primeIdeal_iff_wkl' depends on axioms:
 [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms ReverseMath.WKL₀.primeIdeal
+#print axioms ReverseMath.RCA₀.primeIdeal_iff_wkl
 
 end RamseyDecomposition
 
