@@ -19,6 +19,7 @@ set and gets no code of its own ([Simpson2009], Definition II.5.12).
 * `OpenSeq X`: a code of a sequence of open sets `U₀, U₁, …`, with `U.row j` the set `Uⱼ`;
   `OpenSeq.Covers U` says that every point is in some `Uⱼ`.
 * `MetricCode.InBall x p`: `x` is in the ball `B(a, r)` of the triple `p = (n, a, r)`.
+* `MetricCode.IsDense S`: the set `S` of points is dense, that is, it has a point in every ball.
 
 ## Main results
 
@@ -132,6 +133,14 @@ lemma OpenSeq.mem_row_code {U : OpenSeq X} {j p : 𝔐.N} :
 /-- `x ∈ Uⱼ` iff `x` is in the ball of some triple `p` with `⟪j, p⟫` in the code. -/
 lemma OpenSeq.mem_row_iff {U : OpenSeq X} {x : X.Point} {j : 𝔐.N} :
     x ∈ U.row j ↔ ∃ p, ⟪j, p⟫ ∈ U.code ∧ InBall x p := OpenCode.mem_iff
+
+/-! ### Dense sets of points -/
+
+/-- The set `S` of points of `X` is dense: for every point `x` and every rational `ε > 0` there is a
+point of `S` at distance less than `ε` from `x`. Here `S` is any set of points, for example an open
+set or an intersection of open sets; it need not have a code. -/
+def IsDense (S : Set X.Point) : Prop :=
+  ∀ (x : X.Point) (ε : QCode 𝔐.N), 0 < ε → ∃ y ∈ S, x.dist y < ModelReal.ofQ ε
 
 end MetricCode
 

@@ -323,8 +323,8 @@ What is not formalized, with what each item needs. Everything else is on the lan
 
    Done in algebra: bases of vector spaces, torsion subgroups, maximal and prime ideals, and
    orderings of formally real fields. Done in analysis: convergence of sequences of reals and of
-   points, the Heine–Borel theorem, and the theorems about continuous functions on `[0, 1]` (uniform
-   continuity, boundedness, suprema, maxima).
+   points, the Baire category theorem, the Heine–Borel theorem, and the theorems about continuous
+   functions on `[0, 1]` (uniform continuity, boundedness, suprema, maxima).
 7. **Analytical automation**: `rm_definability` for `↔` over set quantifiers, for a `∀` number
    quantifier before an `∃` set quantifier (which needs choice) and for substitution of set
    families that depend on number variables; a `#rm_level`-style command reporting the classes

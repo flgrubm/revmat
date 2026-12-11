@@ -1424,6 +1424,10 @@ example : (MetricCode.unitInterval 𝔐).IsCompact := MetricCode.isCompact_unitI
 example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, IntermediateValue 𝔐 :=
   fun _ h ↦ ⟨h, RCA₀.intermediateValue⟩
 
+/-- The Baire category theorem holds in every model of `RCA₀`. -/
+example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, BaireCategory 𝔐 :=
+  fun _ h ↦ ⟨h, RCA₀.baireCategory⟩
+
 example : CompactHeineBorel 𝔐 ↔ WKL 𝔐 := RCA₀.compactHeineBorel_iff_wkl
 example : WKL₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, CompactHeineBorel 𝔐 := wkl₀_iff_compactHeineBorel 𝔐
 example : CompactSeqCompact 𝔐 ↔ ACA 𝔐 := RCA₀.compactSeqCompact_iff_aca
@@ -1461,6 +1465,13 @@ info: 'ReverseMath.RCA₀.intermediateValue' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.intermediateValue
+
+/--
+info: 'ReverseMath.RCA₀.baireCategory' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.baireCategory
 
 /--
 info: 'ReverseMath.RCA₀.compactHeineBorel_iff_wkl' depends on axioms:
