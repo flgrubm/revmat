@@ -253,6 +253,11 @@ theorem induction {P : 𝔐.N → Prop} (zero : P 0) (succ : ∀ x, P x → P (x
     (hP : 𝔐.DefinablePred .arith P := by rm_definability) : P x :=
   RCA₀.induction zero succ x (deltaDefinable hP).1
 
+/-- Strong (course-of-values) arithmetical induction. -/
+theorem strong_induction {P : 𝔐.N → Prop} (ind : ∀ x, (∀ y < x, P y) → P x) (x : 𝔐.N)
+    (hP : 𝔐.DefinablePred .arith P := by rm_definability) : P x :=
+  RCA₀.strong_induction ind x (deltaDefinable hP).1
+
 /-- The arithmetical least number principle. -/
 theorem least_number {P : 𝔐.N → Prop} {a : 𝔐.N} (ha : P a)
     (hP : 𝔐.DefinablePred .arith P := by rm_definability) : ∃ x, P x ∧ ∀ y < x, ¬P y :=

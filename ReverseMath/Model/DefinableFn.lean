@@ -298,6 +298,10 @@ lemma hfsInsert (hf : DefinableFn f) (hg : DefinableFn g) :
     DefinableFn fun v ↦ insert (f v) (g v) :=
   comp₂ (of_firstOrder insert_definable.of_zero) hf hg
 
+/-- Subtraction of definable functions, truncated at `0`, is definable. -/
+lemma sub (hf : DefinableFn f) (hg : DefinableFn g) : DefinableFn fun v ↦ f v - g v :=
+  comp₂ (g := fun a b ↦ a - b) (of_firstOrder inferInstance) hf hg
+
 /-- Exponentiation `Exp.exp x = 2 ^ x`, applied to a definable function, is definable. -/
 lemma exponential (hf : DefinableFn f) : DefinableFn fun v ↦ Exp.exp (f v) :=
   comp₁ (of_firstOrder exp_definable_deltaZero.of_zero) hf
@@ -477,7 +481,7 @@ end Model
 /-! ### `rm_definability` rules -/
 
 attribute [rm_definability]
-  Model.DefinableFn.add Model.DefinableFn.mul Model.DefinableFn.ite
+  Model.DefinableFn.add Model.DefinableFn.mul Model.DefinableFn.sub Model.DefinableFn.ite
   Model.DefinableFn.pair Model.DefinableFn.pi₁ Model.DefinableFn.pi₂
   Model.DefinableFn.lh Model.DefinableFn.znth Model.DefinableFn.seqCons
   Model.DefinableFn.hfsInsert Model.DefinableFn.exponential

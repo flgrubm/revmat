@@ -29,6 +29,8 @@ set-coded function in Simpson's sense is `graph f` for exactly one such `f`.
   definable lengths and entries.
 * `RCA₀.exists_seq_prepend`: putting a number in front of a finite sequence.
 * `RCA₀.primrec`: definition by primitive recursion ([Simpson2009], Theorem II.3.4).
+* `RCA₀.exists_rec_history`: course-of-values recursion, where `f p` is computed from `p` and all
+  earlier values `f 0, …, f (p - 1)`.
 * `RCA₀.exists_rec₂`: primitive recursion on the second coordinate of a pair, with a parameter.
 * `RCA₀.exists_strictMono_mem`: a strictly increasing function whose graph runs through a set
   that has infinitely many elements in each row.
@@ -240,14 +242,6 @@ theorem primrec (a : 𝔐.N) {g : 𝔐.N → 𝔐.N → 𝔐.N}
       (hs (n + 1)).znth_eq (hs n) (lt_add_one n).le le_rfl]
   exact ⟨fun n ↦ znth (s n) n, fun_mem hgraph, (hs 0).znth_zero, hsucc⟩
 
-/-- Subtraction of definable functions (truncated at `0`) is definable. -/
-private lemma definableFn_sub {k : ℕ} {f g : (Fin k → 𝔐.N) → 𝔐.N} (hf : Model.DefinableFn f)
-    (hg : Model.DefinableFn g) : Model.DefinableFn fun v ↦ f v - g v :=
-  Model.DefinableFn.comp₂ (g := fun a b ↦ a - b) (Model.DefinableFn.of_firstOrder inferInstance)
-    hf hg
-
-attribute [local rm_definability] definableFn_sub
-
 /-- Putting a number `x` in front of a finite sequence `t = ⟨t₀, t₁, …⟩`: the sequence
 `⟨x, t₀, t₁, …⟩` exists. -/
 theorem exists_seq_prepend (x t : 𝔐.N) : ∃ s, Seq s ∧ lh s = lh t + 1 ∧ znth s 0 = x ∧
@@ -256,19 +250,13 @@ theorem exists_seq_prepend (x t : 𝔐.N) : ∃ s, Seq s ∧ lh s = lh t + 1 ∧
   obtain ⟨s, hs, hl, h⟩ := exists_seq (f := fun i ↦ if i = 0 then x else znth t (i - 1)) (lh t + 1)
   exact ⟨s, hs, hl, by simpa using h 0, fun i hi ↦ by simpa using h (i + 1) (by simpa using hi)⟩
 
-/-- **Recursion on the second coordinate with a parameter**: the function `S ⟪n, k⟫` with
-`S ⟪n, 0⟫ = a n` and `S ⟪n, k + 1⟫ = g n k (S ⟪n, k⟫)` for `g` with a definable graph. It is
-obtained from primitive recursion on the pair `⟪n, k⟫` with the sequence of earlier values as the
-state. -/
-theorem exists_rec₂ (a : 𝔐.N → 𝔐.N) {g : 𝔐.N → 𝔐.N → 𝔐.N → 𝔐.N}
-    (ha : Model.DefinableFn (k := 1) fun v ↦ a (v 0) := by rm_definability)
-    (hg : Model.DefinableFn (k := 3) fun v ↦ g (v 0) (v 1) (v 2) := by rm_definability) :
-    ∃ S ∈ 𝔐.funs, (∀ n, S ⟪n, 0⟫ = a n) ∧ ∀ n k, S ⟪n, k + 1⟫ = g n k (S ⟪n, k⟫) := by
-  classical
-  -- the table of the values below `p`
-  obtain ⟨t, ht, ht0, htS⟩ := RCA₀.primrec (∅ : 𝔐.N)
-    (g := fun p s ↦ s ⁀' (if π₂ p = 0 then a (π₁ p)
-      else g (π₁ p) (π₂ p - 1) (znth s ⟪π₁ p, π₂ p - 1⟫)))
+/-- **Course-of-values recursion**: for `g` with a definable graph there is a function `f` of the
+model such that `f p = g p s` for the sequence `s = ⟨f 0, …, f (p - 1)⟩` of the earlier values. The
+proof constructs the sequences `s` by primitive recursion. -/
+theorem exists_rec_history {g : 𝔐.N → 𝔐.N → 𝔐.N}
+    (hg : Model.DefinableFn (k := 2) fun v ↦ g (v 0) (v 1) := by rm_definability) :
+    ∃ f ∈ 𝔐.funs, ∀ p, ∃ s, Seq s ∧ lh s = p ∧ (∀ i < p, znth s i = f i) ∧ f p = g p s := by
+  obtain ⟨t, ht, ht0, htS⟩ := RCA₀.primrec (∅ : 𝔐.N) (g := fun p s ↦ s ⁀' g p s)
   have htE (n : 𝔐.N) : Seq (t n) ∧ lh (t n) = n := by
     refine RCA₀.induction (P := fun n ↦ Seq (t n) ∧ lh (t n) = n) ?_ (fun n ⟨h₁, h₂⟩ ↦ ?_) n
     · rw [ht0]
@@ -281,21 +269,31 @@ theorem exists_rec₂ (a : 𝔐.N → 𝔐.N) {g : 𝔐.N → 𝔐.N → 𝔐.N 
     rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
     · rw [← ih i hi, htS, (htE n).1.znth_seqCons_of_lt (by rwa [(htE n).2])]
     · rfl
-  have hval (p : 𝔐.N) : znth (t (p + 1)) p = if π₂ p = 0 then a (π₁ p)
-      else g (π₁ p) (π₂ p - 1) (znth (t p) ⟪π₁ p, π₂ p - 1⟫) := by
-    have h := (htE p).1.znth_seqCons_lh
-      (x := if π₂ p = 0 then a (π₁ p) else g (π₁ p) (π₂ p - 1) (znth (t p) ⟪π₁ p, π₂ p - 1⟫))
-    rw [(htE p).2] at h
-    rw [htS]
-    exact h
-  refine ⟨fun p ↦ znth (t (p + 1)) p, RCA₀.fun_mem, fun n ↦ ?_, fun n k ↦ ?_⟩
-  · change znth (t (⟪n, 0⟫ + 1)) ⟪n, 0⟫ = a n
-    simp only [hval, pi₁_pair, pi₂_pair, ite_true]
-  · have hk : ¬(k + 1 = 0) := by simp
-    change znth (t (⟪n, k + 1⟫ + 1)) ⟪n, k + 1⟫ = g n k (znth (t (⟪n, k⟫ + 1)) ⟪n, k⟫)
-    rw [hval ⟪n, k + 1⟫, pi₁_pair, pi₂_pair]
-    simp only [hk, ↓reduceIte, add_sub_self]
-    rw [htstable ⟪n, k + 1⟫ ⟪n, k⟫ (pair_lt_pair_right n (lt_add_one k))]
+  refine ⟨fun p ↦ znth (t (p + 1)) p, RCA₀.fun_mem, fun p ↦
+    ⟨t p, (htE p).1, (htE p).2, htstable p, ?_⟩⟩
+  have h := (htE p).1.znth_seqCons_lh (x := g p (t p))
+  rw [(htE p).2] at h
+  change znth (t (p + 1)) p = _
+  rw [htS]
+  exact h
+
+/-- **Recursion on the second coordinate with a parameter**: the function `S ⟪n, k⟫` with
+`S ⟪n, 0⟫ = a n` and `S ⟪n, k + 1⟫ = g n k (S ⟪n, k⟫)` for `g` with a definable graph. It is
+obtained from course-of-values recursion on the pair `⟪n, k⟫`. -/
+theorem exists_rec₂ (a : 𝔐.N → 𝔐.N) {g : 𝔐.N → 𝔐.N → 𝔐.N → 𝔐.N}
+    (ha : Model.DefinableFn (k := 1) fun v ↦ a (v 0) := by rm_definability)
+    (hg : Model.DefinableFn (k := 3) fun v ↦ g (v 0) (v 1) (v 2) := by rm_definability) :
+    ∃ S ∈ 𝔐.funs, (∀ n, S ⟪n, 0⟫ = a n) ∧ ∀ n k, S ⟪n, k + 1⟫ = g n k (S ⟪n, k⟫) := by
+  classical
+  obtain ⟨S, hS, hSg⟩ := exists_rec_history (𝔐 := 𝔐) (g := fun p s ↦ if π₂ p = 0 then a (π₁ p)
+    else g (π₁ p) (π₂ p - 1) (znth s ⟪π₁ p, π₂ p - 1⟫))
+  refine ⟨S, hS, fun n ↦ ?_, fun n k ↦ ?_⟩
+  · obtain ⟨s, -, -, -, h⟩ := hSg ⟪n, 0⟫
+    simpa using h
+  · obtain ⟨s, -, -, hs, h⟩ := hSg ⟪n, k + 1⟫
+    have hk : ¬(k + 1 = 0) := by simp
+    simp only [pi₁_pair, pi₂_pair, hk, ↓reduceIte, add_sub_self] at h
+    rw [h, hs _ (pair_lt_pair_right n (lt_add_one k))]
 
 /-- A function of the model with `f n < f (n + 1)` for all `n` is strictly increasing, by induction
 on the distance. -/
