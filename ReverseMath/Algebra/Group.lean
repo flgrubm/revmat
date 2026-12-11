@@ -238,6 +238,14 @@ lemma DefinableFn.of_pair_mem_funs {g : 𝔐.N → 𝔐.N → 𝔐.N}
   simp only [h]
   rm_definability
 
+/-- Definitions by cases with a decidable condition are definable. -/
+@[rm_definability] lemma DefinableFn.code_ite {P : (Fin k → 𝔐.N) → Prop} [∀ v, Decidable (P v)]
+    (hP : 𝔐.DeltaDefinable 1 P) {f g : (Fin k → 𝔐.N) → G.Elem}
+    (hf : DefinableFn fun v ↦ (f v).code) (hg : DefinableFn fun v ↦ (g v).code) :
+    DefinableFn fun v ↦ (if P v then f v else g v).code := by
+  simp only [apply_ite AbGroupCode.Elem.code]
+  exact .ite hP hf hg
+
 /-- Equality of definable elements is decidable, as it is equality of their codes. -/
 @[rm_definability] lemma Definable.elem_eq {c : FormulaClass} (hc : c.ContainsDelta01)
     {f g : (Fin k → 𝔐.N) → G.Elem} (hf : DefinableFn fun v ↦ (f v).code)

@@ -77,6 +77,9 @@ noncomputable def intRing : RingCode 𝔐 :=
 noncomputable def intRingEquiv : (intRing 𝔐).Elem ≃+* ZCode 𝔐.N :=
   Presentation.ringEquiv _ _ _
 
+/-- The integers of the model form an integral domain. -/
+instance : IsDomain (intRing 𝔐).Elem := (intRingEquiv 𝔐).isDomain _
+
 variable {𝔐} {k : ℕ}
 
 /-- The number `n` of the model as an element of `intRing`. -/

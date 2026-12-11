@@ -26,6 +26,8 @@ code. Such sets are, for example, finite approximations to prime ideals
 * `RCA₀.bounded_sigma01_comprehension`, `RCA₀.bounded_pi01_comprehension`: bounded `Σ⁰₁` and
   `Π⁰₁` comprehension, with `rm_definability` side conditions as in
   [`RCA₀.setOf_mem`](##ReverseMath.RCA₀.setOf_mem).
+* `RCA₀.exists_greatest`: if a bounded `Σ⁰₁` property holds for some number, there is a greatest
+  number for which it holds.
 * `RCA₀.exists_maximal`: a finite set with a given `Π⁰₁` property that is lost when any element is
   added.
 
@@ -76,6 +78,27 @@ theorem exists_code_of_sigma01 {φ : 𝔐.N → Prop} (n : 𝔐.N)
   · rcases mem_bitInsert_iff.1 hj with rfl | hj
     · exact ⟨hin, hφi⟩
     · exact hs j (lt_of_mem hj) hj
+
+/-- If a `Σ⁰₁` property `φ` holds for some number, and only for numbers below `n`, then there is a
+greatest number `m` with `φ m`. The numbers with the property form a finite set
+(`exists_code_of_sigma01`), and `m + 1` is the least number that is greater than all its
+elements. -/
+theorem exists_greatest {φ : 𝔐.N → Prop} {n : 𝔐.N} (h : ∃ i, φ i) (hn : ∀ i, φ i → i < n)
+    (hφ : 𝔐.DefinablePred (𝚺⁰ 1) φ := by rm_definability) :
+    ∃ m, φ m ∧ ∀ i, φ i → i ≤ m := by
+  obtain ⟨s, hs⟩ := exists_code_of_sigma01 n hφ
+  have hs (i : 𝔐.N) : i ∈ s ↔ φ i := (hs i).trans (and_iff_right_of_imp (hn i))
+  obtain ⟨m, hm, hmin⟩ := least_number (P := fun m ↦ ∀ i < s, i ∈ s → i < m)
+    (a := s) fun i hi _ ↦ hi
+  obtain ⟨i₀, hi₀⟩ := h
+  have hi₀ := (hs i₀).2 hi₀
+  obtain ⟨m, rfl⟩ := eq_succ_of_pos (zero_le.trans_lt (hm i₀ (lt_of_mem hi₀) hi₀))
+  have hms : m ∈ s := by
+    by_contra h
+    refine hmin m (lt_add_one m) fun i his hi ↦ ?_
+    exact lt_of_le_of_ne (lt_succ_iff_le.1 (hm i his hi)) fun h' ↦ h (h' ▸ hi)
+  exact ⟨m, (hs m).1 hms, fun i hi ↦
+    lt_succ_iff_le.1 (hm i (lt_of_mem ((hs i).2 hi)) ((hs i).2 hi))⟩
 
 /-- **Bounded `Σ⁰₁` comprehension** ([Simpson2009], Theorem II.3.9): for every `Σ⁰₁` predicate `φ`
 with parameters and every `n`, the set `{i | i < n ∧ φ i}` is in the model. -/

@@ -27,6 +27,8 @@ every `Σ⁰₁` predicate in the generalized sense is `∃ m, θ` for a bounded
 * `RCA₀.exists_set_proj`: a `Σ⁰₁` predicate is the projection of a set of the model.
 * `RCA₀.exists_fun_of_sigma01`: a `Σ⁰₁` relation `R` with `∀ n, ∃ m, R n m` contains a function of
   the model.
+* `RCA₀.exists_range_eq_of_sigma01`: a nonempty `Σ⁰₁` predicate is the range of a function of the
+  model.
 * `rca₀_iff_strictRCA₀`: the two definitions of `RCA₀` have the same models.
 
 ## Implementation notes
@@ -135,6 +137,32 @@ theorem exists_set_proj {P : 𝔐.N → Prop} (hP : 𝔐.DefinablePred (𝚺⁰ 
   obtain ⟨θ, hθ, h⟩ := sigma01_normalForm₁ hP
   obtain ⟨A, hA, hAθ⟩ := exists_set_pair hθ
   exact ⟨A, hA, fun n ↦ (h n).trans (exists_congr fun w ↦ (hAθ n w).symm)⟩
+
+/-- If a `Σ⁰₁` property `Q` holds for some number `x₀`, the numbers with this property are the range
+of a function `e` of the model (compare [Simpson2009], Lemma II.3.7). So the model can enumerate
+them, although they need not form a set of the model.
+
+With `Q x ↔ ∃ w, ⟪x, w⟫ ∈ B` for a set `B`, the function `e` maps every pair `⟪x, w⟫ ∈ B` to `x`,
+and all other numbers to `x₀`. -/
+theorem exists_range_eq_of_sigma01 {Q : 𝔐.N → Prop} (h : ∃ x, Q x)
+    (hQ : 𝔐.DefinablePred (𝚺⁰ 1) Q := by rm_definability) :
+    ∃ e ∈ 𝔐.funs, ∀ x, Q x ↔ ∃ z, e z = x := by
+  classical
+  obtain ⟨x₀, hx₀⟩ := h
+  obtain ⟨B, hB, hBQ⟩ := exists_set_proj hQ
+  refine ⟨fun z ↦ if z ∈ B ∧ Q (π₁ z) then π₁ z else x₀, ?_, fun x ↦ ⟨fun hx ↦ ?_, ?_⟩⟩
+  · have h (z : 𝔐.N) : z ∈ B ∧ Q (π₁ z) ↔ z ∈ B := and_iff_left_of_imp fun hz ↦
+      (hBQ _).2 ⟨π₂ z, by simpa using hz⟩
+    simp only [h]
+    exact fun_mem (.ite ⟨by rm_definability, by rm_definability⟩ (by rm_definability)
+      (.const x₀))
+  · obtain ⟨w, hw⟩ := (hBQ x).1 hx
+    exact ⟨⟪x, w⟫, by simp [hw, hx]⟩
+  · rintro ⟨z, rfl⟩
+    dsimp only
+    split_ifs with hz
+    · exact hz.2
+    · exact hx₀
 
 /-- **`Σ⁰₁` selection**: if `R` is `Σ⁰₁` and every `n` has some `m` with `R n m`, then a function
 `f` of the model has `R n (f n)` for all `n`. With `R n m ↔ ∃ w, ⟪⟪n, m⟫, w⟫ ∈ A` for a set `A`,

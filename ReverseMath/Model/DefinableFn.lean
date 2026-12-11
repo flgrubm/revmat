@@ -369,6 +369,12 @@ lemma le_fn [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hc : c.ContainsDelta01) (hf
     (hg : DefinableFn g) : 𝔐.Definable c fun v ↦ f v ≤ g v :=
   rel_fn hc (le (.var 0) (.var 1)) (le (.var 0) (.var 1)) hf hg
 
+/-- Divisibility between definable functions. -/
+lemma dvd_fn [𝔐.N↓[ℒₒᵣ] ⊧* 𝗣𝗔⁻] (hc : c.ContainsDelta01) (hf : DefinableFn f)
+    (hg : DefinableFn g) : 𝔐.Definable c fun v ↦ f v ∣ g v :=
+  rel_fn (R := (· ∣ ·)) hc (of_firstOrder (Γ := 𝚺) (s := 1) (dvd_definable _))
+    (of_firstOrder (Γ := 𝚷) (s := 1) (dvd_definable _)) hf hg
+
 /-- Membership of a definable function in a set of the model. -/
 lemma mem_fn {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (hc : c.ContainsDelta01) (hf : DefinableFn f) :
     𝔐.Definable c fun v ↦ f v ∈ X :=
@@ -450,6 +456,7 @@ attribute [rm_definability]
   Model.DefinableFn.lh Model.DefinableFn.znth Model.DefinableFn.seqCons
   Model.DefinableFn.hfsInsert Model.DefinableFn.exponential
   Model.Definable.eq_fn Model.Definable.ne_fn Model.Definable.lt_fn Model.Definable.le_fn
-  Model.Definable.mem_fn Model.Definable.seq Model.Definable.hfsMem Model.Definable.hfsSubset
+  Model.Definable.dvd_fn Model.Definable.mem_fn Model.Definable.seq Model.Definable.hfsMem
+  Model.Definable.hfsSubset
 
 end ReverseMath

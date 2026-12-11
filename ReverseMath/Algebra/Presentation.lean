@@ -3,6 +3,7 @@ module
 public import ReverseMath.Algebra.VectorSpace
 public import Mathlib.Algebra.Module.Equiv.Defs
 public import Mathlib.Algebra.Ring.Equiv
+import ReverseMath.RCA0.NormalForm
 
 /-!
 # Presentations of algebraic structures
@@ -39,6 +40,8 @@ whether `z x_k = 0` for an integer `z ≠ 0` depends only on the finitely many `
 * `Presentation 𝔐 A`: a presentation of the type `A` in the model `𝔐`.
 * `Presentation.code P a`: the code of `a`, its least name.
 * `Presentation.map`, `Presentation.quotient`: presentations of images and quotients.
+* `Presentation.subtype`: a presentation of a nonempty `Σ⁰₁` subset.
+* `Presentation.HasRingOps P`: the operations of the ring `A` are definable on codes.
 * `Presentation.toGroup`, `Presentation.toRing`, `Presentation.toField`,
   `Presentation.toVectorSpace`: the coded structures.
 
@@ -48,6 +51,8 @@ whether `z x_k = 0` for an integer `z ≠ 0` depends only on the finitely many `
   enough to compute some name of the result, not the least one.
 * `Presentation.groupEquiv`, `Presentation.ringEquiv`, `Presentation.fieldEquiv`,
   `Presentation.vectorSpaceEquiv`: the coded structure is isomorphic to `A`.
+* `Presentation.HasRingOps.exists_ringCode`: a ring whose operations are definable on codes is
+  isomorphic to a coded ring. The reversals for rings use this form.
 
 ## Implementation notes
 
@@ -62,6 +67,7 @@ whether `z x_k = 0` for an integer `z ≠ 0` depends only on the finitely many `
   rational numbers.
 * [`Algebra.FiniteSupport`](##ReverseMath.Algebra.FiniteSupport): a presentation of the free module
   on countably many generators. Its quotients are the structures given by generators and relations.
+* [`Algebra.Localization`](##ReverseMath.Algebra.Localization): presentations of rings of fractions.
 
 ## References
 
@@ -316,6 +322,115 @@ noncomputable def vectorSpaceEquiv {K : FieldCode 𝔐} [AddCommGroup A] [Module
     (P.toVectorSpace hadd hneg hsmul).Elem ≃ₗ[K.Elem] A where
   __ := groupEquiv hadd hneg
   map_smul' a v := (P.val_code _).trans (by rw [AbGroupCode.ofCode_code]; rfl)
+
+/-! ### Subsets -/
+
+section Subset
+
+/-- A nonempty subset `{a | p a}` of `A` has a presentation if "`x` names an element of the subset"
+is a `Σ⁰₁` condition. The model need not be able to decide this condition. But some function `e` of
+the model enumerates the numbers `x` that satisfy it, and in the new presentation, `z` names the
+element that `e z` names in `P`. -/
+lemma exists_subtype (P : Presentation 𝔐 A) {p : A → Prop} (h : ∃ a, p a)
+    (hp : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ p (P.val x)) :
+    ∃ Q : Presentation 𝔐 {a // p a},
+      Model.DefinableFn (k := 1) fun v ↦ P.code (Q.val (v 0)).1 := by
+  obtain ⟨a, ha⟩ := h
+  obtain ⟨e, he, hrange⟩ := RCA₀.exists_range_eq_of_sigma01 (Q := fun x ↦ p (P.val x))
+    ⟨P.code a, by simpa using ha⟩ hp
+  refine ⟨{ val z := ⟨P.val (e z), (hrange _).2 ⟨z, rfl⟩⟩, surjective := ?_, eq_mem := ?_ }, ?_⟩
+  · rintro ⟨b, hb⟩
+    obtain ⟨z, hz⟩ := (hrange (P.code b)).1 (by simpa using hb)
+    exact ⟨z, Subtype.ext (by simp [hz])⟩
+  · simp only [Subtype.mk.injEq]
+    exact RCA₀.setOf_mem
+  · rm_definability
+
+/-- A presentation of the nonempty `Σ⁰₁` subset `{a | p a}` of `A` (`exists_subtype`). Its names are
+not those of `P`. The lemmas `definableFn_code_val_subtype` and `definableFn_code_subtype` relate
+the two. -/
+noncomputable def subtype (P : Presentation 𝔐 A) {p : A → Prop} (h : ∃ a, p a)
+    (hp : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ p (P.val x)) : Presentation 𝔐 {a // p a} :=
+  (P.exists_subtype h hp).choose
+
+variable {p : A → Prop} {h : ∃ a, p a} {hp : 𝔐.DefinablePred (𝚺⁰ 1) fun x ↦ p (P.val x)}
+
+/-- The code in `A` of an element of the subset is definable from any of its names in the subset. -/
+lemma definableFn_code_val_subtype {f : (Fin k → 𝔐.N) → 𝔐.N} (hf : Model.DefinableFn f) :
+    Model.DefinableFn fun v ↦ P.code ((P.subtype h hp).val (f v)).1 :=
+  (P.exists_subtype h hp).choose_spec.comp₁ (g := fun x ↦ P.code ((P.subtype h hp).val x).1) hf
+
+/-- If a family of elements of the subset has definable codes in `A`, it has definable codes in the
+subset. -/
+lemma definableFn_code_subtype {f : (Fin k → 𝔐.N) → {a // p a}}
+    (hf : Model.DefinableFn fun v ↦ P.code (f v).1) :
+    Model.DefinableFn fun v ↦ (P.subtype h hp).code (f v) := by
+  refine definableFn_code _ ((Model.Definable.eq_fn one_pos
+    (definableFn_code_val_subtype (h := h) (hp := hp) (.var (k := k + 1) 0))
+    (hf.comp_var Fin.succ)).of_iff fun w ↦ ?_)
+  exact P.code_injective.eq_iff.trans Subtype.ext_iff.symm
+
+end Subset
+
+/-! ### Rings -/
+
+/-- The operations of the ring `A` are definable on the codes of the presentation `P`. This is what
+`Presentation.toRing` needs to turn `A` into a coded ring. -/
+structure HasRingOps (P : Presentation 𝔐 A) [CommRing A] : Prop where
+  /-- Addition is definable. -/
+  add : Model.DefinableFn (k := 2) fun v ↦ P.code (P.val (v 0) + P.val (v 1))
+  /-- Negation is definable. -/
+  neg : Model.DefinableFn (k := 1) fun v ↦ P.code (-P.val (v 0))
+  /-- Multiplication is definable. -/
+  mul : Model.DefinableFn (k := 2) fun v ↦ P.code (P.val (v 0) * P.val (v 1))
+
+namespace HasRingOps
+
+variable [CommRing A] (hP : P.HasRingOps) {f g : (Fin k → 𝔐.N) → A}
+include hP
+
+/-- Sums of definable families of elements are definable. -/
+lemma code_add (hf : Model.DefinableFn fun v ↦ P.code (f v))
+    (hg : Model.DefinableFn fun v ↦ P.code (g v)) :
+    Model.DefinableFn fun v ↦ P.code (f v + g v) := by
+  simpa using hP.add.comp₂ (g := fun x y ↦ P.code (P.val x + P.val y)) hf hg
+
+/-- Negatives of definable families of elements are definable. -/
+lemma code_neg (hf : Model.DefinableFn fun v ↦ P.code (f v)) :
+    Model.DefinableFn fun v ↦ P.code (-f v) := by
+  simpa using hP.neg.comp₁ (g := fun x ↦ P.code (-P.val x)) hf
+
+/-- Products of definable families of elements are definable. -/
+lemma code_mul (hf : Model.DefinableFn fun v ↦ P.code (f v))
+    (hg : Model.DefinableFn fun v ↦ P.code (g v)) :
+    Model.DefinableFn fun v ↦ P.code (f v * g v) := by
+  simpa using hP.mul.comp₂ (g := fun x y ↦ P.code (P.val x * P.val y)) hf hg
+
+/-- The operations of a quotient ring, given by a surjective homomorphism `π : A → B`, are definable
+if those of `A` are. -/
+lemma map {B : Type*} [CommRing B] {π : A →+* B} {hπ : Function.Surjective π}
+    {h : {p | π (P.val (π₁ p)) = π (P.val (π₂ p))} ∈ 𝔐.sets} :
+    (P.map π hπ h).HasRingOps where
+  add := by
+    have := P.definableFn_code_map (hπ := hπ) (h := h) hP.add
+    simp only [map_add] at this
+    exact this
+  neg := by
+    have := P.definableFn_code_map (hπ := hπ) (h := h) hP.neg
+    simp only [map_neg] at this
+    exact this
+  mul := by
+    have := P.definableFn_code_map (hπ := hπ) (h := h) hP.mul
+    simp only [map_mul] at this
+    exact this
+
+end HasRingOps
+
+/-- A nontrivial ring `A` whose operations are definable on codes is isomorphic to a coded ring,
+with the same codes. -/
+lemma HasRingOps.exists_ringCode [CommRing A] [Nontrivial A] (hP : P.HasRingOps) :
+    ∃ (R : RingCode 𝔐) (e : A ≃+* R.Elem), ∀ a, (e a).code = P.code a :=
+  ⟨P.toRing hP.add hP.neg hP.mul, (ringEquiv hP.add hP.neg hP.mul).symm, fun _ ↦ rfl⟩
 
 end Presentation
 
