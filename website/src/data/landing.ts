@@ -69,7 +69,10 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   equivalent to the existence of bases of vector spaces, to that of maximal ideals in commutative
   rings with $0 \\ne 1$, and to that of torsion subgroups of abelian groups; weak König's lemma is
   equivalent to the existence of prime ideals in such rings, and to that of orderings of formally
-  real fields, those in which $-1$ is not a sum of squares (Chapters III and IV).
+  real fields, those in which $-1$ is not a sum of squares. $\\mathsf{RCA}_0$ proves that every
+  countable abelian group has a *divisible closure*: a group that contains it, in which every
+  element can be divided by every $n \\ge 1$, and that is not larger than necessary. That the
+  divisible closure is unique is equivalent to arithmetical comprehension (Chapters III and IV).
 - **Reversals to $\\mathsf{ATR}_0$.** Arithmetical transfinite recursion, the axiom of
   $\\mathsf{ATR}_0$, iterates arithmetical operations along countable well-orderings. Over
   $\\mathsf{RCA}_0$ it is equivalent to each of five statements (Chapter V). *Comparability of
