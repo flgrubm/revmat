@@ -1,5 +1,6 @@
 module
 
+public import ReverseMath.Principles.Lexicographic
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.Trees
 
@@ -20,6 +21,7 @@ V.1.3).
 
 ## Main results
 
+* `KBLT.iff_seqLT`: `<_KB` is the reverse of the lexicographic ordering for `>`.
 * `Model.lo_kleeneBrouwer`: `KB(T)` is a linear ordering with field `T`, in `𝗜𝚺₁`.
 * `RCA₀.kleeneBrouwer_mem`: `KB(T)` is a set of the model if `T` is.
 * `RCA₀.not_wf_kleeneBrouwer_of_isFunPath`: a path through `T` gives a descending sequence in
@@ -43,6 +45,8 @@ of the first one, so by arithmetical bounding one value occurs for infinitely ma
 
 ## See also
 
+* [`Principles.Lexicographic`](##ReverseMath.Principles.Lexicographic): the lexicographic
+  ordering of finite sequences.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings.
 * [`Principles.Trees`](##ReverseMath.Principles.Trees): trees and paths.
 
@@ -87,84 +91,30 @@ lemma pair_mem_kleeneBrouwer :
 
 namespace KBLT
 
+/-- The Kleene–Brouwer ordering is the reverse of the lexicographic ordering for `>`: `σ <_KB τ` iff
+`τ` is below `σ` in the lexicographic ordering in which larger entries come first. For example,
+`⟨0⟩ <_KB ⟨1⟩ <_KB ⟨⟩`, and lexicographically for `>`, `⟨⟩` is below `⟨1⟩` and `⟨1⟩` below `⟨0⟩`. -/
+lemma iff_seqLT : KBLT σ τ ↔ SeqLT (fun x y ↦ y < x) τ σ := by
+  refine or_congr (and_congr_right fun _ ↦ forall₂_congr fun _ _ ↦ eq_comm)
+    ⟨fun ⟨i, h, h', hag, hlt⟩ ↦ ⟨i, h', h, fun j hj ↦ (hag j hj).symm, hlt⟩,
+      fun ⟨i, h, h', hag, hlt⟩ ↦ ⟨i, h', h, fun j hj ↦ (hag j hj).symm, hlt⟩⟩
+
 /-- No sequence is below itself. -/
-lemma irrefl (σ : V) : ¬KBLT σ σ := by
-  rintro (⟨h, -⟩ | ⟨i, -, -, -, h⟩)
-  · exact _root_.lt_irrefl _ h
-  · exact _root_.lt_irrefl _ h
+lemma irrefl (σ : V) : ¬KBLT σ σ := iff_seqLT.not.2 (SeqLT.irrefl _root_.lt_irrefl σ)
+
+/-- `<_KB` is transitive. -/
+lemma trans (h₁ : KBLT σ τ) (h₂ : KBLT τ ρ) : KBLT σ ρ :=
+  iff_seqLT.2 ((iff_seqLT.1 h₂).trans (fun _ _ _ h h' ↦ h'.trans h) (iff_seqLT.1 h₁))
 
 /-- `<_KB` is asymmetric. -/
-lemma asymm (h : KBLT σ τ) : ¬KBLT τ σ := by
-  rcases h with ⟨h₁, h₂⟩ | ⟨i, hiσ, hiτ, hag, hlt⟩ <;>
-    rintro (⟨h₃, h₄⟩ | ⟨i', hi'τ, hi'σ, hag', hlt'⟩)
-  · exact lt_asymm h₁ h₃
-  · exact _root_.lt_irrefl _ ((h₂ i' hi'τ) ▸ hlt')
-  · exact _root_.lt_irrefl _ ((h₄ i hiσ) ▸ hlt)
-  · rcases lt_trichotomy i i' with h | rfl | h
-    · exact _root_.lt_irrefl _ ((hag' i h) ▸ hlt)
-    · exact lt_asymm hlt hlt'
-    · exact _root_.lt_irrefl _ ((hag i' h) ▸ hlt')
+lemma asymm (h : KBLT σ τ) : ¬KBLT τ σ := fun h' ↦ irrefl σ (h.trans h')
 
-/-- `<_KB` is transitive: a case analysis on whether each step extends or differs, at the first
-places `i`, `i'` of difference, comparing `i` with `i'`. -/
-lemma trans (h₁ : KBLT σ τ) (h₂ : KBLT τ ρ) : KBLT σ ρ := by
-  rcases h₁ with ⟨hl₁, he₁⟩ | ⟨i, hiσ, hiτ, hag, hlt⟩ <;>
-    rcases h₂ with ⟨hl₂, he₂⟩ | ⟨i', hi'τ, hi'ρ, hag', hlt'⟩
-  · exact .inl ⟨hl₂.trans hl₁, fun i hi ↦ (he₁ i (hi.trans hl₂)).trans (he₂ i hi)⟩
-  · refine .inr ⟨i', hi'τ.trans hl₁, hi'ρ, fun j hj ↦ ?_, ?_⟩
-    · exact (he₁ j (hj.trans hi'τ)).trans (hag' j hj)
-    · exact (he₁ i' hi'τ) ▸ hlt'
-  · by_cases hiρ : i < lh ρ
-    · refine .inr ⟨i, hiσ, hiρ, fun j hj ↦ (hag j hj).trans (he₂ j (hj.trans hiρ)), ?_⟩
-      exact (he₂ i hiρ) ▸ hlt
-    · rw [not_lt] at hiρ
-      exact .inl ⟨hiρ.trans_lt hiσ, fun j hj ↦
-        (hag j (hj.trans_le hiρ)).trans (he₂ j hj)⟩
-  · rcases lt_trichotomy i i' with h | rfl | h
-    · exact .inr ⟨i, hiσ, h.trans hi'ρ, fun j hj ↦ (hag j hj).trans (hag' j (hj.trans h)),
-        (hag' i h) ▸ hlt⟩
-    · exact .inr ⟨i, hiσ, hi'ρ, fun j hj ↦ (hag j hj).trans (hag' j hj), hlt.trans hlt'⟩
-    · exact .inr ⟨i', h.trans hiσ, hi'ρ, fun j hj ↦ (hag j (hj.trans h)).trans (hag' j hj),
-        (hag i' h) ▸ hlt'⟩
-
-/-- Two sequences are equal or `<_KB`-comparable. Take the least `i` where `σ` or `τ` ends or
-they differ (`Σ⁰₀` least number principle): if one ends there, it properly extends the other,
-and otherwise `σ i < τ i` or `τ i < σ i`. -/
+/-- Two sequences are equal or `<_KB`-comparable. -/
 lemma total (hσ : Seq σ) (hτ : Seq τ) : σ = τ ∨ KBLT σ τ ∨ KBLT τ σ := by
-  by_cases hne : σ = τ
-  · exact .inl hne
-  refine .inr ?_
-  -- the first place `i₀` where `σ`, `τ` differ or one of them ends
-  obtain ⟨i₀, hi₀, hmin⟩ :=
-    InductionOnHierarchy.least_number 𝚺 1
-      (P := fun i ↦ lh σ ≤ i ∨ lh τ ≤ i ∨ znth σ i ≠ znth τ i) (by definability)
-      (x := lh σ) (.inl le_rfl)
-  have hag (j : V) (hj : j < i₀) : j < lh σ ∧ j < lh τ ∧ znth σ j = znth τ j := by
-    have := hmin j hj
-    push Not at this
-    exact ⟨this.1, this.2.1, this.2.2⟩
-  by_cases h₁ : lh σ ≤ i₀
-  · -- `σ` ends at `i₀ = lh σ`, and `τ` extends it properly
-    have hi₀eq : i₀ = lh σ :=
-      le_antisymm (not_lt.1 fun hlt ↦ (hmin _ hlt).elim (by simp)) h₁
-    have hlτ : lh σ ≤ lh τ := not_lt.1 fun hlt ↦
-      _root_.lt_irrefl _ (hag (lh τ) (hi₀eq ▸ hlt)).2.1
-    rcases hlτ.lt_or_eq with hlt | heq
-    · exact .inr (.inl ⟨hlt, fun i hi ↦ ((hag i (hi₀eq ▸ hi)).2.2).symm⟩)
-    · exact absurd (hσ.ext_znth hτ heq fun i hi ↦ (hag i (hi₀eq ▸ hi)).2.2) hne
-  by_cases h₂ : lh τ ≤ i₀
-  · have hi₀eq : i₀ = lh τ :=
-      le_antisymm (not_lt.1 fun hlt ↦ (hmin _ hlt).elim (by simp)) h₂
-    have hlσ : lh τ ≤ lh σ := not_lt.1 fun hlt ↦
-      _root_.lt_irrefl _ (hag (lh σ) (hi₀eq ▸ hlt)).1
-    rcases hlσ.lt_or_eq with hlt | heq
-    · exact .inl (.inl ⟨hlt, fun i hi ↦ (hag i (hi₀eq ▸ hi)).2.2⟩)
-    · exact absurd (hσ.ext_znth hτ heq.symm fun i hi ↦
-        (hag i (hi₀eq ▸ heq ▸ hi)).2.2) hne
-  have hne' : znth σ i₀ ≠ znth τ i₀ := (hi₀.resolve_left h₁).resolve_left h₂
-  rcases lt_or_gt_of_ne hne' with hlt | hlt
-  · exact .inl (.inr ⟨i₀, not_le.1 h₁, not_le.1 h₂, fun j hj ↦ (hag j hj).2.2, hlt⟩)
-  · exact .inr (.inr ⟨i₀, not_le.1 h₂, not_le.1 h₁, fun j hj ↦ (hag j hj).2.2.symm, hlt⟩)
+  have h := SeqLT.total (r := fun x y : V ↦ y < x) (A := fun _ ↦ True)
+    (fun x y _ _ hne ↦ (lt_or_gt_of_ne hne).symm) hσ hτ (fun _ _ ↦ trivial) fun _ _ ↦ trivial
+  rw [iff_seqLT, iff_seqLT]
+  exact h.imp_right Or.symm
 
 end KBLT
 
@@ -185,37 +135,11 @@ lemma Model.ordLT_kleeneBrouwer_seqCons {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ]
   exact ⟨pair_mem_kleeneBrouwer.2 ⟨h, h', .inr this⟩, fun he ↦ KBLT.irrefl σ (by rwa [he] at this)⟩
 
 /-- **`KB(T)` is a linear ordering** of `T` ([Simpson2009], Definition V.1.2), for every tree `T`,
-in `𝗜𝚺₁`: `<_KB` is asymmetric and transitive, and any two sequences are comparable. -/
+in `𝗜𝚺₁`: `<_KB` is irreflexive and transitive, and any two different sequences are comparable. -/
 theorem Model.lo_kleeneBrouwer {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {T : Set 𝔐.N}
-    (hT : IsTree T) : Model.LO (kleeneBrouwer T) where
-  left_mem_field h := by
-    rw [Model.mem_field, pair_mem_kleeneBrouwer]
-    exact ⟨(pair_mem_kleeneBrouwer.1 h).1, (pair_mem_kleeneBrouwer.1 h).1, .inl rfl⟩
-  right_mem_field h := by
-    rw [Model.mem_field, pair_mem_kleeneBrouwer]
-    exact ⟨(pair_mem_kleeneBrouwer.1 h).2.1, (pair_mem_kleeneBrouwer.1 h).2.1, .inl rfl⟩
-  antisymm h h' := by
-    obtain ⟨-, -, h | h⟩ := pair_mem_kleeneBrouwer.1 h
-    · exact h
-    · obtain ⟨-, -, h' | h'⟩ := pair_mem_kleeneBrouwer.1 h'
-      · exact h'.symm
-      · exact absurd h' h.asymm
-  trans h h' := by
-    obtain ⟨hi, hj, h₁⟩ := pair_mem_kleeneBrouwer.1 h
-    obtain ⟨-, hk, h₂⟩ := pair_mem_kleeneBrouwer.1 h'
-    refine pair_mem_kleeneBrouwer.2 ⟨hi, hk, ?_⟩
-    rcases h₁ with rfl | h₁
-    · exact h₂
-    · rcases h₂ with rfl | h₂
-      · exact .inr h₁
-      · exact .inr (h₁.trans h₂)
-  total hi hj := by
-    rw [Model.mem_field, pair_mem_kleeneBrouwer] at hi hj
-    simp only [pair_mem_kleeneBrouwer, hi.1, hj.1, true_and]
-    rcases KBLT.total (hT.seq hi.1) (hT.seq hj.1) with h | h | h
-    · exact .inl (.inl h)
-    · exact .inl (.inr h)
-    · exact .inr (.inr h)
+    (hT : IsTree T) : Model.LO (kleeneBrouwer T) :=
+  lo_ordOf (A := (· ∈ T)) (R := KBLT) KBLT.irrefl (fun _ _ _ ↦ KBLT.trans)
+    fun _ _ hσ hτ ↦ KBLT.total (hT.seq hσ) (hT.seq hτ)
 
 /-- In `RCA₀`, `KB(T)` is a set of the model if `T` is. -/
 theorem RCA₀.kleeneBrouwer_mem {𝔐 : Model.{u}} [RCA₀ 𝔐] {T : Set 𝔐.N} (hT : T ∈ 𝔐.sets) :

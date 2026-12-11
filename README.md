@@ -89,7 +89,8 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     completeness, least upper bounds and Bolzano–Weierstrass; sequential compactness of compact
     metric spaces; the existence of bases of countable vector spaces, of maximal ideals in
     countable commutative rings, and of torsion subgroups of countable abelian groups; Ramsey's
-    theorem for any standard exponent `n ≥ 3`.
+    theorem for any standard exponent `n ≥ 3`; the statement that the ordinal power `ω^X` is a
+    well-ordering for every well-ordering `X`.
   - Equivalent to `ACA₀′` (the first `n` Turing jumps of every set exist, for every number `n` of
     the model): Ramsey's theorem for all exponents of the model, nonstandard ones included.
   - Equivalent to `ATR` (arithmetical transfinite recursion): the comparability of countable

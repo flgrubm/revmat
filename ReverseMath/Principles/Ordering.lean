@@ -21,6 +21,8 @@ A countable ordering is a set `X` of pairs, `⟪i, j⟫ ∈ X` meaning `i ≤_X 
 * `Model.WF`: Simpson's `WF(X)`, no descending sequence `f 0 >_X f 1 >_X ⋯` among the functions
   of the model.
 * `Model.WO`: Simpson's `WO(X)`, a countable well-ordering: linear and well-founded.
+* `Model.ordOf A R`: the ordering with field `A` and strict ordering `R`. It is linear if `R` is
+  irreflexive and transitive and compares any two different elements of `A` (`Model.lo_ordOf`).
 * `Model.IsIsoSeg`: an isomorphism of an initial segment of `X` onto an initial segment of `Y`,
   given by its graph; `Model.IsInitIso`: one whose domain is all of `X`, an isomorphism of `X`
   onto an initial segment of `Y`. The converse `revOrd F` of an isomorphism is one the other way
@@ -34,6 +36,8 @@ A countable ordering is a set `X` of pairs, `⟪i, j⟫ ∈ X` meaning `i ≤_X 
   has an `X`-least element.
 * `ACA₀.wf_iff_exists_minimal`: for any `X`, `WF(X)` iff every nonempty set of the model has an
   `X`-minimal element.
+* `RCA₀.exists_le_of_descending`: a descending sequence in a linear ordering takes arbitrarily large
+  numbers as values.
 * `RCA₀.transfinite_induction`, `ACA₀.transfinite_induction`: transfinite induction along a
   well-founded `X`, for `Δ⁰₁` and for arithmetical predicates (the latter is [Simpson2009], Lemma
   V.2.1).
@@ -176,6 +180,62 @@ lemma not_ordLT_iff (hi : i ∈ field X) (hj : j ∈ field X) : ¬OrdLT X j i �
     · exact absurd ⟨hji, hji'⟩ h
 
 end LO
+
+end Model
+
+/-! ## Orderings from strict relations -/
+
+namespace Model
+
+variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {A : 𝔐.N → Prop} {R : 𝔐.N → 𝔐.N → Prop} {i j : 𝔐.N}
+
+/-- The ordering with field `A` whose strict ordering is `R`, as a set of pairs: `⟪i, j⟫` with
+`A i`, `A j`, and `i = j` or `R i j`. -/
+def ordOf (A : 𝔐.N → Prop) (R : 𝔐.N → 𝔐.N → Prop) : Set 𝔐.N :=
+  {p | A (π₁ p) ∧ A (π₂ p) ∧ (π₁ p = π₂ p ∨ R (π₁ p) (π₂ p))}
+
+/-- Membership in `ordOf A R`. -/
+lemma pair_mem_ordOf : ⟪i, j⟫ ∈ ordOf A R ↔ A i ∧ A j ∧ (i = j ∨ R i j) := by simp [ordOf]
+
+/-- The field of `ordOf A R` is `A`. -/
+lemma mem_field_ordOf : i ∈ field (ordOf A R) ↔ A i := by simp [pair_mem_ordOf]
+
+/-- The strict ordering of `ordOf A R` is `R`, restricted to `A`, if `R` is irreflexive. -/
+lemma ordLT_ordOf (hirr : ∀ i, ¬R i i) : OrdLT (ordOf A R) i j ↔ A i ∧ A j ∧ R i j := by
+  rw [OrdLT, pair_mem_ordOf]
+  refine ⟨fun ⟨⟨h, h', h''⟩, hne⟩ ↦ ⟨h, h', h''.resolve_left hne⟩,
+    fun ⟨h, h', h''⟩ ↦ ⟨⟨h, h', .inr h''⟩, ?_⟩⟩
+  rintro rfl
+  exact hirr i h''
+
+/-- `ordOf A R` is a linear ordering if `R` is irreflexive and transitive, and any two different
+elements of `A` are comparable. -/
+theorem lo_ordOf (hirr : ∀ i, ¬R i i) (htrans : ∀ i j k, R i j → R j k → R i k)
+    (htotal : ∀ i j, A i → A j → i = j ∨ R i j ∨ R j i) : LO (ordOf A R) where
+  left_mem_field h := mem_field_ordOf.2 (pair_mem_ordOf.1 h).1
+  right_mem_field h := mem_field_ordOf.2 (pair_mem_ordOf.1 h).2.1
+  antisymm {i j} h h' := by
+    obtain ⟨-, -, h | h⟩ := pair_mem_ordOf.1 h
+    · exact h
+    obtain ⟨-, -, h' | h'⟩ := pair_mem_ordOf.1 h'
+    · exact h'.symm
+    · exact absurd (htrans _ _ _ h h') (hirr i)
+  trans h h' := by
+    obtain ⟨hi, -, h₁⟩ := pair_mem_ordOf.1 h
+    obtain ⟨-, hk, h₂⟩ := pair_mem_ordOf.1 h'
+    refine pair_mem_ordOf.2 ⟨hi, hk, ?_⟩
+    rcases h₁ with rfl | h₁
+    · exact h₂
+    rcases h₂ with rfl | h₂
+    · exact .inr h₁
+    · exact .inr (htrans _ _ _ h₁ h₂)
+  total {i j} hi hj := by
+    rw [mem_field_ordOf] at hi hj
+    simp only [pair_mem_ordOf, hi, hj, true_and]
+    rcases htotal i j hi hj with h | h | h
+    · exact .inl (.inl h)
+    · exact .inl (.inr h)
+    · exact .inr (.inr h)
 
 end Model
 
@@ -365,6 +425,39 @@ theorem ordLT_of_lt_of_descending (hX : X ∈ 𝔐.sets) (hlo : LO X) {f : 𝔐.
   rcases lt_or_eq_of_le (le_iff_lt_succ.2 h) with h | rfl
   · exact hlo.ordLT_trans (hdesc k) (ih h)
   · exact hdesc n
+
+/-- In `RCA₀`, a descending sequence `f` in a linear ordering `X` takes arbitrarily large numbers as
+values: for every `b` some `f n` is at least `b`, in the usual ordering of the numbers.
+
+Proof: suppose that all values are below `b`. Induction on `c` gives an `n` such that `f n ≤_X f m`
+for all `m` with `f m < c`. For `c = b` this contradicts `f (n + 1) <_X f n`. -/
+theorem exists_le_of_descending (hX : X ∈ 𝔐.sets) (hlo : LO X) {f : 𝔐.N → 𝔐.N}
+    (hf : f ∈ 𝔐.funs) (hdesc : ∀ n, OrdLT X (f (n + 1)) (f n)) (b : 𝔐.N) : ∃ n, b ≤ f n := by
+  by_contra! hb
+  have := Model.DefinableFn.of_mem_funs hf
+  have hfield (n : 𝔐.N) : f n ∈ field X := hlo.ordLT_right_mem_field (hdesc n)
+  obtain ⟨R, hR, hRiff⟩ : ∃ R ∈ 𝔐.sets, ∀ i, i ∈ R ↔ i < b ∧ ∃ m, f m = i :=
+    ⟨_, bounded_sigma01_comprehension b, fun _ ↦ Iff.rfl⟩
+  have h (c : 𝔐.N) : ∃ n, ∀ i < c, i ∈ R → ⟪f n, i⟫ ∈ X := by
+    refine induction (P := fun c ↦ ∃ n, ∀ i < c, i ∈ R → ⟪f n, i⟫ ∈ X)
+      ⟨0, fun i hi ↦ absurd hi (by simp)⟩ (fun c ⟨n, hn⟩ ↦ ?_) c
+    by_cases hc : ∃ m, f m = c
+    · obtain ⟨m, rfl⟩ := hc
+      have hle {k : 𝔐.N} (h : k ≤ max n m) : ⟪f (max n m), f k⟫ ∈ X := by
+        rcases h.lt_or_eq with h | h
+        · exact (ordLT_of_lt_of_descending hX hlo hf hdesc h).mem
+        · rw [← h]
+          exact hfield k
+      refine ⟨max n m, fun i hi hiR ↦ ?_⟩
+      rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
+      · exact hlo.trans (hle (le_max_left n m)) (hn i hi hiR)
+      · exact hle (le_max_right n m)
+    · refine ⟨n, fun i hi hiR ↦ ?_⟩
+      rcases (lt_succ_iff_le.1 hi).lt_or_eq with hi | rfl
+      · exact hn i hi hiR
+      · exact absurd ((hRiff _).1 hiR).2 hc
+  obtain ⟨n, hn⟩ := h b
+  exact (hdesc n).ne (hlo.antisymm (hdesc n).mem (hn _ (hb _) ((hRiff _).2 ⟨hb _, n + 1, rfl⟩)))
 
 /-- **Least elements give well-foundedness** in `RCA₀`, for a linear ordering `X`: if every nonempty
 subset of the field in the model has an `X`-minimal element, then `X` has no descending sequence
