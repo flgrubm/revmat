@@ -44,8 +44,8 @@ own, and change them only deliberately.
 ## Architecture
 
 - **Layers.** A module imports only modules of its own or a lower layer:
-  `Syntax` → `Model` (with the tactic in `Meta`) → `Theories` → `RCA0` → `Numbers`, `Principles`
-  → `OmegaModel`, `NonstandardModel` → `Deduction`. `Theories.Zoo`, which collects all
+  `Syntax` → `Model` (with the tactic in `Meta`) → `Theories` → `RCA0` → `Numbers`, `Metric`,
+  `Principles` → `OmegaModel`, `NonstandardModel` → `Deduction`. `Theories.Zoo`, which collects all
   implications and separations, and `Examples` sit on top. `lake test` checks this; a new
   top-level folder needs a layer in `layerOf` (`ReverseMathTest.lean`).
 - **One theme per file.** A file states its main results and holds the lemmas they need. A
