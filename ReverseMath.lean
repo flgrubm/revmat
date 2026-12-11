@@ -91,6 +91,7 @@ public import ReverseMath.Principles.OmegaPowerReversal
 public import ReverseMath.Principles.WeakWellOrder
 public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
+public import ReverseMath.Principles.EffectiveRecursion
 public import ReverseMath.Principles.IteratedJump
 public import ReverseMath.Principles.ArithIteration
 public import ReverseMath.Principles.AnalyticNormalForm
@@ -319,6 +320,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | No `Σ¹₁` formula says "`X` is a well-ordering", in `ACA₀` | [`ACA₀.not_sigma11_wo`](##ReverseMath.ACA₀.not_sigma11_wo) | Theorem V.1.9 |
 | Pseudohierarchies in `ACA₀`: if along every well-ordering there is a hierarchy with a given `Σ¹₁` property, there is also one along a linear ordering that is not a well-ordering | [`ACA₀.exists_pseudohierarchy`](##ReverseMath.ACA₀.exists_pseudohierarchy) | Lemma V.4.12 |
 | The hierarchy `H_θ(X, Y)` is unique in `ACA₀` | [`ACA₀.isHierarchy_unique`](##ReverseMath.ACA₀.isHierarchy_unique) | Lemma V.2.3 |
+| Effective transfinite recursion in `ACA₀`: a recursion along a well-ordering defines a set if each stage is `Δ⁰₁` in the earlier stages. The same scheme for stages that are arithmetical in the earlier ones is equivalent to `ATR` over `RCA₀` | [`ACA₀.etr`](##ReverseMath.ACA₀.etr), [`RCA₀.atr_iff_exists_isTransfiniteRec`](##ReverseMath.RCA₀.atr_iff_exists_isTransfiniteRec) | [Freund2020], Theorem 5 (for `ACA₀`) |
 | `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §I.11 |
 | `Σ¹₁` separation (disjoint `Σ¹₁` predicates of numbers are separated by a set) `↔ ATR` over `RCA₀` | [`RCA₀.atr_iff_sigma11Sep`](##ReverseMath.RCA₀.atr_iff_sigma11Sep) | Theorem V.5.1 |
 | `ATR₀` proves `Σ¹₁` choice: if for every `n` there is a set `X` with `θ(n, X)`, for a `Σ¹₁` formula `θ`, then there is one set `Y` whose columns satisfy `θ(n, Yₙ)` for every `n` | [`ATR₀.sigma1_ac`](##ReverseMath.ATR₀.sigma1_ac), [`ATR₀.toSigma1AC₀`](##ReverseMath.ATR₀.toSigma1AC₀) | Theorem V.8.3 |
@@ -556,6 +558,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.WeakWellOrder`](##ReverseMath.Principles.WeakWellOrder): weak well-orderings; `X` is a well-ordering iff `ω^X` is a weak well-ordering.
 * [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
+* [`Principles.EffectiveRecursion`](##ReverseMath.Principles.EffectiveRecursion): `ACA₀` proves effective transfinite recursion, where each stage is `Δ⁰₁` in the earlier ones.
 * [`Principles.IteratedJump`](##ReverseMath.Principles.IteratedJump): iterated Turing jumps and the systems `ACA₀′` and `ACA₀⁺`; `ATR₀ ⊢ ACA₀⁺`; Post's theorem.
 * [`Principles.ArithIteration`](##ReverseMath.Principles.ArithIteration): `ACA₀′` and `ACA₀⁺` iterate every arithmetical operator.
 * [`Principles.AnalyticNormalForm`](##ReverseMath.Principles.AnalyticNormalForm): the `Σ¹₁` normal form: in `ACA₀`, every `Σ¹₁` formula says that a tree has a path; "`X` is a well-ordering" is not `Σ¹₁`.

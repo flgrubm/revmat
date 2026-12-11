@@ -9,6 +9,7 @@ public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.OmegaModel.LowCohesive
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.ATR
+public import ReverseMath.Principles.EffectiveRecursion
 public import ReverseMath.Principles.AnalyticChoice
 public import ReverseMath.Principles.AnalyticSeparation
 public import ReverseMath.Principles.ComparabilityReversal
@@ -73,6 +74,7 @@ principle, such as `CWO` or Ramsey's theorem, are theorems proved in `Principles
 | `RCA₀` + `Δ⁰₁` determinacy (of clopen games) | `ATR₀` | `delta01Det_entails_atr₀` |
 | `ATR₀` | `Σ¹₁` separation | `atr₀_entails_sigma11Sep` |
 | `RCA₀` + `Σ¹₁` separation | `ATR₀` | `sigma11Sep_entails_atr₀` |
+| `ACA₀` | effective transfinite recursion (`ETR`) | `aca₀_entails_etr` |
 | `ACA₀` | Ramsey's theorem for triples `RT³ₖ` | `aca₀_entails_rt3` |
 | `RCA₀` + `RT³₂` | `ACA₀` | `rt3_entails_aca₀` |
 | `ACA₀` | Ramsey's theorem `RTⁿₖ` for every standard exponent `n` | `aca₀_entails_rt` |
@@ -256,6 +258,7 @@ Not covered:
 
 ## References
 
+* [Freund2020]
 * [Hirschfeldt2014]
 * [JockuschStephan1993]
 * [Simpson2009]
@@ -346,6 +349,12 @@ theorem atr₀_entails_cwo : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CWO
 ([Simpson2009], Theorem V.6.8; see [`RCA₀.atr_of_cwo`](##ReverseMath.RCA₀.atr_of_cwo)). -/
 theorem cwo_entails_atr₀ : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CWO 𝔐) ⊨ₛ ATR₀ :=
   fun _ ⟨_, h⟩ ↦ RCA₀.atr₀_iff.2 (RCA₀.atr_of_cwo h)
+
+/-- `ACA₀` proves effective transfinite recursion: a recursion along a well-ordering defines a set
+if each stage is `Δ⁰₁` in the earlier stages ([Freund2020], Theorem 5; see
+[`ACA₀.etr`](##ReverseMath.ACA₀.etr)). -/
+theorem aca₀_entails_etr : ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ETR 𝔐 :=
+  fun _ (h : ACA₀ _) ↦ have := h; ⟨inferInstance, ACA₀.etr⟩
 
 /-- `ATR₀` proves `Σ¹₁` bounding: for every `Σ¹₁` class of countable well-orderings there is a
 well-ordering such that all of them are isomorphic to initial segments of it ([Simpson2009], Theorem

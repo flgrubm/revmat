@@ -470,6 +470,43 @@ example : ATR₀ full := inferInstance
 /-- `Π¹₁-CA₀` proves `ATR₀`. -/
 example [Pi11CA₀ 𝔐] : ATR₀ 𝔐 := inferInstance
 
+/-- A transfinite recursion with an effective step, in `ACA₀`: a number `n ∈ A` belongs to the
+column `j` unless the column with the index `π₁ n` comes before `j` and contains `n`. The predicate
+`Ψ` is the complement of the step, and `rm_definability` proves that both are `Σ⁰₁`. -/
+example [ACA₀ 𝔐] (hX : X ∈ 𝔐.sets) (hwo : WO X) (hA : A ∈ 𝔐.sets) :
+    ∃ Y ∈ 𝔐.sets, IsTransfiniteRec (fun Z _ n ↦ n ∈ A ∧ ⟪π₁ n, n⟫ ∉ Z) X Y :=
+  ACA₀.exists_isTransfiniteRec (Ψ := fun Z _ n ↦ n ∉ A ∨ ⟪π₁ n, n⟫ ∈ Z) hX hwo
+    fun _ _ _ _ _ _ ↦ by tauto
+
+/-- `ACA₀` proves the scheme `ETR` of effective transfinite recursion. -/
+example : ACA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ETR 𝔐 := Zoo.aca₀_entails_etr
+
+/--
+info: 'ReverseMath.ACA₀.etr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.etr
+
+/-- The fast-growing hierarchy over any function `g` of the model exists in `ACA₀`: `F 0 = g`, and
+`F (k + 1) n` is `F k` applied `n` times to `n`. The values in between form the sequence `s`. -/
+example [ACA₀ 𝔐] {g : 𝔐.N → 𝔐.N} (hg : g ∈ 𝔐.funs) :
+    ∃ F : 𝔐.N → 𝔐.N → 𝔐.N, (fun p ↦ F (π₁ p) (π₂ p)) ∈ 𝔐.funs ∧ F 0 = g ∧
+      ∀ k n, ∃ s, Seq s ∧ lh s = n + 1 ∧ znth s 0 = n ∧
+        (∀ i < n, znth s (i + 1) = F k (znth s i)) ∧ znth s n = F (k + 1) n :=
+  ACA₀.exists_fastGrowing hg
+
+/--
+info: 'ReverseMath.ACA₀.exists_fastGrowing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.exists_fastGrowing
+
+/--
+info: 'ReverseMath.RCA₀.atr_iff_exists_isTransfiniteRec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.atr_iff_exists_isTransfiniteRec
+
 end ATR
 
 section Choice

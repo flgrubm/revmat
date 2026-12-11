@@ -65,6 +65,8 @@ the set quantifier over the hierarchies `W` at their head.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): well-orderings, used to state `ATR`.
 * [`Model.Column`](##ReverseMath.Model.Column): the columns `Yⱼ` and the parts `Yʲ`, with
   `colsBelow (OrdLT X) Y j` for the part below `j` along `X`.
+* [`Principles.EffectiveRecursion`](##ReverseMath.Principles.EffectiveRecursion): recursions with
+  effective (`Δ⁰₁`) steps, for which `ACA₀` is enough.
 * [`Theories.Basic`](##ReverseMath.Theories.Basic): the theories `ACA₀` and `Π¹₁-CA₀`.
 
 ## References
@@ -190,14 +192,18 @@ namespace ACA₀
 
 variable {𝔐 : Model.{u}} [ACA₀ 𝔐] {X Y Y' : Set 𝔐.N} {Θ : Set 𝔐.N → 𝔐.N → Prop}
 
-/-- Two sets of the model whose columns, on the same indices `R`, are given by `Θ` from their
-parts below along a well-founded `X` are equal. By arithmetical transfinite induction, their
-columns agree: if they agree below `j`, the parts below `j` are equal, and so are the columns
-`j`. -/
-private theorem eq_of_mem_iff_colsBelow {R : 𝔐.N → Prop} (hX : X ∈ 𝔐.sets) (hwf : WF X)
+/-- **A recursion along a well-founded `X` has at most one result**, in `ACA₀`. Let `Y` and `Y'` be
+sets of the model that satisfy the same recursion: for the indices `j` with `R j`, the column `j` is
+given by `Θ` from `j` and the part of the set below `j`, and all other columns are empty. Then
+`Y = Y'`.
+
+Proof: the columns `j` of `Y` and `Y'` agree, by arithmetical transfinite induction on `j`. If the
+columns below `j` agree, the parts below `j` are equal, and so `Θ` gives the same column `j`. -/
+theorem eq_of_mem_iff_colsBelow {Θ : Set 𝔐.N → 𝔐.N → 𝔐.N → Prop} {R : 𝔐.N → Prop}
+    (hX : X ∈ 𝔐.sets) (hwf : WF X)
     (hY : Y ∈ 𝔐.sets) (hY' : Y' ∈ 𝔐.sets)
-    (h : ∀ j n, ⟪j, n⟫ ∈ Y ↔ R j ∧ Θ (colsBelow (OrdLT X) Y j) n)
-    (h' : ∀ j n, ⟪j, n⟫ ∈ Y' ↔ R j ∧ Θ (colsBelow (OrdLT X) Y' j) n) : Y = Y' := by
+    (h : ∀ j n, ⟪j, n⟫ ∈ Y ↔ R j ∧ Θ (colsBelow (OrdLT X) Y j) j n)
+    (h' : ∀ j n, ⟪j, n⟫ ∈ Y' ↔ R j ∧ Θ (colsBelow (OrdLT X) Y' j) j n) : Y = Y' := by
   have key (j : 𝔐.N) : ∀ n, ⟪j, n⟫ ∈ Y ↔ ⟪j, n⟫ ∈ Y' := by
     refine transfinite_induction hX hwf (P := fun j ↦ ∀ n, ⟪j, n⟫ ∈ Y ↔ ⟪j, n⟫ ∈ Y')
       (fun j ih n ↦ ?_) j
@@ -210,14 +216,14 @@ private theorem eq_of_mem_iff_colsBelow {R : 𝔐.N → Prop} (hX : X ∈ 𝔐.s
 well-founded `X` that are sets of the model are equal, whatever `Θ`. -/
 theorem isHierarchy_unique (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
     (hY' : Y' ∈ 𝔐.sets) (h : IsHierarchy Θ X Y) (h' : IsHierarchy Θ X Y') : Y = Y' :=
-  eq_of_mem_iff_colsBelow hX hwf hY hY' h h'
+  eq_of_mem_iff_colsBelow (Θ := fun Z _ ↦ Θ Z) hX hwf hY hY' h h'
 
 /-- **Uniqueness of hierarchies below `j`**: in `ACA₀`, two hierarchies below `j` along a
 well-founded `X` that are sets of the model are equal, whatever `Θ`. -/
 theorem isHierarchyBelow_unique {j : 𝔐.N} (hX : X ∈ 𝔐.sets) (hwf : WF X) (hY : Y ∈ 𝔐.sets)
     (hY' : Y' ∈ 𝔐.sets) (h : IsHierarchyBelow Θ X j Y) (h' : IsHierarchyBelow Θ X j Y') :
     Y = Y' :=
-  eq_of_mem_iff_colsBelow hX hwf hY hY' h h'
+  eq_of_mem_iff_colsBelow (Θ := fun Z _ ↦ Θ Z) hX hwf hY hY' h h'
 
 end ACA₀
 
