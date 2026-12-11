@@ -38,6 +38,20 @@ jobs:
           LAKE_CONFIG=lake-cache.toml lake cache get --service ffl --max-revs=100
           --repo FormalizedFormalLogic/Foundation --package Foundation
       - run: lake build
+      # Nix for the website's shell and for the docs cache. The cache
+      # `revmat' is only read here; docs-cache.sh writes the one path that
+      # belongs in it.
+      - uses: cachix/install-nix-action@v32
+      - uses: cachix/cachix-action@v16
+        with:
+          name: revmat
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+      # The dependencies' API docs from the cache, if this toolchain and
+      # these dependencies were documented before (.github/docs-cache.sh).
+      - name: Restore the dependencies' API docs
+        continue-on-error: true
+        run: .github/docs-cache.sh restore
       # doc-gen4 is in the workspace because Foundation requires it. Source
       # links point to flgrubm/revmat on GitHub, at the built commit.
       # doc-gen4 runs one memory-heavy process per module in parallel, which can
@@ -62,9 +76,14 @@ jobs:
             echo "::warning::docs build attempt $attempt failed; retrying"
           done
           exit 1
+      - name: Save the dependencies' API docs
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: .github/docs-cache.sh save
       # The website is built in the flake's `website' shell, whose node_modules
       # Nix builds from website/package-lock.json (modules/website/).
-      - uses: cachix/install-nix-action@v32
       # Against the API docs just built: the site quotes the library's
       # declarations at the lines the docs give, and an unknown name fails
       # the build (REQUIRE_LEAN_DOCS=1).
