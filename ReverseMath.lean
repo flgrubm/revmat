@@ -32,6 +32,10 @@ public import ReverseMath.Numbers.Real
 public import ReverseMath.Numbers.RealOrder
 public import ReverseMath.Numbers.RealQuot
 public import ReverseMath.Numbers.RealSeq
+public import ReverseMath.Numbers.SlowReal
+public import ReverseMath.Numbers.SlowRealQuot
+public import ReverseMath.Numbers.SlowRealSeq
+public import ReverseMath.Numbers.SlowRealSup
 public import ReverseMath.Numbers.Expansion
 public import ReverseMath.Numbers.RealCode
 public import ReverseMath.Numbers.Prime
@@ -68,6 +72,7 @@ public import ReverseMath.Principles.CauchyComplete
 public import ReverseMath.Principles.Supremum
 public import ReverseMath.Principles.BolzanoWeierstrass
 public import ReverseMath.Principles.Analysis
+public import ReverseMath.Principles.SlowRealRate
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.IntermediateValue
 public import ReverseMath.Principles.FanTheorem
@@ -387,6 +392,20 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `WKL₀` proves none of `COH`, `ADS`, `CAC`, `RT²₂` | [`not_wkl₀_entails_coh`](##ReverseMath.not_wkl₀_entails_coh), [`not_wkl₀_entails_rt2`](##ReverseMath.not_wkl₀_entails_rt2) | [CholakJockuschSlaman2001]; [HirschfeldtShore2007]; [Hirst1987]; [Hirschfeldt2014], Theorem 6.34 and Corollary 6.12 |
 | `ADS` with sequences as sets `↔` as functions | [`RCA₀.ads_iff_adsFun`](##ReverseMath.RCA₀.ads_iff_adsFun) | [HirschfeldtShore2007]; [Hirschfeldt2014], Exercise 9.3 |
 
+### Reals without a rate
+
+Here a real is any Cauchy sequence of rationals, with no rate of convergence
+([`Numbers.SlowReal`](##ReverseMath.Numbers.SlowReal)). Simpson's reals, used in the other sections,
+have the rate `2⁻ᵏ`: the `k`-th rational is within `2⁻ᵏ` of all later ones. For those reals, the
+statements of the first two rows and of the last row are each equivalent to `ACA`
+([`Principles.Analysis`](##ReverseMath.Principles.Analysis)).
+
+| result | Lean | source |
+|---|---|---|
+| Cauchy sequences of reals without a rate converge, in `RCA₀` | [`SlowRealSeq.Cauchy.exists_converges`](##ReverseMath.SlowRealSeq.Cauchy.exists_converges) | [FreundPischkeUftring2026], Proposition 7.4 |
+| Bounded sequences of reals without a rate have a supremum, and bounded monotone ones converge, in `RCA₀` | [`SlowRealSeq.BoundedAbove.exists_isSup`](##ReverseMath.SlowRealSeq.BoundedAbove.exists_isSup), [`SlowRealSeq.Bounded.exists_converges_of_monotone`](##ReverseMath.SlowRealSeq.Bounded.exists_converges_of_monotone) | [FreundPischkeUftring2026], Proposition 7.5, Corollary 7.6 |
+| Every real without a rate is equal to one with a rate `↔ ACA` | [`RCA₀.slowRealRate_iff_aca`](##ReverseMath.RCA₀.slowRealRate_iff_aca) | [FreundPischkeUftring2026], Remark 2.2 |
+
 ### Deduction
 
 | result | Lean | reference |
@@ -483,6 +502,10 @@ Integers, rationals and real numbers coded in a model of `RCA₀`.
 * [`Numbers.RealOrder`](##ReverseMath.Numbers.RealOrder): order, definability, inverses of the reals.
 * [`Numbers.RealQuot`](##ReverseMath.Numbers.RealQuot): the reals modulo `=ℝ`; an ordered field.
 * [`Numbers.RealSeq`](##ReverseMath.Numbers.RealSeq): sequences of reals; fast Cauchy sequences converge in `RCA₀`.
+* [`Numbers.SlowReal`](##ReverseMath.Numbers.SlowReal): a second notion of real number, Cauchy sequences without a rate of convergence, with a comparison of the two; order and operations.
+* [`Numbers.SlowRealQuot`](##ReverseMath.Numbers.SlowRealQuot): the reals without a rate modulo equality; an ordered field.
+* [`Numbers.SlowRealSeq`](##ReverseMath.Numbers.SlowRealSeq): sequences of reals without a rate; Cauchy sequences converge in `RCA₀`.
+* [`Numbers.SlowRealSup`](##ReverseMath.Numbers.SlowRealSup): in `RCA₀`, bounded sequences of reals without a rate have suprema, and bounded monotone ones converge.
 * [`Numbers.Expansion`](##ReverseMath.Numbers.Expansion): digit expansions in base `d + 1`; the real of a chain of binary sequences.
 * [`Numbers.RealCode`](##ReverseMath.Numbers.RealCode): comparisons of a real with a rational, as statements about codes.
 * [`Numbers.Prime`](##ReverseMath.Numbers.Prime): in a model of `RCA₀`, every number greater than `1` has a prime factor, and there are arbitrarily large primes.
@@ -536,6 +559,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.Supremum`](##ReverseMath.Principles.Supremum): `ACA` proves least upper bounds and monotone convergence.
 * [`Principles.BolzanoWeierstrass`](##ReverseMath.Principles.BolzanoWeierstrass): `ACA` proves the Bolzano–Weierstrass theorem.
 * [`Principles.Analysis`](##ReverseMath.Principles.Analysis): monotone convergence, Cauchy completeness, least upper bounds and Bolzano–Weierstrass are each equivalent to `ACA`.
+* [`Principles.SlowRealRate`](##ReverseMath.Principles.SlowRealRate): every real without a rate is equal to one with a rate `↔ ACA`.
 * [`Principles.HeineBorel`](##ReverseMath.Principles.HeineBorel): the Heine–Borel covering lemma for `[0, 1]` is equivalent to `WKL`.
 * [`Principles.IntermediateValue`](##ReverseMath.Principles.IntermediateValue): `RCA₀` proves the intermediate value theorem.
 * [`Principles.FanTheorem`](##ReverseMath.Principles.FanTheorem): `WKL` proves the fan theorem, the combinatorial core of compactness: if every function below a given bound has a marked initial segment, then one length suffices for all of them.

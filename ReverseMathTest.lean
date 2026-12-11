@@ -1787,6 +1787,61 @@ info: 'ReverseMath.Zoo.not_aca₀_entails_rtAll' depends on axioms:
 
 end RamseyAll
 
+section SlowReals
+
+/-! Reals as Cauchy sequences without a rate: ordered field, completeness, suprema and monotone
+convergence in `RCA₀`; a rate `↔ ACA`; finite sets `↔ BΣ⁰₂`; Bolzano–Weierstrass `↔ COH + BΣ⁰₂`. -/
+
+variable {𝔐 : Model} [RCA₀ 𝔐]
+
+noncomputable example : Field (SlowRealQuot 𝔐) := inferInstance
+example : IsStrictOrderedRing (SlowRealQuot 𝔐) := inferInstance
+example (x : SlowReal 𝔐) : ∃ n : 𝔐.N, SlowRealQuot.mk x < SlowRealQuot.ofV n :=
+  SlowRealQuot.exists_lt_ofV _
+example (x : SlowRealSeq 𝔐) (h : x.Cauchy) : ∃ L, x.Converges L := h.exists_converges
+example (x : SlowRealSeq 𝔐) (h : x.BoundedAbove) : ∃ s, x.IsSup s := h.exists_isSup
+example (x : SlowRealSeq 𝔐) (hb : x.Bounded) (h : x.Increasing ∨ x.Decreasing) :
+    ∃ L, x.Converges L := hb.exists_converges_of_monotone h
+example : SlowRealRate 𝔐 ↔ ACA 𝔐 := RCA₀.slowRealRate_iff_aca
+
+/--
+info: 'ReverseMath.SlowRealQuot.instIsStrictOrderedRing' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.SlowRealQuot.instIsStrictOrderedRing
+
+/--
+info: 'ReverseMath.SlowRealSeq.Cauchy.exists_converges' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.SlowRealSeq.Cauchy.exists_converges
+
+/--
+info: 'ReverseMath.SlowRealSeq.BoundedAbove.exists_isSup' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.SlowRealSeq.BoundedAbove.exists_isSup
+
+/--
+info: 'ReverseMath.SlowRealSeq.Bounded.exists_converges_of_monotone' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.SlowRealSeq.Bounded.exists_converges_of_monotone
+
+/--
+info: 'ReverseMath.RCA₀.slowRealRate_iff_aca' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.slowRealRate_iff_aca
+
+end SlowReals
+
 section RamseyDecomposition
 
 /-! `ADS → COH`, the decomposition of `RT²₂`, bounding from `SRT²₂`, and `WKL₀ ⊬ RT²₂`. -/
