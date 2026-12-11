@@ -1368,6 +1368,66 @@ info: 'ReverseMath.Zoo.not_rca₀_entails_rt3' depends on axioms:
 
 end RamseyTriples
 
+section RamseyDecomposition
+
+/-! `ADS → COH`, the decomposition of `RT²₂`, bounding from `SRT²₂`, and `WKL₀ ⊬ RT²₂`. -/
+
+example (𝔐 : Model) [RCA₀ 𝔐] (h : ADS 𝔐) : COH 𝔐 := h.coh
+example (𝔐 : Model) [RCA₀ 𝔐] : RT2 𝔐 2 ↔ SRT2 𝔐 2 ∧ COH 𝔐 := RCA₀.rt2_iff_srt2_and_coh
+example (𝔐 : Model) [RCA₀ 𝔐] : SRT2 𝔐 2 ↔ D2 𝔐 2 ∧ BSigma0 2 𝔐 :=
+  RCA₀.srt2_iff_d2_and_bSigma0_two
+example (𝔐 : Model) [RCA₀ 𝔐] (h : RT2 𝔐 2) : BSigma0 2 𝔐 ∧ ∀ k, RT1 𝔐 k :=
+  ⟨h.bSigma0_two, h.srt2.rt1⟩
+example : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ADS 𝔐) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, COH 𝔐 := ads_entails_coh
+example : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, SRT2 𝔐 2) ⊨ₛ fun 𝔐 ↦ RCA₀ 𝔐 ∧ BSigma0 2 𝔐 :=
+  srt2_entails_bSigma0_two
+example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, COH 𝔐) := not_wkl₀_entails_coh
+example : ¬(WKL₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 2) := not_wkl₀_entails_rt2
+
+/--
+info: 'ReverseMath.ADS.coh' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ADS.coh
+
+/--
+info: 'ReverseMath.RCA₀.rt2_iff_srt2_and_coh' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.rt2_iff_srt2_and_coh
+
+/--
+info: 'ReverseMath.RCA₀.srt2_iff_d2_and_bSigma0_two' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.srt2_iff_d2_and_bSigma0_two
+
+/--
+info: 'ReverseMath.SRT2.bSigma0_two' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.SRT2.bSigma0_two
+
+/--
+info: 'ReverseMath.not_wkl₀_entails_coh' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_wkl₀_entails_coh
+
+/--
+info: 'ReverseMath.not_wkl₀_entails_rt2' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_wkl₀_entails_rt2
+
+end RamseyDecomposition
+
 section SetVariables
 
 variable {𝔐 : Model} [RCA₀ 𝔐] {X : Set 𝔐.N}

@@ -31,6 +31,8 @@ terms: if `𝓐′ ≤_T 𝓑′` for the jumps, then `Σ⁰₂` in `𝓐` impli
   [Simpson2009], Lemma VIII.2.16).
 * `Model.exists_isPath_deltaDefinable_of_computablePred`: every infinite computable binary tree has
   a `Δ⁰₂` path, the Kreisel basis theorem, here a corollary of the low basis theorem.
+* `Model.exists_not_halts_of_sigma02`: an enumeration of the `Σ⁰₂` sets. Each is given by an index
+  `e`, as the set of `n` for which the computation `⟪e, ⟪m, n⟫⟫` does not halt for some `m`.
 * `Model.not_aca₀_of_low`: an ω-model all of whose sets are low does not satisfy
   [`ACA₀`](##ReverseMath.ACA₀). The proof diagonalizes against the `Σ⁰₂` sets
   (`Model.not_sigma02_diagSet`).
@@ -217,11 +219,11 @@ private lemma definable_diagSet (𝓢 : Set (Set ℕ)) :
   exact (Definable.all_of_sigma (𝔐 := omega 𝓢) (s := 2) (P' := fun x v ↦ Halts ⟪v 0, ⟪x, v 0⟫⟫)
     (by norm_num) (h.of_iff fun w ↦ Iff.rfl)).of_iff fun v ↦ Iff.rfl
 
-/-- The diagonal set is not `Σ⁰₂` without parameters: a `Σ⁰₂` set is `∃ x, ¬Halts ⟪e, ⟪x, n⟫⟫`
-for some `e`, and the diagonal argument at `n = e` gives a contradiction. -/
-lemma not_sigma02_diagSet : ¬(omega ∅).DefinablePred (𝚺⁰ 2) (· ∈ diagSet) := by
-  intro h
-  obtain ⟨θ, hθ, hDθ⟩ := SigmaNormalForm.of_definable (bPi0_one_omega ∅) h
+/-- **Enumeration of the `Σ⁰₂` sets**: a set that is `Σ⁰₂` without parameters is
+`{n | ∃ m, ¬Halts ⟪e, ⟪m, n⟫⟫}` for some `e`. -/
+lemma exists_not_halts_of_sigma02 {X : Set ℕ} (h : (omega ∅).DefinablePred (𝚺⁰ 2) (· ∈ X)) :
+    ∃ e, ∀ n, n ∈ X ↔ ∃ m, ¬Halts ⟪e, ⟪m, n⟫⟫ := by
+  obtain ⟨θ, hθ, hXθ⟩ := SigmaNormalForm.of_definable (bPi0_one_omega ∅) h
   have hf : (omega ∅).DefinableFn fun v : Fin 1 → ℕ ↦ v 0 := DefinableFn.var 0
   have hR : (omega ∅).DefinablePred (𝚺⁰ 1) fun y ↦ ¬θ ![π₁ y, π₂ y] :=
     ((Definable.not_sigma hθ).compFn (t := ![fun v ↦ π₁ (v 0), fun v ↦ π₂ (v 0)]) Nat.one_pos
@@ -230,15 +232,19 @@ lemma not_sigma02_diagSet : ¬(omega ∅).DefinablePred (𝚺⁰ 2) (· ∈ diag
         ext i
         match i with | 0 => rfl | 1 => rfl
   obtain ⟨e, he⟩ := exists_halts (rePred_of_definable hR)
-  have h1 : ∀ m n : ℕ, θ ![m, n] ↔ ¬Halts ⟪e, ⟪m, n⟫⟫ := fun m n ↦ by
-    have := he ⟪m, n⟫
-    simp only [pi₁_pair, pi₂_pair] at this
-    rw [← this, not_not]
-  have h2 : e ∈ diagSet ↔ ∃ m, θ ![m, e] := hDθ ![e]
-  have h3 : e ∈ diagSet ↔ ∀ x, Halts ⟪e, ⟪x, e⟫⟫ := Iff.rfl
-  have h4 := h2.trans (exists_congr fun m ↦ h1 m e)
-  rw [h3] at h4
-  exact iff_not_self (h4.trans not_forall.symm)
+  refine ⟨e, fun n ↦ (show n ∈ X ↔ ∃ m, θ ![m, n] from hXθ ![n]).trans (exists_congr fun m ↦ ?_)⟩
+  have := he ⟪m, n⟫
+  simp only [pi₁_pair, pi₂_pair] at this
+  rw [← this, not_not]
+
+/-- The diagonal set is not `Σ⁰₂` without parameters: a `Σ⁰₂` set is `∃ x, ¬Halts ⟪e, ⟪x, n⟫⟫`
+for some `e` (`exists_not_halts_of_sigma02`), and the diagonal argument at `n = e` gives a
+contradiction. -/
+lemma not_sigma02_diagSet : ¬(omega ∅).DefinablePred (𝚺⁰ 2) (· ∈ diagSet) := by
+  intro h
+  obtain ⟨e, he⟩ := exists_not_halts_of_sigma02 h
+  have h₁ : e ∈ diagSet ↔ ∀ x, Halts ⟪e, ⟪x, e⟫⟫ := Iff.rfl
+  exact iff_not_self (h₁.symm.trans ((he e).trans not_forall.symm))
 
 /-- **An ω-model all of whose sets are low is not a model of `ACA₀`.** An ω-model of `ACA₀`
 contains the `Π⁰₂` set `diagSet`. If it were low, `diagSet`, being `Σ⁰₁` in itself, would be

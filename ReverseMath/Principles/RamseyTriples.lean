@@ -88,24 +88,20 @@ private lemma injColor_mem_funs [RCA₀ 𝔐] {f : 𝔐.N → 𝔐.N} (hf : f �
   exact RCA₀.fun_mem (by unfold injColor; rm_definability)
 
 /-- **An injective function of the model has boundedly many arguments below any value** in `RCA₀`:
-for every `x` there is `b` with `m < b` whenever `f m < x`. The range of `f` below `x` is a finite
-set `V` by bounded `Σ⁰₁` comprehension. By `Σ⁰₁` bounding, every value in `V` is attained below
-some `b`; if `f m < x` and `b ≤ m`, then `f m = f n` for some `n < b`, contradicting injectivity. -/
+for every `x` there is `b` with `m < b` whenever `f m < x`. Otherwise `{m | f m < x}` is infinite,
+and by the pigeonhole principle
+([`RCA₀.exists_lt_apply_eq`](##ReverseMath.RCA₀.exists_lt_apply_eq)) `f` takes a value twice. -/
 private lemma exists_bound_of_injective [RCA₀ 𝔐] {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
     (hinj : Function.Injective f) (x : 𝔐.N) : ∃ b, ∀ m, f m < x → m < b := by
+  by_contra hne
+  push Not at hne
   have hfd := Model.DefinableFn.of_mem_funs hf
-  obtain ⟨V, hV, hVmem⟩ : ∃ V ∈ 𝔐.sets, ∀ v, v ∈ V ↔ v < x ∧ ∃ n, f n = v :=
-    ⟨_, RCA₀.bounded_sigma01_comprehension (φ := fun i ↦ ∃ n, f n = i) x, fun _ ↦ Iff.rfl⟩
-  obtain ⟨b, hb⟩ := RCA₀.bounding (a := x) (R := fun v n ↦ v ∉ V ∨ f n = v) (fun v hv ↦ by
-    by_cases hmem : ∃ n, f n = v
-    · obtain ⟨n, hn⟩ := hmem
-      exact ⟨n, .inr hn⟩
-    · exact ⟨0, .inl fun h ↦ hmem ((hVmem v).1 h).2⟩)
-  refine ⟨b, fun m hm ↦ ?_⟩
-  obtain ⟨n, hn, hR⟩ := hb (f m) hm
-  rcases hR with hR | hR
-  · exact absurd ((hVmem _).2 ⟨hm, m, rfl⟩) hR
-  · exact hinj hR ▸ hn
+  have hinf : IsInfinite {m | f m < x} := fun b ↦
+    have ⟨m, hm, hbm⟩ := hne (b + 1)
+    ⟨m, hm, lt_iff_succ_le.2 hbm⟩
+  obtain ⟨m, -, n, -, hmn, he⟩ := RCA₀.exists_lt_apply_eq RCA₀.setOf_mem hinf hf (k := x)
+    fun _ hm ↦ hm
+  exact hmn.ne (hinj he)
 
 /-- A homogeneous set of color `1` is impossible: for `x ∈ H`, each `[y, z)` with `x < y < z` in `H`
 would contain an `m` with `f m < x`, but only boundedly many `m` have `f m < x`. -/

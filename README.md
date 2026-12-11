@@ -95,7 +95,8 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no minimum ω-model.
 - **Nonstandard models:** `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`, which no ω-model can show.
 - **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RT²ₖ`
-  and `RT³ₖ`, `RT³₂ ↔ ACA`, `RT²₂ → CAC → ADS`.
+  and `RT³ₖ`, `RT³₂ ↔ ACA`, `RT²₂ → CAC → ADS → COH`, the decomposition `RT²₂ ↔ SRT²₂ + COH` into
+  a stable and a cohesive part, `SRT²₂ → BΣ⁰₂`, and `WKL₀ ⊬ COH`, hence `WKL₀ ⊬ RT²₂`.
 - **Deduction:** the axiom systems as sets of sentences, soundness of a proof calculus for
   them, and `𝗥𝗖𝗔₀ ⊬` `Σ⁰₁` comprehension for the halting set.
 

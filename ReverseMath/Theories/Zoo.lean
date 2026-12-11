@@ -5,6 +5,7 @@ public import ReverseMath.OmegaModel.ArithChoice
 public import ReverseMath.OmegaModel.Full
 public import ReverseMath.OmegaModel.Separation
 public import ReverseMath.OmegaModel.ScottIdeal
+public import ReverseMath.OmegaModel.LowCohesive
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.Comparability
@@ -22,9 +23,10 @@ every model of `T` satisfies `P`; `¬(T ⊨ₛ P)` says that some model of `T` f
 
 ## Implications
 
-Each row is a theorem `T ⊨ₛ P`. Most are `inferInstance`: the class of `P` is a parent of the class
-of `T`. The exception of substance is `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀`, a consequence of [Simpson2009], Lemma
-VII.6.6 (1).
+Each row is a theorem `T ⊨ₛ P`. Between two subsystems the proof is mostly `inferInstance`: the
+class of `P` is a parent of the class of `T`. The exception of substance is `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀`, a
+consequence of [Simpson2009], Lemma VII.6.6 (1). The rows about a single principle, such as `CWO`
+or Ramsey's theorem, are theorems proved in `Principles`.
 
 | `T` | `P` | theorem |
 |---|---|---|
@@ -43,6 +45,11 @@ VII.6.6 (1).
 | `ATR₀` | comparability of countable well-orderings (`CWO`) | `atr₀_entails_cwo` |
 | `ACA₀` | Ramsey's theorem for triples `RT³ₖ` | `aca₀_entails_rt3` |
 | `RCA₀` + `RT³₂` | `ACA₀` | `rt3_entails_aca₀` |
+| `RCA₀` + `RT²₂` | chain–antichain principle (`CAC`) | `rt2_entails_cac` |
+| `RCA₀` + `CAC` | ascending or descending sequences (`ADS`) | `cac_entails_ads` |
+| `RCA₀` + `ADS` | cohesive sets (`COH`) | `ads_entails_coh` |
+| `RCA₀` + `RT²₂` | stable Ramsey's theorem for pairs (`SRT²₂`) | `rt2_entails_srt2` |
+| `RCA₀` + `SRT²₂` | `Σ⁰₂` bounding (`BΣ⁰₂`) | `srt2_entails_bSigma0_two` |
 
 Chaining with `Entails.trans` gives the others:
 
@@ -61,12 +68,14 @@ Each countermodel is an ω-model (the set variables range over a family of subse
   `WKL₀` ([`Model.not_wkl₀_rec`](##ReverseMath.Model.not_wkl₀_rec)).
 * A family closed under Turing reducibility and omitting the halting set, a model of `WKL₀`
   ([`Model.exists_wkl₀_not_mem`](##ReverseMath.Model.exists_wkl₀_not_mem)).
+* An ω-model of `WKL₀` all of whose sets are low (their Turing jump is computable from the halting
+  set), without `COH` ([`Model.not_coh_of_low`](##ReverseMath.Model.not_coh_of_low)).
 * `ARITH`, the arithmetical sets ([`Model.ARITH`](##ReverseMath.Model.ARITH)): a model of `ACA₀`
   without `ATR₀` ([`Model.not_atr₀_arith`](##ReverseMath.Model.not_atr₀_arith)).
 
 Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base
-cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀` and `ACA₀ ⊭ ATR₀`, and the `Σ¹ₖ` rows, which use `ARITH`
-directly. The other rows follow with
+cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH` and `ACA₀ ⊭ ATR₀`, and the `Σ¹ₖ` rows,
+which use `ARITH` directly. The other rows follow with
 [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
 implication of the tables above. The rows for monotone convergence, Cauchy completeness, least
 upper bounds and Bolzano–Weierstrass follow from the equivalences of
@@ -100,6 +109,10 @@ upper bounds and Bolzano–Weierstrass follow from the equivalences of
 | `RCA₀` | Heine–Borel covering lemma | `not_rca₀_entails_heineBorel` | `REC` |
 | `WKL₀` | `RT³ₖ` (`k ≥ 2`) | `not_wkl₀_entails_rt3` | `WKL₀` model |
 | `RCA₀` | `RT³ₖ` (`k ≥ 2`) | `not_rca₀_entails_rt3` | `REC` |
+| `WKL₀` | `COH` | [`not_wkl₀_entails_coh`](##ReverseMath.not_wkl₀_entails_coh) | low sets |
+| `WKL₀` | `ADS` | `not_wkl₀_entails_ads` | low sets |
+| `WKL₀` | `CAC` | `not_wkl₀_entails_cac` | low sets |
+| `WKL₀` | `RT²₂` | `not_wkl₀_entails_rt2` | low sets |
 
 (*) [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) is in
 [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails `Σ¹ₖ-AC` for every
@@ -110,6 +123,7 @@ Not covered:
 
 * `¬(RCA₀* ⊨ₛ RCA₀)`: it needs nonstandard models of `RCA₀*`.
 * `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)` and `¬(Π¹₁-CA₀ ⊨ₛ Z₂)`.
+* Separations between `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`.
 * Strictness of the `Σ¹ₖ-AC₀` hierarchy: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)`.
 
 ## Main results

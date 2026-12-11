@@ -59,6 +59,8 @@ public import ReverseMath.Principles.PreHomogeneous
 public import ReverseMath.Principles.RamseyACA
 public import ReverseMath.Principles.RamseyOrdering
 public import ReverseMath.Principles.RamseyTriples
+public import ReverseMath.Principles.LimitHomogeneous
+public import ReverseMath.Principles.Cohesiveness
 public import ReverseMath.OmegaModel.Basic
 public import ReverseMath.OmegaModel.Full
 public import ReverseMath.OmegaModel.Reals
@@ -73,6 +75,7 @@ public import ReverseMath.OmegaModel.UniversalSigma
 public import ReverseMath.OmegaModel.LowBasis
 public import ReverseMath.OmegaModel.LowCompose
 public import ReverseMath.OmegaModel.LowModel
+public import ReverseMath.OmegaModel.LowCohesive
 public import ReverseMath.OmegaModel.Arith
 public import ReverseMath.OmegaModel.ArithChoice
 public import ReverseMath.NonstandardModel.Basic
@@ -273,6 +276,11 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Hirst's theorem: `RT¹<∞ ↔ BΣ⁰₂` over `RCA₀` | [`RCA₀.rt1_all_iff_bSigma0_two`](##ReverseMath.RCA₀.rt1_all_iff_bSigma0_two) | [Hirst1987]; [Hirschfeldt2014], Theorem 6.81 |
 | `ACA₀ ⊢ RT²ₖ` and `SRT²ₖ` for every `k` of the model | [`ACA₀.rt2`](##ReverseMath.ACA₀.rt2), [`ACA₀.srt2`](##ReverseMath.ACA₀.srt2) | Lemma III.7.4; [Hirschfeldt2014], Exercise 6.8 |
 | `RT²₂ → CAC → ADS` over `RCA₀` | [`RT2.cac`](##ReverseMath.RT2.cac), [`RT2.ads`](##ReverseMath.RT2.ads) | [HirschfeldtShore2007]; [Hirschfeldt2014], §9.1 |
+| `ADS → COH` over `RCA₀` | [`ADS.coh`](##ReverseMath.ADS.coh) | [HirschfeldtShore2007]; [Hirschfeldt2014], Theorem 9.4 |
+| `RT²₂ ↔ SRT²₂ + COH` over `RCA₀` | [`RCA₀.rt2_iff_srt2_and_coh`](##ReverseMath.RCA₀.rt2_iff_srt2_and_coh) | [CholakJockuschSlaman2001]; [Hirschfeldt2014], Exercise 6.31 and Theorem 6.32 |
+| `SRT²₂ ↔ D²₂ + BΣ⁰₂` over `RCA₀` | [`RCA₀.srt2_iff_d2_and_bSigma0_two`](##ReverseMath.RCA₀.srt2_iff_d2_and_bSigma0_two) | [CholakJockuschSlaman2001]; [CholakJockuschSlaman2009] |
+| `SRT²₂ → BΣ⁰₂`, so `RT²₂ → BΣ⁰₂`, over `RCA₀` | [`SRT2.bSigma0_two`](##ReverseMath.SRT2.bSigma0_two), [`RT2.bSigma0_two`](##ReverseMath.RT2.bSigma0_two) | [Hirst1987]; [CholakJockuschSlaman2001]; [Hirschfeldt2014], Theorem 6.82 |
+| `WKL₀` proves none of `COH`, `ADS`, `CAC`, `RT²₂` | [`not_wkl₀_entails_coh`](##ReverseMath.not_wkl₀_entails_coh), [`not_wkl₀_entails_rt2`](##ReverseMath.not_wkl₀_entails_rt2) | [CholakJockuschSlaman2001]; [HirschfeldtShore2007]; [Hirst1987]; [Hirschfeldt2014], Theorem 6.34 and Corollary 6.12 |
 | `ADS` with sequences as sets `↔` as functions | [`RCA₀.ads_iff_adsFun`](##ReverseMath.RCA₀.ads_iff_adsFun) | [HirschfeldtShore2007]; [Hirschfeldt2014], Exercise 9.3 |
 
 ### Deduction
@@ -397,12 +405,14 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
 * [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`; they prove `Δ¹ₖ-CA` and `Π¹ₖ₋₁-CA`.
 * [`Principles.ADS`](##ReverseMath.Principles.ADS): `ADS` and `CAC`; `ADS` with sequences as sets or functions.
-* [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT¹`, `RT²`, `SRT²`, `COH`.
-* [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`.
+* [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT¹`, `RT²`, `SRT²`, `D²`, `COH`.
+* [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, and `SRT²₂ → BΣ⁰₂`.
 * [`Principles.PreHomogeneous`](##ReverseMath.Principles.PreHomogeneous): pre-homogeneous sequences in `ACA₀`, and iterated pigeonhole.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 * [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `CAC` and `ADS`.
 * [`Principles.RamseyTriples`](##ReverseMath.Principles.RamseyTriples): `RT³₂ ↔ ACA` over `RCA₀`, and `ACA₀` proves `RT³`.
+* [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous): `SRT²₂ ↔ D²₂ + BΣ⁰₂`.
+* [`Principles.Cohesiveness`](##ReverseMath.Principles.Cohesiveness): `ADS → COH` and `RT²₂ ↔ SRT²₂ + COH`.
 
 ### ω-models and separations
 
@@ -422,6 +432,7 @@ Countermodels whose numbers are `ℕ`: the sets form a family of subsets of `ℕ
 * [`OmegaModel.LowBasis`](##ReverseMath.OmegaModel.LowBasis): the low basis theorem.
 * [`OmegaModel.LowCompose`](##ReverseMath.OmegaModel.LowCompose): composing lowness; the low basis theorem without parameters; the Kreisel basis theorem.
 * [`OmegaModel.LowModel`](##ReverseMath.OmegaModel.LowModel): an ω-model of `WKL₀` whose sets are all low.
+* [`OmegaModel.LowCohesive`](##ReverseMath.OmegaModel.LowCohesive): `WKL₀` does not prove `COH`, `ADS`, `CAC` or `RT²₂`.
 * [`OmegaModel.Arith`](##ReverseMath.OmegaModel.Arith): `ARITH`; `ACA₀ ⊬ ATR₀`.
 * [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails arithmetical choice; `ACA₀ ⊬ Σ¹ₖ-AC₀`.
 

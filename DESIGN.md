@@ -295,10 +295,12 @@ What is not formalized, with what each item needs. Everything else is on the lan
    quantifier before an `∃` set quantifier (which needs choice) and for substitution of set
    families that depend on number variables; a `#rm_level`-style command reporting the classes
    a proof used.
-8. **Ramsey-type principles**: `RT²₂ → COH`; the separations among `RT²₂`, `SRT²₂`, `COH`,
-   `ADS` and `CAC`; computable and Weihrauch reductions. These need computability-theoretic
-   constructions beyond the low basis theorem. `RTⁿₖ` for every standard `n` would follow the
-   construction of `RT³ₖ` (pre-homogeneous paths, `Principles.PreHomogeneous`).
+8. **Ramsey-type principles**: the separations among `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`;
+   computable and Weihrauch reductions. These need computability-theoretic constructions beyond
+   the low basis theorem. `D²₂ → BΣ⁰₂` over `RCA₀` (Chong, Lempp and Yang) would simplify
+   `SRT²₂ ↔ D²₂ + BΣ⁰₂` to `SRT²₂ ↔ D²₂`; it needs their analysis of cuts in models without
+   `BΣ⁰₂`. `RTⁿₖ` for every standard `n` would follow the construction of `RT³ₖ`
+   (pre-homogeneous paths, `Principles.PreHomogeneous`).
 9. **The Turing jump in arbitrary models**: a universal `Σ⁰₁` formula with a set parameter
    inside the model (from Foundation's coded `Σ₁` truth, extended by a membership atom); the
    library has one for ω-models only. It gives `ACA₀⁺`, with `ATR₀ ⊢ ACA₀⁺` and

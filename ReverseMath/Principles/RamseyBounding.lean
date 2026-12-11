@@ -1,14 +1,19 @@
 module
 
 public import ReverseMath.Principles.Ramsey
+public import ReverseMath.RCA0.Finite
 public import ReverseMath.RCA0.NormalForm
 
 /-!
-# Hirst's theorem
+# Hirst's theorem, and bounding from Ramsey's theorem for pairs
 
 Over `RCA₀`, Ramsey's theorem for colorings of numbers with any number `k` of colors of the model,
 `RT¹_{<∞}`, is equivalent to the bounding scheme `BΣ⁰₂` ([Hirst1987]; [Hirschfeldt2014], Theorem
 6.81). Both directions are in this file.
+
+Ramsey's theorem for pairs and two colors, `RT²₂`, also implies `BΣ⁰₂`. Its restriction to stable
+colorings, `SRT²₂`, is enough: it implies `RT¹_{<∞}` ([CholakJockuschSlaman2001];
+[Hirschfeldt2014], Theorem 6.82).
 
 ## Main results
 
@@ -16,9 +21,13 @@ Over `RCA₀`, Ramsey's theorem for colorings of numbers with any number `k` of 
 * `RT1.bPi0_one`: over `RCA₀`, `RT¹_{<∞}` implies `BΠ⁰₁`.
 * `RT1.bSigma0_two`: over `RCA₀`, `RT¹_{<∞}` implies `BΣ⁰₂`, the hard direction.
 * `RCA₀.rt1_all_iff_bSigma0_two`: **Hirst's theorem**, `RT¹_{<∞} ↔ BΣ⁰₂` over `RCA₀`.
-* `bSigma0_two_entails_rt1`, `rt1_all_entails_bSigma0_two`: the two directions as `⊨ₛ`
-  statements, written with the model in the form `∃ _ : RCA₀ 𝔐, P 𝔐` as in
-  [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey).
+* `SRT2.rt1`: over `RCA₀`, `SRT²₂` implies `RT¹_{<∞}`.
+* `SRT2.bSigma0_two`, `RT2.bSigma0_two`: over `RCA₀`, `SRT²₂` and `RT²₂` imply `BΣ⁰₂`.
+* `RCA₀.exists_lt_apply_eq`: the pigeonhole principle for an infinite set and boundedly many
+  values.
+* `bSigma0_two_entails_rt1`, `rt1_all_entails_bSigma0_two`, `srt2_entails_bSigma0_two`,
+  `rt2_entails_bSigma0_two`: the implications as `⊨ₛ` statements, written with the model in the
+  form `∃ _ : RCA₀ 𝔐, P 𝔐` as in [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey).
 
 ## Implementation notes
 
@@ -46,6 +55,7 @@ Over `RCA₀`, Ramsey's theorem for colorings of numbers with any number `k` of 
 
 ## References
 
+* [CholakJockuschSlaman2001]
 * [Hirst1987]
 * [Hirschfeldt2014]
 -/
@@ -292,6 +302,72 @@ theorem rt1_all_iff_bSigma0_two [RCA₀ 𝔐] : (∀ k, RT1 𝔐 k) ↔ BSigma0 
 
 end RCA₀
 
+/-! ## `SRT²₂` implies `BΣ⁰₂` -/
+
+/-- **Pigeonhole principle** for infinite sets: a function of the model with values below `k`
+on an infinite set `H` takes some value twice on `H`. The set `V` of the values that occur exists by
+bounded `Σ⁰₁` comprehension, and by `Σ⁰₁` bounding every `v ∈ V` is already taken at some element of
+`H` below a common bound `b`. An element of `H` beyond `b` repeats one of these values. -/
+theorem RCA₀.exists_lt_apply_eq [RCA₀ 𝔐] {H : Set 𝔐.N} (hH : H ∈ 𝔐.sets) (hinf : IsInfinite H)
+    {c : 𝔐.N → 𝔐.N} (hc : c ∈ 𝔐.funs) {k : 𝔐.N} (hck : ∀ n ∈ H, c n < k) :
+    ∃ x ∈ H, ∃ y ∈ H, x < y ∧ c x = c y := by
+  have hV := RCA₀.bounded_sigma01_comprehension (φ := fun v ↦ ∃ x, x ∈ H ∧ c x = v) k
+  set V : Set 𝔐.N := {v | v < k ∧ ∃ x, x ∈ H ∧ c x = v}
+  obtain ⟨b, hb⟩ := RCA₀.bounding (R := fun v x ↦ v ∉ V ∨ x ∈ H ∧ c x = v) (a := k)
+    fun v _ ↦ by
+      by_cases hv : v ∈ V
+      · obtain ⟨-, x, hx⟩ := hv
+        exact ⟨x, .inr hx⟩
+      · exact ⟨0, .inl hv⟩
+  obtain ⟨y, hy, hby⟩ := hinf b
+  obtain ⟨x, hxb, hx | ⟨hx, hxy⟩⟩ := hb (c y) (hck y hy)
+  · exact absurd ⟨hck y hy, y, hy, rfl⟩ hx
+  · exact ⟨x, hx, y, hy, hxb.trans hby, hxy⟩
+
+open Classical in
+/-- **`SRT²₂` implies `RT¹_{<∞}` over `RCA₀`** ([CholakJockuschSlaman2001]; [Hirschfeldt2014],
+Theorem 6.82). Given `c : ℕ → k`, color the pair `⟪x, y⟫` by `1` if `c x = c y` and by `0`
+otherwise. If some color class is infinite, it is the homogeneous set. Otherwise the coloring of
+pairs is stable with limit color `0`, and a homogeneous set for it has color `1` by the pigeonhole
+principle (`RCA₀.exists_lt_apply_eq`), so `c` is constant on it. -/
+theorem SRT2.rt1 [RCA₀ 𝔐] (h : SRT2 𝔐 2) (k : 𝔐.N) : RT1 𝔐 k := by
+  intro c hc hck
+  by_cases hx : ∃ x, IsInfinite {y | c y = c x}
+  · obtain ⟨x, hx⟩ := hx
+    exact ⟨_, RCA₀.setOf_mem, hx, c x, fun n hn ↦ hn⟩
+  -- every color class is bounded, so the coloring `d` of pairs is stable
+  simp only [IsInfinite, not_exists, not_forall, Set.mem_ofPred_eq, not_and, not_lt] at hx
+  set d : 𝔐.N → 𝔐.N := fun p ↦ if c (π₁ p) = c (π₂ p) then 1 else 0 with hd
+  have hd1 (x y : 𝔐.N) : d ⟪x, y⟫ = 1 ↔ c x = c y := by simp [hd]
+  have hstable : Model.IsStable d := fun x ↦ by
+    obtain ⟨m, hm⟩ := hx x
+    have hne {y : 𝔐.N} (hy : x + m + 1 ≤ y) : d ⟪x, y⟫ = 0 := by
+      have : c x ≠ c y := fun he ↦ absurd (hm y he.symm)
+        (not_le.2 (le_add_self.trans_lt (lt_iff_succ_le.2 hy)))
+      simp [hd, this]
+    exact ⟨x + m + 1, le_self_add.trans_lt (lt_add_one _), fun j hj ↦
+      (hne hj.le).trans (hne le_rfl).symm⟩
+  obtain ⟨H, hH, hinf, a, ha⟩ := h d RCA₀.fun_mem (fun i j _ ↦ by
+    simp only [hd]
+    split_ifs
+    · exact one_lt_two
+    · exact Arithmetic.two_pos) hstable
+  obtain ⟨x, hxH, y, hyH, hxy, hcxy⟩ := RCA₀.exists_lt_apply_eq hH hinf hc fun n _ ↦ hck n
+  have ha1 : a = 1 := (ha x hxH y hyH hxy).symm.trans ((hd1 x y).2 hcxy)
+  refine ⟨H, hH, hinf, c x, fun n hn ↦ ?_⟩
+  rcases lt_trichotomy n x with hnx | rfl | hnx
+  · exact (hd1 n x).1 ((ha n hn x hxH hnx).trans ha1)
+  · rfl
+  · exact ((hd1 x n).1 ((ha x hxH n hn hnx).trans ha1)).symm
+
+/-- **`SRT²₂` implies `BΣ⁰₂` over `RCA₀`** ([CholakJockuschSlaman2001]; [Hirschfeldt2014], §6.8),
+through `RT¹_{<∞}` (`SRT2.rt1`) and Hirst's theorem. -/
+theorem SRT2.bSigma0_two [RCA₀ 𝔐] (h : SRT2 𝔐 2) : BSigma0 2 𝔐 := RT1.bSigma0_two h.rt1
+
+/-- **`RT²₂` implies `BΣ⁰₂` over `RCA₀`** ([Hirst1987]; [Hirschfeldt2014], §6.8), as `RT²₂`
+implies `SRT²₂`. -/
+theorem RT2.bSigma0_two [RCA₀ 𝔐] (h : RT2 𝔐 2) : BSigma0 2 𝔐 := h.srt2.bSigma0_two
+
 /-- `RCA₀ + BΣ⁰₂` proves `RT¹_k` for every `k` of the model, that is `RT¹_{<∞}`. -/
 theorem bSigma0_two_entails_rt1 :
     (fun 𝔐 ↦ RCA₀ 𝔐 ∧ BSigma0 2 𝔐) ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ∀ k, RT1 𝔐 k :=
@@ -302,5 +378,15 @@ theorem bSigma0_two_entails_rt1 :
 theorem rt1_all_entails_bSigma0_two :
     (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ∀ k, RT1 𝔐 k) ⊨ₛ fun 𝔐 ↦ RCA₀ 𝔐 ∧ BSigma0 2 𝔐 :=
   fun _ ⟨h, hk⟩ ↦ ⟨h, RT1.bSigma0_two hk⟩
+
+/-- `RCA₀ + SRT²₂` proves `BΣ⁰₂`. -/
+theorem srt2_entails_bSigma0_two :
+    (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, SRT2 𝔐 2) ⊨ₛ fun 𝔐 ↦ RCA₀ 𝔐 ∧ BSigma0 2 𝔐 :=
+  fun _ ⟨h, hs⟩ ↦ ⟨h, hs.bSigma0_two⟩
+
+/-- `RCA₀ + RT²₂` proves `BΣ⁰₂`. -/
+theorem rt2_entails_bSigma0_two :
+    (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RT2 𝔐 2) ⊨ₛ fun 𝔐 ↦ RCA₀ 𝔐 ∧ BSigma0 2 𝔐 :=
+  fun _ ⟨h, hr⟩ ↦ ⟨h, hr.bSigma0_two⟩
 
 end ReverseMath

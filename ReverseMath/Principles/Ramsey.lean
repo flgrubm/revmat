@@ -8,12 +8,13 @@ public import ReverseMath.Theories.Collection
 # Ramsey-type principles
 
 Ramsey's theorem for colorings of numbers (`RT¹`), pairs (`RT²`) and triples (`RT³`), and the
-combinatorial principles around `RT²` studied in reverse mathematics: stable `RT²` (`SRT²`) and
-cohesiveness (`COH`). Each is a property of a model `𝔐` of second-order arithmetic, like
-[`WKL`](##ReverseMath.WKL). The reverse mathematics of `SRT²` and `COH` starts with
-[CholakJockuschSlaman2001], Statements 7.5 and 7.7. The definitions follow [Hirschfeldt2014]
-(Definitions 6.1, 6.28 and 6.30), and for `RT` also [Simpson2009], Definition III.7.3. The ordering
-principles `ADS` and `CAC` are in [`Principles.ADS`](##ReverseMath.Principles.ADS).
+combinatorial principles around `RT²` studied in reverse mathematics: stable `RT²` (`SRT²`), its
+limit-homogeneous form (`D²`) and cohesiveness (`COH`). Each is a property of a model `𝔐` of
+second-order arithmetic, like [`WKL`](##ReverseMath.WKL). The reverse mathematics of `SRT²` and
+`COH` starts with [CholakJockuschSlaman2001], Statements 7.5 and 7.7. The definitions follow
+[Hirschfeldt2014] (Definitions 6.1, 6.28 and 6.30), and for `RT` also [Simpson2009], Definition
+III.7.3. The ordering principles `ADS` and `CAC` are in
+[`Principles.ADS`](##ReverseMath.Principles.ADS).
 
 ## Main definitions
 
@@ -28,6 +29,8 @@ is infinite if it is unbounded ([`IsInfinite`](##ReverseMath.IsInfinite)).
 * `RT3 𝔐 k`: every coloring of triples with `k` colors has an infinite homogeneous set.
 * `SRT2 𝔐 k`: `RT2` for stable colorings, those with `c ⟪i, j⟫` constant for large `j`, for each
   `i` (`Model.IsStable`).
+* `D2 𝔐 k`: every stable coloring of pairs with `k` colors has an infinite limit-homogeneous set
+  `H`: the limit color `lim_j c ⟪i, j⟫` is the same for all `i ∈ H` (`Model.LimitHomogeneousFor`).
 * `COH 𝔐`: every sequence of sets `R` (the columns `Rᵢ`, see
   [`Model.column`](##ReverseMath.Model.column)) has an infinite cohesive set `C`: for each `i`,
   `C ⊆* Rᵢ` or `C ⊆* Rᵢᶜ` (`Model.AlmostSubset`).
@@ -63,7 +66,11 @@ is infinite if it is unbounded ([`IsInfinite`](##ReverseMath.IsInfinite)).
 * [`Principles.ADS`](##ReverseMath.Principles.ADS): `ADS` and `CAC`.
 * [`Theories.Collection`](##ReverseMath.Theories.Collection): the bounding schemes.
 * [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem
-  `RT¹_{<∞} ↔ BΣ⁰₂`, both directions.
+  `RT¹_{<∞} ↔ BΣ⁰₂`, and `SRT²₂ → BΣ⁰₂`.
+* [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous):
+  `SRT²₂ ↔ D²₂ + BΣ⁰₂`.
+* [`Principles.Cohesiveness`](##ReverseMath.Principles.Cohesiveness): `ADS → COH` and
+  `RT²₂ ↔ SRT²₂ + COH`.
 * [`Principles.RamseyACA`](##ReverseMath.Principles.RamseyACA): `ACA₀` proves `RT²`.
 * [`Principles.RamseyTriples`](##ReverseMath.Principles.RamseyTriples): `RT³₂ ↔ ACA` over `RCA₀`.
 * [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `CAC`
@@ -108,6 +115,11 @@ def HomogeneousFor3 (c : 𝔐.N → 𝔐.N) (H : Set 𝔐.N) : Prop :=
 def IsStable (c : 𝔐.N → 𝔐.N) : Prop :=
   ∀ i, ∃ s, i < s ∧ ∀ j, s < j → c ⟪i, j⟫ = c ⟪i, s⟫
 
+/-- `H` is limit-homogeneous for the coloring `c` of pairs: there is one color `a` such that for
+every `i ∈ H`, the color of `⟪i, j⟫` is `a` for all large `j`. -/
+def LimitHomogeneousFor (c : 𝔐.N → 𝔐.N) (H : Set 𝔐.N) : Prop :=
+  ∃ a, ∀ i ∈ H, ∃ s, ∀ j, s < j → c ⟪i, j⟫ = a
+
 /-- `C ⊆* A`: all elements of `C` beyond some number are in `A`. -/
 def AlmostSubset (C A : Set 𝔐.N) : Prop := ∃ m, ∀ n ∈ C, m < n → n ∈ A
 
@@ -141,6 +153,14 @@ def RT3 (k : 𝔐.N) : Prop :=
 def SRT2 (k : 𝔐.N) : Prop :=
   ∀ c ∈ 𝔐.funs, (∀ i j, i < j → c ⟪i, j⟫ < k) → Model.IsStable c →
     ∃ H ∈ 𝔐.sets, IsInfinite H ∧ Model.HomogeneousFor c H
+
+/-- `D²_k` holds in `𝔐`: every stable coloring `c ∈ 𝔐.funs` of pairs with values below `k` has an
+infinite limit-homogeneous set in `𝔐`. In other words, the coloring `i ↦ lim_j c ⟪i, j⟫` of
+numbers, which need not be a function of the model, has an infinite homogeneous set. See
+[CholakJockuschSlaman2001], Statements 7.8 and 7.9. -/
+def D2 (k : 𝔐.N) : Prop :=
+  ∀ c ∈ 𝔐.funs, (∀ i j, i < j → c ⟪i, j⟫ < k) → Model.IsStable c →
+    ∃ H ∈ 𝔐.sets, IsInfinite H ∧ Model.LimitHomogeneousFor c H
 
 /-- `COH` holds in `𝔐`: every sequence of sets `R ∈ 𝔐.sets` has an infinite cohesive set in
 `𝔐`. -/
