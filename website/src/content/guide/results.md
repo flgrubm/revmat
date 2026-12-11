@@ -15,6 +15,7 @@ next; they show that a system does _not_ prove a theorem. The last section lists
 The figure shows how the systems are related, and where Ramsey's theorem for pairs and some of its
 consequences lie between $\mathsf{RCA}_0$ and $\mathsf{ACA}_0$. An arrow leads down from a system to
 one that it proves. Only the lines compare two systems: a higher box need not be the stronger one.
+An outlined box is a principle, taken together with $\mathsf{RCA}_0$.
 
 Take $\mathsf{ACA}_0$ and $\mathsf{WKL}_0$. The arrow between them is heavy, because
 $\mathsf{ACA}_0$ proves $\mathsf{WKL}_0$, but not conversely. The label says which _countermodel_

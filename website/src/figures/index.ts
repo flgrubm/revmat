@@ -31,7 +31,7 @@ export interface FigureContext {
 export interface Drawn {
   /** The SVG (one or two <svg> elements). */
   svg: string;
-  /** The default caption, as HTML. */
+  /** The default caption, as HTML; none if empty. */
   caption: string;
 }
 
@@ -83,5 +83,6 @@ export function renderFigure(name: string, ctx: FigureContext, caption = ""): st
   }
   const drawn = draw(ctx);
   const text = caption ? esc(caption) : drawn.caption;
-  return `<figure class="figure figure-${name}">${drawn.svg}<figcaption>${text}</figcaption></figure>`;
+  const figcaption = text ? `<figcaption>${text}</figcaption>` : "";
+  return `<figure class="figure figure-${name}">${drawn.svg}${figcaption}</figure>`;
 }

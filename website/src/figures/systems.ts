@@ -189,19 +189,9 @@ function draw(ctx: FigureContext, l: Layout, variant: string): string {
   );
 }
 
-const key = (kind: string, says: string) =>
-  `<span class="sy-key"><span class="sy-key-line sy-key-${kind}" aria-hidden="true"></span>${says}</span>`;
-
-const CAPTION = [
-  key("strict", "proves, but not conversely; the label says which countermodel shows this"),
-  key("open", "proves; the library does not settle the converse"),
-  key("not", "does not prove"),
-  '<span class="sy-note">A filled box is a system. An outlined box is a principle, taken together with RCA₀. Where no path leads down from one box to another, the library proves no implication.</span>',
-].join(" ");
-
 export function systems(ctx: FigureContext): Drawn {
   return {
     svg: draw(ctx, WIDE, "wide") + draw(ctx, MEDIUM, "medium") + draw(ctx, NARROW, "narrow"),
-    caption: CAPTION,
+    caption: "",
   };
 }

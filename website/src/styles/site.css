@@ -1082,7 +1082,6 @@ mtable.tml-small mtd {
 
 /* The systems' wide drawing takes the whole column. */
 .figure-systems {
-  position: relative;
   max-width: none;
 }
 
@@ -1151,15 +1150,6 @@ mtable.tml-small mtd {
 
   .figure-systems .fig-medium {
     display: none;
-  }
-
-  /* The key stands in the empty corner beside the chain. */
-  .figure-systems figcaption {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 32%;
-    margin-top: 0;
   }
 }
 
@@ -1366,67 +1356,6 @@ a:hover .sy-line {
 
 .mark-dot {
   background: var(--ink);
-}
-
-/* The key of the graph, as HTML: its three lines, drawn as in the graph. */
-.sy-key {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75em;
-}
-
-.sy-key + :is(.sy-key, .sy-note) {
-  margin-top: 0.35em;
-}
-
-.sy-note {
-  display: block;
-}
-
-.sy-key-line {
-  position: relative;
-  width: 2.2em;
-  flex: none;
-  transform: translateY(-0.3em);
-  border-top: 2px solid var(--ink);
-}
-
-.sy-key-line::after {
-  content: "";
-  position: absolute;
-  top: -1px;
-  right: -1px;
-  translate: 0 -50%;
-  border: solid transparent;
-  border-width: 5px 0 5px 10px;
-  border-left-color: var(--ink);
-}
-
-.sy-key-open {
-  border-top: 1px solid var(--rule-strong);
-}
-
-.sy-key-open::after {
-  border-width: 4px 0 4px 8px;
-  border-left-color: var(--rule-strong);
-}
-
-.sy-key-not {
-  border-top: 2px dotted var(--muted);
-}
-
-.sy-key-not::after {
-  border-left-color: var(--muted);
-}
-
-.sy-key-not::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  left: 0.7em;
-  height: 14px;
-  border-left: 2px solid var(--ink);
-  rotate: 34deg;
 }
 
 /* The layers. */
