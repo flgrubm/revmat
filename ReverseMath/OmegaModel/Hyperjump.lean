@@ -89,15 +89,16 @@ column `HJ(n + 1, ∅)`. This is impossible, because `HJ(n + 1, ∅)` computes t
 `HJ(n, ∅)`.
 
 **Comparison with Simpson.** [Simpson2009], Definition VII.1.5, defines the hyperjump with a
-universal `Π⁰₁` formula instead of trees. That this model is the smallest β-model of `Π¹₁-CA₀`
-(Corollary VII.1.10) is not shown here; a β-model is an ω-model in which the same `Σ¹₁` sentences
-with parameters are true as in `ℕ` with all its subsets.
+universal `Π⁰₁` formula instead of trees. This model is the smallest β-model of `Π¹₁-CA₀`
+(Corollary VII.1.10); see [`OmegaModel.BetaModel`](##ReverseMath.OmegaModel.BetaModel).
 
 ## See also
 
 * [`Principles.TuringJump`](##ReverseMath.Principles.TuringJump): the Turing jump and `≤_T`.
 * [`Principles.AnalyticNormalForm`](##ReverseMath.Principles.AnalyticNormalForm): `Σ¹₁` formulas as
   statements about paths through trees.
+* [`OmegaModel.BetaModel`](##ReverseMath.OmegaModel.BetaModel): this model contains a smaller model
+  that satisfies `ATR₀` but not `Π¹₁-CA₀`.
 * [`OmegaModel.Arith`](##ReverseMath.OmegaModel.Arith): the analogous model for `ACA₀`, the sets
   computable from some iterated Turing jump of `∅`.
 
@@ -243,7 +244,7 @@ instance hyperSets_aca₀ : ACA₀ (omega hyperSets) :=
 
 /-- For codes `A` and sets `X` of `hyperSets`, the nodes on paths of the trees `T_A(X)ₙ` form a set
 of `hyperSets`: if `A` and `X` are computable in `HJ(k, ∅)`, it is computable in `HJ(k + 1, ∅)`. -/
-private lemma pathNodes_sectionTree_mem {A X : Set ℕ} (hA : A ∈ hyperSets) (hX : X ∈ hyperSets) :
+lemma pathNodes_sectionTree_mem {A X : Set ℕ} (hA : A ∈ hyperSets) (hX : X ∈ hyperSets) :
     {q : ℕ | π₂ q ∈ pathNodes (sectionTree (𝔐 := full) A X (π₁ q))} ∈ hyperSets := by
   obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hA
   obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hX
@@ -420,7 +421,7 @@ section Definability
 variable {𝓢 : Set (Set ℕ)}
 
 /-- Membership in the tree `codedTree W c` is arithmetical in `W`, uniformly in `c`. -/
-private lemma codedTree_definableFamily : (omega 𝓢).DefinableFamily .arith (m := 1) (k := 2)
+lemma codedTree_definableFamily : (omega 𝓢).DefinableFamily .arith (m := 1) (k := 2)
     fun V v ↦ v 1 ∈ codedTree (V 0) (v 0) := by
   have h1 := jump_udefinable (𝔐 := omega 𝓢)
   have h2 := sectionTree_definableFamily (𝔐 := omega 𝓢)

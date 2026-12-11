@@ -13,9 +13,9 @@
  *     RCA₀* < RCA₀ (an initial segment, closed under 2ˣ, of a nonstandard
  *     model), RCA₀ < WKL₀ (REC), WKL₀ < ACA₀ (an ω-model omitting the
  *     halting set, built by cone avoidance), ACA₀ < ATR₀ (ARITH),
- *     Π¹₁-CA₀ < Z₂ (the sets computable from an iterated hyperjump of ∅),
- *     and ACA₀ < Σ¹ₖ-AC₀ (ARITH). "Not covered" there: ATR₀ < Π¹₁-CA₀, drawn
- *     as not separated, and Σ¹ₖ-AC₀ < Σ¹ₖ₊₁-AC₀ for k ≥ 2. Separated but not
+ *     ATR₀ < Π¹₁-CA₀ (a coded β-model), Π¹₁-CA₀ < Z₂ (the sets computable
+ *     from an iterated hyperjump of ∅), and ACA₀ < Σ¹ₖ-AC₀ (ARITH). "Not
+ *     covered" there: Σ¹ₖ-AC₀ < Σ¹ₖ₊₁-AC₀ for k ≥ 2. Separated but not
  *     drawn: Π¹₁-CA₀ < Σ¹₂-AC₀ (`not_pi11CA₀_entails_sigma1AC₀_two`) and
  *     Σ¹₁-AC₀ < Σ¹₂-AC₀, since one box stands for Σ¹ₖ-AC₀ for all k;
  *   - the choice schemes: Zoo.lean, `Zoo.sigma1DC₀_entails_sigma1AC₀`,
@@ -23,12 +23,12 @@
  *     `Zoo.atr₀_entails_sigma1AC₀` (ATR₀ ⇒ Σ¹₁-AC₀) is not drawn: the figure
  *     has arrows only from the choice schemes;
  *   - the principles: ReverseMath.lean, "Headline results" (Chapters II–V,
- *     I and VII), and the README's "What is proved". An `equivalent` mark is
- *     a reversal, an equivalence over RCA₀ with the system's axiom
- *     (`RCA₀.kl_iff_aca`); a `proved` mark is one direction only: the system
+ *     I, VI, VII and X), and the README's "What is proved". An `equivalent`
+ *     mark is a reversal, an equivalence over RCA₀ with the system's axiom
+ *     (`RCA₀.kl_iff_aca`), and in the band of RCA₀ itself an equivalence over
+ *     RCA₀* with RCA₀; a `proved` mark is one direction only: the system
  *     proves the principle and the library has no reversal (`ACA₀.rt2`: RT²₂
- *     is strictly weaker than ACA₀, so there is none). In RCA₀ every mark is
- *     `proved`, which for the base system is the same as equivalent;
+ *     is strictly weaker than ACA₀, so there is none);
  *   - Hirst's theorem RT¹<∞ ↔ BΣ⁰₂ (`RCA₀.rt1_all_iff_bSigma0_two`) is about
  *     first-order strength, below the chain's distinctions, and is left out.
  *
@@ -44,8 +44,8 @@ export interface Principle {
   /** The declaration that proves it: the reversal, or the proof in the system. */
   lean: string;
   kind: MarkKind;
-  /** Where in [Simpson2009] (or another reference) it is. */
-  reference: string;
+  /** Where in [Simpson2009] (or another reference) it is; left out if it has no number there. */
+  reference?: string;
 }
 
 export interface Stratum {
@@ -67,7 +67,13 @@ export const STRATA: Stratum[] = [
     name: "RCA₀*",
     lean: "ReverseMath.RCA₀Star",
     sets: "Δ⁰₁ comprehension; Σ⁰₀ induction and exponentiation",
-    principles: [],
+    principles: [
+      {
+        label: "infinitely many primes",
+        lean: "ReverseMath.RCA₀Star.exists_prime_gt",
+        kind: "proved",
+      },
+    ],
   },
   {
     name: "RCA₀",
@@ -89,6 +95,12 @@ export const STRATA: Stratum[] = [
         lean: "ReverseMath.RCA₀.rt1_nat",
         kind: "proved",
         reference: "[Hirschfeldt2014]",
+      },
+      {
+        label: "increasing enumerations of infinite sets",
+        lean: "ReverseMath.RCA₀Star.increasingEnumeration_iff_rca₀",
+        kind: "equivalent",
+        reference: "Lemma II.3.6",
       },
     ],
   },
@@ -222,7 +234,17 @@ export const STRATA: Stratum[] = [
     name: "Π¹₁-CA₀",
     lean: "ReverseMath.Pi11CA₀",
     sets: "every Π¹₁-definable set",
+    separation: {
+      lean: "ReverseMath.not_atr₀_entails_pi11CA₀",
+      countermodel: "a coded β-model",
+    },
     principles: [
+      {
+        label: "perfect kernels of trees",
+        lean: "ReverseMath.RCA₀.perfectKernel_iff_pi11CA₀",
+        kind: "equivalent",
+        reference: "Theorem VI.1.3",
+      },
       {
         label: "Σ¹₁ comprehension",
         lean: "ReverseMath.RCA₀.comprehension_pi11_iff_sigma11",
@@ -239,7 +261,13 @@ export const STRATA: Stratum[] = [
       lean: "ReverseMath.not_pi11CA₀_entails_z₂",
       countermodel: "iterated hyperjumps",
     },
-    principles: [],
+    principles: [
+      {
+        label: "least upper bounds of definable classes of reals",
+        lean: "ReverseMath.RCA₀.leastUpperBound_iff_z₂",
+        kind: "equivalent",
+      },
+    ],
   },
 ];
 

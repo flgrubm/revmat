@@ -4,8 +4,8 @@
  * at the top, each band in its colour of the strata ramp (site.css,
  * `--stratum-*`), naming its system and carrying the ordinary theorems the
  * library places there (src/data/strata.ts) as small labelled marks:
- *   - a filled disc: equivalent to the system over RCA₀, a reversal (in
- *     RCA₀: provable in it);
+ *   - a filled disc: equivalent to the system over RCA₀, a reversal (in the
+ *     band of RCA₀: over RCA₀*);
  *   - a ring: provable in the system, with no reversal in the library.
  * Each mark links to the example that quotes its declaration, if there is
  * one, otherwise to the declaration's entry in the API docs. A boundary
@@ -87,6 +87,9 @@ function placeMarks(s: Stratum, x0: number, y0: number, w: number, l: Layout, st
   return { marks, height };
 }
 
+/** The system over which a band's reversals are proved. */
+const baseOf = (s: Stratum): string => (s.name === "RCA₀" ? "RCA₀*" : "RCA₀");
+
 function drawMark(ctx: FigureContext, m: Mark, s: Stratum, l: Layout): string {
   const p = m.principle;
   const r = l.label * 0.3;
@@ -101,13 +104,14 @@ function drawMark(ctx: FigureContext, m: Mark, s: Stratum, l: Layout): string {
     .join("");
   const what =
     p.kind === "equivalent"
-      ? `equivalent to ${s.name} over RCA₀`
-      : s.name === "RCA₀"
-        ? "provable in RCA₀"
+      ? `equivalent to ${s.name} over ${baseOf(s)}`
+      : s.name === "RCA₀" || s.name === "RCA₀*"
+        ? `provable in ${s.name}`
         : `provable in ${s.name}; no reversal in the library`;
   const declared = p.lean.replace(/^ReverseMath\./, "");
   const example = ctx.examples.get(p.lean);
-  const tip = `${p.label}: ${what}. ${declared}, ${p.reference}${example ? `. Worked example: ${example.title}` : ""}`;
+  const source = p.reference ? `, ${p.reference}` : "";
+  const tip = `${p.label}: ${what}. ${declared}${source}${example ? `. Worked example: ${example.title}` : ""}`;
   const href = linkFor(ctx, p.lean);
   const body = tag("title", {}, esc(tip)) + disc + labels;
   return href ? link(href, tip, body) : g({ class: "st-unlinked" }, body);
@@ -319,7 +323,7 @@ function drawStrata(ctx: FigureContext, l: Layout, variant: string): string {
     const pr = s.principles.filter((p) => p.kind === "proved").map((p) => p.label);
     const parts = [
       `${s.name}: ${s.sets}`,
-      eq.length ? `equivalent over RCA₀: ${eq.join(", ")}` : "",
+      eq.length ? `equivalent over ${baseOf(s)}: ${eq.join(", ")}` : "",
       pr.length ? `provable, no reversal in the library: ${pr.join(", ")}` : "",
       s.separation
         ? `strictly stronger than the system below, by ${s.separation.countermodel}`
@@ -350,9 +354,14 @@ export function strata(ctx: FigureContext): Drawn {
   };
 }
 
+/** Whether some boundary of the chain is drawn dashed. */
+const OPEN_BOUNDARY = STRATA.slice(1).some((s) => !s.separation);
+
 /** The key to the marks and boundaries, as HTML. */
 export const LEGEND =
-  '<span class="st-key"><span class="st-key-dot" aria-hidden="true"></span>equivalent to the system over RCA₀</span> ' +
+  '<span class="st-key"><span class="st-key-dot" aria-hidden="true"></span>equivalent to the system over RCA₀ (in the band of RCA₀: over RCA₀*)</span> ' +
   '<span class="st-key"><span class="st-key-ring" aria-hidden="true"></span>provable in it, no reversal in the library</span> ' +
-  '<span class="st-key"><span class="st-key-solid" aria-hidden="true"></span>strictly stronger, by the countermodel named</span> ' +
-  '<span class="st-key"><span class="st-key-dashed" aria-hidden="true"></span>strictness not formalized</span>';
+  '<span class="st-key"><span class="st-key-solid" aria-hidden="true"></span>strictly stronger, by the countermodel named</span>' +
+  (OPEN_BOUNDARY
+    ? ' <span class="st-key"><span class="st-key-dashed" aria-hidden="true"></span>strictness not formalized</span>'
+    : "");

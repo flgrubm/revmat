@@ -53,7 +53,9 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   countable abelian groups, commutative rings, fields and vector spaces (Chapters II and III).
   $\\mathsf{RCA}_0$ is equivalent to $\\mathsf{RCA}_0^*$ ($\\mathsf{RCA}_0$ with $\\Sigma^0_1$
   induction weakened to $\\Sigma^0_0$ induction plus exponentiation) together with $\\Sigma^0_1$
-  induction (Chapter X).
+  induction (Chapter X). $\\mathsf{RCA}_0^*$ proves that there are infinitely many primes. Over
+  $\\mathsf{RCA}_0^*$, the statement that every infinite set is the range of a strictly increasing
+  function is equivalent to $\\mathsf{RCA}_0$.
 - **Reversals.** A reversal shows that a theorem is equivalent, over $\\mathsf{RCA}_0$, to the axiom
   used to prove it. Arithmetical comprehension is equivalent to $\\Sigma^0_1$ comprehension, to
   the existence of the range of every injection, to that of the Turing jump of every set (the
@@ -81,6 +83,13 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   player wins are given by a $\\Sigma^0_1$ formula, then one of the players has a winning strategy.
   *$\\Delta^0_1$ determinacy*: the same for $\\Delta^0_1$ conditions, where every play is decided
   after finitely many moves.
+- **Reversals to the strongest systems.** $\\Pi^1_1$ comprehension is equivalent to the statement
+  that every tree has a perfect kernel, a largest subtree that branches above each of its nodes
+  (Chapter VI), and over $\\mathsf{ACA}_0$ to the statement that every set belongs to a coded
+  *β-model*, a family of sets, coded by one set, in which the same $\\Sigma^1_1$ sentences with
+  parameters in the family are true as in the whole model (Chapter VII). Full second-order
+  arithmetic $\\mathsf{Z}_2$ is equivalent to the least upper bound principle: every nonempty class
+  of reals that is bounded above and defined by a formula has a least upper bound.
 - **Between the systems.** $\\Pi^1_1\\text{-}\\mathsf{CA}_0$ proves $\\mathsf{ATR}_0$, and
   $\\mathsf{ATR}_0$ proves $\\Sigma^1_1$ choice: if for every number $n$ there is a set $X$ with
   $\\theta(n, X)$, where $\\theta$ is a $\\Sigma^1_1$ formula, then one set has such sets $X$ for all
@@ -100,7 +109,8 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   model built by cone avoidance that omits the halting set for
   $\\mathsf{WKL}_0 \\nvdash \\mathsf{ACA}_0$, the arithmetical sets for
   $\\mathsf{ACA}_0' \\nvdash \\mathsf{ACA}_0^+$, $\\mathsf{ACA}_0 \\nvdash \\mathsf{ATR}_0$ and
-  $\\mathsf{ACA}_0 \\nvdash \\Sigma^1_k\\text{-}\\mathsf{AC}_0$, and the sets computable from some
+  $\\mathsf{ACA}_0 \\nvdash \\Sigma^1_k\\text{-}\\mathsf{AC}_0$, a coded β-model for
+  $\\mathsf{ATR}_0 \\nvdash \\Pi^1_1\\text{-}\\mathsf{CA}_0$, and the sets computable from some
   iterated hyperjump of $\\emptyset$ for $\\Pi^1_1\\text{-}\\mathsf{CA}_0 \\nvdash \\mathsf{Z}_2$
   and $\\Pi^1_1\\text{-}\\mathsf{CA}_0 \\nvdash \\Sigma^1_2\\text{-}\\mathsf{AC}_0$ (Chapter VII).
   The hyperjump of a set decides which trees computable in the set have an infinite path. In this
@@ -137,9 +147,8 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
 [\`Theories.Zoo\`](lean:ReverseMath.Theories.Zoo) has the tables of all implications and separations
 between the systems, and the [module \`ReverseMath\`](lean:module:ReverseMath) every headline result
 with its place in Simpson's book. Not yet proved: the perfect set theorem and its equivalence to
-$\\mathsf{ATR}_0$, the separations of $\\mathsf{ACA}_0^+$ from $\\mathsf{ATR}_0$ and of
-$\\mathsf{ATR}_0$ from $\\Pi^1_1\\text{-}\\mathsf{CA}_0$, completeness of the proof calculus, and
-algebraic and real closures of countable fields; the
+$\\mathsf{ATR}_0$, completeness of the proof calculus, and algebraic and real closures of
+countable fields; the
 [roadmap](https://github.com/flgrubm/revmat/blob/main/DESIGN.md#8-roadmap) lists the rest.`;
 
 export const TRUST = `- **Lean checks every proof.** Lean's kernel, a small program, checks each proof down to the

@@ -2512,6 +2512,122 @@ info: 'ReverseMath.RCA₀.binaryPerfectKernel_iff_pi11CA₀' depends on axioms:
 
 end PerfectKernel
 
+section BetaModel
+
+/-! Over `ACA₀`, `Π¹₁` comprehension is equivalent to strong `Σ¹₁` dependent choice and to the
+existence of coded β-models. `ATR₀` does not prove it. -/
+
+open Model
+
+variable {𝔐 : Model}
+
+/-- Strong `Σ¹₁` dependent choice, written out. -/
+example [ACA₀ 𝔐] : Pi11CA₀ 𝔐 ↔ ∀ η : 𝔐.N → Set 𝔐.N → Set 𝔐.N → Prop,
+    𝔐.DefinableFamily (𝚺¹ 1) (m := 2) (k := 1) (fun V v ↦ η (v 0) (V 0) (V 1)) →
+      ∃ Z ∈ 𝔐.sets, ∀ n, ∀ Y ∈ 𝔐.sets, η n (colsLT Z n) Y → η n (colsLT Z n) (column Z n) :=
+  ACA₀.pi11CA₀_iff_strongSigma1DC
+example [ACA₀ 𝔐] : Pi11CA₀ 𝔐 ↔
+    ∀ X ∈ 𝔐.sets, ∃ Z ∈ 𝔐.sets, X ∈ codedSets Z ∧ IsBetaSubmodel 𝔐 (codedSets Z) :=
+  ACA₀.codedBetaModels_iff_pi11CA₀.symm
+example [ATR₀ 𝔐] {𝓢 : Set (Set 𝔐.N)} (h : IsBetaSubmodel 𝔐 𝓢) : ATR₀ (𝔐.withSets 𝓢) := h.atr₀
+example : IsBetaSubmodel full hyperSets := hyperSets_isBetaSubmodel
+example {𝓢 : Set (Set ℕ)} (h : IsBetaSubmodel full 𝓢) [Pi11CA₀ (omega 𝓢)] : hyperSets ⊆ 𝓢 :=
+  hyperSets_subset_of_isBetaSubmodel h
+example : ¬(ATR₀ ⊨ₛ Pi11CA₀) := not_atr₀_entails_pi11CA₀
+example : ¬(Sigma1AC₀ 1 ⊨ₛ Pi11CA₀) := Zoo.not_sigma1AC₀_one_entails_pi11CA₀
+
+/--
+info: 'ReverseMath.ACA₀.pi11CA₀_iff_strongSigma1DC' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.pi11CA₀_iff_strongSigma1DC
+
+/--
+info: 'ReverseMath.ACA₀.codedBetaModels_iff_pi11CA₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.codedBetaModels_iff_pi11CA₀
+
+/--
+info: 'ReverseMath.Model.hyperSets_subset_of_isBetaSubmodel' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.hyperSets_subset_of_isBetaSubmodel
+
+/--
+info: 'ReverseMath.Model.exists_isBetaSubmodel_atr₀_not_pi11CA₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.exists_isBetaSubmodel_atr₀_not_pi11CA₀
+
+/--
+info: 'ReverseMath.not_atr₀_entails_pi11CA₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_atr₀_entails_pi11CA₀
+
+end BetaModel
+
+section LeastUpperBound
+
+/-! Over `RCA₀`, the least upper bound principle for definable classes of reals is equivalent to
+`Z₂`. -/
+
+variable {𝔐 : Model}
+
+/-- The least upper bound principle, written out. -/
+example [RCA₀ 𝔐] : Z₂ 𝔐 ↔ ∀ C : Set (ModelReal 𝔐),
+    (∃ φ : 𝔐.SFormula 1 0, ∀ x : ModelReal 𝔐, x ∈ C ↔ 𝔐.SRealize φ ![Model.graph x.seq] ![]) →
+      C.Nonempty → BddAbove C → ∃ s, IsLUB C s :=
+  RCA₀.leastUpperBound_iff_z₂.symm
+example : ¬(Pi11CA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, LeastUpperBound 𝔐) :=
+  Zoo.not_pi11CA₀_entails_leastUpperBound
+
+/--
+info: 'ReverseMath.RCA₀.leastUpperBound_iff_z₂' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.leastUpperBound_iff_z₂
+
+end LeastUpperBound
+
+section WeakInduction
+
+/-! `RCA₀*` proves that there are infinitely many primes, but not that every infinite set has a
+strictly increasing enumeration. -/
+
+variable {𝔐 : Model} [RCA₀Star 𝔐]
+
+example (n : 𝔐.N) : ∃ p, n < p ∧ Prime p := RCA₀Star.exists_prime_gt n
+example : {p : 𝔐.N | Prime p} ∈ 𝔐.sets ∧ IsInfinite {p : 𝔐.N | Prime p} :=
+  ⟨RCA₀Star.setOf_prime_mem, RCA₀Star.isInfinite_setOf_prime⟩
+example : IncreasingEnumeration 𝔐 ↔ ISigma0 1 𝔐 := RCA₀Star.increasingEnumeration_iff_iSigma0_one
+example : IncreasingEnumeration 𝔐 ↔ RCA₀ 𝔐 := RCA₀Star.increasingEnumeration_iff_rca₀
+example : ¬(@RCA₀Star ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀Star 𝔐, IncreasingEnumeration 𝔐) :=
+  Zoo.not_rca₀Star_entails_increasingEnumeration
+
+/--
+info: 'ReverseMath.RCA₀Star.exists_prime_gt' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀Star.exists_prime_gt
+
+/--
+info: 'ReverseMath.RCA₀Star.increasingEnumeration_iff_rca₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀Star.increasingEnumeration_iff_rca₀
+
+end WeakInduction
+
 section ComparabilityReversal
 
 open Model

@@ -26,6 +26,8 @@ definition come from the model, so the choice of `𝓐` says which set parameter
 * `Model.exists_udefinable_of_withSets_singleton`: a relation defined with `X` as the only set
   parameter is the case `Z = X` of a family of relations, defined for all sets `Z` by one formula
   without set parameters.
+* `Model.DefinableFamily.mono_sets`: a relation defined with set parameters in `𝓐` is defined with
+  set parameters in any larger family `𝓑`.
 
 ## See also
 
@@ -104,6 +106,25 @@ lemma exists_udefinable_of_withSets_singleton {Γ : Polarity} {s : ℕ} {X : Set
       (funext fun ⟨Y, hY⟩ ↦ ?_) (Subsingleton.elim _ _))
     ext x
     simp [Ω, show Y = X from hY]
+
+/-- A relation that is defined with set parameters in `𝓐` is also defined with set parameters in any
+larger family `𝓑`: an arithmetical formula has no set quantifiers, so it has the same meaning in
+both models. -/
+lemma DefinableFamily.mono_sets {𝓐 𝓑 : Set (Set 𝔐.N)} (h𝓐𝓑 : 𝓐 ⊆ 𝓑) {m : ℕ} {Γ : Polarity} {s : ℕ}
+    {P : (Fin m → Set 𝔐.N) → (Fin k → 𝔐.N) → Prop}
+    (h : (𝔐.withSets 𝓐).DefinableFamily (.arithHier Γ s) P) :
+    (𝔐.withSets 𝓑).DefinableFamily (.arithHier Γ s) P := by
+  obtain ⟨φ, hφ, hP⟩ := h
+  -- `Ω` reads each set parameter as an element of `𝓑`
+  let Ω : SecondOrder.Rew ℒₒᵣ (𝔐.withSets 𝓐).sets m (𝔐.withSets 𝓑).sets m 𝔐.N :=
+    ⟨fun i ↦ .bvar i #0, fun X ↦ .fvar ⟨X.1, h𝓐𝓑 X.2⟩ #0⟩
+  have hΩ : IsArithHier Γ s (Ω.app φ) :=
+    IsArithHier.app ⟨fun _ ↦ .bvar _ _, fun _ ↦ .fvar _ _⟩ hφ
+  refine ⟨Ω.app φ, hΩ, fun V v ↦ (hP V v).trans ?_⟩
+  refine Iff.trans ?_ ((hΩ.isArith.eval_congr 𝓑 𝓐 _ _ _ _).trans (eval_app ..)).symm
+  refine iff_of_eq (congrArg₂ (fun F E ↦ SecondOrder.Semiformula.Eval 𝓐 F id E v φ) ?_ ?_)
+  · funext X; ext x; simp [Ω]
+  · funext i; ext x; simp [Ω]
 
 end Model
 

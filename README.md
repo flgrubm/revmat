@@ -112,7 +112,12 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     players has a winning strategy).
   - Equivalent to `Π¹₁` comprehension: for every sequence of trees `T₀, T₁, …`, the set of all `n`
     for which `Tₙ` has a path exists; every tree has a perfect kernel (a largest subtree that
-    branches above each of its nodes).
+    branches above each of its nodes). Equivalent over `ACA₀`: strong `Σ¹₁` dependent choice (sets
+    `Z₀, Z₁, …` are chosen one after the other, and each meets a `Σ¹₁` demand if any set does);
+    every set belongs to a coded *β-model*, a family of sets, coded by one set, in which the same
+    `Σ¹₁` sentences with parameters in the family are true as in the whole model.
+  - Equivalent to `Z₂`: every nonempty class of reals that is bounded above and defined by a formula
+    of second-order arithmetic has a least upper bound.
   - Equivalent to `WKL`: `Σ⁰₁` separation; bounded König's lemma; the Heine–Borel theorem, for
     `[0, 1]` or for compact metric spaces; each of the statements that every continuous function
     `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum; the existence of prime
@@ -126,15 +131,19 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
   well-ordering" is not `Σ¹₁`; the existence of pseudohierarchies, which are hierarchies along
   linear orderings that are not well-orderings.
 - **Separations:** `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀′ ⊬ ACA₀⁺`, `Σ¹₁-AC₀ ⊬ Σ¹₂-AC₀`; `ACA₀⁺`, and
-  hence `ACA₀`, proves neither `ATR₀` nor `Σ¹ₖ-AC₀`; `Π¹₁-CA₀` proves none of `Δ¹₂` comprehension,
-  `Σ¹₂-AC₀` and `Z₂`. The countermodels are the computable sets, an ω-model omitting the halting set
-  (cone avoidance), the arithmetical sets, the sets computable from some iterated `ω`-jump of `∅`
-  (the `ω`-jump of `X` is the sequence of all Turing jumps of `X`), and the sets computable from
-  some iterated hyperjump of `∅` (the hyperjump is to `Σ¹₁` definitions what the Turing jump is to
-  `Σ⁰₁` definitions). Also the low basis theorem and an ω-model of `WKL₀` of low sets; a set is
-  computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no minimum ω-model.
+  hence `ACA₀`, proves neither `ATR₀` nor `Σ¹ₖ-AC₀`; `ATR₀ ⊬ Π¹₁-CA₀`; `Π¹₁-CA₀` proves none of
+  `Δ¹₂` comprehension, `Σ¹₂-AC₀` and `Z₂`. The countermodels are the computable sets, an ω-model
+  omitting the halting set (cone avoidance), the arithmetical sets, the sets computable from some
+  iterated `ω`-jump of `∅` (the `ω`-jump of `X` is the sequence of all Turing jumps of `X`), the
+  sets computable from some iterated hyperjump of `∅` (the hyperjump is to `Σ¹₁` definitions what
+  the Turing jump is to `Σ⁰₁` definitions), and, for `ATR₀ ⊬ Π¹₁-CA₀`, a β-model coded by a set
+  computable from an iterated hyperjump. Also the low basis theorem and an ω-model of `WKL₀` of low
+  sets; a set is computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no minimum
+  ω-model.
 - **Nonstandard models:** `RCA₀* ⊬ RCA₀`, where `RCA₀*` is `RCA₀` with `Σ⁰₁` induction weakened to
-  induction for bounded formulas and the totality of `2ˣ`; `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`;
+  induction for bounded formulas and the totality of `2ˣ`. `RCA₀*` proves that there are infinitely
+  many primes, but over it the statement that every infinite set is the range of a strictly
+  increasing function is equivalent to `RCA₀`. Also `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`;
   `ACA₀ ⊬ ACA₀′`, hence `ACA₀` does not prove Ramsey's theorem for all exponents of the model or
   the generalized Higman lemma. No ω-model can show any of these.
 - **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RTⁿₖ`
@@ -182,7 +191,6 @@ the complete tables of implications and separations.
 ## Not yet
 
 - Completeness of the second-order proof calculus, so that `⊨ₛ` coincides with `⊢`.
-- The separation `ATR₀ ⊬ Π¹₁-CA₀`.
 - Algebraic and real closures of countable fields, and the uniqueness of the algebraic closure.
 - In analysis, the Ascoli lemma, fixed point theorems and the Hahn–Banach theorem.
 

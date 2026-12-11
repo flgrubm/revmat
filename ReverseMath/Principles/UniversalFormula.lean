@@ -38,6 +38,8 @@ is called *universal*. It is the basis of the Turing jump
   `Π⁰ₛ` formula with any set parameters is a family of the same class without set parameters,
   applied to the join `A ⊕ X`, where the set `A` codes the parameters. The join has the even part
   `A` and the odd part `X`.
+* `Model.exists_one_parameter_of_join_mem`: the same for a family `𝓢` of sets that is closed under
+  joins. If the parameters are in `𝓢`, then so is `A`.
 * `Model.exists_arith_one_parameter`: the same for arithmetical formulas, with `A` and `X` as two
   separate arguments instead of their join.
 * `RCA₀.exists_index_join`: every family defined by a `Σ⁰₁` formula with set parameters has an index
@@ -506,16 +508,18 @@ namespace Model
 
 variable {𝔐 : Model.{u}} [RCA₀ 𝔐] {k : ℕ}
 
-/-- Finitely many sets are coded in one set `A` of the model: for each of them, there is a term `t`
-of arithmetic such that `x` is in the set iff `t x ∈ A`. For example, `X ⊕ (Y ⊕ Z)` codes `X`, `Y`
-and `Z`, and `x ∈ Y` iff `2 (2 x) + 1 ∈ X ⊕ (Y ⊕ Z)`. -/
-private lemma exists_join_list (L : List 𝔐.sets) : ∃ A ∈ 𝔐.sets,
-    ∃ t : 𝔐.sets → Semiterm ℒₒᵣ 𝔐.N 1, ∀ X ∈ L, {x | (t X).val ![x] id ∈ A} = X := by
+/-- If the family `𝓢` is closed under joins, then finitely many sets of `𝓢` are coded in one set
+`A ∈ 𝓢`: for each of them, there is a term `t` of arithmetic such that `x` is in the set iff
+`t x ∈ A`. For example, `X ⊕ (Y ⊕ Z)` codes `X`, `Y` and `Z`, and `x ∈ Y` iff
+`2 (2 x) + 1 ∈ X ⊕ (Y ⊕ Z)`. -/
+private lemma exists_join_list {𝓢 : Set (Set 𝔐.N)} (hne : 𝓢.Nonempty)
+    (hjoin : ∀ X ∈ 𝓢, ∀ Y ∈ 𝓢, RCA₀.join X Y ∈ 𝓢) (L : List 𝓢) : ∃ A ∈ 𝓢,
+    ∃ t : 𝓢 → Semiterm ℒₒᵣ 𝔐.N 1, ∀ X ∈ L, {x | (t X).val ![x] id ∈ A} = X := by
   induction L with
-  | nil => exact ⟨∅, RCA₀.empty_mem, fun _ ↦ #0, by simp⟩
+  | nil => exact ⟨hne.some, hne.some_mem, fun _ ↦ #0, by simp⟩
   | cons X L ih =>
     obtain ⟨A, hA, t, h⟩ := ih
-    refine ⟨RCA₀.join X A, RCA₀.join_mem X.2 hA,
+    refine ⟨RCA₀.join X A, hjoin X X.2 A hA,
       fun Y ↦ if Y = X then ‘#0 + #0’ else ‘!!(t Y) + !!(t Y) + 1’, fun Y hY ↦ ?_⟩
     by_cases hYX : Y = X
     · subst hYX; ext x; simp
@@ -524,34 +528,48 @@ private lemma exists_join_list (L : List 𝔐.sets) : ∃ A ∈ 𝔐.sets,
       rw [← hY']
       simp [hYX]
 
-/-- **One set parameter suffices.** Let the family `Θ Z v` be defined by a `Σ⁰ₛ` or `Π⁰ₛ` formula
-with any set parameters of the model. Then there are a set `A` of the model and a family `Ψ` of the
-same class without set parameters such that `Θ Z v` holds iff `Ψ (A ⊕ Z) v` holds. (A family defined
-in `𝔐.withSets ∅` has no set parameters, because this structure has no sets.)
+/-- **One set parameter suffices.** Let `𝓢` be a family of sets that is closed under joins, and let
+the family `Θ Z v` be defined by a `Σ⁰ₛ` or `Π⁰ₛ` formula with any set parameters in `𝓢`. Then there
+are a set `A ∈ 𝓢` and a family `Ψ` of the same class without set parameters such that `Θ Z v` holds
+iff `Ψ (A ⊕ Z) v` holds. (A family defined in `𝔐.withSets ∅` has no set parameters, because this
+structure has no sets.)
 
 Proof: the formula that defines `Θ` mentions only finitely many sets. Let `A` code them. Every
 atomic formula `x ∈ X` for one of these sets `X` says the same as some `t x ∈ A`, that is,
 `2 (t x) ∈ A ⊕ Z`. And `x ∈ Z` says the same as `2 x + 1 ∈ A ⊕ Z`. Replace the atomic formulas in
-this way. -/
-theorem exists_one_parameter {Γ : Polarity} {s : ℕ}
-    {Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop} (hΘ : 𝔐.UDefinable (.arithHier Γ s) Θ) :
-    ∃ A ∈ 𝔐.sets, ∃ Ψ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop,
+this way.
+
+The case that `𝓢` consists of all sets of the model is
+[`exists_one_parameter`](##ReverseMath.Model.exists_one_parameter). -/
+theorem exists_one_parameter_of_join_mem {𝓢 : Set (Set 𝔐.N)} (hne : 𝓢.Nonempty)
+    (hjoin : ∀ X ∈ 𝓢, ∀ Y ∈ 𝓢, RCA₀.join X Y ∈ 𝓢) {Γ : Polarity} {s : ℕ}
+    {Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop} (hΘ : (𝔐.withSets 𝓢).UDefinable (.arithHier Γ s) Θ) :
+    ∃ A ∈ 𝓢, ∃ Ψ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop,
       (𝔐.withSets ∅).UDefinable (.arithHier Γ s) Ψ ∧ ∀ Z v, Θ Z v ↔ Ψ (RCA₀.join A Z) v := by
   obtain ⟨φ, hφ, hΘ⟩ := hΘ
-  obtain ⟨L, hL⟩ := (IsArithHier.isArith hφ).exists_list_eval_congr 𝔐.sets Subtype.val
-  obtain ⟨A, hA, t, ht⟩ := exists_join_list L
-  let Ω : SecondOrder.Rew ℒₒᵣ 𝔐.sets 1 (𝔐.withSets ∅).sets 1 𝔐.N :=
+  obtain ⟨L, hL⟩ := (IsArithHier.isArith hφ).exists_list_eval_congr 𝓢 Subtype.val
+  obtain ⟨A, hA, t, ht⟩ := exists_join_list hne hjoin L
+  let Ω : SecondOrder.Rew ℒₒᵣ 𝓢 1 (𝔐.withSets ∅).sets 1 𝔐.N :=
     ⟨fun _ ↦ .bvar 0 ‘#0 + #0 + 1’, fun X ↦ .bvar 0 ‘!!(t X) + !!(t X)’⟩
   have hΩ : IsArithHier Γ s (Ω.app φ) := IsArithHier.app ⟨fun _ ↦ .bvar _ _, fun _ ↦ .bvar _ _⟩ hφ
   refine ⟨A, hA, fun Z v ↦ (𝔐.withSets ∅).SRealize (Ω.app φ) ![Z] v, ⟨Ω.app φ, hΩ, fun V v ↦ ?_⟩,
     fun Z v ↦ (hΘ ![Z] v).trans ?_⟩
   · rw [show V = ![V 0] from funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl]
     rfl
-  refine Iff.trans ?_ ((hΩ.isArith.eval_congr ∅ 𝔐.sets _ _ _ _).trans (eval_app ..)).symm
+  refine Iff.trans ?_ ((hΩ.isArith.eval_congr ∅ 𝓢 _ _ _ _).trans (eval_app ..)).symm
   refine (hL (fun X ↦ {x | (t X).val ![x] id ∈ A}) ht id ![Z] v).symm.trans ?_
-  refine iff_of_eq (congrArg₂ (fun F E ↦ SecondOrder.Semiformula.Eval 𝔐.sets F id E v φ) ?_ ?_)
+  refine iff_of_eq (congrArg₂ (fun F E ↦ SecondOrder.Semiformula.Eval 𝓢 F id E v φ) ?_ ?_)
   · funext X; ext x; simp [Ω]
   · funext i; ext x; simp [Ω]
+
+/-- **One set parameter suffices**, for all sets of a model of `RCA₀`: a family `Θ Z v` defined by a
+`Σ⁰ₛ` or `Π⁰ₛ` formula with any set parameters has the form `Ψ (A ⊕ Z) v` for a set `A` of the model
+and a family `Ψ` of the same class without set parameters. -/
+theorem exists_one_parameter {Γ : Polarity} {s : ℕ}
+    {Θ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop} (hΘ : 𝔐.UDefinable (.arithHier Γ s) Θ) :
+    ∃ A ∈ 𝔐.sets, ∃ Ψ : Set 𝔐.N → (Fin k → 𝔐.N) → Prop,
+      (𝔐.withSets ∅).UDefinable (.arithHier Γ s) Ψ ∧ ∀ Z v, Θ Z v ↔ Ψ (RCA₀.join A Z) v :=
+  exists_one_parameter_of_join_mem ⟨∅, RCA₀.empty_mem⟩ (fun _ hX _ ↦ RCA₀.join_mem hX) hΘ
 
 /-- **One set parameter suffices**, for arithmetical families: if `Θ Z v` is defined by an
 arithmetical formula with any set parameters of the model, then there are a set `A` of the model and

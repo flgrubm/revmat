@@ -2,6 +2,7 @@ module
 
 public import ReverseMath.OmegaModel.Arith
 public import ReverseMath.OmegaModel.ArithChoice
+public import ReverseMath.OmegaModel.BetaModel
 public import ReverseMath.OmegaModel.Full
 public import ReverseMath.OmegaModel.Hyperjump
 public import ReverseMath.OmegaModel.IteratedOmegaJump
@@ -17,6 +18,8 @@ public import ReverseMath.Principles.ComparabilityReversal
 public import ReverseMath.Principles.DeterminacyReversal
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.Higman
+public import ReverseMath.Principles.IncreasingEnumeration
+public import ReverseMath.Principles.LeastUpperBound
 public import ReverseMath.Principles.LimitHomogeneous
 public import ReverseMath.Principles.ContinuousReversals
 public import ReverseMath.Principles.SequentialCompactness
@@ -81,6 +84,12 @@ principle, such as `CWO` or Ramsey's theorem, are theorems proved in `Principles
 | `ACA₀` | effective transfinite recursion (`ETR`) | `aca₀_entails_etr` |
 | `Π¹₁-CA₀` | every tree has a perfect kernel (`PerfectKernel`) | `pi11CA₀_entails_perfectKernel` |
 | `RCA₀` + `PerfectKernel` | `Π¹₁-CA₀` | `perfectKernel_entails_pi11CA₀` |
+| `Π¹₁-CA₀` | strong `Σ¹₁` dependent choice | `pi11CA₀_entails_strongSigma1DC` |
+| `ACA₀` + strong `Σ¹₁` dependent choice | `Π¹₁-CA₀` | `strongSigma1DC_entails_pi11CA₀` |
+| `Π¹₁-CA₀` | every set belongs to a coded β-model | `pi11CA₀_entails_codedBetaModels` |
+| `ACA₀` + (every set belongs to a coded β-model) | `Π¹₁-CA₀` | `codedBetaModels_entails_pi11CA₀` |
+| `Z₂` | least upper bounds of classes (`LeastUpperBound`) | `z₂_entails_leastUpperBound` |
+| `RCA₀` + `LeastUpperBound` | `Z₂` | `leastUpperBound_entails_z₂` |
 | `ACA₀` | Ramsey's theorem for triples `RT³ₖ` | `aca₀_entails_rt3` |
 | `RCA₀` + `RT³₂` | `ACA₀` | `rt3_entails_aca₀` |
 | `ACA₀` | Ramsey's theorem `RTⁿₖ` for every standard exponent `n` | `aca₀_entails_rt` |
@@ -131,6 +140,10 @@ All countermodels but two are ω-models (the set variables range over a family o
 * `hyperSets`, the sets computable from some iterated hyperjump of `∅`
   ([`Model.hyperSets`](##ReverseMath.Model.hyperSets)): a model of `Π¹₁-CA₀` without `Δ¹₂`
   comprehension. The hyperjump of `W` decides which trees computable in `W` have a path.
+* A *coded β-model*: the family of the columns of one set of `hyperSets`, chosen such that the same
+  `Σ¹₁` sentences with parameters in the family are true in it as in `ℕ` with all its subsets
+  ([`OmegaModel.BetaModel`](##ReverseMath.OmegaModel.BetaModel)). It is a model of `ATR₀` without
+  `Π¹₁-CA₀`.
 
 The other two have nonstandard numbers, because the systems that they separate have the same
 ω-models:
@@ -142,13 +155,13 @@ The other two have nonstandard numbers, because the systems that they separate h
   number `a`: the numbers below one of `a, 2^a, 2^(2^a), …`
   ([`Model.exists_rca₀Star_not_iSigma0_one`](##ReverseMath.Model.exists_rca₀Star_not_iSigma0_one)).
 
-Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base
-cases are the two rows for `RCA₀*`, `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`,
-`ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺`, `ACA₀⁺ ⊭ ATR₀` and the four rows with `Π¹₁-CA₀` as `T`, together
-with the `Σ¹ₖ` rows, which use `ARITH` or `omegaJumpSets` directly. The other rows follow with
-[`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
-implication of the tables above. The rows for monotone convergence, Cauchy completeness, least
-upper bounds and Bolzano–Weierstrass follow from the equivalences of
+Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base cases
+are the first two rows for `RCA₀*`, `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`,
+`ACA₀ ⊭ ACA₀′`, `ACA₀′ ⊭ ACA₀⁺`, `ACA₀⁺ ⊭ ATR₀`, `ATR₀ ⊭ Π¹₁-CA₀` and the four rows marked (‡),
+together with the `Σ¹ₖ` rows, which use `ARITH` or `omegaJumpSets` directly. The other rows follow
+with [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
+implication of the tables above. The rows for monotone convergence, Cauchy completeness, least upper
+bounds and Bolzano–Weierstrass follow from the equivalences of
 [`Principles.Analysis`](##ReverseMath.Principles.Analysis) with `ACA` over `RCA₀` and from
 `RCA₀ ⊬ ACA`. The rows for the Heine–Borel theorem for compact spaces and for uniform continuity,
 boundedness and maxima on `[0, 1]` follow from the equivalences with `WKL` in
@@ -178,6 +191,7 @@ ring has a maximal ideal.
 |---|---|---|---|
 | `RCA₀*` | `Σ⁰₁` induction (`IΣ⁰₁`) | `not_rca₀Star_entails_iSigma0_one` (§) | nonstandard |
 | `RCA₀*` | `RCA₀` | `not_rca₀Star_entails_rca₀` (§) | nonstandard |
+| `RCA₀*` | increasing enumerations | `not_rca₀Star_entails_increasingEnumeration` | nonstandard |
 | `RCA₀` | `WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | `REC` |
 | `WKL₀` | `ACA₀` | `not_wkl₀_entails_aca₀` | `WKL₀` model |
 | `WKL₀` | Higman's lemma | `not_wkl₀_entails_higmanLemma` | `WKL₀` model |
@@ -205,10 +219,15 @@ ring has a maximal ideal.
 | `ACA₀` | `Z₂` | `not_aca₀_entails_z₂` | `ARITH` |
 | `WKL₀` | `Z₂` | `not_wkl₀_entails_z₂` | `WKL₀` model |
 | `RCA₀` | `Z₂` | `not_rca₀_entails_z₂` | `REC` |
+| `ATR₀` | `Π¹₁-CA₀` | `not_atr₀_entails_pi11CA₀` (#) | coded β-model |
+| `ATR₀` | perfect kernels (`PerfectKernel`) | `not_atr₀_entails_perfectKernel` | coded β-model |
+| `ATR₀` | sets belong to coded β-models | `not_atr₀_entails_codedBetaModels` | coded β-model |
+| `Σ¹₁-AC₀` | `Π¹₁-CA₀` | `not_sigma1AC₀_one_entails_pi11CA₀` | coded β-model |
 | `Π¹₁-CA₀` | `Δ¹₂` comprehension | `not_pi11CA₀_entails_delta1CA_two` (‡) | `hyperSets` |
 | `Π¹₁-CA₀` | `Σ¹₂` comprehension | `not_pi11CA₀_entails_sigma12_comprehension` (‡) | `hyperSets` |
 | `Π¹₁-CA₀` | `Σ¹₂-AC₀` | `not_pi11CA₀_entails_sigma1AC₀_two` (‡) | `hyperSets` |
 | `Π¹₁-CA₀` | `Z₂` | `not_pi11CA₀_entails_z₂` (‡) | `hyperSets` |
+| `Π¹₁-CA₀` | `LeastUpperBound` | `not_pi11CA₀_entails_leastUpperBound` | `hyperSets` |
 | `Σ¹₁-AC₀` | `Σ¹₂-AC₀` | `not_sigma1AC₀_one_entails_sigma1AC₀_two` | `hyperSets` |
 | `ATR₀` | `Σ¹₂-AC₀` | `not_atr₀_entails_sigma1AC₀_two` | `hyperSets` |
 | `ATR₀` | `Z₂` | `not_atr₀_entails_z₂` | `hyperSets` |
@@ -261,9 +280,10 @@ rows. For `k ≥ 2` they also follow from `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀ ⇒ A
 
 (¶) In [`OmegaModel.IteratedOmegaJump`](##ReverseMath.OmegaModel.IteratedOmegaJump).
 
+(#) In [`OmegaModel.BetaModel`](##ReverseMath.OmegaModel.BetaModel).
+
 Not covered:
 
-* `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)`.
 * Separations between `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`, and between their stable and cohesive
   halves.
 * Strictness of the `Σ¹ₖ-AC₀` hierarchy beyond `k = 1`: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)` for `k ≥ 2`.
@@ -384,6 +404,35 @@ Theorem VI.1.3; see
 [`RCA₀.perfectKernel_iff_pi11CA₀`](##ReverseMath.RCA₀.perfectKernel_iff_pi11CA₀)). -/
 theorem perfectKernel_entails_pi11CA₀ : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, PerfectKernel 𝔐) ⊨ₛ Pi11CA₀ :=
   fun _ ⟨_, h⟩ ↦ RCA₀.perfectKernel_iff_pi11CA₀.1 h
+
+/-- `Π¹₁-CA₀` proves strong `Σ¹₁` dependent choice ([Simpson2009], Theorem VII.6.9 (4)). -/
+theorem pi11CA₀_entails_strongSigma1DC :
+    Pi11CA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : ACA₀ 𝔐, StrongSigma1DC 𝔐 1 :=
+  fun _ _ ↦ ⟨inferInstance, Pi11CA₀.strongSigma1DC⟩
+
+/-- Strong `Σ¹₁` dependent choice implies `Π¹₁` comprehension over `ACA₀`. -/
+theorem strongSigma1DC_entails_pi11CA₀ :
+    (fun 𝔐 ↦ ∃ _ : ACA₀ 𝔐, StrongSigma1DC 𝔐 1) ⊨ₛ Pi11CA₀ :=
+  fun _ ⟨_, h⟩ ↦ h.pi11CA₀
+
+/-- `Π¹₁-CA₀` proves that every set belongs to a coded β-model ([Simpson2009], Theorem VII.2.10). -/
+theorem pi11CA₀_entails_codedBetaModels :
+    Pi11CA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : ACA₀ 𝔐, Model.CodedBetaModels 𝔐 :=
+  fun _ _ ↦ ⟨inferInstance, Pi11CA₀.codedBetaModels⟩
+
+/-- If every set belongs to a coded β-model, then `Π¹₁` comprehension holds, over `ACA₀`. -/
+theorem codedBetaModels_entails_pi11CA₀ :
+    (fun 𝔐 ↦ ∃ _ : ACA₀ 𝔐, Model.CodedBetaModels 𝔐) ⊨ₛ Pi11CA₀ :=
+  fun _ ⟨_, h⟩ ↦ ACA₀.codedBetaModels_iff_pi11CA₀.1 h
+
+/-- `Z₂` proves that every nonempty definable class of reals that is bounded above has a least upper
+bound. -/
+theorem z₂_entails_leastUpperBound : Z₂ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, LeastUpperBound 𝔐 :=
+  fun 𝔐 ↦ (z₂_iff_leastUpperBound 𝔐).1
+
+/-- The least upper bound principle for definable classes of reals implies `Z₂` over `RCA₀`. -/
+theorem leastUpperBound_entails_z₂ : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, LeastUpperBound 𝔐) ⊨ₛ Z₂ :=
+  fun 𝔐 ↦ (z₂_iff_leastUpperBound 𝔐).2
 
 /-- `ACA₀` proves effective transfinite recursion: a recursion along a well-ordering defines a set
 if each stage is `Δ⁰₁` in the earlier stages ([Freund2020], Theorem 5; see
@@ -689,6 +738,37 @@ theorem not_atr₀_entails_sigma1AC₀_two : ¬(ATR₀ ⊨ₛ Sigma1AC₀ 2) :=
 step from `k = 1` to `k = 2` in the hierarchy of the systems `Σ¹ₖ-AC₀` is strict. -/
 theorem not_sigma1AC₀_one_entails_sigma1AC₀_two : ¬(Sigma1AC₀ 1 ⊨ₛ Sigma1AC₀ 2) :=
   not_entails_of_entails not_atr₀_entails_sigma1AC₀_two atr₀_entails_sigma1AC₀ fun _ h ↦ h
+
+/-- `Σ¹₁-AC₀` does not prove `Π¹₁-CA₀`, as even the stronger `ATR₀` does not. -/
+theorem not_sigma1AC₀_one_entails_pi11CA₀ : ¬(Sigma1AC₀ 1 ⊨ₛ Pi11CA₀) :=
+  not_entails_of_entails not_atr₀_entails_pi11CA₀ atr₀_entails_sigma1AC₀ fun _ h ↦ h
+
+/-- `ATR₀` does not prove that every tree has a perfect kernel, as this implies `Π¹₁` comprehension.
+-/
+theorem not_atr₀_entails_perfectKernel :
+    ¬(ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, PerfectKernel 𝔐) :=
+  not_entails_of_entails not_atr₀_entails_pi11CA₀ (fun _ h ↦ h) perfectKernel_entails_pi11CA₀
+
+/-- `ATR₀` does not prove that every set belongs to a coded β-model ([Simpson2009], Corollary
+VII.2.8), as this implies `Π¹₁` comprehension. -/
+theorem not_atr₀_entails_codedBetaModels :
+    ¬(ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : ACA₀ 𝔐, Model.CodedBetaModels 𝔐) :=
+  not_entails_of_entails not_atr₀_entails_pi11CA₀ (fun _ h ↦ h) codedBetaModels_entails_pi11CA₀
+
+/-- `Π¹₁-CA₀` does not prove the least upper bound principle for definable classes of reals, as the
+principle implies `Z₂`. -/
+theorem not_pi11CA₀_entails_leastUpperBound :
+    ¬(Pi11CA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, LeastUpperBound 𝔐) :=
+  not_entails_of_entails not_pi11CA₀_entails_z₂ (fun _ h ↦ h) leastUpperBound_entails_z₂
+
+/-- `RCA₀*` does not prove that every infinite set has a strictly increasing enumeration, as over
+`RCA₀*` this is equivalent to `RCA₀` (see
+[`IncreasingEnumeration`](##ReverseMath.IncreasingEnumeration)). -/
+theorem not_rca₀Star_entails_increasingEnumeration :
+    ¬(@RCA₀Star ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀Star 𝔐, IncreasingEnumeration 𝔐) := fun h ↦
+  not_rca₀Star_entails_rca₀ fun 𝔐 h𝔐 ↦
+    let ⟨_, hE⟩ := h 𝔐 h𝔐
+    RCA₀Star.increasingEnumeration_iff_rca₀.1 hE
 
 /-- `ATR₀` does not prove `Z₂`, as even the stronger `Π¹₁-CA₀` does not. -/
 theorem not_atr₀_entails_z₂ : ¬(ATR₀ ⊨ₛ Z₂) :=

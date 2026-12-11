@@ -71,6 +71,7 @@ describe("the strata's data", () => {
       "WKL₀",
       "ACA₀",
       "ATR₀",
+      "Π¹₁-CA₀",
       "Z₂",
     ]);
   });

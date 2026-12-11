@@ -112,6 +112,11 @@ public import ReverseMath.Principles.OrderingSum
 public import ReverseMath.Principles.AnalyticSeparation
 public import ReverseMath.Principles.AnalyticChoice
 public import ReverseMath.Principles.TreesWithPath
+public import ReverseMath.Principles.StrongDependentChoice
+public import ReverseMath.Principles.BetaModel
+public import ReverseMath.Principles.LeastUpperBound
+public import ReverseMath.Principles.InfinitelyManyPrimes
+public import ReverseMath.Principles.IncreasingEnumeration
 public import ReverseMath.Principles.PerfectKernel
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.OrderingEmbedding
@@ -159,6 +164,7 @@ public import ReverseMath.OmegaModel.LowCohesive
 public import ReverseMath.OmegaModel.Arith
 public import ReverseMath.OmegaModel.ArithChoice
 public import ReverseMath.OmegaModel.Hyperjump
+public import ReverseMath.OmegaModel.BetaModel
 public import ReverseMath.OmegaModel.IteratedOmegaJump
 public import ReverseMath.NonstandardModel.Basic
 public import ReverseMath.NonstandardModel.Peano
@@ -213,14 +219,12 @@ increasing strength, `RCA₀ < WKL₀ < ACA₀ < ATR₀ < Π¹₁-CA₀ < Z₂`:
 | [`ACA₀`](##ReverseMath.ACA₀) | every arithmetically definable set | König's lemma, completeness of the reals; the minimum ω-model is `ARITH`, the arithmetical sets |
 | [`ATR₀`](##ReverseMath.ATR₀) | `ACA₀` plus iterates of arithmetical operators along well-orderings | comparability of countable well-orderings, the perfect set theorem |
 | [`Π¹₁-CA₀`](##ReverseMath.Pi11CA₀) | every `Π¹₁`-definable set | Cantor–Bendixson theorem |
-| [`Z₂`](##ReverseMath.Z₂) | every definable set | full second-order arithmetic |
+| [`Z₂`](##ReverseMath.Z₂) | every definable set | least upper bounds of definable classes of reals |
 
 The choice schemes [`Σ¹ₖ-AC₀`](##ReverseMath.Sigma1AC₀) and
 [`Σ¹ₖ-DC₀`](##ReverseMath.Sigma1DC₀) sit between `ACA₀` and `Z₂`.
-The library separates `RCA₀ < WKL₀ < ACA₀ < ATR₀` and `Π¹₁-CA₀ < Z₂`, and `ACA₀` from every higher
-system; that `ATR₀` is strictly below `Π¹₁-CA₀` is on the
-[roadmap](https://github.com/flgrubm/revmat/blob/main/DESIGN.md). A *reversal* shows that a
-theorem is equivalent, over `RCA₀`, to the axiom that proves it.
+The library proves that each system of the chain is strictly weaker than the next. A *reversal*
+shows that a theorem is equivalent, over `RCA₀`, to the axiom that proves it.
 
 ## Reading a statement
 
@@ -356,11 +360,27 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | For every sequence of trees `T₀, T₁, …` of finite sequences of numbers, the set of all `n` for which `Tₙ` has a path exists, `↔ Π¹₁-CA` over `RCA₀` | [`RCA₀.treesWithPath_iff_pi11CA₀`](##ReverseMath.RCA₀.treesWithPath_iff_pi11CA₀) | Lemma VI.1.1 |
 | Every tree has a [perfect kernel](##ReverseMath.perfectKernel), a largest subtree that branches above each of its nodes, `↔ Π¹₁-CA` over `RCA₀`; the same for trees of sequences of `0`s and `1`s, `↔ Π¹₁-CA` | [`RCA₀.perfectKernel_iff_pi11CA₀`](##ReverseMath.RCA₀.perfectKernel_iff_pi11CA₀), [`RCA₀.binaryPerfectKernel_iff_pi11CA₀`](##ReverseMath.RCA₀.binaryPerfectKernel_iff_pi11CA₀) | Theorem VI.1.3 |
 
+### Chapter VII: β-models
+
+A *β-submodel* of a model is a family of its sets with the following property: if some set of the
+model satisfies an arithmetical condition with parameters in the family, then some set in the family
+satisfies it. So both agree on which orderings in the family are well-orderings. A *β-model* is a
+β-submodel of `ℕ` with all its subsets. A *coded β-model* of a model is a β-submodel that consists
+of the columns of one set of the model.
+
+| result | Lean | reference |
+|---|---|---|
+| Every set belongs to a coded β-model, `↔ Π¹₁-CA` over `ACA₀` | [`ACA₀.codedBetaModels_iff_pi11CA₀`](##ReverseMath.ACA₀.codedBetaModels_iff_pi11CA₀) | Theorem VII.2.10 |
+| A β-submodel of a model of `ATR₀` satisfies `ATR₀` | [`Model.IsBetaSubmodel.atr₀`](##ReverseMath.Model.IsBetaSubmodel.atr₀) | after Theorem VII.2.7 |
+| The sets computable from some iterated [hyperjump](##ReverseMath.Model.hyperjump) of `∅` form the smallest β-model of `Π¹₁-CA₀` | [`Model.hyperSets_isBetaSubmodel`](##ReverseMath.Model.hyperSets_isBetaSubmodel), [`Model.hyperSets_subset_of_isBetaSubmodel`](##ReverseMath.Model.hyperSets_subset_of_isBetaSubmodel) | Corollary VII.1.10 |
+
 ### Chapters I and VII: analytical comprehension and choice
 
 | result | Lean | reference |
 |---|---|---|
 | `Π¹ₖ-CA ↔ Σ¹ₖ-CA` over `RCA₀` | [`RCA₀.comprehension_pi_iff_sigma`](##ReverseMath.RCA₀.comprehension_pi_iff_sigma) | §I.5 |
+| Every nonempty class of reals that is bounded above and defined by a formula with parameters has a least upper bound, `↔ Z₂` over `RCA₀`; the same for the classes that respect equality of reals, `↔ Z₂` | [`RCA₀.leastUpperBound_iff_z₂`](##ReverseMath.RCA₀.leastUpperBound_iff_z₂), [`RCA₀.leastUpperBound_tfae`](##ReverseMath.RCA₀.leastUpperBound_tfae) | — |
+| Strong `Σ¹₁` dependent choice (a sequence of sets `Z₀, Z₁, …` is chosen step by step, and each step meets a `Σ¹₁` demand if it can be met) `↔ Π¹₁-CA` over `ACA₀` | [`ACA₀.pi11CA₀_iff_strongSigma1DC`](##ReverseMath.ACA₀.pi11CA₀_iff_strongSigma1DC) | Theorem VII.6.9 (4) |
 | `Σ¹ₖ-DC₀ ⊢ Σ¹ₖ-AC₀` | [`Sigma1DC₀.toSigma1AC₀`](##ReverseMath.Sigma1DC₀.toSigma1AC₀) | Lemma VII.6.6 |
 | `Σ¹ₖ-AC₀ ⊢ Δ¹ₖ-CA` | [`Sigma1AC₀.delta1CA`](##ReverseMath.Sigma1AC₀.delta1CA) | Lemma VII.6.6 |
 | `Σ¹ₖ₊₁-AC₀ ⊢ Π¹ₖ-CA`, so `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀` | [`Sigma1AC₀.pi1_comprehension`](##ReverseMath.Sigma1AC₀.pi1_comprehension), [`Sigma1AC₀.toPi11CA₀`](##ReverseMath.Sigma1AC₀.toPi11CA₀) | from Lemma VII.6.6 |
@@ -380,6 +400,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `ACA₀ ⊬ Σ¹ₖ-AC₀` (the arithmetical sets fail arithmetical choice) | [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) | from Corollary VIII.4.17 |
 | `ACA₀ ⊬ ACA₀′` (the definable sets of a nonstandard model of `𝗣𝗔`) and `ACA₀′ ⊬ ACA₀⁺` (the arithmetical sets), where `ACA₀′` is `ACA₀` plus the existence of the first `n` Turing jumps of every set, for every number `n` of the model | [`not_aca₀_entails_aca₀Prime`](##ReverseMath.not_aca₀_entails_aca₀Prime), [`not_aca₀Prime_entails_aca₀Plus`](##ReverseMath.not_aca₀Prime_entails_aca₀Plus) | [DzhafarovMummert2022], Propositions 5.6.6 and 5.6.9 |
 | `ACA₀⁺ ⊬ ATR₀`, and `ACA₀⁺ ⊬ Σ¹ₖ-AC₀` for every `k` (the sets computable from some iterated `ω`-jump of `∅`, where the `ω`-jump of `X` is the sequence of all Turing jumps `X, X′, X″, …`) | [`not_aca₀Plus_entails_atr₀`](##ReverseMath.not_aca₀Plus_entails_atr₀), [`not_aca₀Plus_entails_sigma1AC₀`](##ReverseMath.not_aca₀Plus_entails_sigma1AC₀) | — |
+| `ATR₀ ⊬ Π¹₁-CA₀` (a β-model coded by a set that is computable from an iterated hyperjump of `∅`) | [`not_atr₀_entails_pi11CA₀`](##ReverseMath.not_atr₀_entails_pi11CA₀), [`Model.exists_isBetaSubmodel_atr₀_not_pi11CA₀`](##ReverseMath.Model.exists_isBetaSubmodel_atr₀_not_pi11CA₀) | Corollary VII.2.11 |
 | `Π¹₁-CA₀` does not prove `Δ¹₂` comprehension, hence `Π¹₁-CA₀ ⊬ Σ¹₂-AC₀` and `Π¹₁-CA₀ ⊬ Z₂` (the sets computable from some iterated [hyperjump](##ReverseMath.Model.hyperjump) of `∅`) | [`not_pi11CA₀_entails_delta1CA_two`](##ReverseMath.not_pi11CA₀_entails_delta1CA_two), [`not_pi11CA₀_entails_sigma1AC₀_two`](##ReverseMath.not_pi11CA₀_entails_sigma1AC₀_two), [`not_pi11CA₀_entails_z₂`](##ReverseMath.not_pi11CA₀_entails_z₂) | from Corollary VII.1.10 |
 | The full model satisfies `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀` for every `k` | [`Model.sigma1AC_full`](##ReverseMath.Model.sigma1AC_full), [`Model.sigma1DC_full`](##ReverseMath.Model.sigma1DC_full) | — |
 
@@ -396,6 +417,8 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 |---|---|---|
 | `RCA₀ ↔ RCA₀* + IΣ⁰₁` | [`rca₀_iff_rca₀Star`](##ReverseMath.rca₀_iff_rca₀Star) | [SimpsonSmith1986]; §X.4 |
 | `RCA₀* ⊬ RCA₀` (the numbers below one of `a, 2^a, 2^(2^a), …`, for a nonstandard number `a` of a model of `RCA₀`) | [`not_rca₀Star_entails_rca₀`](##ReverseMath.not_rca₀Star_entails_rca₀) | [SimpsonSmith1986]; §X.4 |
+| `RCA₀*` proves that there are infinitely many primes | [`RCA₀Star.exists_prime_gt`](##ReverseMath.RCA₀Star.exists_prime_gt) | — |
+| Every infinite set of numbers is the range of a strictly increasing function: over `RCA₀*`, `↔ IΣ⁰₁`, that is, `↔ RCA₀`; hence `RCA₀*` does not prove it | [`RCA₀Star.increasingEnumeration_iff_iSigma0_one`](##ReverseMath.RCA₀Star.increasingEnumeration_iff_iSigma0_one), [`RCA₀Star.increasingEnumeration_iff_rca₀`](##ReverseMath.RCA₀Star.increasingEnumeration_iff_rca₀), [`Zoo.not_rca₀Star_entails_increasingEnumeration`](##ReverseMath.Zoo.not_rca₀Star_entails_increasingEnumeration) | in `RCA₀`: Lemma II.3.6 |
 
 ### Ramsey-type principles
 
@@ -554,7 +577,7 @@ Integers, rationals and real numbers coded in a model of `RCA₀`.
 * [`Numbers.SlowRealFunction`](##ReverseMath.Numbers.SlowRealFunction): continuous functions on the reals without a rate.
 * [`Numbers.Expansion`](##ReverseMath.Numbers.Expansion): digit expansions in base `d + 1`; the real of a chain of binary sequences.
 * [`Numbers.RealCode`](##ReverseMath.Numbers.RealCode): comparisons of a real with a rational, as statements about codes.
-* [`Numbers.Prime`](##ReverseMath.Numbers.Prime): in a model of `RCA₀`, every number greater than `1` has a prime factor, and there are arbitrarily large primes.
+* [`Numbers.Prime`](##ReverseMath.Numbers.Prime): in a model of `RCA₀*`, the prime numbers form a set, and every number greater than `1` has a prime divisor.
 
 ### Metric spaces
 
@@ -644,6 +667,11 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.AnalyticSeparation`](##ReverseMath.Principles.AnalyticSeparation): `Σ¹₁` separation is equivalent to `ATR` over `RCA₀`.
 * [`Principles.AnalyticChoice`](##ReverseMath.Principles.AnalyticChoice): `ATR₀` proves `Σ¹₁` choice, by choosing paths through a sequence of trees.
 * [`Principles.TreesWithPath`](##ReverseMath.Principles.TreesWithPath): for every sequence of trees `T₀, T₁, …`, the set of all `n` for which `Tₙ` has a path exists; this is equivalent to `Π¹₁` comprehension over `RCA₀`.
+* [`Principles.StrongDependentChoice`](##ReverseMath.Principles.StrongDependentChoice): strong `Σ¹₁` dependent choice is equivalent to `Π¹₁` comprehension over `ACA₀`.
+* [`Principles.BetaModel`](##ReverseMath.Principles.BetaModel): β-submodels; that every set belongs to a coded β-model is equivalent to `Π¹₁` comprehension over `ACA₀`.
+* [`Principles.LeastUpperBound`](##ReverseMath.Principles.LeastUpperBound): the least upper bound principle for definable classes of reals is equivalent to `Z₂` over `RCA₀`.
+* [`Principles.InfinitelyManyPrimes`](##ReverseMath.Principles.InfinitelyManyPrimes): `RCA₀*` proves that there are infinitely many primes.
+* [`Principles.IncreasingEnumeration`](##ReverseMath.Principles.IncreasingEnumeration): that every infinite set is the range of a strictly increasing function is equivalent to `RCA₀` over `RCA₀*`.
 * [`Principles.PerfectKernel`](##ReverseMath.Principles.PerfectKernel): perfect trees, which branch above each of their nodes; that every tree has a largest perfect subtree, its perfect kernel, is equivalent to `Π¹₁` comprehension over `RCA₀`.
 * [`Principles.Comparability`](##ReverseMath.Principles.Comparability): `ATR₀` proves the comparability of countable well-orderings.
 * [`Principles.OrderingEmbedding`](##ReverseMath.Principles.OrderingEmbedding): embeddings of countable orderings; in `ACA₀`, for every `Σ¹₁` class of well-orderings some well-ordering embeds in none of them; the ordering `X ∗ Y` of the double descent tree.
@@ -697,6 +725,7 @@ Countermodels whose numbers are `ℕ`: the sets form a family of subsets of `ℕ
 * [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails arithmetical choice; `ACA₀ ⊬ Σ¹ₖ-AC₀`.
 * [`OmegaModel.IteratedOmegaJump`](##ReverseMath.OmegaModel.IteratedOmegaJump): the model of the iterated `ω`-jumps of `∅`; `ACA₀⁺ ⊬ ATR₀` and `ACA₀⁺ ⊬ Σ¹ₖ-AC₀`.
 * [`OmegaModel.Hyperjump`](##ReverseMath.OmegaModel.Hyperjump): the hyperjump and the model of its iterates; `Π¹₁-CA₀ ⊬ Z₂`.
+* [`OmegaModel.BetaModel`](##ReverseMath.OmegaModel.BetaModel): β-models; the model of the iterated hyperjumps is the smallest β-model of `Π¹₁-CA₀`; `ATR₀ ⊬ Π¹₁-CA₀`.
 
 ### Nonstandard models
 

@@ -22,15 +22,19 @@ Theorem V.1.7′). This file proves the normal form and draws two consequences:
 ## Main definitions
 
 * `Model.sectionTree A X n`: the tree `T_A(X)ₙ` of the code `A` at the set `X` and the number `n`.
+* `Model.pathSet f`: the set `Y` that a path `f` through `T_A(X)ₙ` describes.
 
 ## Main results
 
 * `ACA₀.exists_sectionTree`: the `Σ¹₁` normal form.
+* `ACA₀.exists_sectionTree_of_arith`: the normal form of `∃ Y, Θ(Y, X, n)` for an arithmetical `Θ`.
+  A path gives a solution `Y`, and one code `A` serves all families of sets that satisfy `ACA₀` and
+  contain the parameters. So it compares the truth of the formula in a model and in a submodel.
 * `ACA₀.exists_lo_iff_not_wo`: for a `Σ¹₁` predicate of numbers there is a sequence of linear
   orderings `Lₙ` such that the predicate holds at `n` iff `Lₙ` is not a well-ordering.
 * `ACA₀.not_sigma11_wo`: no `Σ¹₁` formula defines the well-orderings.
-* `Model.exists_one_set_quantifier`: a `Σ¹₁` formula is equivalent to one with a single set
-  quantifier, in front of an arithmetical formula.
+* `Model.exists_one_set_quantifier`, `Model.DefinableFamily.exists_one_set_quantifier`: a `Σ¹₁`
+  formula is equivalent to one with a single set quantifier, in front of an arithmetical formula.
 
 ## Implementation notes
 
@@ -148,14 +152,24 @@ private lemma exists_one_set_quantifier_srealize {Γ : Polarity} {s N k : ℕ} {
     obtain rfl : s = 0 := by simp only [Nat.add_eq_right, Nat.add_eq_zero_iff] at hs; omega
     exact harith hφ.isArith_of_zero
 
-/-- **One set quantifier suffices**: a `Σ¹₁` family `Φ X n` is `∃ Y, Θ Y X n` for an arithmetical
-`Θ`. Two quantifiers `∃ Y₁ ∃ Y₂` become one, over the set with the halves `Y₁` and `Y₂`. -/
+/-- **One set quantifier suffices**: a `Σ¹₁` family `Φ V v`, with a list `V` of set variables and a
+list `v` of number variables, is `∃ Y, Θ (Y, V) v` for an arithmetical `Θ`. -/
+lemma DefinableFamily.exists_one_set_quantifier {N k : ℕ}
+    {Φ : (Fin N → Set 𝔐.N) → (Fin k → 𝔐.N) → Prop} (hΦ : 𝔐.DefinableFamily (𝚺¹ 1) Φ) :
+    ∃ Θ : (Fin (N + 1) → Set 𝔐.N) → (Fin k → 𝔐.N) → Prop, 𝔐.DefinableFamily .arith Θ ∧
+      ∀ V v, Φ V v ↔ ∃ Y ∈ 𝔐.sets, Θ (Y :> V) v := by
+  obtain ⟨φ, hφ, hΦ⟩ := hΦ
+  obtain ⟨Θ, hΘ, h⟩ := exists_one_set_quantifier_srealize hφ (.inr ⟨rfl, rfl⟩)
+  exact ⟨Θ, hΘ, fun V v ↦ (hΦ V v).trans (h _ _)⟩
+
+/-- The case of one set variable and one number variable: a `Σ¹₁` family `Φ X n` is `∃ Y, Θ Y X n`
+for an arithmetical `Θ`. Two quantifiers `∃ Y₁ ∃ Y₂` become one, over the set with the halves `Y₁`
+and `Y₂`. -/
 lemma exists_one_set_quantifier {Φ : Set 𝔐.N → 𝔐.N → Prop} (hΦ : 𝔐.UDefinablePred (𝚺¹ 1) Φ) :
     ∃ Θ : (Fin 2 → Set 𝔐.N) → (Fin 1 → 𝔐.N) → Prop, 𝔐.DefinableFamily .arith Θ ∧
       ∀ X n, Φ X n ↔ ∃ Y ∈ 𝔐.sets, Θ ![Y, X] ![n] := by
-  obtain ⟨φ, hφ, hΦ⟩ := hΦ
-  obtain ⟨Θ, hΘ, h⟩ := exists_one_set_quantifier_srealize hφ (.inr ⟨rfl, rfl⟩)
-  exact ⟨Θ, hΘ, fun X n ↦ (hΦ ![X] ![n]).trans (h _ _)⟩
+  obtain ⟨Θ, hΘ, h⟩ := DefinableFamily.exists_one_set_quantifier hΦ
+  exact ⟨Θ, hΘ, fun X n ↦ h ![X] ![n]⟩
 
 end OneQuantifier
 
@@ -197,14 +211,17 @@ private lemma halves_udef {k : ℕ} {Θ : (Fin 2 → Set 𝔐.N) → (Fin k → 
 /-- For an arithmetical `Θ(Y, X, n)` there are a set `P` and numbers `e`, `r` such that `Θ(Y, X, n)`
 holds iff `⟪e, n⟫` is in the `r`-th jump of `P ⊕ (Y ⊕ X)`. The set `P` holds the set parameters of
 `Θ`. By Post's theorem `Θ` is `Σ⁰₁` in some jump, and `e` is an index of this `Σ⁰₁` formula. In the
-statement the jumps are the columns of a set `J`, and `Y` and `X` are read off from column `0`. -/
-private lemma exists_mem_jumpSeq {Θ : (Fin 2 → Set 𝔐.N) → (Fin 1 → 𝔐.N) → Prop}
-    (hΘ : 𝔐.DefinableFamily .arith Θ) :
-    ∃ P ∈ 𝔐.sets, ∃ e, ∃ r : ℕ, ∀ J ∈ 𝔐.sets, lhalf (column J 0) = P →
+statement the jumps are the columns of a set `J`, and `Y` and `X` are read off from column `0`. The
+set parameters come from a family `𝓢` of sets of the model, and then `P` is in `𝓢` too. -/
+private lemma exists_mem_jumpSeq {𝓢 : Set (Set 𝔐.N)} [ACA₀ (𝔐.withSets 𝓢)]
+    {Θ : (Fin 2 → Set 𝔐.N) → (Fin 1 → 𝔐.N) → Prop}
+    (hΘ : (𝔐.withSets 𝓢).DefinableFamily .arith Θ) :
+    ∃ P ∈ 𝓢, ∃ e, ∃ r : ℕ, ∀ J ∈ 𝔐.sets, lhalf (column J 0) = P →
       IsJumpSeq (r : 𝔐.N) (column J 0) J → ∀ n,
         Θ ![lhalf (rhalf (column J 0)), rhalf (rhalf (column J 0))] ![n] ↔
           ⟪(r : 𝔐.N), ⟪e, n⟫⟫ ∈ J := by
-  obtain ⟨P, hP, Ξ, hΞ, h⟩ := exists_arith_one_parameter (halves_udef hΘ)
+  obtain ⟨P, hP, Ξ, hΞ, h⟩ := exists_arith_one_parameter (𝔐 := 𝔐.withSets 𝓢)
+    (halves_udef (𝔐 := 𝔐.withSets 𝓢) hΘ)
   obtain ⟨q, Ψ, _, hΨ, _, hq⟩ := exists_jumpReducible (halves_udef (𝔐 := 𝔐.withSets ∅) hΞ)
   obtain ⟨e, he⟩ := RCA₀.exists_index (𝔐 := 𝔐) (Θ := fun Z n ↦ Ψ Z ![n]) (hΨ.of_iff fun V v ↦
     iff_of_eq (congrArg _ (funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl)))
@@ -212,7 +229,8 @@ private lemma exists_mem_jumpSeq {Θ : (Fin 2 → Set 𝔐.N) → (Fin 1 → �
   have h1 : Ξ ![lhalf (𝔐 := 𝔐) (column J 0), rhalf (𝔐 := 𝔐) (column J 0)] ![n] ↔
       Ψ (column J q) ![n] := (hq hJ (hJs.mono (by simp)) ![n]).1
   rw [hJP] at h1
-  rw [h, h1, he _ (RCA₀.column_mem hJ _), ← pair_mem_jump, ← hJs.2 q (by simp)]
+  refine (h (rhalf (column J 0)) ![n]).trans (h1.trans ?_)
+  rw [he _ (RCA₀.column_mem hJ _), ← pair_mem_jump, ← hJs.2 q (by simp)]
   simp
 
 /-- **Finite evidence for the jump**: `p ∈ Z′` iff some initial segment `a` of `Z` and some number
@@ -366,6 +384,13 @@ lemma isFunPath_sectionTree_iff [RCA₀ 𝔐] {A X : Set 𝔐.N} {n : 𝔐.N} {f
     obtain ⟨hl', hz⟩ := (ht'.subset_iff ht).1 htt'
     rw [hz i hi, htf i (hl ▸ hi.trans_le hl')]
 
+/-- The set described by a path `f` through a tree of the normal form: it contains `x` iff the value
+of `f` at `⟪0, 4x + 1⟫` is not `0`. The reason is that `f` describes a set `P ⊕ (Y ⊕ X)`, and
+`x ∈ Y` iff `4x + 1 ∈ P ⊕ (Y ⊕ X)`. If `f` is a path through the tree for `∃ Y, Θ(Y, X, n)`, then
+`Y = pathSet f` is such a set
+([`exists_sectionTree_of_arith`](##ReverseMath.ACA₀.exists_sectionTree_of_arith)). -/
+def pathSet [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (f : 𝔐.N → 𝔐.N) : Set 𝔐.N := {x | f ⟪0, (x + x) + (x + x) + 1⟫ ≠ 0}
+
 end SectionTree
 
 /-! ## Witness functions as paths -/
@@ -475,29 +500,45 @@ open Model
 
 variable {𝔐 : Model.{u}} [ACA₀ 𝔐]
 
-/-- **The `Σ¹₁` normal form** ([Simpson2009], Lemma V.1.4 and Theorem V.1.7′): for a `Σ¹₁` formula
-`Φ(X, n)` there is a set `A` such that, for all `X` and `n`, `Φ(X, n)` holds iff the tree `T_A(X)ₙ`
-has a path.
+/-- The set of triples of `n`, `s` and `t` that satisfy `IsWitnessOn`: the code of the normal form
+for "`⟪e, n⟫` is in the `r`-th jump of `P ⊕ (Y ⊕ X)` for some `Y`". The conditions are written out,
+so that the set visibly depends only on the numbers of the model. -/
+private def witnessCode (C P : Set 𝔐.N) (e r : 𝔐.N) : Set 𝔐.N :=
+  {p | (∀ x, ⟪0, x + x⟫ < lh (π₂ (π₂ p)) → (znth (π₂ (π₂ p)) ⟪0, x + x⟫ ≠ 0 ↔ x ∈ P)) ∧
+    (∀ x, ⟪0, (x + x + 1) + (x + x + 1) + 1⟫ < lh (π₂ (π₂ p)) →
+      (znth (π₂ (π₂ p)) ⟪0, (x + x + 1) + (x + x + 1) + 1⟫ ≠ 0 ↔ znth (π₁ (π₂ p)) x = 1)) ∧
+    (∀ i < r, ∀ q, ⟪i + 1, q⟫ < lh (π₂ (π₂ p)) → znth (π₂ (π₂ p)) ⟪i + 1, q⟫ = 0 → ∀ a y,
+      ⟪⟪a, q⟫, y⟫ ∈ C → IsBinarySeq a → (∀ z < lh a, ⟪i, z⟫ < lh (π₂ (π₂ p))) →
+        ¬∀ z < lh a, znth a z = 1 ↔ znth (π₂ (π₂ p)) ⟪i, z⟫ ≠ 0) ∧
+    (∀ i < r, ∀ q a y, ⟪i + 1, q⟫ < lh (π₂ (π₂ p)) →
+      znth (π₂ (π₂ p)) ⟪i + 1, q⟫ = ⟪a, y⟫ + 1 →
+        ⟪⟪a, q⟫, y⟫ ∈ C ∧ IsBinarySeq a ∧ ∀ z < lh a, ⟪i, z⟫ < lh (π₂ (π₂ p)) →
+          (znth a z = 1 ↔ znth (π₂ (π₂ p)) ⟪i, z⟫ ≠ 0)) ∧
+    (⟪r, ⟪e, π₁ p⟫⟫ < lh (π₂ (π₂ p)) → znth (π₂ (π₂ p)) ⟪r, ⟪e, π₁ p⟫⟫ ≠ 0)}
 
-With a single set quantifier, `Φ(X, n)` says that for some `Y` the number `⟪e, n⟫` is in the `r`-th
-jump of `P ⊕ (Y ⊕ X)`. The paths through the tree are the functions that describe this set and its
-first `r` jumps, with a witness for each element of a jump (`IsWitness`). -/
-theorem exists_sectionTree {Φ : Set 𝔐.N → 𝔐.N → Prop}
-    (hΦ : 𝔐.UDefinablePred (𝚺¹ 1) Φ := by rm_definability) :
-    ∃ A ∈ 𝔐.sets, ∀ X ∈ 𝔐.sets, ∀ n, Φ X n ↔ ∃ f ∈ 𝔐.funs, IsFunPath (sectionTree A X n) f := by
-  obtain ⟨Θ, hΘ, hΦΘ⟩ := exists_one_set_quantifier hΦ
-  obtain ⟨P, hP, e, r, hr⟩ := exists_mem_jumpSeq hΘ
-  obtain ⟨C, hCs, hC⟩ := exists_jump_witness (𝔐 := 𝔐)
-  -- `A` is the set of triples of `n`, `s` and `t` that satisfy `IsWitnessOn`
-  refine ⟨{p | IsWitnessOn C P e r (π₁ p) (π₁ (π₂ p)) (π₂ (π₂ p))}, setOf_mem (by
-    simp only [isWitnessOn_iff, IsBinarySeq]
-    rm_definability), fun X hX n ↦ ?_⟩
-  have hpath {h : 𝔐.N → 𝔐.N} (hh : h ∈ 𝔐.funs) : IsFunPath (sectionTree
-      {p | IsWitnessOn C P e r (π₁ p) (π₁ (π₂ p)) (π₂ (π₂ p))} X n) h ↔
-        IsWitness C P e r X h n := by
-    rw [isFunPath_sectionTree_iff hh, isWitness_iff hX hh]
-    simp
-  rw [hΦΘ]
+private lemma witnessCode_mem {C P : Set 𝔐.N} (hC : C ∈ 𝔐.sets) (hP : P ∈ 𝔐.sets) (e r : 𝔐.N) :
+    witnessCode C P e r ∈ 𝔐.sets := by
+  simp only [witnessCode, IsBinarySeq]
+  exact setOf_mem
+
+private lemma isFunPath_witnessCode_iff {C P X : Set 𝔐.N} {e r n : 𝔐.N} {h : 𝔐.N → 𝔐.N}
+    (hX : X ∈ 𝔐.sets) (hh : h ∈ 𝔐.funs) :
+    IsFunPath (sectionTree (witnessCode C P e r) X n) h ↔ IsWitness C P e r X h n := by
+  rw [isFunPath_sectionTree_iff hh, isWitness_iff hX hh]
+  simp [witnessCode, isWitnessOn_iff]
+
+/-- If `Θ(Y, X, n)` says that `⟪e, n⟫` is in the `r`-th jump of `P ⊕ (Y ⊕ X)`, then the paths
+through the tree of `witnessCode C P e r` describe the sets `Y` with `Θ(Y, X, n)`. -/
+private lemma witnessCode_spec {C P : Set 𝔐.N} (hCs : C ∈ 𝔐.sets) (hP : P ∈ 𝔐.sets)
+    (hC : ∀ Z p, p ∈ jump Z ↔ ∃ a y, IsInitialSegment a Z ∧ ⟪⟪a, p⟫, y⟫ ∈ C) {e : 𝔐.N} {r : ℕ}
+    {Θ : (Fin 2 → Set 𝔐.N) → (Fin 1 → 𝔐.N) → Prop}
+    (hr : ∀ J ∈ 𝔐.sets, lhalf (column J 0) = P → IsJumpSeq (r : 𝔐.N) (column J 0) J → ∀ n,
+      Θ ![lhalf (rhalf (column J 0)), rhalf (rhalf (column J 0))] ![n] ↔ ⟪(r : 𝔐.N), ⟪e, n⟫⟫ ∈ J)
+    {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (n : 𝔐.N) :
+    ((∃ Y ∈ 𝔐.sets, Θ ![Y, X] ![n]) →
+      ∃ f ∈ 𝔐.funs, IsFunPath (sectionTree (witnessCode C P e r) X n) f) ∧
+    ∀ f ∈ 𝔐.funs, IsFunPath (sectionTree (witnessCode C P e r) X n) f →
+      pathSet f ∈ 𝔐.sets ∧ Θ ![pathSet f, X] ![n] := by
   constructor
   · -- the jumps of `P ⊕ (Y ⊕ X)` have a witness `h`
     rintro ⟨Y, hY, hΘ⟩
@@ -511,17 +552,57 @@ theorem exists_sectionTree {Φ : Set 𝔐.N → 𝔐.N → Prop}
     rw [hrl, hrr] at this
     obtain ⟨h, hh, H⟩ := exists_isWitness hCs hC hJ hJs (this.1 hΘ)
     rw [hl, hrr] at H
-    exact ⟨h, hh, (hpath hh).2 H⟩
+    exact ⟨h, hh, (isFunPath_witnessCode_iff hX hh).2 H⟩
   · -- the set `Y` is read off from the values `h ⟪0, z⟫`
-    rintro ⟨h, hh, H⟩
-    rw [hpath hh] at H
+    intro h hh H
+    rw [isFunPath_witnessCode_iff hX hh] at H
     have hJ : {k | h k ≠ 0} ∈ 𝔐.sets := RCA₀.setOf_mem
-    refine ⟨lhalf (rhalf (column {k | h k ≠ 0} 0)), by
-      simp only [lhalf, rhalf]; exact RCA₀.setOf_mem, ?_⟩
     have hl : lhalf (column {k | h k ≠ 0} 0) = P := by ext x; exact H.left x
     have hrr : rhalf (rhalf (column {k | h k ≠ 0} 0)) = X := by ext x; exact H.right x
     have := (hr _ hJ hl (H.isJumpSeq hC) n).2 H.accept
-    rwa [hrr] at this
+    rw [hrr] at this
+    exact ⟨RCA₀.setOf_mem, this⟩
+
+/-- **The normal form for `∃ Y, Θ(Y, X, n)`, in a model and its submodels.** Let `𝓢` be a family of
+sets of the model that itself satisfies `ACA₀`, and let `Θ(Y, X, n)` be arithmetical with set
+parameters in `𝓢`. Then there is one code `A ∈ 𝓢` that works for every family `𝓣` of sets between
+`𝓢` and the model that satisfies `ACA₀`: for `X ∈ 𝓣`,
+
+* if `Θ(Y, X, n)` holds for some `Y ∈ 𝓣`, then the tree `T_A(X)ₙ` has a path in `𝓣`;
+* every path `f ∈ 𝓣` gives such a set `Y`, namely `pathSet f`.
+
+Proof: `Θ(Y, X, n)` says that the number `⟪e, n⟫` is in the `r`-th jump of `P ⊕ (Y ⊕ X)`, with
+`P ∈ 𝓢`. The paths through the tree are the functions that describe this set and its first `r`
+jumps, with a witness for each element of a jump (`IsWitness`). -/
+theorem exists_sectionTree_of_arith {𝓢 : Set (Set 𝔐.N)} [h𝓢 : ACA₀ (𝔐.withSets 𝓢)]
+    {Θ : (Fin 2 → Set 𝔐.N) → (Fin 1 → 𝔐.N) → Prop}
+    (hΘ : (𝔐.withSets 𝓢).DefinableFamily .arith Θ) :
+    ∃ A ∈ 𝓢, ∀ 𝓣 : Set (Set 𝔐.N), 𝓢 ⊆ 𝓣 → 𝓣 ⊆ 𝔐.sets → ACA₀ (𝔐.withSets 𝓣) → ∀ X ∈ 𝓣, ∀ n,
+      ((∃ Y ∈ 𝓣, Θ ![Y, X] ![n]) →
+        ∃ f ∈ (𝔐.withSets 𝓣).funs, IsFunPath (sectionTree A X n) f) ∧
+      ∀ f ∈ (𝔐.withSets 𝓣).funs, IsFunPath (sectionTree A X n) f →
+        pathSet f ∈ 𝓣 ∧ Θ ![pathSet f, X] ![n] := by
+  obtain ⟨P, hP, e, r, hr⟩ := exists_mem_jumpSeq hΘ
+  obtain ⟨C, hCs, hC⟩ := exists_jump_witness (𝔐 := 𝔐.withSets 𝓢)
+  exact ⟨witnessCode C P e r, witnessCode_mem (𝔐 := 𝔐.withSets 𝓢) hCs hP e r,
+    fun 𝓣 h𝓢𝓣 h𝓣 _ X hX n ↦ witnessCode_spec (𝔐 := 𝔐.withSets 𝓣) (h𝓢𝓣 hCs) (h𝓢𝓣 hP) hC
+      (fun J hJ ↦ hr J (h𝓣 hJ)) hX n⟩
+
+/-- **The `Σ¹₁` normal form** ([Simpson2009], Lemma V.1.4 and Theorem V.1.7′): for a `Σ¹₁` formula
+`Φ(X, n)` there is a set `A` such that, for all `X` and `n`, `Φ(X, n)` holds iff the tree `T_A(X)ₙ`
+has a path.
+
+Proof: with a single set quantifier, `Φ(X, n)` is `∃ Y, Θ(Y, X, n)` with `Θ` arithmetical, and
+`exists_sectionTree_of_arith` applies. -/
+theorem exists_sectionTree {Φ : Set 𝔐.N → 𝔐.N → Prop}
+    (hΦ : 𝔐.UDefinablePred (𝚺¹ 1) Φ := by rm_definability) :
+    ∃ A ∈ 𝔐.sets, ∀ X ∈ 𝔐.sets, ∀ n, Φ X n ↔ ∃ f ∈ 𝔐.funs, IsFunPath (sectionTree A X n) f := by
+  obtain ⟨Θ, hΘ, hΦΘ⟩ := exists_one_set_quantifier hΦ
+  have : ACA₀ (𝔐.withSets 𝔐.sets) := ‹ACA₀ 𝔐›
+  obtain ⟨A, hA, h⟩ := exists_sectionTree_of_arith (𝓢 := 𝔐.sets) hΘ
+  refine ⟨A, hA, fun X hX n ↦ (hΦΘ X n).trans ?_⟩
+  obtain ⟨h1, h2⟩ := h 𝔐.sets subset_rfl subset_rfl this X hX n
+  exact ⟨h1, fun ⟨f, hf, hp⟩ ↦ ⟨_, h2 f hf hp⟩⟩
 
 /-- `T_A(X)ₙ` is a set of the model if `A` and `X` are. -/
 theorem sectionTree_mem {A X : Set 𝔐.N} (hA : A ∈ 𝔐.sets) (hX : X ∈ 𝔐.sets) (n : 𝔐.N) :
