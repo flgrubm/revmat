@@ -30,6 +30,9 @@ for ordered fields apply to it.
 * `SlowRealQuot.exists_lt_ofV`, `exists_lt_ofV_mul`: the Archimedean property, relative to the
   natural numbers of `𝔐`.
 * `SlowRealQuot.exists_ofQ_lt`: below every positive real there is a positive rational.
+* `SlowReal.exists_abs_mk_sub_ofQ_val_le`: a real is the limit of its rationals.
+* `SlowReal.exists_rEq_mem_unit`: every real in `[0, 1]` is equal to one whose rationals are in
+  `[0, 1]`.
 
 ## Implementation notes
 
@@ -298,6 +301,20 @@ noncomputable def ofQ : QCode 𝔐.N →+* SlowRealQuot 𝔐 where
 @[simp] lemma ofQ_lt_ofQ {q r : QCode 𝔐.N} : (ofQ q : SlowRealQuot 𝔐) < ofQ r ↔ q < r := by
   simp only [← not_le, ofQ_le_ofQ]
 
+/-- The distance of two rationals is the same in the rationals and in the reals. -/
+lemma abs_ofQ_sub_ofQ_lt {p q r : QCode 𝔐.N} :
+    |(ofQ p : SlowRealQuot 𝔐) - ofQ q| < ofQ r ↔ |p - q| < r := by
+  rw [← map_sub, abs_lt, ← map_neg, ofQ_lt_ofQ, ofQ_lt_ofQ, ← abs_lt]
+
+/-- Two rationals at distance less than `c` and `d` from a real `x` have distance less than
+`c + d`. -/
+lemma abs_sub_lt_add_of_near {x : SlowRealQuot 𝔐} {p q c d : QCode 𝔐.N} (hp : |x - ofQ p| < ofQ c)
+    (hq : |x - ofQ q| < ofQ d) : |p - q| < c + d := by
+  rw [← abs_ofQ_sub_ofQ_lt (𝔐 := 𝔐), map_add]
+  have := abs_sub_le (ofQ p) x (ofQ q)
+  rw [abs_sub_comm (ofQ p) x] at this
+  linarith
+
 /-- A rational is positive iff it is positive as a real. -/
 lemma ofQ_pos {q : QCode 𝔐.N} : 0 < (ofQ q : SlowRealQuot 𝔐) ↔ 0 < q := by
   rw [← map_zero ofQ, ofQ_lt_ofQ]
@@ -361,5 +378,92 @@ theorem le_of_forall_le_add_ofQ {a b : SlowRealQuot 𝔐}
   linarith [h q hq]
 
 end SlowRealQuot
+
+/-- The rationals of a real `x` are eventually within every `ε > 0` of `x`. -/
+lemma SlowReal.exists_abs_mk_sub_ofQ_val_le (x : SlowReal 𝔐) {ε : QCode 𝔐.N} (hε : 0 < ε) :
+    ∃ N, ∀ n, N ≤ n → |SlowRealQuot.mk x - SlowRealQuot.ofQ (x.val n)| ≤ SlowRealQuot.ofQ ε := by
+  obtain ⟨N, hN⟩ := x.cauchy_val ε hε
+  exact ⟨N, fun n hn ↦ SlowRealQuot.abs_mk_sub_ofQ_le_of_eventually N
+    fun m hm ↦ (hN m n hm hn).le⟩
+
+/-! ### Reals between `0` and `1` -/
+
+open Classical in
+/-- The code of the rational `max 0 (min 1 q)`, for the code `c` of a rational `q`. -/
+private noncomputable def unitCode (c : 𝔐.N) : 𝔐.N :=
+  if qLe c (qOfZ (zNat 0)) then qOfZ (zNat 0)
+  else if qLe (qOfZ (zNat 1)) c then qOfZ (zNat 1) else c
+
+private lemma qValid_unitCode {c : 𝔐.N} (hc : qValid c) : qValid (unitCode c) := by
+  unfold unitCode
+  split_ifs
+  exacts [qValid_qOfZ _, qValid_qOfZ _, hc]
+
+private lemma mk_unitCode {c : 𝔐.N} (hc : qValid c) :
+    QCode.mk (unitCode c) (qValid_unitCode hc) = max 0 (min 1 (QCode.mk c hc)) := by
+  have e0 : qLe c (qOfZ (zNat 0)) ↔ QCode.mk c hc ≤ 0 :=
+    (QCode.mk_le_mk (hx := hc) (hy := qValid_qOfZ _)).symm
+  have e1 : qLe (qOfZ (zNat 1)) c ↔ 1 ≤ QCode.mk c hc :=
+    (QCode.mk_le_mk (hx := qValid_qOfZ _) (hy := hc)).symm
+  by_cases h : qLe c (qOfZ (zNat 0))
+  · simp only [unitCode, h, ↓reduceIte]
+    rw [max_eq_left ((min_le_right _ _).trans (e0.1 h))]; rfl
+  · by_cases h' : qLe (qOfZ (zNat 1)) c
+    · simp only [unitCode, h, h', ↓reduceIte]
+      rw [min_eq_left (e1.1 h'), max_eq_right zero_le_one]; rfl
+    · simp only [unitCode, h, h', ↓reduceIte]
+      rw [e0, _root_.not_le] at h
+      rw [e1, _root_.not_le] at h'
+      rw [min_eq_right h'.le, max_eq_right h.le]
+
+/-- If `0 ≤ x ≤ 1`, then the rationals of `x`, replaced by `0` below `0` and by `1` above `1`, are
+eventually close to those of `x`. -/
+private lemma seqNear_max_min {x : SlowReal 𝔐} (h0 : 0 ≤ x) (h1 : x ≤ 1) :
+    SeqNear (fun n ↦ max 0 (min 1 (x.val n))) x.val := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := h0 (ε / 2) (half_pos hε)
+  obtain ⟨M, hM⟩ := h1 (ε / 2) (half_pos hε)
+  refine ⟨max N M, fun n hn ↦ ?_⟩
+  have h₁ := hN n ((le_max_left _ _).trans hn)
+  have h₂ := hM n ((le_max_right _ _).trans hn)
+  rw [SlowReal.val_zero] at h₁
+  rw [SlowReal.val_one] at h₂
+  beta_reduce
+  rw [abs_lt]
+  rcases le_total (x.val n) 0 with h | h
+  · rw [max_eq_left ((min_le_right _ _).trans h)]
+    constructor <;> linarith
+  · rw [max_eq_right (le_min zero_le_one h)]
+    rcases le_total 1 (x.val n) with h' | h'
+    · rw [min_eq_left h']; constructor <;> linarith
+    · rw [min_eq_right h']; constructor <;> linarith
+
+/-- The real `x` with its rationals replaced by `0` below `0` and by `1` above `1`. -/
+private noncomputable def unitReal (x : SlowReal 𝔐) (h0 : 0 ≤ x) (h1 : x ≤ 1) : SlowReal 𝔐 where
+  seq n := unitCode (x.seq n)
+  valid n := qValid_unitCode (x.valid n)
+  mem_funs := by
+    have := x.mem_funs
+    unfold unitCode
+    exact RCA₀.fun_mem
+  cauchy := by
+    simp only [fun n ↦ mk_unitCode (x.valid n)]
+    exact (x.cauchy_val).of_near (seqNear_max_min h0 h1)
+
+private lemma val_unitReal {x : SlowReal 𝔐} (h0 : 0 ≤ x) (h1 : x ≤ 1) (n : 𝔐.N) :
+    (unitReal x h0 h1).val n = max 0 (min 1 (x.val n)) := by
+  simp only [SlowReal.val, unitReal]
+  exact mk_unitCode (x.valid n)
+
+/-- Every real `x` with `0 ≤ x ≤ 1` is equal to a real whose rationals are all between `0` and `1`.
+They are the rationals of `x`, with those below `0` replaced by `0` and those above `1` by `1`. -/
+lemma SlowReal.exists_rEq_mem_unit {x : SlowReal 𝔐} (h0 : 0 ≤ x) (h1 : x ≤ 1) :
+    ∃ y, SlowReal.REq x y ∧ ∀ n, 0 ≤ y.val n ∧ y.val n ≤ 1 := by
+  have e : (unitReal x h0 h1).val = fun n ↦ max 0 (min 1 (x.val n)) := funext (val_unitReal h0 h1)
+  refine ⟨unitReal x h0 h1, SlowReal.REq.symm ?_, fun n ↦ ?_⟩
+  · rw [SlowReal.rEq_iff_near, e]
+    exact seqNear_max_min h0 h1
+  rw [val_unitReal]
+  exact ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
 
 end ReverseMath

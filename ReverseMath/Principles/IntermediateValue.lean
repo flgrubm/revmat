@@ -20,6 +20,8 @@ computable sets.
 ## Main results
 
 * `RCA₀.intermediateValue`: it holds in every model of `RCA₀`.
+* `RCA₀.bisection_nested`, `RCA₀.abs_sub_le_of_nested`: the intervals of a bisection are nested, and
+  their left ends are close to each other.
 
 ## Implementation notes
 
@@ -77,6 +79,26 @@ lemma setOf_neg_mem (x : RealSeq 𝔐) (h : ∀ n, RealQuot.mk (x.row n) ≠ 0) 
   · simp only [h3, h2]
     rm_definability
 
+/-- **Nested dyadic intervals**: if `J (k + 1)` is `2 J k` or `2 J k + 1` for every `k`, then the
+interval `[J (k + i) / 2ᵏ⁺ⁱ, (J (k + i) + 1) / 2ᵏ⁺ⁱ]` is inside `[J k / 2ᵏ, (J k + 1) / 2ᵏ]`. -/
+lemma bisection_nested {J : 𝔐.N → 𝔐.N} (hJ : J ∈ 𝔐.funs)
+    (hJS : ∀ k, J (k + 1) = 2 * J k ∨ J (k + 1) = 2 * J k + 1) (k i : 𝔐.N) :
+    J k * Exp.exp i ≤ J (k + i) ∧ J (k + i) + 1 ≤ (J k + 1) * Exp.exp i := by
+  refine RCA₀.induction (P := fun i ↦ J k * Exp.exp i ≤ J (k + i) ∧
+    J (k + i) + 1 ≤ (J k + 1) * Exp.exp i) ?_ (fun i ⟨ih1, ih2⟩ ↦ ?_) i
+  · simp
+  · have h3 : 2 * (J k * Exp.exp i) ≤ 2 * J (k + i) := by gcongr
+    have h4 : 2 * (J (k + i) + 1) ≤ 2 * ((J k + 1) * Exp.exp i) := by gcongr
+    have e3 : J k * Exp.exp (i + 1) = 2 * (J k * Exp.exp i) := by rw [exp_succ]; ring
+    have e4 : (J k + 1) * Exp.exp (i + 1) = 2 * ((J k + 1) * Exp.exp i) := by
+      rw [exp_succ]; ring
+    have e5 : 2 * (J (k + i) + 1) = 2 * J (k + i) + 1 + 1 := by ring
+    rw [← _root_.add_assoc, e3, e4]
+    rw [e5] at h4
+    rcases hJS (k + i) with h | h <;> rw [h]
+    · exact ⟨h3, le_trans (by simp) h4⟩
+    · exact ⟨h3.trans (by simp), h4⟩
+
 open Classical in
 /-- **Bisection**: let `N` be a set of the model, whose elements `⟪j, k⟫` stand for the points
 `j / 2ᵏ`. Suppose that `0` is in `N` and `1` is not (`⟪0, 0⟫ ∈ N`, `⟪1, 0⟫ ∉ N`), and that `N` does
@@ -100,24 +122,15 @@ lemma exists_bisection {N : Set 𝔐.N} (hN : N ∈ 𝔐.sets) (h0 : ⟪0, 0⟫ 
       · exact ⟨e ▸ by gcongr, hc, by rwa [e, hd]⟩
       · exact ⟨le_trans (by rw [← e]; simp) (show 2 * (J k + 1) ≤ 2 * Exp.exp k by gcongr),
           (hd _ _).2 ih2, hc⟩
-  · refine RCA₀.induction (P := fun i ↦ J k * Exp.exp i ≤ J (k + i) ∧
-      J (k + i) + 1 ≤ (J k + 1) * Exp.exp i) ?_ (fun i ⟨ih1, ih2⟩ ↦ ?_) i
-    · simp
-    · have h3 : 2 * (J k * Exp.exp i) ≤ 2 * J (k + i) := by gcongr
-      have h4 : 2 * (J (k + i) + 1) ≤ 2 * ((J k + 1) * Exp.exp i) := by gcongr
-      have e3 : J k * Exp.exp (i + 1) = 2 * (J k * Exp.exp i) := by rw [exp_succ]; ring
-      have e4 : (J k + 1) * Exp.exp (i + 1) = 2 * ((J k + 1) * Exp.exp i) := by
-        rw [exp_succ]; ring
-      have e5 : 2 * (J (k + i) + 1) = 2 * J (k + i) + 1 + 1 := by ring
-      rw [← _root_.add_assoc, hJS, e3, e4]
-      rw [e5] at h4
-      split_ifs
-      · exact ⟨h3.trans (by simp), h4⟩
-      · exact ⟨h3, le_trans (by simp) h4⟩
+  · refine bisection_nested hJ (fun k ↦ ?_) k i
+    rw [hJS]
+    split_ifs
+    · exact .inr rfl
+    · exact .inl rfl
 
 /-- If the dyadic interval `[b / 2ᵏ⁺ⁱ, (b + 1) / 2ᵏ⁺ⁱ]` is inside `[a / 2ᵏ, (a + 1) / 2ᵏ]`, the left
 ends of the corresponding parts of an interval of length `w` are at distance at most `2⁻ᵏ · w`. -/
-private lemma abs_sub_le_of_nested (p : QCode 𝔐.N) {w : QCode 𝔐.N} (hw : 0 ≤ w) {a b k i : 𝔐.N}
+lemma abs_sub_le_of_nested (p : QCode 𝔐.N) {w : QCode 𝔐.N} (hw : 0 ≤ w) {a b k i : 𝔐.N}
     (h1 : a * Exp.exp i ≤ b) (h2 : b + 1 ≤ (a + 1) * Exp.exp i) :
     |p + QCode.ofV a * QCode.twoInvPow k * w - (p + QCode.ofV b * QCode.twoInvPow (k + i) * w)| ≤
       QCode.twoInvPow k * w := by

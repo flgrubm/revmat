@@ -27,6 +27,9 @@ proof uses only that each single color has a last occurrence.
 * `D2.rt1`: over `RCA₀`, `D²₂` implies `RT¹_{<∞}`.
 * `D2.bSigma0_two`: over `RCA₀`, `D²₂` implies `BΣ⁰₂`. `d2_entails_bSigma0_two` is the same as a
   `⊨ₛ` statement.
+* `RCA₀.exists_bounded_of_not_bSigma0_two`: if `BΣ⁰₂` fails, there is a function with bounded values
+  such that for every number `v`, either all but finitely many values are below `v`, or all but
+  finitely many are above `v` ([FreundPischkeUftring2026], Lemma 3.9).
 
 ## Implementation notes
 
@@ -69,11 +72,18 @@ lexicographic order and one is the first.
 * If it says "`d(x)` is not before `d(i)`", then `d(i)` is before `d(x)` for all large `i`. This is
   impossible for the `x ∈ G` with the first list.
 
+**A bounded function that avoids every number.** The first two steps also prove
+`RCA₀.exists_bounded_of_not_bSigma0_two`. Read the list `d(i)` as the number with the digits `d(i)`
+in base `k`. The lexicographic order of the lists becomes the order of these numbers, so they are
+eventually on one side of every number.
+
 ## See also
 
 * [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous): `SRT²₂ ↔ D²₂`.
 * [`Principles.RamseyBounding`](##ReverseMath.Principles.RamseyBounding): Hirst's theorem
   `RT¹_{<∞} ↔ BΣ⁰₂`.
+* [`Principles.SlowIntermediateValue`](##ReverseMath.Principles.SlowIntermediateValue): an
+  application of the bounded function to analysis.
 
 ## References
 
@@ -400,6 +410,56 @@ private lemma not_d2 {R : 𝔐.N → 𝔐.N → Prop} (hR : 𝔐.DefinableRel (�
     · exact _root_.one_ne_zero (ha1.symm.trans ha0)
     · exact hmin y' hy' h0
 
+/-- Suppose that `RT¹_k` fails. Then there is a function `d` of the model whose values are
+permutations of the `k` colors, such that for every `x` either `d i` is before `d x` in the
+lexicographic order for all large `i`, or `d x` is before `d i` for all large `i`.
+
+Proof: a coloring that contradicts `RT¹_k` has each color only finitely often. Let `d i` be the list
+of the colors in the order of their last occurrence before `i` (`exists_states`), and apply
+`eventually_lex`. -/
+private lemma exists_of_not_rt1 {k : 𝔐.N} (h : ¬RT1 𝔐 k) : ∃ d ∈ 𝔐.funs, (∀ i, IsPerm k (d i)) ∧
+    ∀ x, ∃ s, (∀ i, s ≤ i → LexLT k (d i) (d x)) ∨ ∀ i, s ≤ i → LexLT k (d x) (d i) := by
+  simp only [RT1, not_forall] at h
+  obtain ⟨c, hc, hck, hcon⟩ := h
+  have hfin (e) (_ : e < k) : ∃ i₀, ∀ i, i₀ ≤ i → c i ≠ e := by
+    by_contra hinf
+    push Not at hinf
+    exact hcon ⟨{n | c n = e}, RCA₀.setOf_mem, fun n ↦
+      (hinf (n + 1)).imp fun i hi ↦ ⟨hi.2, succ_le_iff_lt.1 hi.1⟩, e, fun n hn ↦ hn⟩
+  obtain ⟨d, hd, hdc⟩ := exists_states hc hck
+  exact ⟨d, hd, fun i ↦ (hdc i).1, fun x ↦ eventually_lex hd hck hdc hfin (hdc x).1⟩
+
+/-- **Lists as numbers.** There is a function `S` of the model that maps the sequences of length `k`
+with entries below `k` to numbers and turns the lexicographic order into the order of the numbers.
+
+Proof: `S t` is the number whose digits in base `k` are the entries of `t`. -/
+private lemma exists_lexVal (k : 𝔐.N) : ∃ S ∈ 𝔐.funs, ∀ t u, (∀ m < k, znth t m < k) →
+    LexLT k t u → S t < S u := by
+  obtain ⟨S, hS, hS0, hSs⟩ := RCA₀.exists_rec₂ (fun _ ↦ (0 : 𝔐.N))
+    (g := fun t m v ↦ k * v + znth t m)
+  refine ⟨fun t ↦ S ⟪t, k⟫, RCA₀.fun_mem, fun t u ht ⟨l, hl, hlt, he⟩ ↦ ?_⟩
+  have heq (m : 𝔐.N) : m ≤ l → S ⟪t, m⟫ = S ⟪u, m⟫ := by
+    refine RCA₀.induction (P := fun m ↦ m ≤ l → S ⟪t, m⟫ = S ⟪u, m⟫) (fun _ ↦ ?_)
+      (fun m ih hm ↦ ?_) m
+    · rw [hS0, hS0]
+    · have hm := succ_le_iff_lt.1 hm
+      rw [hSs, hSs, ih hm.le, he m hm]
+  have key (n : 𝔐.N) : l + 1 + n ≤ k → S ⟪t, l + 1 + n⟫ < S ⟪u, l + 1 + n⟫ := by
+    refine RCA₀.induction (P := fun n ↦ l + 1 + n ≤ k → S ⟪t, l + 1 + n⟫ < S ⟪u, l + 1 + n⟫)
+      (fun _ ↦ ?_) (fun n ih hn ↦ ?_) n
+    · rw [_root_.add_zero, hSs, hSs, heq l le_rfl]
+      gcongr
+    · rw [← add_assoc] at hn ⊢
+      have hn := succ_le_iff_lt.1 hn
+      calc S ⟪t, l + 1 + n + 1⟫ = k * S ⟪t, l + 1 + n⟫ + znth t (l + 1 + n) := hSs _ _
+        _ < k * S ⟪t, l + 1 + n⟫ + k := by gcongr; exact ht _ hn
+        _ = k * (S ⟪t, l + 1 + n⟫ + 1) := by rw [mul_add, _root_.mul_one]
+        _ ≤ k * S ⟪u, l + 1 + n⟫ := by gcongr; exact succ_le_iff_lt.2 (ih hn.le)
+        _ ≤ k * S ⟪u, l + 1 + n⟫ + znth u (l + 1 + n) := le_self_add
+        _ = S ⟪u, l + 1 + n + 1⟫ := (hSs _ _).symm
+  obtain ⟨n, hn⟩ := le_iff_exists_add.1 (succ_le_iff_lt.2 hl)
+  simpa only [← hn] using key n hn.ge
+
 end LastSeen
 
 open LastSeen in
@@ -413,17 +473,49 @@ often. Let `d i` be the list of the colors in the order of their last occurrence
 large `i`, or `d x` is before `d i` for all large `i` (`eventually_lex`). By `not_d2` this
 contradicts `D²₂`. -/
 theorem D2.rt1 (h : D2 𝔐 2) (k : 𝔐.N) : RT1 𝔐 k := by
-  intro c hc hck
   by_contra hcon
-  have hfin (e) (_ : e < k) : ∃ i₀, ∀ i, i₀ ≤ i → c i ≠ e := by
-    by_contra hinf
-    push Not at hinf
-    exact hcon ⟨{n | c n = e}, RCA₀.setOf_mem, fun n ↦
-      (hinf (n + 1)).imp fun i hi ↦ ⟨hi.2, succ_le_iff_lt.1 hi.1⟩, e, fun n hn ↦ hn⟩
-  obtain ⟨d, hd, hdc⟩ := exists_states hc hck
-  refine not_d2 (R := LexLT k) (by unfold LexLT; rm_definability) (by unfold LexLT; rm_definability)
-    (LexLT.irrefl k) LexLT.trans hd (fun i ↦ (hdc i).1.lt_exp) (fun x ↦ ?_) h
-  exact (eventually_lex hd hck hdc hfin (hdc x).1).imp fun _ ↦ Or.symm
+  obtain ⟨d, hd, hperm, hlim⟩ := exists_of_not_rt1 hcon
+  exact not_d2 (R := LexLT k) (by unfold LexLT; rm_definability) (by unfold LexLT; rm_definability)
+    (LexLT.irrefl k) LexLT.trans hd (fun i ↦ (hperm i).lt_exp)
+    (fun x ↦ (hlim x).imp fun _ ↦ Or.symm) h
+
+open LastSeen in
+/-- **A bounded function that avoids every number in the limit** ([FreundPischkeUftring2026], Lemma
+3.9, after [ChongLemppYang2010]). If `BΣ⁰₂` fails, there is a function `V` of the model with values
+below some `b` such that for every number `v` either `V i < v` for all large `i`, or `v < V i` for
+all large `i`. So `V` takes no value infinitely often, although all its values are below `b`; under
+`BΣ⁰₂` this is impossible, by the pigeonhole principle. The numbers `v ≤ b` of the first kind
+include `b` but not `0`, and they have no least element.
+
+Proof: by Hirst's theorem `RT¹_k` fails for some `k`. Let `d` be the function of
+`exists_of_not_rt1`, whose values are lists of colors, and let `V i` be the number with the digits
+`d i` in base `k`. Given `v`, let `w = V x` be the greatest value of `V` that is at most `v`. If
+`d i` is before `d x` for all large `i`, then `V i < w ≤ v`. If `d i` is after `d x` for all large
+`i`, then `V i > w`, so `V i > v` by the choice of `w`. If there is no such `w`, then `V i > v` for
+all `i`. -/
+theorem RCA₀.exists_bounded_of_not_bSigma0_two (h : ¬BSigma0 2 𝔐) : ∃ V ∈ 𝔐.funs, ∃ b,
+    (∀ i, V i < b) ∧ ∀ v, ∃ i₁, (∀ i, i₁ ≤ i → V i < v) ∨ ∀ i, i₁ ≤ i → v < V i := by
+  rw [← RCA₀.rt1_all_iff_bSigma0_two, not_forall] at h
+  obtain ⟨k, hk⟩ := h
+  obtain ⟨d, hd, hperm, hlim⟩ := exists_of_not_rt1 hk
+  obtain ⟨S, hS, hSlt⟩ := exists_lexVal k
+  obtain ⟨b, hb⟩ := RCA₀.bounding (R := fun t y ↦ S t = y) (a := Exp.exp ⟪k, k⟫)
+    fun t _ ↦ ⟨S t, rfl⟩
+  have hb (t : 𝔐.N) (ht : t < Exp.exp ⟪k, k⟫) : S t < b := by
+    obtain ⟨y, hy, rfl⟩ := hb t ht
+    exact hy
+  refine ⟨fun i ↦ S (d i), RCA₀.fun_mem, b, fun i ↦ hb _ (hperm i).lt_exp, fun v ↦ ?_⟩
+  by_cases hex : ∃ w, w < v + 1 ∧ ∃ x, S (d x) = w
+  · obtain ⟨w, ⟨hwv, x, rfl⟩, hmax⟩ := RCA₀.exists_greatest
+      (φ := fun w ↦ w < v + 1 ∧ ∃ x, S (d x) = w) (n := v + 1) hex fun _ hw ↦ hw.1
+    refine (hlim x).imp fun i₁ ↦ Or.imp (fun hi i hii ↦ ?_) fun hi i hii ↦ ?_
+    · exact (hSlt _ _ (hperm i).2.2.1 (hi i hii)).trans_le (lt_succ_iff_le.1 hwv)
+    · by_contra hcon
+      exact absurd (hmax _ ⟨lt_succ_iff_le.2 (not_lt.1 hcon), i, rfl⟩)
+        (not_le.2 (hSlt _ _ (hperm x).2.2.1 (hi i hii)))
+  · refine ⟨0, .inr fun i _ ↦ ?_⟩
+    by_contra hcon
+    exact hex ⟨_, lt_succ_iff_le.2 (not_lt.1 hcon), i, rfl⟩
 
 /-- **`D²₂` implies `BΣ⁰₂` over `RCA₀`** ([ChongLemppYang2010]): `D²₂` implies `RT¹_{<∞}`
 (`D2.rt1`), which is equivalent to `BΣ⁰₂` by Hirst's theorem. -/

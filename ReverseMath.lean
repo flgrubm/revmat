@@ -36,6 +36,7 @@ public import ReverseMath.Numbers.SlowReal
 public import ReverseMath.Numbers.SlowRealQuot
 public import ReverseMath.Numbers.SlowRealSeq
 public import ReverseMath.Numbers.SlowRealSup
+public import ReverseMath.Numbers.SlowRealFunction
 public import ReverseMath.Numbers.Expansion
 public import ReverseMath.Numbers.RealCode
 public import ReverseMath.Numbers.Prime
@@ -75,6 +76,7 @@ public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.SlowRealRate
 public import ReverseMath.Principles.SlowRealBounding
 public import ReverseMath.Principles.SlowBolzanoWeierstrass
+public import ReverseMath.Principles.SlowIntermediateValue
 public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.IntermediateValue
 public import ReverseMath.Principles.FanTheorem
@@ -399,8 +401,9 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 Here a real is any Cauchy sequence of rationals, with no rate of convergence
 ([`Numbers.SlowReal`](##ReverseMath.Numbers.SlowReal)). Simpson's reals, used in the other sections,
 have the rate `2⁻ᵏ`: the `k`-th rational is within `2⁻ᵏ` of all later ones. For those reals, the
-statements of the first two rows and of the last row are each equivalent to `ACA`
-([`Principles.Analysis`](##ReverseMath.Principles.Analysis)).
+statements of the first two rows and Bolzano–Weierstrass are each equivalent to `ACA`
+([`Principles.Analysis`](##ReverseMath.Principles.Analysis)), and `RCA₀` proves the intermediate
+value theorem ([`Principles.IntermediateValue`](##ReverseMath.Principles.IntermediateValue)).
 
 | result | Lean | source |
 |---|---|---|
@@ -409,6 +412,7 @@ statements of the first two rows and of the last row are each equivalent to `ACA
 | Every real without a rate is equal to one with a rate `↔ ACA` | [`RCA₀.slowRealRate_iff_aca`](##ReverseMath.RCA₀.slowRealRate_iff_aca) | [FreundPischkeUftring2026], Remark 2.2 |
 | Finite sets of reals without a rate are bounded `↔ BΣ⁰₂` | [`RCA₀.finiteSlowRealsBounded_iff_bSigma0_two`](##ReverseMath.RCA₀.finiteSlowRealsBounded_iff_bSigma0_two) | [FreundPischkeUftring2026], Lemma 2.13 |
 | Bolzano–Weierstrass for reals without a rate `↔ COH + BΣ⁰₂` | [`RCA₀.slowBolzanoWeierstrass_iff`](##ReverseMath.RCA₀.slowBolzanoWeierstrass_iff) | [Kreuzer2011]; [FreundPischkeUftring2026], Theorem 7.9 |
+| The intermediate value theorem for reals without a rate `↔ BΣ⁰₂` | [`RCA₀.slowIntermediateValue_iff_bSigma0_two`](##ReverseMath.RCA₀.slowIntermediateValue_iff_bSigma0_two) | [FreundPischkeUftring2026], Theorem 3.8 |
 
 ### Deduction
 
@@ -510,6 +514,7 @@ Integers, rationals and real numbers coded in a model of `RCA₀`.
 * [`Numbers.SlowRealQuot`](##ReverseMath.Numbers.SlowRealQuot): the reals without a rate modulo equality; an ordered field.
 * [`Numbers.SlowRealSeq`](##ReverseMath.Numbers.SlowRealSeq): sequences of reals without a rate; Cauchy sequences converge in `RCA₀`.
 * [`Numbers.SlowRealSup`](##ReverseMath.Numbers.SlowRealSup): in `RCA₀`, bounded sequences of reals without a rate have suprema, and bounded monotone ones converge.
+* [`Numbers.SlowRealFunction`](##ReverseMath.Numbers.SlowRealFunction): continuous functions on the reals without a rate.
 * [`Numbers.Expansion`](##ReverseMath.Numbers.Expansion): digit expansions in base `d + 1`; the real of a chain of binary sequences.
 * [`Numbers.RealCode`](##ReverseMath.Numbers.RealCode): comparisons of a real with a rational, as statements about codes.
 * [`Numbers.Prime`](##ReverseMath.Numbers.Prime): in a model of `RCA₀`, every number greater than `1` has a prime factor, and there are arbitrarily large primes.
@@ -566,6 +571,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.SlowRealRate`](##ReverseMath.Principles.SlowRealRate): every real without a rate is equal to one with a rate `↔ ACA`.
 * [`Principles.SlowRealBounding`](##ReverseMath.Principles.SlowRealBounding): finite sets of reals without a rate are bounded `↔ BΣ⁰₂`.
 * [`Principles.SlowBolzanoWeierstrass`](##ReverseMath.Principles.SlowBolzanoWeierstrass): Bolzano–Weierstrass for reals without a rate `↔ COH + BΣ⁰₂`.
+* [`Principles.SlowIntermediateValue`](##ReverseMath.Principles.SlowIntermediateValue): the intermediate value theorem for reals without a rate `↔ BΣ⁰₂`.
 * [`Principles.HeineBorel`](##ReverseMath.Principles.HeineBorel): the Heine–Borel covering lemma for `[0, 1]` is equivalent to `WKL`.
 * [`Principles.IntermediateValue`](##ReverseMath.Principles.IntermediateValue): `RCA₀` proves the intermediate value theorem.
 * [`Principles.FanTheorem`](##ReverseMath.Principles.FanTheorem): `WKL` proves the fan theorem, the combinatorial core of compactness: if every function below a given bound has a marked initial segment, then one length suffices for all of them.
