@@ -23,6 +23,8 @@ construction react at stage `s` to what the r.e. sets have shown by then.
 * `Model.IsPlacement N left`: the numerators place `0` and `1` at the positions `0` and `1`, and
   each `s ≥ 2` just to the right of an earlier number `left s`.
 * `Model.posOrder N`: the ordering of `ℕ` by position.
+* `Model.stages init f`: a construction in stages that places one number per stage and keeps a
+  state of its own.
 
 ## Main results
 
@@ -32,6 +34,8 @@ construction react at stage `s` to what the r.e. sets have shown by then.
   right of `left s`.
 * `Model.posOrder_mem_recSets`, `Model.IsPlacement.lo_posOrder`: the ordering by position is
   computable if the numerators are, and it is a linear ordering of `ℕ`.
+* `Model.primrec_stagesNum`: the numerators of a construction in stages are primitive recursive if
+  each stage is.
 
 ## Implementation notes
 
@@ -50,8 +54,9 @@ left end as `left s`.
 
 * [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC` and the universal r.e.
   relation `Halts`.
-* [`OmegaModel.StableOrdering`](##ReverseMath.OmegaModel.StableOrdering): Tennenbaum's ordering,
-  built this way.
+* [`OmegaModel.StableOrdering`](##ReverseMath.OmegaModel.StableOrdering) and
+  [`OmegaModel.CohesiveOrdering`](##ReverseMath.OmegaModel.CohesiveOrdering): the orderings of
+  Tennenbaum and of Lerman, built this way.
 -/
 
 @[expose] public section
@@ -166,6 +171,70 @@ lemma posLT_eq {L : List ℕ} {x y : ℕ} (hx : L.getD x 0 = N x) (hy : L.getD y
     posLT L x y = decide (dpos N x < dpos N y) := by
   rw [posLT, hx, hy, decide_eq_decide, dpos, dpos, div_lt_div_iff₀ (by positivity) (by positivity)]
   norm_cast
+
+/-! ## Constructions in stages
+
+The orderings of Tennenbaum and of Lerman are built the same way: each stage updates a state of
+the construction (a table of intervals, a memory of strategies) and places one number. -/
+
+/-- A construction in stages, with states in `σ` starting from `init`. At stage `s`, `f s c L`
+takes the state `c` and the list `L` of the numerators of the positions of `0, …, s - 1`, and
+returns the new state and the numerator of the position of `s`. The result is the state and the
+list of numerators after `s` stages. -/
+def stages {σ : Type*} (init : σ) (f : ℕ → σ → List ℕ → σ × ℕ) (s : ℕ) : σ × List ℕ :=
+  Nat.rec (init, []) (fun s st ↦ ((f s st.1 st.2).1, st.2 ++ [(f s st.1 st.2).2])) s
+
+/-- The numerator of `x` in a construction in stages, fixed at stage `x`. -/
+def stagesNum {σ : Type*} (init : σ) (f : ℕ → σ → List ℕ → σ × ℕ) (x : ℕ) : ℕ :=
+  (f x (stages init f x).1 (stages init f x).2).2
+
+section Stages
+
+variable {σ : Type*} {init : σ} {f : ℕ → σ → List ℕ → σ × ℕ}
+
+/-- One stage of a construction in stages. -/
+lemma stages_succ (s : ℕ) : stages init f (s + 1) =
+    ((f s (stages init f s).1 (stages init f s).2).1,
+      (stages init f s).2 ++ [stagesNum init f s]) := rfl
+
+/-- After `s` stages, `s` numerators are known. -/
+lemma length_stages (s : ℕ) : (stages init f s).2.length = s := by
+  induction s with
+  | zero => rfl
+  | succ s ih => simp [stages_succ, ih]
+
+/-- After `s` stages, the list holds the numerators of `0, …, s - 1`. -/
+lemma getD_stages {x s : ℕ} (h : x < s) : (stages init f s).2.getD x 0 = stagesNum init f x := by
+  induction s with
+  | zero => omega
+  | succ s ih =>
+    rcases Nat.lt_succ_iff_lt_or_eq.1 h with h | rfl
+    · rw [stages_succ, List.getD_append _ _ _ _ (by rw [length_stages]; exact h), ih h]
+    · rw [stages_succ, List.getD_append_right _ _ _ _ (by rw [length_stages]), length_stages]
+      simp
+
+/-- After `s` stages, `posLT` on the list of numerators compares the positions of the numbers
+already placed. -/
+lemma posLT_stages {x y s : ℕ} (hx : x < s) (hy : y < s) :
+    posLT (stages init f s).2 x y =
+      decide (dpos (stagesNum init f) x < dpos (stagesNum init f) y) :=
+  posLT_eq (getD_stages hx) (getD_stages hy)
+
+/-- A construction in stages is primitive recursive if each stage is. -/
+lemma primrec_stages [Primcodable σ] (hf : Primrec fun p : ℕ × σ × List ℕ ↦ f p.1 p.2.1 p.2.2) :
+    Primrec (stages init f) := by
+  open Primrec in
+  have hf₂ : Primrec₂ fun (s : ℕ) (st : σ × List ℕ) ↦ f s st.1 st.2 :=
+    hf.comp (pair fst (pair (fst.comp snd) (snd.comp snd)))
+  exact nat_rec₁ _ (pair (fst.comp hf₂) (list_concat.comp (snd.comp snd) (snd.comp hf₂)))
+
+/-- The numerators of a construction in stages are primitive recursive if each stage is. -/
+lemma primrec_stagesNum [Primcodable σ]
+    (hf : Primrec fun p : ℕ × σ × List ℕ ↦ f p.1 p.2.1 p.2.2) : Primrec (stagesNum init f) := by
+  open Primrec in
+  exact snd.comp (hf.comp (pair Primrec.id (primrec_stages hf)))
+
+end Stages
 
 /-- The numerators `N` place `0` and `1` at the positions `0` and `1`, and each `s ≥ 2` just to the
 right of an earlier number `left s`: at the position `dpos N (left s) + 2 ^ -(s + 1)`. -/

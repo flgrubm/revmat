@@ -2241,6 +2241,13 @@ example {H : Set ℕ} (hH : REPred (· ∈ H)) (hinf : IsInfinite (V := ℕ) H) 
   Model.exists_isSmall_isLarge hH hinf
 example : ¬SADS Model.REC := Model.not_sads_rec
 example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, SADS 𝔐) := Zoo.not_rca₀_entails_sads
+example : Model.lermanOrder ∈ Model.recSets ∧ Model.LO (𝔐 := Model.REC) Model.lermanOrder :=
+  ⟨Model.lermanOrder_mem_recSets, Model.lo_lermanOrder⟩
+example {H : Set ℕ} (hH : REPred (· ∈ H)) (hinf : IsInfinite (V := ℕ) H) :
+    ¬Model.IsStableLO (𝔐 := Model.REC) (Model.restrict (𝔐 := Model.REC) Model.lermanOrder H) :=
+  Model.not_isStableLO_restrict hH hinf
+example : ¬CADS Model.REC := Model.not_cads_rec
+example : ¬(RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CADS 𝔐) := Zoo.not_rca₀_entails_cads
 
 /--
 info: 'ReverseMath.RCA₀.ads_iff_sads_and_cads' depends on axioms:
@@ -2304,6 +2311,20 @@ info: 'ReverseMath.Zoo.not_rca₀_entails_sads' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.Zoo.not_rca₀_entails_sads
+
+/--
+info: 'ReverseMath.Model.not_isStableLO_restrict' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Model.not_isStableLO_restrict
+
+/--
+info: 'ReverseMath.Zoo.not_rca₀_entails_cads' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.not_rca₀_entails_cads
 
 end StableOrdering
 

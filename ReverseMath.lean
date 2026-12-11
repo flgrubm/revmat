@@ -180,6 +180,7 @@ public import ReverseMath.OmegaModel.LowModel
 public import ReverseMath.OmegaModel.LowCohesive
 public import ReverseMath.OmegaModel.DyadicOrdering
 public import ReverseMath.OmegaModel.StableOrdering
+public import ReverseMath.OmegaModel.CohesiveOrdering
 public import ReverseMath.OmegaModel.Arith
 public import ReverseMath.OmegaModel.ArithChoice
 public import ReverseMath.OmegaModel.Hyperjump
@@ -468,6 +469,7 @@ of the columns of one set of the model.
 | Every partial ordering extends to a linear ordering of the same elements, in `RCA₀` | [`RCA₀.exists_linearExtension`](##ReverseMath.RCA₀.exists_linearExtension) | [DzhafarovMummert2022], Exercise 9.13.1 |
 | `WKL₀` proves none of `COH`, `ADS`, `CAC`, `RT²₂` | [`not_wkl₀_entails_coh`](##ReverseMath.not_wkl₀_entails_coh), [`not_wkl₀_entails_rt2`](##ReverseMath.not_wkl₀_entails_rt2) | [CholakJockuschSlaman2001]; [HirschfeldtShore2007]; [Hirst1987]; [Hirschfeldt2014], Theorem 6.34 and Corollary 6.12 |
 | `RCA₀ ⊬ SADS`: Tennenbaum's computable linear ordering of type `ω + ω*` has no computable infinite ascending or descending sequence | [`Zoo.not_rca₀_entails_sads`](##ReverseMath.Zoo.not_rca₀_entails_sads), [`Model.not_sads_rec`](##ReverseMath.Model.not_sads_rec) | [Hirschfeldt2014], Theorem 9.11 and Exercise 9.12 |
+| `RCA₀ ⊬ CADS`: Lerman's computable linear ordering is stable on no infinite computable set | [`Zoo.not_rca₀_entails_cads`](##ReverseMath.Zoo.not_rca₀_entails_cads), [`Model.not_cads_rec`](##ReverseMath.Model.not_cads_rec) | [Hirschfeldt2014], Exercise 9.13 |
 | `ADS` with sequences as sets `↔` as functions | [`RCA₀.ads_iff_adsFun`](##ReverseMath.RCA₀.ads_iff_adsFun) | [HirschfeldtShore2007]; [Hirschfeldt2014], Exercise 9.3 |
 
 ### Reals without a rate
@@ -770,6 +772,7 @@ Countermodels whose numbers are `ℕ`: the sets form a family of subsets of `ℕ
 * [`OmegaModel.LowCohesive`](##ReverseMath.OmegaModel.LowCohesive): `WKL₀` does not prove `COH`, `ADS`, `CAC` or `RT²₂`.
 * [`OmegaModel.DyadicOrdering`](##ReverseMath.OmegaModel.DyadicOrdering): linear orderings of `ℕ` that place each number at a dyadic position in `[0, 1]`; the r.e. sets in stages.
 * [`OmegaModel.StableOrdering`](##ReverseMath.OmegaModel.StableOrdering): Tennenbaum's computable stable linear ordering, without a computable infinite ascending or descending sequence; `RCA₀ ⊬ SADS`.
+* [`OmegaModel.CohesiveOrdering`](##ReverseMath.OmegaModel.CohesiveOrdering): Lerman's computable linear ordering, stable on no infinite computable set; `RCA₀ ⊬ CADS`.
 * [`OmegaModel.Arith`](##ReverseMath.OmegaModel.Arith): `ARITH`; `ACA₀ ⊬ ATR₀`.
 * [`OmegaModel.ArithChoice`](##ReverseMath.OmegaModel.ArithChoice): `ARITH` fails arithmetical choice; `ACA₀ ⊬ Σ¹ₖ-AC₀`.
 * [`OmegaModel.IteratedOmegaJump`](##ReverseMath.OmegaModel.IteratedOmegaJump): the model of the iterated `ω`-jumps of `∅`; `ACA₀⁺ ⊬ ATR₀` and `ACA₀⁺ ⊬ Σ¹ₖ-AC₀`.

@@ -111,6 +111,7 @@ of `S_z` does not contain `z`, and the ends of the interval of `R_e` are in `W_e
 
 * [`OmegaModel.Computable`](##ReverseMath.OmegaModel.Computable): `REC` and `RCA₀ ⊬ ACA₀`.
 * [`OmegaModel.LowCohesive`](##ReverseMath.OmegaModel.LowCohesive): `WKL₀ ⊬ ADS`.
+* [`OmegaModel.CohesiveOrdering`](##ReverseMath.OmegaModel.CohesiveOrdering): `RCA₀ ⊬ CADS`.
 
 ## References
 
@@ -184,11 +185,10 @@ def newNum (s : ℕ) (P : Tab) (N : List ℕ) : ℕ :=
   bif decide (s < 2) then 4 * s else N.getD (inner P s).1 0 * 2 ^ (s - (inner P s).1) + 1
 
 /-- One stage of the construction: update the table, then place `s`. -/
-def step (s : ℕ) (st : Tab × List ℕ) : Tab × List ℕ :=
-  (newTab s st.1 st.2, st.2 ++ [newNum s (newTab s st.1 st.2) st.2])
+def step (s : ℕ) (P : Tab) (N : List ℕ) : Tab × ℕ := (newTab s P N, newNum s (newTab s P N) N)
 
 /-- The state after `s` stages: the table and the numerators of the positions of `0, …, s - 1`. -/
-def state (s : ℕ) : Tab × List ℕ := Nat.rec ([], []) step s
+def state (s : ℕ) : Tab × List ℕ := stages [] step s
 
 /-! ### The construction is primitive recursive -/
 
@@ -284,13 +284,8 @@ private lemma primrec_newNum : Primrec fun c : Ctx ↦ newNum c.1 c.2.1 c.2.2 :=
     (succ.comp (nat_mul.comp ((list_getD 0).comp (snd.comp snd) hl)
       (primrec_pow.comp (const 2) (nat_sub.comp fst hl))))
 
-private lemma primrec_state : Primrec state := by
-  have hT : Primrec₂ fun (s : ℕ) (st : Tab × List ℕ) ↦ newTab s st.1 st.2 :=
-    primrec_newTab.comp (pair fst (pair (fst.comp snd) (snd.comp snd)))
-  have hstep : Primrec₂ step :=
-    pair hT (list_concat.comp (snd.comp snd) (primrec_newNum.comp (pair fst (pair hT
-      (snd.comp snd)))))
-  exact nat_rec₁ _ hstep
+private lemma primrec_step : Primrec fun c : Ctx ↦ step c.1 c.2.1 c.2.2 :=
+  pair primrec_newTab (primrec_newNum.comp (pair fst (pair primrec_newTab (snd.comp snd))))
 
 end Primrec
 
@@ -304,27 +299,12 @@ def nums (s : ℕ) : List ℕ := (state s).2
 
 private lemma tab_succ (s : ℕ) : tab (s + 1) = newTab s (tab s) (nums s) := rfl
 
-private lemma nums_succ (s : ℕ) : nums (s + 1) = nums s ++ [newNum s (tab (s + 1)) (nums s)] := rfl
-
-private lemma length_nums (s : ℕ) : (nums s).length = s := by
-  induction s with
-  | zero => rfl
-  | succ s ih => simp [nums_succ, ih]
-
 /-- The numerator of the position of `x`, fixed at stage `x`. -/
-def num (x : ℕ) : ℕ := (nums (x + 1)).getD x 0
+def num : ℕ → ℕ := stagesNum [] step
 
-private lemma getD_nums {x s : ℕ} (h : x < s) : (nums s).getD x 0 = num x := by
-  induction s with
-  | zero => omega
-  | succ s ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 h with h | rfl
-    · rw [nums_succ, List.getD_append _ _ _ _ (by rw [length_nums]; exact h), ih h]
-    · rfl
+private lemma getD_nums {x s : ℕ} (h : x < s) : (nums s).getD x 0 = num x := getD_stages h
 
-private lemma num_eq (s : ℕ) : num s = newNum s (tab (s + 1)) (nums s) := by
-  rw [num, nums_succ, List.getD_append_right _ _ _ _ (by rw [length_nums]), length_nums]
-  simp
+private lemma num_eq (s : ℕ) : num s = newNum s (tab (s + 1)) (nums s) := rfl
 
 private lemma num_zero : num 0 = 0 := by simp [num_eq, newNum]
 
@@ -341,7 +321,7 @@ private lemma pos_one : pos 1 = 1 := by
 
 private lemma posLT_nums {x y s : ℕ} (hx : x < s) (hy : y < s) :
     posLT (nums s) x y = decide (pos x < pos y) :=
-  posLT_eq (getD_nums hx) (getD_nums hy)
+  posLT_stages hx hy
 
 /-! ### Searching and the table -/
 
@@ -618,11 +598,11 @@ private lemma Inv.succ {s : ℕ} (hI : Inv s) : Inv (s + 1) where
 
 private lemma inv (s : ℕ) : Inv s := by
   induction s with
-  | zero => exact ⟨fun _ _ _ h ↦ by simp [entry, tab, state] at h,
-      fun _ _ _ h ↦ by simp [entry, tab, state] at h,
-      fun _ _ _ h ↦ by simp [entry, tab, state] at h,
-      fun _ _ _ h ↦ by simp [entry, tab, state] at h,
-      fun _ _ _ h ↦ by simp [entry, tab, state] at h⟩
+  | zero => exact ⟨fun _ _ _ h ↦ by simp [entry, tab, state, stages] at h,
+      fun _ _ _ h ↦ by simp [entry, tab, state, stages] at h,
+      fun _ _ _ h ↦ by simp [entry, tab, state, stages] at h,
+      fun _ _ _ h ↦ by simp [entry, tab, state, stages] at h,
+      fun _ _ _ h ↦ by simp [entry, tab, state, stages] at h⟩
   | succ s ih => exact ih.succ
 
 /-! ### Placing the elements -/
@@ -793,8 +773,7 @@ private lemma exists_small_large {e : ℕ} (hinf : ∀ m, ∃ u, m < u ∧ ∃ k
   rw [entry_const ht le_rfl (by omega : t ≤ s' + 1), ← entry_const ht le_rfl (by omega : t ≤ s),
     hab]
 
-private lemma primrec_num : Primrec num :=
-  (Primrec.list_getD 0).comp (Primrec.snd.comp (primrec_state.comp Primrec.succ)) Primrec.id
+private lemma primrec_num : Primrec num := primrec_stagesNum primrec_step
 
 end Tennenbaum
 
