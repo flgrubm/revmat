@@ -29,6 +29,9 @@ form of [Freund2020].
 
 * `ACA₀.exists_isTransfiniteRec`, `ACA₀.etr`: `ACA₀` proves effective transfinite recursion
   ([Freund2020], Theorem 5).
+* `ACA₀.isEffectiveStep_iff_not`, `ACA₀.exists_isTransfiniteRec_not`: the same for the recursion
+  with the `Π⁰₁` step `¬Ψ`, where the condition on `Θ` and `Ψ` refers to this recursion
+  ([Freund2020], Remark 4).
 * `ACA₀.isTransfiniteRec_unique`: a recursion defines at most one set, for any step.
 * `RCA₀.atr_iff_exists_isTransfiniteRec`: for arithmetical steps, the same scheme is equivalent to
   `ATR` over `RCA₀`.
@@ -53,18 +56,22 @@ Here, as for [`ATR`](##ReverseMath.ATR), the formulas are Lean predicates `Θ Z 
 A hypothesis says that each is defined by a `Σ⁰₁` formula with parameters, the same one for all `Z`
 ([`Model.UDefinable`](##ReverseMath.Model.UDefinable)). `rm_definability` proves this hypothesis.
 
-**The proof** does not follow the paper, which builds finite approximations to `Y`. It uses the
-recursion theorem ([`RCA₀.exists_fixedPoint_index`](##ReverseMath.RCA₀.exists_fixedPoint_index)),
-which the paper mentions as another possibility. By this theorem, a `Σ⁰₁` predicate may be defined
-in terms of itself. This gives `Σ⁰₁` predicates `P` and `N` that enumerate the elements and the
-non-elements of the column `j`, defined from their own values in the columns below `j`. A
-transfinite induction shows that `N` is the complement of `P`. `ACA₀` is used twice: the set
-enumerated by `P` exists by arithmetical comprehension, and the statement of the induction is
-arithmetical. [Freund2020] leaves open whether `RCA₀` proves the scheme.
+**The proof** uses the recursion theorem
+([`RCA₀.exists_fixedPoint_index`](##ReverseMath.RCA₀.exists_fixedPoint_index)), which the paper
+mentions as another possibility. The paper's own proof, with finite approximations to `Y`, is in
+[`Principles.RecursionApproximations`](##ReverseMath.Principles.RecursionApproximations). By the
+recursion theorem, a `Σ⁰₁` predicate may be defined in terms of itself. This gives `Σ⁰₁` predicates
+`P` and `N` that enumerate the elements and the non-elements of the column `j`, defined from their
+own values in the columns below `j`. A transfinite induction shows that `N` is the complement of
+`P`. `ACA₀` is used twice: the set enumerated by `P` exists by arithmetical comprehension, and the
+statement of the induction is arithmetical. [Freund2020] leaves open whether `RCA₀` proves the
+scheme.
 
 ## See also
 
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion.
+* [`Principles.RecursionApproximations`](##ReverseMath.Principles.RecursionApproximations): another
+  proof of `ETR` in `ACA₀`, by finite approximations.
 * [`Principles.UniversalFormula`](##ReverseMath.Principles.UniversalFormula): the universal `Σ⁰₁`
   formula and the recursion theorem.
 
@@ -159,14 +166,21 @@ variable {𝔐 : Model.{u}} [RCA₀ 𝔐]
 says that `i ∈ S` has been enumerated, and `Q i` that `i ∉ S` has been enumerated. Where
 `Sigma01Satisfied` asks for an initial segment of `S`, this formula asks for a binary sequence `a`
 whose entries are all confirmed: an entry `1` at `i` by `P i`, and an entry `0` by `Q i`. -/
-private def SatisfiedFrom (P Q : 𝔐.N → Prop) (e n : 𝔐.N) : Prop :=
+def SatisfiedFrom (P Q : 𝔐.N → Prop) (e n : 𝔐.N) : Prop :=
   ∃ a, (Seq a ∧ ∀ i < lh a, znth a i = 1 ∧ P i ∨ znth a i = 0 ∧ Q i) ∧
     PrenexSatisfied 𝚺 1 (n ∷ a ∷ π₂ e) (π₁ e)
+
+/-- `SatisfiedFrom P Q e n` persists when `P` and `Q` are replaced by enumerations `P'` and `Q'` of
+more numbers, because the sequence `a` stays confirmed. -/
+lemma SatisfiedFrom.mono {P Q P' Q' : 𝔐.N → Prop} {e n : 𝔐.N} (hP : ∀ i, P i → P' i)
+    (hQ : ∀ i, Q i → Q' i) : SatisfiedFrom P Q e n → SatisfiedFrom P' Q' e n := by
+  rintro ⟨a, ⟨ha, h⟩, hn⟩
+  exact ⟨a, ⟨ha, fun i hi ↦ (h i hi).imp (And.imp_right (hP i)) (And.imp_right (hQ i))⟩, hn⟩
 
 /-- If `P` and `Q` enumerate exactly the elements and the non-elements of `S`, then `SatisfiedFrom`
 is the universal formula for `S`, because the confirmed sequences are the initial segments of
 `S`. -/
-private lemma satisfiedFrom_iff {P Q : 𝔐.N → Prop} {S : Set 𝔐.N} {e n : 𝔐.N}
+lemma satisfiedFrom_iff {P Q : 𝔐.N → Prop} {S : Set 𝔐.N} {e n : 𝔐.N}
     (hP : ∀ i, P i ↔ i ∈ S) (hQ : ∀ i, Q i ↔ i ∉ S) :
     SatisfiedFrom P Q e n ↔ Sigma01Satisfied S e n := by
   refine exists_congr fun a ↦ and_congr_left fun _ ↦ ?_
@@ -212,7 +226,7 @@ private lemma satisfiedFrom_definable (c : 𝔐.N) :
   rm_definability
 
 /-- Every number is even or odd. -/
-private lemma exists_eq_double (i : 𝔐.N) : ∃ p ≤ i, i = p + p ∨ i = p + p + 1 := by
+lemma exists_eq_double (i : 𝔐.N) : ∃ p ≤ i, i = p + p ∨ i = p + p + 1 := by
   obtain ⟨p, rfl | rfl⟩ := even_or_odd i
   · exact ⟨p, by simp [two_mul], .inl (two_mul p)⟩
   · exact ⟨p, by simp [two_mul, add_assoc], .inr (by rw [two_mul])⟩
@@ -353,6 +367,69 @@ theorem exists_isTransfiniteRec (hX : X ∈ 𝔐.sets) (hwo : WO X) (h : IsEffec
 holds in every model of `ACA₀`. -/
 theorem etr : ETR 𝔐 :=
   fun _ _ hΘ hΨ _ hX hwo h ↦ exists_isTransfiniteRec hX hwo h hΘ hΨ
+
+/-- Changing the step of a recursion: let `Θ` and `Θ'` be arithmetical steps that agree on every set
+`Z` defined by the recursion with the step `Θ'` below some `j` in the field of `X`. Then every set
+`Z` defined by the recursion with the step `Θ` below `j` is also defined by the recursion with the
+step `Θ'` below `j`.
+
+Proof: by arithmetical transfinite induction on `i <_X j`, the steps `Θ` and `Θ'` agree on the part
+`Zⁱ` of `Z`, so they compute the same column `i`. If this holds below `i`, then `Zⁱ` is the result
+of the recursion with the step `Θ'` below `i`. So `Θ` and `Θ'` agree on `Zⁱ` by assumption. -/
+private lemma isTransfiniteRecBelow_congr {Θ' : Set 𝔐.N → 𝔐.N → 𝔐.N → Prop} {Z : Set 𝔐.N}
+    {j : 𝔐.N}
+    (hX : X ∈ 𝔐.sets) (hwo : WO X)
+    (hΘ : 𝔐.UDefinable .arith (k := 2) fun Z v ↦ Θ Z (v 0) (v 1))
+    (hΘ' : 𝔐.UDefinable .arith (k := 2) fun Z v ↦ Θ' Z (v 0) (v 1))
+    (h : ∀ j ∈ field X, ∀ Z ∈ 𝔐.sets, IsTransfiniteRecBelow Θ' X j Z → ∀ n, Θ Z j n ↔ Θ' Z j n)
+    (hZ : Z ∈ 𝔐.sets) (hrec : IsTransfiniteRecBelow Θ X j Z) : IsTransfiniteRecBelow Θ' X j Z := by
+  have key (i : 𝔐.N) : OrdLT X i j →
+      ∀ n, Θ (colsBelow (OrdLT X) Z i) i n ↔ Θ' (colsBelow (OrdLT X) Z i) i n := by
+    refine transfinite_induction hX hwo.wf (P := fun i ↦ OrdLT X i j →
+      ∀ n, Θ (colsBelow (OrdLT X) Z i) i n ↔ Θ' (colsBelow (OrdLT X) Z i) i n) (fun i ih hi ↦ ?_) i
+    refine h i (hwo.lo.ordLT_left_mem_field hi) _ (RCA₀.colsBelow_mem hX hZ i) fun i' n ↦ ?_
+    rw [pair_mem_colsBelow]
+    refine and_congr_right fun hi' ↦ ?_
+    have hi'j := hwo.lo.ordLT_trans hi' hi
+    rw [hrec, colsBelow_colsBelow hwo.lo hi'.mem, and_iff_right hi'j, ih i' hi' hi'j]
+  exact fun i n ↦ (hrec i n).trans (and_congr_right fun hi ↦ key i hi n)
+
+/-- **Effective steps in terms of the complement** ([Freund2020], Remark 4). `IsEffectiveStep Θ Ψ X`
+asks that `Θ Z j n` and `¬Ψ Z j n` are equivalent for the sets `Z` that the recursion with the step
+`Θ` produces. In `ACA₀`, one may ask this instead for the sets that the recursion with the step `¬Ψ`
+produces: for arithmetical `Θ` and `Ψ` and a well-ordering `X`, the two conditions are equivalent.
+
+Proof: under each of the conditions, the two recursions produce the same sets below every `j`
+(`isTransfiniteRecBelow_congr`). -/
+theorem isEffectiveStep_iff_not (hX : X ∈ 𝔐.sets) (hwo : WO X)
+    (hΘ : 𝔐.UDefinable .arith (k := 2) fun Z v ↦ Θ Z (v 0) (v 1) := by rm_definability)
+    (hΨ : 𝔐.UDefinable .arith (k := 2) fun Z v ↦ Ψ Z (v 0) (v 1) := by rm_definability) :
+    IsEffectiveStep Θ Ψ X ↔ ∀ j ∈ field X, ∀ Z ∈ 𝔐.sets,
+      IsTransfiniteRecBelow (fun Z j n ↦ ¬Ψ Z j n) X j Z → ∀ n, Θ Z j n ↔ ¬Ψ Z j n := by
+  have hΨ' : 𝔐.UDefinable .arith (k := 2) fun Z v ↦ ¬Ψ Z (v 0) (v 1) := by rm_definability
+  refine ⟨fun h j hj Z hZ hrec ↦ h j hj Z hZ ?_, fun h j hj Z hZ hrec ↦ h j hj Z hZ ?_⟩
+  · exact isTransfiniteRecBelow_congr hX hwo hΨ' hΘ
+      (fun j hj Z hZ hrec n ↦ (h j hj Z hZ hrec n).symm) hZ hrec
+  · exact isTransfiniteRecBelow_congr hX hwo hΘ hΨ' h hZ hrec
+
+/-- **Effective transfinite recursion with a `Π⁰₁` step** ([Freund2020], Remark 4): let `X` be a
+well-ordering and let `Θ` and `Ψ` be `Σ⁰₁`. Suppose that `Θ Z j n` and `¬Ψ Z j n` are equivalent for
+every set `Z` defined by the recursion with the step `¬Ψ` below some `j` in the field of `X`. Then
+the recursion with the step `¬Ψ` along `X` defines a set.
+
+Proof: by `isEffectiveStep_iff_not`, the step `Θ` is effective with complement `Ψ`. So the recursion
+with the step `Θ` defines a set, and this set is also defined by the recursion with the step
+`¬Ψ`. -/
+theorem exists_isTransfiniteRec_not (hX : X ∈ 𝔐.sets) (hwo : WO X)
+    (h : ∀ j ∈ field X, ∀ Z ∈ 𝔐.sets,
+      IsTransfiniteRecBelow (fun Z j n ↦ ¬Ψ Z j n) X j Z → ∀ n, Θ Z j n ↔ ¬Ψ Z j n)
+    (hΘ : 𝔐.UDefinable (𝚺⁰ 1) (k := 2) fun Z v ↦ Θ Z (v 0) (v 1) := by rm_definability)
+    (hΨ : 𝔐.UDefinable (𝚺⁰ 1) (k := 2) fun Z v ↦ Ψ Z (v 0) (v 1) := by rm_definability) :
+    ∃ Y ∈ 𝔐.sets, IsTransfiniteRec (fun Z j n ↦ ¬Ψ Z j n) X Y := by
+  have heff : IsEffectiveStep Θ Ψ X := (isEffectiveStep_iff_not hX hwo).2 h
+  obtain ⟨Y, hY, hrec⟩ := exists_isTransfiniteRec hX hwo heff
+  exact ⟨Y, hY, fun j n ↦ (hrec j n).trans (and_congr_right fun hj ↦
+    heff j hj _ (RCA₀.colsBelow_mem hX hY j) (hrec.colsBelow hwo.lo j) n)⟩
 
 /-- **Uniqueness**: in `ACA₀`, at most one set of the model is defined by transfinite recursion
 along a well-founded `X` with a given step `Θ`. The step may be any predicate, definable or not

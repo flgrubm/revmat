@@ -487,6 +487,35 @@ info: 'ReverseMath.ACA₀.etr' depends on axioms: [propext, Classical.choice, Qu
 #guard_msgs in
 #print axioms ReverseMath.ACA₀.etr
 
+/-- For an effective step along a well-ordering, the set described by the finite approximations is
+defined by the recursion. `T` and `S` are finite forms of the step and of its complement. -/
+example [ACA₀ 𝔐] {Θ Ψ : Set 𝔐.N → 𝔐.N → 𝔐.N → Prop} {T S : 𝔐.N → 𝔐.N → Prop} (hX : X ∈ 𝔐.sets)
+    (hwo : WO X) (h : IsEffectiveStep Θ Ψ X) (hT : IsFiniteForm Θ T) (hS : IsFiniteForm Ψ S) :
+    IsTransfiniteRec Θ X (approximatedSet X T S) :=
+  ACA₀.isTransfiniteRec_approximatedSet hX hwo h hT hS
+
+/--
+info: 'ReverseMath.ACA₀.etr_of_approximations' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.etr_of_approximations
+
+/-- A recursion along a well-ordering with the `Π⁰₁` step `¬Ψ` defines a set if the step is
+equivalent to a `Σ⁰₁` formula `Θ` for the sets `Z` that this recursion produces. -/
+example [ACA₀ 𝔐] {Θ Ψ : Set 𝔐.N → 𝔐.N → 𝔐.N → Prop} (hX : X ∈ 𝔐.sets) (hwo : WO X)
+    (hΘ : 𝔐.UDefinable (𝚺⁰ 1) (k := 2) fun Z v ↦ Θ Z (v 0) (v 1))
+    (hΨ : 𝔐.UDefinable (𝚺⁰ 1) (k := 2) fun Z v ↦ Ψ Z (v 0) (v 1))
+    (h : ∀ j ∈ field X, ∀ Z ∈ 𝔐.sets,
+      IsTransfiniteRecBelow (fun Z j n ↦ ¬Ψ Z j n) X j Z → ∀ n, Θ Z j n ↔ ¬Ψ Z j n) :
+    ∃ Y ∈ 𝔐.sets, IsTransfiniteRec (fun Z j n ↦ ¬Ψ Z j n) X Y :=
+  ACA₀.exists_isTransfiniteRec_not hX hwo h
+
+/--
+info: 'ReverseMath.ACA₀.exists_isTransfiniteRec_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.exists_isTransfiniteRec_not
+
 /-- The fast-growing hierarchy over any function `g` of the model exists in `ACA₀`: `F 0 = g`, and
 `F (k + 1) n` is `F k` applied `n` times to `n`. The values in between form the sequence `s`. -/
 example [ACA₀ 𝔐] {g : 𝔐.N → 𝔐.N} (hg : g ∈ 𝔐.funs) :

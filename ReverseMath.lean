@@ -92,6 +92,7 @@ public import ReverseMath.Principles.WeakWellOrder
 public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.EffectiveRecursion
+public import ReverseMath.Principles.RecursionApproximations
 public import ReverseMath.Principles.IteratedJump
 public import ReverseMath.Principles.ArithIteration
 public import ReverseMath.Principles.AnalyticNormalForm
@@ -559,6 +560,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
 * [`Principles.EffectiveRecursion`](##ReverseMath.Principles.EffectiveRecursion): `ACA₀` proves effective transfinite recursion, where each stage is `Δ⁰₁` in the earlier ones.
+* [`Principles.RecursionApproximations`](##ReverseMath.Principles.RecursionApproximations): a second proof that `ACA₀` proves effective transfinite recursion, which builds the set from finite approximations.
 * [`Principles.IteratedJump`](##ReverseMath.Principles.IteratedJump): iterated Turing jumps and the systems `ACA₀′` and `ACA₀⁺`; `ATR₀ ⊢ ACA₀⁺`; Post's theorem.
 * [`Principles.ArithIteration`](##ReverseMath.Principles.ArithIteration): `ACA₀′` and `ACA₀⁺` iterate every arithmetical operator.
 * [`Principles.AnalyticNormalForm`](##ReverseMath.Principles.AnalyticNormalForm): the `Σ¹₁` normal form: in `ACA₀`, every `Σ¹₁` formula says that a tree has a path; "`X` is a well-ordering" is not `Σ¹₁`.
