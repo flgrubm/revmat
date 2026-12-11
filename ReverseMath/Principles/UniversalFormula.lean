@@ -30,6 +30,9 @@ is called *universal*. It is the basis of the Turing jump
   index.
 * `RCA₀.exists_index_param`: if the family also depends on a number `u`, its index is an explicit
   function of `u` (the s-m-n theorem of computability theory).
+* `RCA₀.exists_fixedPoint_index`: Kleene's recursion theorem. A `Σ⁰₁` property may be defined in
+  terms of its own index: for every `Σ⁰₁` formula `Φ(X, e, n)` without set parameters there is an
+  `e` with `U(X, e, n) ↔ Φ(X, e, n)`.
 * `RCA₀.exists_index_of_definable`: every predicate that is `Σ⁰₁` in a set `X` has an index.
 * `Model.exists_one_parameter`: one set parameter suffices. A family `Θ X v` defined by a `Σ⁰ₛ` or
   `Π⁰ₛ` formula with any set parameters is a family of the same class without set parameters,
@@ -71,6 +74,7 @@ results; the construction below is not needed.
 
 ## References
 
+* [DzhafarovMummert2022]
 * [Simpson2009]
 -/
 
@@ -451,6 +455,32 @@ theorem exists_index {Θ : Set 𝔐.N → 𝔐.N → Prop}
   obtain ⟨c, w, h⟩ := exists_index_param (Θ := fun X _ n ↦ Θ X n)
     (DefinableFamily.comp_var (𝔐 := 𝔐.withSets ∅) hΘ ![1])
   exact ⟨_, fun X hX ↦ h X hX 0⟩
+
+/-- **The recursion theorem** (Kleene; [DzhafarovMummert2022], Theorem 2.4.11): a `Σ⁰₁` property may
+be defined in terms of its own index. In detail, let the family `Φ X e n` be defined by a `Σ⁰₁`
+formula without set parameters, and let `U` be the universal formula (`Sigma01Satisfied`). Then
+there is a number `e` such that `U(X, e, n) ↔ Φ X e n` for all sets `X` of the model and all `n`.
+
+Proof: by the s-m-n theorem (`exists_index_param`) there is a function `d` such that `d u` is an
+index of the property `U(X, u, ⟪u, n⟫)` of `n`. The property `Φ X (d u) n` of the pair `⟪u, n⟫` is
+`Σ⁰₁`, so it has an index `v`. Take `u = v`: the number `e = d v` satisfies
+`U(X, d v, n) ↔ U(X, v, ⟪v, n⟫) ↔ Φ X (d v) n`. -/
+theorem exists_fixedPoint_index {Φ : Set 𝔐.N → 𝔐.N → 𝔐.N → Prop}
+    (hΦ : (𝔐.withSets ∅).UDefinable (k := 2) (𝚺⁰ 1) fun X v ↦ Φ X (v 0) (v 1)) :
+    ∃ e, ∀ X ∈ 𝔐.sets, ∀ n, Sigma01Satisfied X e n ↔ Φ X e n := by
+  have hU : (𝔐.withSets ∅).DefinableFamily (m := 1) (k := 2) (𝚺⁰ 1) fun V v ↦
+      Sigma01Satisfied (𝔐 := 𝔐) (V 0) (v 0) (v 1) :=
+    sigma01Satisfied_definableFamily (𝔐 := 𝔐.withSets ∅)
+  have hcons : DefinableFn (𝔐 := 𝔐.withSets ∅) fun v : Fin 2 → 𝔐.N ↦ v 0 ∷ v 1 :=
+    adjoin_definableFn (𝔐 := 𝔐.withSets ∅)
+  -- `d u = ⟪c, u ∷ w⟫`
+  obtain ⟨c, w, hd⟩ := exists_index_param (𝔐 := 𝔐)
+    (Θ := fun X u n ↦ Sigma01Satisfied X u ⟪u, n⟫) (by rm_definability)
+  obtain ⟨v, hv⟩ := exists_index (𝔐 := 𝔐)
+    (Θ := fun X p ↦ Φ X ⟪c, π₁ p ∷ w⟫ (π₂ p)) (by rm_definability)
+  refine ⟨⟪c, v ∷ w⟫, fun X hX n ↦ ?_⟩
+  calc Sigma01Satisfied X ⟪c, v ∷ w⟫ n ↔ Sigma01Satisfied X v ⟪v, n⟫ := (hd X hX v n).symm
+    _ ↔ Φ X ⟪c, v ∷ w⟫ n := by rw [← hv X hX, pi₁_pair, pi₂_pair]
 
 /-- Every predicate that is `Σ⁰₁` in the set `X`, that is, defined by a `Σ⁰₁` formula with `X` as
 the only set parameter, has an index. -/
