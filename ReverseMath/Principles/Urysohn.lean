@@ -43,6 +43,11 @@ from `x` to `x'`. Let
 
 * `RCA₀.urysohnLemma`: `RCA₀` proves Urysohn's lemma.
 
+## See also
+
+* [`RCA₀.tietzeExtension`](##ReverseMath.RCA₀.tietzeExtension): the Tietze extension theorem, proved
+  with the same method.
+
 ## References
 
 * [Simpson2009], §II.7

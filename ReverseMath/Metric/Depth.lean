@@ -60,7 +60,8 @@ Two codes of the same set can give different depths.
 
 * [`MetricCode.exists_contFun_depth`](##ReverseMath.MetricCode.exists_contFun_depth): the depth is
   a continuous function of `x`.
-* [`RCA₀.urysohnLemma`](##ReverseMath.RCA₀.urysohnLemma): Urysohn's lemma, proved with the depth.
+* [`RCA₀.urysohnLemma`](##ReverseMath.RCA₀.urysohnLemma),
+  [`RCA₀.tietzeExtension`](##ReverseMath.RCA₀.tietzeExtension): two theorems proved with the depth.
 
 ## References
 

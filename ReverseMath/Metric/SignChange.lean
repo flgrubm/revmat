@@ -21,9 +21,11 @@ function, under two conditions on `D`:
   model;
 * from `x` to `x'` the value `D x q` changes by at most `(2 + 2|q|) · d(x, x')`.
 
-For example, the function of Urysohn's lemma is a quotient `h₀ / (h₀ + h₁)`, the place where
-`q ↦ q · (h₀(x) + h₁(x)) - h₀(x)` changes its sign
-([`RCA₀.urysohnLemma`](##ReverseMath.RCA₀.urysohnLemma)).
+Two theorems are proved in this way. The function of Urysohn's lemma is a quotient
+`h₀ / (h₀ + h₁)`, the place where `q ↦ q · (h₀(x) + h₁(x)) - h₀(x)` changes its sign
+([`RCA₀.urysohnLemma`](##ReverseMath.RCA₀.urysohnLemma)). The Tietze extension theorem uses a
+function `D` whose sign changes at `f(x)` for every `x` in the closed set on which `f` is given
+([`RCA₀.tietzeExtension`](##ReverseMath.RCA₀.tietzeExtension)).
 
 ## Main definitions
 

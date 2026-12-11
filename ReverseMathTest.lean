@@ -1437,6 +1437,11 @@ example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RealUncountable 𝔐 �
 example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, UrysohnLemma 𝔐 :=
   fun _ h ↦ ⟨h, RCA₀.urysohnLemma _⟩
 
+/-- The Tietze extension theorem holds in every model of `RCA₀`, for functions with values in an
+interval and for functions with values in `ℝ`. -/
+example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, TietzeExtension 𝔐 ∧ RealTietzeExtension 𝔐 :=
+  fun _ h ↦ ⟨h, RCA₀.tietzeExtension _, RCA₀.realTietzeExtension _⟩
+
 example : CompactHeineBorel 𝔐 ↔ WKL 𝔐 := RCA₀.compactHeineBorel_iff_wkl
 example : WKL₀ 𝔐 ↔ ∃ _ : RCA₀ 𝔐, CompactHeineBorel 𝔐 := wkl₀_iff_compactHeineBorel 𝔐
 example : CompactSeqCompact 𝔐 ↔ ACA 𝔐 := RCA₀.compactSeqCompact_iff_aca
@@ -1502,6 +1507,20 @@ info: 'ReverseMath.RCA₀.urysohnLemma' depends on axioms:
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.urysohnLemma
+
+/--
+info: 'ReverseMath.RCA₀.tietzeExtension' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.tietzeExtension
+
+/--
+info: 'ReverseMath.RCA₀.realTietzeExtension' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.realTietzeExtension
 
 /--
 info: 'ReverseMath.RCA₀.compactHeineBorel_iff_wkl' depends on axioms:

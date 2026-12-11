@@ -307,10 +307,10 @@ What is not formalized, with what each item needs. Everything else is on the lan
 4. **Strictness of the induction hierarchy** (`IΣ⁰ₙ ⊬ BΣ⁰ₙ₊₁`, `BΣ⁰ₙ₊₁ ⊬ IΣ⁰ₙ₊₁`): each needs a
    further family of nonstandard models. Done: the case `n = 0` of the second
    (`RCA₀* + BΣ⁰₁ ⊬ IΣ⁰₁`), hence `RCA₀* ⊬ RCA₀`.
-5. **Codings**: products of metric spaces and sequences of continuous functions; theorems about
-   continuous functions defined on a closed set. Done: the number systems, sequences of reals,
-   complete separable metric spaces, open sets, closed sets (as complements of open sets),
-   continuous functions, and countable abelian groups, commutative rings, fields and vector spaces.
+5. **Codings**: products of metric spaces and sequences of continuous functions. Done: the number
+   systems, sequences of reals, complete separable metric spaces, open sets, closed sets (as
+   complements of open sets), continuous functions on a space or on a closed set, and countable
+   abelian groups, commutative rings, fields and vector spaces.
 6. **More equivalences**:
    - *Algebraic and real closures* (Simpson, §§II.9, IV.4 and IV.5): the uniqueness of the algebraic
      closure and the existence of real closures of formally real fields, both equivalent to `WKL`.
@@ -323,9 +323,9 @@ What is not formalized, with what each item needs. Everything else is on the lan
 
    Done in algebra: bases of vector spaces, torsion subgroups, maximal and prime ideals, and
    orderings of formally real fields. Done in analysis: convergence of sequences of reals and of
-   points, the Baire category theorem, Urysohn's lemma, the Heine–Borel theorem, and the
-   theorems about continuous functions on `[0, 1]` (uniform continuity, boundedness, suprema,
-   maxima).
+   points, the Baire category theorem, Urysohn's lemma, the Tietze extension theorem, the
+   Heine–Borel theorem, and the theorems about continuous functions on `[0, 1]` (uniform continuity,
+   boundedness, suprema, maxima).
 7. **Analytical automation**: `rm_definability` for `↔` over set quantifiers, for a `∀` number
    quantifier before an `∃` set quantifier (which needs choice) and for substitution of set
    families that depend on number variables; a `#rm_level`-style command reporting the classes

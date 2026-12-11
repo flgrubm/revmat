@@ -88,6 +88,7 @@ public import ReverseMath.Principles.IntermediateValue
 public import ReverseMath.Principles.BaireCategory
 public import ReverseMath.Principles.Uncountable
 public import ReverseMath.Principles.Urysohn
+public import ReverseMath.Principles.Tietze
 public import ReverseMath.Principles.FanTheorem
 public import ReverseMath.Principles.MetricHeineBorel
 public import ReverseMath.Principles.SequentialCompactness
@@ -298,6 +299,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | The reals are uncountable: every sequence of reals misses some real; the same for the points of a complete separable metric space without isolated points | [`RCA₀.realUncountable`](##ReverseMath.RCA₀.realUncountable), [`RCA₀.perfectUncountable`](##ReverseMath.RCA₀.perfectUncountable) | Theorem II.4.9, Corollary II.5.9 |
 | Baire category theorem: in a complete separable metric space, the intersection of a sequence of dense open sets is dense | [`RCA₀.baireCategory`](##ReverseMath.RCA₀.baireCategory) | Theorem II.5.8 |
 | Urysohn's lemma: for disjoint closed sets `C₀` and `C₁` of a complete separable metric space there is a continuous function to `[0, 1]` that is `0` exactly on `C₀` and `1` exactly on `C₁` | [`RCA₀.urysohnLemma`](##ReverseMath.RCA₀.urysohnLemma) | Lemma II.7.3 |
+| Tietze extension theorem: a continuous function on a closed set of a complete separable metric space extends to a continuous function on the whole space; for values in an interval and for values in `ℝ` | [`RCA₀.tietzeExtension`](##ReverseMath.RCA₀.tietzeExtension), [`RCA₀.realTietzeExtension`](##ReverseMath.RCA₀.realTietzeExtension) | Theorem II.7.5 |
 
 ### Chapter III: `ACA₀`
 
@@ -653,6 +655,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.BaireCategory`](##ReverseMath.Principles.BaireCategory): `RCA₀` proves the Baire category theorem for complete separable metric spaces.
 * [`Principles.Uncountable`](##ReverseMath.Principles.Uncountable): `RCA₀` proves that the reals, and the complete separable metric spaces without isolated points, are uncountable.
 * [`Principles.Urysohn`](##ReverseMath.Principles.Urysohn): `RCA₀` proves Urysohn's lemma for complete separable metric spaces.
+* [`Principles.Tietze`](##ReverseMath.Principles.Tietze): `RCA₀` proves the Tietze extension theorem for complete separable metric spaces.
 * [`Principles.FanTheorem`](##ReverseMath.Principles.FanTheorem): `WKL` proves the fan theorem, the combinatorial core of compactness: if every function below a given bound has a marked initial segment, then one length suffices for all of them.
 * [`Principles.MetricHeineBorel`](##ReverseMath.Principles.MetricHeineBorel): the Heine–Borel theorem for compact metric spaces is equivalent to `WKL`.
 * [`Principles.SequentialCompactness`](##ReverseMath.Principles.SequentialCompactness): the convergence of Cauchy sequences in complete separable metric spaces, and convergent subsequences in compact ones, are each equivalent to `ACA`.
