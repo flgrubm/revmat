@@ -62,6 +62,7 @@ const cy = (n: Node, l: Layout) => (n.row - TOP) * l.rowH + l.h / 2 + 1;
 /** What an arrow says, in words. */
 function words(a: Arrow): string {
   const [p, q] = [node(a.from).name, node(a.to).name];
+  if (!a.lean) return `${p} is taken together with ${q}, so it proves ${q} by definition`;
   return `${p} proves ${q}${a.strict ? `, but not conversely (countermodel: ${a.strict.countermodel})` : ""}`;
 }
 
