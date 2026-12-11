@@ -518,18 +518,35 @@ have nonstandard numbers.
 | $\mathsf{ACA}_0 \nvdash \mathrm{Con}(\mathsf{PA})$        | a model of $\mathsf{PA}$ in which $\mathrm{Con}(\mathsf{PA})$ is false, with all its definable sets                      | `not_aca₀_entails_con_peano`   | from Corollary IX.1.6                     |
 | $\mathsf{ACA}_0 \nvdash \mathsf{ACA}_0'$                  | a nonstandard model of $\mathsf{PA}$ with all its definable sets                                                         | `not_aca₀_entails_aca₀Prime`   | [DzhafarovMummert2022], Proposition 5.6.6 |
 | $\mathsf{RCA}_0^* \nvdash \mathsf{RCA}_0$                 | an initial segment of a nonstandard model of $\mathsf{RCA}_0$, closed under $2^x$ (an _exponential cut_)                 | `not_rca₀Star_entails_rca₀`    | [SimpsonSmith1986]; §X.4                  |
+| $\mathsf{RCA}_0 \nvdash \mathsf{B}\Sigma^0_2$ | the $\Sigma_2$-definable elements of a model of $\mathsf{PA}$ in which $\mathrm{Con}(\mathsf{PA})$ is false, with their $\Delta_1$-definable sets | `Zoo.not_rca₀_entails_bSigma0_two` | [ParisKirby1978]; [DzhafarovMummert2022], Theorem 6.3.4 |
 
 The models in the first two rows exist by Gödel's second incompleteness theorem ([an example
-page](/examples/nonstandard/) explains the construction). The two systems in each of the last two
+page](/examples/nonstandard/) explains the construction). The two systems in each of the last three
 rows have the same ω-models. In the third row this is because for each standard $n$ the first $n$
 jumps exist by $\mathsf{ACA}_0$, so the two systems can differ only at a nonstandard $n$. In the
-fourth row it is because the systems differ only in induction, which holds for every property of the
-standard numbers.
+last two rows it is because the systems differ only in induction or bounding, and in the standard
+numbers every instance of induction and of bounding holds.
 
 For the fourth row, take a nonstandard number $a$ and keep the numbers below one of
 $a, 2^a, 2^{2^a}, \dots$, for a tower of any standard height. In the new model, "the tower of height
 $n$ exists" is a $\Sigma^0_1$ property that holds for $n = 0$ and passes from $n$ to $n + 1$, but
 fails for $n = a$. So $\Sigma^0_1$ induction fails.
+
+For the last row, call an element of a model $M$ of $\mathsf{PA}$ _$\Sigma_2$-definable_ if some
+$\Sigma_2$ formula without parameters holds of it and of no other element of $M$. The
+$\Sigma_2$-definable elements form a model of $\mathsf{I}\Sigma_1$, and a formula that is both
+$\Sigma_2$ and $\Pi_2$ is true among them exactly when it is true in $M$. The sentence
+$\mathrm{Con}(\mathsf{PA})$ is $\Pi_1$ and false in $M$, so it is false among them too, and one of
+them, $c$, is nonstandard. Each $\Sigma_2$-definable $x$ is defined by a formula
+$\exists z\, \pi(y, z)$ with $\pi$ a $\Pi_1$ formula, and the Gödel number of $\pi$, a _code_ of
+$x$, is standard, hence below $c$. If $\Sigma^0_2$ bounding held among the $\Sigma_2$-definable
+elements, one bound $b$ would serve for all $x < 2^c$: each would have a code $w < c$ whose formula
+holds of $x$ and some $z < b$. This statement has only bounded quantifiers in front of a formula
+that is both $\Sigma_2$ and $\Pi_2$, so it would be true in $M$ as well. In $M$ it is false, by a
+diagonal argument. Read the numbers below $2^c$ as the subsets of $\{0, \dots, c - 1\}$. The set of
+all $i < c$ that do not belong to the number with code $i$ has no code below $c$. (The library
+takes for each code the least pair $(x, z)$ that satisfies its formula, so that a code names at
+most one number, also in $M$.)
 
 ### Smallest ω-models
 
@@ -575,9 +592,10 @@ say](/guide/trust/) explains the connection.
   theorem), and the separations among $\mathsf{RT}^2_2$, $\mathsf{SRT}^2_2$, $\mathsf{COH}$,
   $\mathsf{ADS}$ and $\mathsf{CAC}$.
 - **The hierarchy of induction and bounding.** The implications are proved ([the
-  subsystems](/guide/systems/#induction-and-bounding)), but only one is proved to be strict: over
+  subsystems](/guide/systems/#induction-and-bounding)), but only two are proved to be strict: over
   $\mathsf{RCA}_0^*$, bounding for $\Sigma^0_1$ formulas does not imply induction for them
-  (`not_rca₀Star_and_bSigma0_one_entails_iSigma0_one`).
+  (`not_rca₀Star_and_bSigma0_one_entails_iSigma0_one`), and $\mathsf{RCA}_0$, which has
+  $\Sigma^0_1$ induction, does not prove $\Sigma^0_2$ bounding (`Zoo.not_rca₀_entails_bSigma0_two`).
 
 The [roadmap](https://github.com/flgrubm/revmat/blob/main/DESIGN.md#8-roadmap) says what each item
 needs.

@@ -310,9 +310,15 @@ countermodel again has a nonstandard element
   `exists_model_not_con` asks for.
 - **Strictness of the induction hierarchy.** The library proves
   $\mathsf{I}\Sigma^0_{n+1} \to \mathsf{B}\Sigma^0_{n+1} \to \mathsf{I}\Sigma^0_n$
-  ([`Theories.Collection`](lean:ReverseMath.Theories.Collection)) but only one of these implications
-  is proved strict: over $\mathsf{RCA}_0^*$, $\mathsf{B}\Sigma^0_1$ does not imply
+  ([`Theories.Collection`](lean:ReverseMath.Theories.Collection)), and two of these implications
+  are proved strict. Over $\mathsf{RCA}_0^*$, $\mathsf{B}\Sigma^0_1$ does not imply
   $\mathsf{I}\Sigma^0_1$, by the cut above
   ([`not_rca₀Star_and_bSigma0_one_entails_iSigma0_one`](lean:ReverseMath.not_rca₀Star_and_bSigma0_one_entails_iSigma0_one)).
-  Each further separation needs its own family of nonstandard models; the construction
-  `Model.ofFirstOrder` reduces it to a model of first-order arithmetic.
+  And $\mathsf{RCA}_0$ does not prove $\mathsf{B}\Sigma^0_2$
+  ([`Zoo.not_rca₀_entails_bSigma0_two`](lean:ReverseMath.Zoo.not_rca₀_entails_bSigma0_two)): the
+  countermodel is `Model.ofFirstOrder K`, where `K` consists of the elements definable by
+  $\Sigma_2$ formulas in a model `M` of `𝗣𝗔` in which `conPeano` fails
+  ([`NonstandardModel.SigmaBounding`](lean:module:ReverseMath.NonstandardModel.SigmaBounding)).
+  The next case, $\mathsf{RCA}_0 + \mathsf{B}\Sigma^0_2 \nvdash \mathsf{I}\Sigma^0_2$, and the
+  levels above need further families of nonstandard models; the construction `Model.ofFirstOrder`
+  reduces each to a model of first-order arithmetic.

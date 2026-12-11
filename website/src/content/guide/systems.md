@@ -114,9 +114,11 @@ What the library proves about them:
 - Under $\mathsf{I}\Sigma^0_n$ the numbers of the model satisfy Foundation's
   [$\mathsf{I}\Sigma_n$](lean:FFL.FirstOrder.Arithmetic.ISigma) (`ISigma0.models_ISigma`).
 
-One of these implications is proved to be strict: over $\mathsf{RCA}_0^*$, $\mathsf{B}\Sigma^0_1$
-does not imply $\mathsf{I}\Sigma^0_1$ (`not_rca₀Star_and_bSigma0_one_entails_iSigma0_one`). That the
-others are strict is not formalized: it needs further nonstandard models.
+Two of these implications are proved to be strict. Over $\mathsf{RCA}_0^*$, $\mathsf{B}\Sigma^0_1$
+does not imply $\mathsf{I}\Sigma^0_1$ (`not_rca₀Star_and_bSigma0_one_entails_iSigma0_one`). Over
+$\mathsf{RCA}_0$, which has $\mathsf{I}\Sigma^0_1$, $\mathsf{B}\Sigma^0_2$ does not follow
+(`Zoo.not_rca₀_entails_bSigma0_two`). That the others are strict is not formalized: it needs
+further nonstandard models.
 
 ## Formula classes are syntax
 

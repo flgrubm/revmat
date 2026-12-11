@@ -382,7 +382,14 @@ export const ARROWS: Arrow[] = [
   { from: "ads", to: "coh", route: "over", lean: "ReverseMath.ADS.coh" },
   { from: "coh", to: "cads", route: "down", lean: "ReverseMath.COH.cads" },
   { from: "srt22", to: "bs2", route: "over", lean: "ReverseMath.SRT2.bSigma0_two" },
-  { from: "bs2", to: "rca", route: "under", in: 1 },
+  {
+    from: "bs2",
+    to: "rca",
+    route: "under",
+    in: 1,
+    strict: not("Zoo.not_rca₀_entails_bSigma0_two", "a nonstandard model"),
+    label: "wide",
+  },
   { from: "sads", to: "rca", route: "under", in: -1 },
   { from: "cads", to: "rca", route: "under", in: -1 },
 ];
