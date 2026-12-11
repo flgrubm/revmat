@@ -197,7 +197,7 @@ private def headName? (e : Expr) : Option Name :=
 /-- The head of the body of a predicate or function `fun v ↦ …` (or of the predicate itself). -/
 private def lamHead? (P : Expr) : Option Name :=
   match P with
-  | .lam _ _ b _ => headName? b
+  | .lam _ _ b _ => headName? b.headBeta
   | _ => headName? P
 
 private def definableFnName : Name := `ReverseMath.Model.DefinableFn
@@ -547,7 +547,8 @@ private structure Match where
 predicate or function of a hypothesis in the variables `w` (and the set variables `W` of a
 family with `m'` sets): `hb = θ b₁ … bₘ`, where each `bⱼ` is a variable `w i`, which is matched
 with the `j`-th argument of `body`, or a set variable `W i`, which is matched with a set, or does
-not mention `w` and `W` and must agree with the argument of `body`. -/
+not mention `w` and `W` and must agree with the argument of `body`, or is an application
+`θ' c₁ … cₗ` that is matched with the argument of `body` in the same way, as in `code (f (w 0))`. -/
 private def matchArgs (hb w : Expr) (W? : Option Expr) (m' n v body : Expr) :
     M (Option Match) := do
   let hargs := hb.getAppArgs
@@ -560,9 +561,12 @@ private def matchArgs (hb w : Expr) (W? : Option Expr) (m' n v body : Expr) :
   let mut S : Array (Option Expr) := Array.replicate (mLit.getD 0) none
   let mut whole := false
   let mut wholeSets := false
-  for j in [:hargs.size] do
-    let hj := hargs[j]!.headBeta
-    let gj := gargs[j]!
+  -- the arguments still to be matched, the first one last
+  let mut todo := (hargs.zip gargs).reverse
+  while !todo.isEmpty do
+    let (hj, gj) := todo.back!
+    todo := todo.pop
+    let hj := hj.headBeta
     if hj == w then
       unless gj == v do return none
       whole := true
@@ -583,7 +587,11 @@ private def matchArgs (hb w : Expr) (W? : Option Expr) (m' n v body : Expr) :
       | some a => unless ← isDefEq a gj do return none
     else if !hj.containsFVar w.fvarId! && !W?.any (hj.containsFVar ·.fvarId!) then
       unless ← isDefEq hj gj do return none
-    else return none
+    else
+      let gj := gj.headBeta
+      unless hj.isApp && hj.getAppNumArgs == gj.getAppNumArgs && (headName? hj).isSome &&
+        headName? hj == headName? gj do return none
+      todo := todo ++ (hj.getAppArgs.zip gj.getAppArgs).reverse
   let sets : Option (Array Expr) ← do
     if W?.isNone || wholeSets then pure none
     else

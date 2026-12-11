@@ -16,7 +16,8 @@ coding functions enter definitions.
 * variables, constants, `+` and `·` (and so every term function);
 * `if P v then f v else g v` for a `Δ⁰₁` condition `P`;
 * Foundation's pairing `⟪x, y⟫` and its inverses `π₁`, `π₂`;
-* Foundation's finite sequences: `lh s`, `znth s i`, `s ⁀' x`, and exponentiation `Exp.exp`;
+* Foundation's finite sequences: `lh s`, `znth s i`, `s ⁀' x`, the finite set `insert x s`, and
+  exponentiation `Exp.exp`;
 * hypotheses `DefinableFn (fun v ↦ g (v 0))` (and the binary analogue) about Lean functions `g`,
   and the functions of the model ([`RCA0.Functions`](##ReverseMath.RCA0.Functions));
 
@@ -33,7 +34,7 @@ finite-set membership), … over them, at every class containing the `Δ⁰₁` 
 ## Main results
 
 * `Model.DefinableFn.add`, `mul`, `ite`, `pair`, `pi₁`, `pi₂`, `lh`, `znth`, `seqCons`,
-  `exponential`: closure of definable functions under the operations above.
+  `hfsInsert`, `exponential`: closure of definable functions under the operations above.
 * `Model.Definable.compFn`: substituting definable functions into a definition.
 * `Model.Definable.eq_fn`, `lt_fn`, `mem_fn`, `ball_fn`, `seq`, `hfsMem`, …: atomic formulas and
   bounded quantifiers over definable functions.
@@ -292,6 +293,11 @@ lemma znth (hf : DefinableFn f) (hg : DefinableFn g) : DefinableFn fun v ↦ znt
 lemma seqCons (hf : DefinableFn f) (hg : DefinableFn g) : DefinableFn fun v ↦ f v ⁀' g v :=
   comp₂ (of_firstOrder (seqCons_definable' _)) hf hg
 
+/-- Adding an element to a finite set is definable. -/
+lemma hfsInsert (hf : DefinableFn f) (hg : DefinableFn g) :
+    DefinableFn fun v ↦ insert (f v) (g v) :=
+  comp₂ (of_firstOrder insert_definable.of_zero) hf hg
+
 /-- Exponentiation `Exp.exp x = 2 ^ x`, applied to a definable function, is definable. -/
 lemma exponential (hf : DefinableFn f) : DefinableFn fun v ↦ Exp.exp (f v) :=
   comp₁ (of_firstOrder exp_definable_deltaZero.of_zero) hf
@@ -442,7 +448,7 @@ attribute [rm_definability]
   Model.DefinableFn.add Model.DefinableFn.mul Model.DefinableFn.ite
   Model.DefinableFn.pair Model.DefinableFn.pi₁ Model.DefinableFn.pi₂
   Model.DefinableFn.lh Model.DefinableFn.znth Model.DefinableFn.seqCons
-  Model.DefinableFn.exponential
+  Model.DefinableFn.hfsInsert Model.DefinableFn.exponential
   Model.Definable.eq_fn Model.Definable.ne_fn Model.Definable.lt_fn Model.Definable.le_fn
   Model.Definable.mem_fn Model.Definable.seq Model.Definable.hfsMem Model.Definable.hfsSubset
 
