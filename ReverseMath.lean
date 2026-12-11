@@ -139,6 +139,8 @@ public import ReverseMath.Principles.Higman
 public import ReverseMath.Principles.LimitHomogeneousBounding
 public import ReverseMath.Principles.LimitHomogeneous
 public import ReverseMath.Principles.Cohesiveness
+public import ReverseMath.Principles.LinearExtension
+public import ReverseMath.Principles.StableOrdering
 public import ReverseMath.OmegaModel.Basic
 public import ReverseMath.OmegaModel.Full
 public import ReverseMath.OmegaModel.Reals
@@ -408,6 +410,10 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `SRT²₂ ↔ D²₂` over `RCA₀`, where `D²₂` asks only for an infinite set whose elements have the same limit color | [`RCA₀.srt2_iff_d2`](##ReverseMath.RCA₀.srt2_iff_d2) | [CholakJockuschSlaman2001]; [ChongLemppYang2010] |
 | `D²₂ → BΣ⁰₂` over `RCA₀` | [`D2.bSigma0_two`](##ReverseMath.D2.bSigma0_two) | [ChongLemppYang2010]; [FreundPischkeUftring2026], Lemma 3.9 |
 | `SRT²₂ → BΣ⁰₂`, so `RT²₂ → BΣ⁰₂`, over `RCA₀` | [`SRT2.bSigma0_two`](##ReverseMath.SRT2.bSigma0_two), [`RT2.bSigma0_two`](##ReverseMath.RT2.bSigma0_two) | [Hirst1987]; [CholakJockuschSlaman2001]; [Hirschfeldt2014], Theorem 6.82 |
+| `ADS ↔ SADS + CADS` over `RCA₀`: `SADS` is `ADS` for [stable](##ReverseMath.Model.IsStableLO) linear orderings, in which every element is below almost all others or above almost all others, and `CADS` says that every infinite linear ordering is stable on an infinite set of its elements | [`RCA₀.ads_iff_sads_and_cads`](##ReverseMath.RCA₀.ads_iff_sads_and_cads) | [HirschfeldtShore2007]; [DzhafarovMummert2022], Proposition 9.2.15 |
+| `ADS ↔ CCAC` and `CAC ↔ SCAC + ADS` over `RCA₀`: `SCAC` is `CAC` for [stable](##ReverseMath.Model.IsStablePO) partial orderings, and `CCAC` says that every infinite partial ordering is stable on an infinite set of its elements | [`RCA₀.ads_iff_ccac`](##ReverseMath.RCA₀.ads_iff_ccac), [`RCA₀.cac_iff_scac_and_ads`](##ReverseMath.RCA₀.cac_iff_scac_and_ads) | [HirschfeldtShore2007]; [DzhafarovMummert2022], Propositions 9.2.13 and 9.2.15 |
+| `SRT²₂ → SCAC → SADS` and `COH → CADS` over `RCA₀` | [`SRT2.scac`](##ReverseMath.SRT2.scac), [`SCAC.sads`](##ReverseMath.SCAC.sads), [`COH.cads`](##ReverseMath.COH.cads) | [HirschfeldtShore2007]; [DzhafarovMummert2022], Propositions 9.2.12 and 9.2.15 |
+| Every partial ordering extends to a linear ordering of the same elements, in `RCA₀` | [`RCA₀.exists_linearExtension`](##ReverseMath.RCA₀.exists_linearExtension) | [DzhafarovMummert2022], Exercise 9.13.1 |
 | `WKL₀` proves none of `COH`, `ADS`, `CAC`, `RT²₂` | [`not_wkl₀_entails_coh`](##ReverseMath.not_wkl₀_entails_coh), [`not_wkl₀_entails_rt2`](##ReverseMath.not_wkl₀_entails_rt2) | [CholakJockuschSlaman2001]; [HirschfeldtShore2007]; [Hirst1987]; [Hirschfeldt2014], Theorem 6.34 and Corollary 6.12 |
 | `ADS` with sequences as sets `↔` as functions | [`RCA₀.ads_iff_adsFun`](##ReverseMath.RCA₀.ads_iff_adsFun) | [HirschfeldtShore2007]; [Hirschfeldt2014], Exercise 9.3 |
 
@@ -665,6 +671,8 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.LimitHomogeneousBounding`](##ReverseMath.Principles.LimitHomogeneousBounding): `D²₂ → BΣ⁰₂`.
 * [`Principles.LimitHomogeneous`](##ReverseMath.Principles.LimitHomogeneous): `SRT²₂ ↔ D²₂`.
 * [`Principles.Cohesiveness`](##ReverseMath.Principles.Cohesiveness): `ADS → COH` and `RT²₂ ↔ SRT²₂ + COH`.
+* [`Principles.LinearExtension`](##ReverseMath.Principles.LinearExtension): every partial ordering has a linear extension.
+* [`Principles.StableOrdering`](##ReverseMath.Principles.StableOrdering): stable orderings; the stable and cohesive halves of `ADS` and `CAC`.
 
 ### ω-models and separations
 

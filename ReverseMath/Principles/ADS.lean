@@ -21,6 +21,7 @@ second-order arithmetic. A set is infinite if it is unbounded
 * `ADSFun 𝔐`: the same with the sequence given as a function `f` of the model, with
   `f n <_X f (n + 1)` for all `n`, or `f (n + 1) <_X f n` for all `n`.
 * `CAC 𝔐`: every infinite partial ordering has an infinite chain or antichain.
+* `Model.incPart X`: the partial ordering "`i ≤ j` and `i ≤_X j`", for an ordering `X` of numbers.
 
 ## Main results
 
@@ -38,8 +39,9 @@ second-order arithmetic. A set is infinite if it is unbounded
 
 * An ascending sequence is an infinite set `H` of the field such that `i < j` in `H` implies
   `i <_X j`, and a descending sequence likewise.
-* `CAC → ADS`. Apply `CAC` to the partial ordering `i ≼ j ↔ i ≤ j ∧ i ≤_X j`. A chain is an
-  ascending sequence; in an antichain `i < j` implies `j <_X i`, by linearity of `X`.
+* `CAC → ADS`. Apply `CAC` to the partial ordering `i ≼ j ↔ i ≤ j ∧ i ≤_X j` (`Model.incPart X`). A
+  chain is an ascending sequence of `X`. An antichain is a descending sequence of `X`, because in it
+  `i < j` implies `j <_X i`, by linearity of `X` (`Model.LO.ascending_or_descending`).
 * `ADS → ADSFun`. From an infinite ascending or descending set, primitive recursion gives the
   increasing enumeration `f` (`RCA₀.exists_increasing_enum`), whose consecutive values are
   `X`-ordered.
@@ -56,6 +58,8 @@ second-order arithmetic. A set is infinite if it is unbounded
 
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): `LO`, `PO`, `field` and `OrdLT`.
 * [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT¹`, `RT²` and related principles.
+* [`Principles.StableOrdering`](##ReverseMath.Principles.StableOrdering): the stable and cohesive
+  halves of `ADS` and `CAC`.
 
 ## References
 
@@ -104,42 +108,61 @@ variable {𝔐}
 
 /-! ## `CAC` implies `ADS` -/
 
+namespace Model
+
+variable {X : Set 𝔐.N} {i j : 𝔐.N}
+
+/-- The part of the ordering `X` that agrees with the ordering of the numbers: `i` is below or equal
+to `j` iff `i ≤ j` and `i ≤_X j`. -/
+def incPart (X : Set 𝔐.N) : Set 𝔐.N := {p | π₁ p ≤ π₂ p ∧ p ∈ X}
+
+/-- The definition of `incPart X`. -/
+lemma pair_mem_incPart : ⟪i, j⟫ ∈ incPart X ↔ i ≤ j ∧ ⟪i, j⟫ ∈ X := by simp [incPart]
+
+/-- `incPart X` has the same elements as `X`. -/
+lemma field_incPart : field (incPart X) = field X := by
+  ext i
+  simp only [mem_field, pair_mem_incPart, le_refl, true_and]
+
+/-- If `X` is a partial ordering, then so is `incPart X`. -/
+theorem PO.incPart (hX : PO X) : PO (incPart X) where
+  left_mem_field h := field_incPart (X := X) ▸ hX.left_mem_field (pair_mem_incPart.1 h).2
+  right_mem_field h := field_incPart (X := X) ▸ hX.right_mem_field (pair_mem_incPart.1 h).2
+  antisymm h h' := le_antisymm (pair_mem_incPart.1 h).1 (pair_mem_incPart.1 h').1
+  trans h h' := pair_mem_incPart.2 ⟨(pair_mem_incPart.1 h).1.trans (pair_mem_incPart.1 h').1,
+    hX.trans (pair_mem_incPart.1 h).2 (pair_mem_incPart.1 h').2⟩
+
+/-- Let `X` be a linear ordering. A chain of `incPart X` is an ascending sequence of `X`. An
+antichain of `incPart X` is a descending sequence of `X`: if `i < j` are in the antichain, then not
+`i ≤_X j`, so `j <_X i`. -/
+theorem LO.ascending_or_descending (hX : LO X) {H : Set 𝔐.N} (hH : H ⊆ field X)
+    (h : (∀ i ∈ H, ∀ j ∈ H, ⟪i, j⟫ ∈ Model.incPart X ∨ ⟪j, i⟫ ∈ Model.incPart X) ∨
+      ∀ i ∈ H, ∀ j ∈ H, i ≠ j → ⟪i, j⟫ ∉ Model.incPart X) :
+    (∀ i ∈ H, ∀ j ∈ H, i < j → OrdLT X i j) ∨ ∀ i ∈ H, ∀ j ∈ H, i < j → OrdLT X j i := by
+  rcases h with hchain | hanti
+  · refine .inl fun i hi j hj hij ↦ ?_
+    rcases hchain i hi j hj with h | h
+    · exact ⟨(pair_mem_incPart.1 h).2, hij.ne⟩
+    · exact absurd (pair_mem_incPart.1 h).1 (not_le.2 hij)
+  · refine .inr fun i hi j hj hij ↦ ?_
+    have hn : ⟪i, j⟫ ∉ X := fun h ↦ hanti i hi j hj hij.ne (pair_mem_incPart.2 ⟨hij.le, h⟩)
+    exact ⟨(hX.total (hH hi) (hH hj)).resolve_left hn, hij.ne'⟩
+
+end Model
+
+/-- In `RCA₀`, `incPart X` is a set of the model if `X` is. -/
+theorem RCA₀.incPart_mem [RCA₀ 𝔐] {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) : Model.incPart X ∈ 𝔐.sets :=
+  RCA₀.setOf_mem
+
 /-- **`CAC` implies `ADS` over `RCA₀`** ([HirschfeldtShore2007]; [Hirschfeldt2014], Exercise 9.3
-(a)): apply `CAC` to the partial ordering `i ≼ j ↔ i ≤ j ∧ i ≤_X j`. A chain is an ascending
-sequence; in an antichain `i < j` implies `j <_X i`, by linearity of `X`. -/
+(a)): apply `CAC` to the partial ordering `i ≼ j ↔ i ≤ j ∧ i ≤_X j` (`Model.incPart X`). A chain is
+an ascending sequence; in an antichain `i < j` implies `j <_X i`, by linearity of `X`. -/
 theorem CAC.ads [RCA₀ 𝔐] (h : CAC 𝔐) : ADS 𝔐 := by
   intro X hX hLO hinf
-  set P : Set 𝔐.N := {p | π₁ p ≤ π₂ p ∧ p ∈ X} with hPdef
-  have hP : ∀ i j, ⟪i, j⟫ ∈ P ↔ i ≤ j ∧ ⟪i, j⟫ ∈ X := fun i j ↦ by simp [hPdef]
-  have hPs : P ∈ 𝔐.sets := RCA₀.setOf_mem
-  have hfield : Model.field P = Model.field X := by
-    ext i
-    simp only [Model.mem_field, hP, le_refl, true_and]
-  have hPO : Model.PO P := by
-    refine ⟨fun hij ↦ ?_, fun hij ↦ ?_, fun hij hji ↦ ?_, fun hij hjk ↦ ?_⟩
-    · rw [Model.mem_field, hP]
-      exact ⟨le_refl _, hLO.left_mem_field ((hP _ _).1 hij).2⟩
-    · rw [Model.mem_field, hP]
-      exact ⟨le_refl _, hLO.right_mem_field ((hP _ _).1 hij).2⟩
-    · exact le_antisymm ((hP _ _).1 hij).1 ((hP _ _).1 hji).1
-    · rw [hP] at hij hjk ⊢
-      exact ⟨hij.1.trans hjk.1, hLO.trans hij.2 hjk.2⟩
-  obtain ⟨H, hH, hHinf, hHf, hcase⟩ := h P hPs hPO (hfield ▸ hinf)
-  refine ⟨H, hH, hHinf, hfield ▸ hHf, ?_⟩
-  rcases hcase with hchain | hanti
-  · refine .inl fun i hi j hj hij ↦ ?_
-    rcases hchain i hi j hj with h1 | h1
-    · have h1 := (hP _ _).1 h1
-      exact ⟨h1.2, hij.ne⟩
-    · exact absurd ((hP _ _).1 h1).1 (not_le.2 hij)
-  · refine .inr fun i hi j hj hij ↦ ?_
-    have hn : ⟪i, j⟫ ∉ P := hanti i hi j hj hij.ne
-    rw [hP] at hn
-    have hiF : i ∈ Model.field X := hfield ▸ hHf hi
-    have hjF : j ∈ Model.field X := hfield ▸ hHf hj
-    rcases hLO.total hiF hjF with hx | hx
-    · exact absurd ⟨hij.le, hx⟩ hn
-    · exact ⟨hx, hij.ne'⟩
+  obtain ⟨H, hH, hHinf, hHf, hcase⟩ := h _ (RCA₀.incPart_mem hX) hLO.toPO.incPart
+    (Model.field_incPart (X := X) ▸ hinf)
+  have hHf := hHf.trans Model.field_incPart.subset
+  exact ⟨H, hH, hHinf, hHf, hLO.ascending_or_descending hHf hcase⟩
 
 /-! ## `ADS` with sequences as functions -/
 

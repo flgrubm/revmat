@@ -140,9 +140,10 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
 - **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RTⁿₖ`
   for every standard exponent `n`, `RTⁿ₂ ↔ ACA` for every standard `n ≥ 3`,
   `RT²₂ → CAC → ADS → COH`, the decomposition `RT²₂ ↔ SRT²₂ + COH` into a stable and a cohesive
-  part, `D²₂ → BΣ⁰₂` and `SRT²₂ ↔ D²₂`, and `WKL₀ ⊬ COH`, hence `WKL₀ ⊬ RT²₂`. `SRT²₂` is Ramsey's
-  theorem for *stable* colorings `c` of pairs, in which every `x` has a limit color `lim_y c(x, y)`;
-  `D²₂` asks only for an infinite set whose elements all have the same limit color.
+  part, the corresponding decompositions of `ADS` and `CAC`, `D²₂ → BΣ⁰₂` and `SRT²₂ ↔ D²₂`, and
+  `WKL₀ ⊬ COH`, hence `WKL₀ ⊬ RT²₂`. `SRT²₂` is Ramsey's theorem for *stable* colorings `c` of
+  pairs, in which every `x` has a limit color `lim_y c(x, y)`; `D²₂` asks only for an infinite set
+  whose elements all have the same limit color.
 - **Reals without a rate:** Simpson's reals, used above, are Cauchy sequences of rationals with a
   rate of convergence: the `k`-th rational is within `2⁻ᵏ` of all later ones. Without a rate, every
   Cauchy sequence of rationals is a real. `RCA₀` proves that these reals, too, are an ordered field,

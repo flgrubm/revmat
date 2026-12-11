@@ -2073,6 +2073,77 @@ end RamseyDecomposition
 
 /-! ## The Turing jump in arbitrary models -/
 
+section StableOrdering
+
+/-! The stable and cohesive halves of `ADS` and `CAC` over `RCA₀`. -/
+
+variable {𝔐 : Model} [RCA₀ 𝔐]
+
+/-- The definition of a stable linear ordering, written out. -/
+example (X : Set 𝔐.N) : Model.IsStableLO X ↔ ∀ x, ⟪x, x⟫ ∈ X →
+    (∃ m, ∀ y, ⟪y, y⟫ ∈ X → m < y → ⟪x, y⟫ ∈ X) ∨ ∃ m, ∀ y, ⟪y, y⟫ ∈ X → m < y → ⟪y, x⟫ ∈ X :=
+  Iff.rfl
+example : ADS 𝔐 ↔ SADS 𝔐 ∧ CADS 𝔐 := RCA₀.ads_iff_sads_and_cads
+example : ADS 𝔐 ↔ CCAC 𝔐 := RCA₀.ads_iff_ccac
+example : CAC 𝔐 ↔ SCAC 𝔐 ∧ CCAC 𝔐 := RCA₀.cac_iff_scac_and_ccac
+example : CAC 𝔐 ↔ SCAC 𝔐 ∧ ADS 𝔐 := RCA₀.cac_iff_scac_and_ads
+example (h : SRT2 𝔐 2) : SCAC 𝔐 ∧ SADS 𝔐 := ⟨h.scac, h.scac.sads⟩
+example (h : COH 𝔐) : CADS 𝔐 := h.cads
+example {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) (h : Model.PO X) :
+    ∃ L ∈ 𝔐.sets, Model.LO L ∧ Model.field L = Model.field X ∧ X ⊆ L :=
+  RCA₀.exists_linearExtension hX h
+
+/--
+info: 'ReverseMath.RCA₀.ads_iff_sads_and_cads' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.ads_iff_sads_and_cads
+
+/--
+info: 'ReverseMath.RCA₀.ads_iff_ccac' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.ads_iff_ccac
+
+/--
+info: 'ReverseMath.RCA₀.cac_iff_scac_and_ads' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.cac_iff_scac_and_ads
+
+/--
+info: 'ReverseMath.SRT2.scac' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.SRT2.scac
+
+/--
+info: 'ReverseMath.SCAC.sads' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.SCAC.sads
+
+/--
+info: 'ReverseMath.COH.cads' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.COH.cads
+
+/--
+info: 'ReverseMath.RCA₀.exists_linearExtension' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.exists_linearExtension
+
+end StableOrdering
+
 section TuringJump
 
 open Model

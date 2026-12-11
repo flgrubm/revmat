@@ -25,6 +25,7 @@ public import ReverseMath.Principles.MaximalIdeal
 public import ReverseMath.Principles.PerfectKernel
 public import ReverseMath.Principles.PrimeIdeal
 public import ReverseMath.Principles.RealFieldReversal
+public import ReverseMath.Principles.StableOrdering
 public import ReverseMath.Principles.Torsion
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.RamseyExponents
@@ -92,6 +93,11 @@ principle, such as `CWO` or Ramsey's theorem, are theorems proved in `Principles
 | `RCA₀` + `RT²₂` | chain–antichain principle (`CAC`) | `rt2_entails_cac` |
 | `RCA₀` + `CAC` | ascending or descending sequences (`ADS`) | `cac_entails_ads` |
 | `RCA₀` + `ADS` | cohesive sets (`COH`) | `ads_entails_coh` |
+| `RCA₀` + `SRT²₂` | `CAC` for stable partial orderings (`SCAC`) | `srt2_entails_scac` |
+| `RCA₀` + `SCAC` | `ADS` for stable linear orderings (`SADS`) | `scac_entails_sads` |
+| `RCA₀` + `COH` | infinite stable parts of linear orderings (`CADS`) | `coh_entails_cads` |
+| `RCA₀` + `ADS` | infinite stable parts of partial orderings (`CCAC`) | `ads_entails_ccac` |
+| `RCA₀` + `CCAC` | `ADS` | `ccac_entails_ads` |
 | `RCA₀` + `RT²₂` | stable Ramsey's theorem for pairs (`SRT²₂`) | `rt2_entails_srt2` |
 | `RCA₀` + `SRT²₂` | `Σ⁰₂` bounding (`BΣ⁰₂`) | `srt2_entails_bSigma0_two` |
 | `RCA₀` + limit-homogeneous sets (`D²₂`) | `SRT²₂` | `d2_entails_srt2` |
@@ -258,7 +264,8 @@ rows. For `k ≥ 2` they also follow from `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀ ⇒ A
 Not covered:
 
 * `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)`.
-* Separations between `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`.
+* Separations between `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`, and between their stable and cohesive
+  halves.
 * Strictness of the `Σ¹ₖ-AC₀` hierarchy beyond `k = 1`: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)` for `k ≥ 2`.
 
 ## Main results

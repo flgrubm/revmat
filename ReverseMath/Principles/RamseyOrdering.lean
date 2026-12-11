@@ -13,6 +13,8 @@ Over [`RCA₀`](##ReverseMath.RCA₀), `RT²₂` implies `CAC` and hence `ADS` (
 
 * `RT2.cac`: over `RCA₀`, `RT²₂` implies `CAC`.
 * `RT2.ads`: over `RCA₀`, `RT²₂` implies `ADS`.
+* `RCA₀.exists_chain_or_antichain`: for the coloring of pairs by whether two elements of a partial
+  ordering are comparable, an infinite homogeneous set gives an infinite chain or antichain.
 * `rt2_entails_cac`, `rt2_entails_ads`: the same results as `⊨ₛ` statements.
 
 ## Implementation notes
@@ -26,6 +28,8 @@ homogeneous set `G` of indices gives the chain or antichain `{f i | i ∈ G}`.
 
 * [`Principles.ADS`](##ReverseMath.Principles.ADS): `CAC`, `ADS` and `CAC.ads`.
 * [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT2`.
+* [`Principles.StableOrdering`](##ReverseMath.Principles.StableOrdering): the same coloring for
+  stable orderings.
 
 ## References
 
@@ -43,23 +47,28 @@ open FFL FFL.FirstOrder FFL.SecondOrder FFL.FirstOrder.Arithmetic
 
 variable {𝔐 : Model.{u}} [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
+/-! ## The coloring of an ordering -/
+
 open Classical in
 /-- The coloring of the pair `⟪i, j⟫` by `1` if `f i` and `f j` are comparable in `X`, else `0`. -/
-private noncomputable def compColor (X : Set 𝔐.N) (f : 𝔐.N → 𝔐.N) (p : 𝔐.N) : 𝔐.N :=
+noncomputable def compColor (X : Set 𝔐.N) (f : 𝔐.N → 𝔐.N) (p : 𝔐.N) : 𝔐.N :=
   if ⟪f (π₁ p), f (π₂ p)⟫ ∈ X ∨ ⟪f (π₂ p), f (π₁ p)⟫ ∈ X then 1 else 0
 
-private lemma compColor_pair (X : Set 𝔐.N) (f : 𝔐.N → 𝔐.N) (i j : 𝔐.N) :
+/-- The pair `⟪i, j⟫` has the color `1` iff `f i` and `f j` are comparable in `X`. -/
+lemma compColor_pair (X : Set 𝔐.N) (f : 𝔐.N → 𝔐.N) (i j : 𝔐.N) :
     compColor X f ⟪i, j⟫ = 1 ↔ ⟪f i, f j⟫ ∈ X ∨ ⟪f j, f i⟫ ∈ X := by
   by_cases h : ⟪f i, f j⟫ ∈ X ∨ ⟪f j, f i⟫ ∈ X <;> simp [compColor, h]
 
-private lemma compColor_lt_two (X : Set 𝔐.N) (f : 𝔐.N → 𝔐.N) (p : 𝔐.N) :
+/-- The coloring `compColor X f` has two colors. -/
+lemma compColor_lt_two (X : Set 𝔐.N) (f : 𝔐.N → 𝔐.N) (p : 𝔐.N) :
     compColor X f p < 2 := by
   unfold compColor
   split_ifs
   · exact one_lt_two
   · exact Arithmetic.two_pos
 
-private lemma compColor_mem_funs [RCA₀ 𝔐] {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) {f : 𝔐.N → 𝔐.N}
+/-- The coloring `compColor X f` is a function of the model if `X` and `f` are in the model. -/
+lemma RCA₀.compColor_mem_funs [RCA₀ 𝔐] {X : Set 𝔐.N} (hX : X ∈ 𝔐.sets) {f : 𝔐.N → 𝔐.N}
     (hf : f ∈ 𝔐.funs) : compColor X f ∈ 𝔐.funs := by
   classical
   have hfd := Model.DefinableFn.of_mem_funs hf
@@ -89,6 +98,22 @@ private lemma chain_or_antichain {X : Set 𝔐.N} {f : 𝔐.N → 𝔐.N} (hfF :
     · exact hne rfl
     · exact ha1 ((ha j hj i hi hij).symm.trans ((compColor_pair X f j i).2 (.inr hmem)))
 
+/-- Let `f` be an increasing enumeration of elements of the ordering `X`, and color the pair
+`⟪i, j⟫` by whether `f i` and `f j` are comparable (`compColor X f`). For an infinite homogeneous
+set `G`, the set `{f i | i ∈ G}` is an infinite chain or antichain. -/
+theorem RCA₀.exists_chain_or_antichain [RCA₀ 𝔐] {X G : Set 𝔐.N} {f : 𝔐.N → 𝔐.N} (hf : f ∈ 𝔐.funs)
+    (hmono : StrictMono f) (hfF : ∀ n, f n ∈ Model.field X) (hG : G ∈ 𝔐.sets) (hGinf : IsInfinite G)
+    (h : Model.HomogeneousFor (compColor X f) G) :
+    ∃ H ∈ 𝔐.sets, IsInfinite H ∧ H ⊆ Model.field X ∧
+      ((∀ i ∈ H, ∀ j ∈ H, ⟪i, j⟫ ∈ X ∨ ⟪j, i⟫ ∈ X) ∨ ∀ i ∈ H, ∀ j ∈ H, i ≠ j → ⟪i, j⟫ ∉ X) := by
+  obtain ⟨a, ha⟩ := h
+  obtain ⟨H, hH, hHinf, hmem⟩ := RCA₀.exists_image_set hf hmono hG hGinf
+  refine ⟨H, hH, hHinf, fun n hn ↦ ?_, chain_or_antichain hfF hmem ha⟩
+  obtain ⟨i, -, rfl⟩ := (hmem n).1 hn
+  exact hfF i
+
+/-! ## `RT²₂` implies `CAC` and `ADS` -/
+
 /-- **`RT²₂` implies `CAC` over `RCA₀`** ([Hirschfeldt2014], §9.1, after Definition 9.2). Enumerate
 the field of an infinite partial ordering `X` increasingly by `f`. A homogeneous set `G` for the
 coloring "`f i` and `f j` are comparable" gives the chain or antichain `{f i | i ∈ G}`. -/
@@ -96,12 +121,9 @@ theorem RT2.cac [RCA₀ 𝔐] (h : RT2 𝔐 2) : CAC 𝔐 := by
   intro X hX _ hinf
   obtain ⟨f, hf, hmono, hfF⟩ := RCA₀.exists_increasing_enum
     (RCA₀.setOf_mem (P := fun i ↦ ⟪i, i⟫ ∈ X)) hinf
-  obtain ⟨G, hG, hGinf, a, ha⟩ := h _ (compColor_mem_funs hX hf) fun i j _ ↦
+  obtain ⟨G, hG, hGinf, hhom⟩ := h _ (RCA₀.compColor_mem_funs hX hf) fun i j _ ↦
     compColor_lt_two X f _
-  obtain ⟨H, hH, hHinf, hmem⟩ := RCA₀.exists_image_set hf hmono hG hGinf
-  refine ⟨H, hH, hHinf, fun n hn ↦ ?_, chain_or_antichain hfF hmem ha⟩
-  obtain ⟨i, -, rfl⟩ := (hmem n).1 hn
-  exact hfF i
+  exact RCA₀.exists_chain_or_antichain hf hmono hfF hG hGinf hhom
 
 /-- **`RT²₂` implies `ADS` over `RCA₀`** ([HirschfeldtShore2007]; [Hirschfeldt2014], §9.1): `RT²₂`
 implies `CAC` ([`RT2.cac`](##ReverseMath.RT2.cac)), which implies `ADS`

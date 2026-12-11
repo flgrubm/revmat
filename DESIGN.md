@@ -331,4 +331,5 @@ What is not formalized, with what each item needs. Everything else is on the lan
    computable and Weihrauch reductions. These need computability-theoretic constructions beyond
    the low basis theorem. Done: Ramsey's theorem for each standard exponent (`RTⁿ₂ ↔ ACA` for
    `n ≥ 3`), and for all exponents of the model (`RT ↔ ACA₀′`); `D²₂ → BΣ⁰₂` (Chong, Lempp and
-   Yang), hence `SRT²₂ ↔ D²₂`.
+   Yang), hence `SRT²₂ ↔ D²₂`; the decompositions of `RT²₂`, `ADS` and
+   `CAC` into a stable and a cohesive half.

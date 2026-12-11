@@ -23,6 +23,7 @@ has an infinite ascending or descending sequence.
 
 * `ADS.coh`: over `RCA₀`, `ADS` implies `COH`.
 * `RT2.coh`: over `RCA₀`, `RT²₂` implies `COH`.
+* `COH.exists_subset`: `COH` gives an infinite cohesive subset of every infinite set of the model.
 * `SRT2.rt2_of_coh`: over `RCA₀`, `SRT²₂` and `COH` imply `RT²₂`.
 * `RCA₀.rt2_iff_srt2_and_coh`: over `RCA₀`, `RT²₂ ↔ SRT²₂ ∧ COH`.
 * `ads_entails_coh`, `rt2_entails_coh`: the implications as `⊨ₛ` statements.
@@ -48,6 +49,8 @@ has an infinite ascending or descending sequence.
 
 * [`Principles.Ramsey`](##ReverseMath.Principles.Ramsey): `RT2`, `SRT2` and `COH`.
 * [`Principles.ADS`](##ReverseMath.Principles.ADS): `ADS`.
+* [`Principles.StableOrdering`](##ReverseMath.Principles.StableOrdering): the stable and cohesive
+  halves of `ADS` and `CAC`.
 * [`Principles.RamseyOrdering`](##ReverseMath.Principles.RamseyOrdering): `RT²₂` implies `ADS`.
 
 ## References
@@ -336,6 +339,25 @@ theorem ADS.coh (h : ADS 𝔐) : COH 𝔐 := by
 Theorem 6.32). The proof goes through `ADS`
 ([`RT2.ads`](##ReverseMath.RT2.ads), `ADS.coh`). -/
 theorem RT2.coh (h : RT2 𝔐 2) : COH 𝔐 := h.ads.coh
+
+/-- `COH` gives, for every sequence of sets `Rᵢ` and every infinite set `A`, an infinite cohesive
+set that is a subset of `A` ([DzhafarovMummert2022], Exercise 8.10.5). Let `p` be an increasing
+enumeration of `A`, and let `D` be infinite and cohesive for the sets `{n | p n ∈ Rᵢ}`. Then
+`C = {p n | n ∈ D}` is cohesive for the sets `Rᵢ`. -/
+theorem COH.exists_subset (h : COH 𝔐) {R A : Set 𝔐.N} (hR : R ∈ 𝔐.sets) (hA : A ∈ 𝔐.sets)
+    (hinf : IsInfinite A) : ∃ C ∈ 𝔐.sets, IsInfinite C ∧ C ⊆ A ∧ Model.IsCohesive R C := by
+  obtain ⟨p, hp, hmono, hpA⟩ := RCA₀.exists_increasing_enum hA hinf
+  have hpd := Model.DefinableFn.of_mem_funs hp
+  obtain ⟨D, hD, hDinf, hDR⟩ := h {q | ⟪π₁ q, p (π₂ q)⟫ ∈ R} RCA₀.setOf_mem
+  obtain ⟨C, hC, hCinf, hmem⟩ := RCA₀.exists_image_set hp hmono hD hDinf
+  refine ⟨C, hC, hCinf, fun n hn ↦ ?_, fun i ↦ (hDR i).imp ?_ ?_⟩
+  · obtain ⟨k, -, rfl⟩ := (hmem n).1 hn
+    exact hpA k
+  all_goals
+    rintro ⟨m, hm⟩
+    refine ⟨p m, fun n hn hmn ↦ ?_⟩
+    obtain ⟨k, hk, rfl⟩ := (hmem n).1 hn
+    simpa using hm k hk (hmono.lt_iff_lt.1 hmn)
 
 /-! ## The decomposition of `RT²₂` -/
 

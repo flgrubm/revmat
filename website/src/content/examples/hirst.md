@@ -268,6 +268,8 @@ satisfies `𝗜𝚺₁`, and that knowledge comes from a proof of `RCA₀ 𝔐`.
 | $\mathsf{RT}^n_k$ for all $n$ and $k$ of the model $\leftrightarrow \mathsf{ACA}_0'$ | $\mathsf{RCA}_0$ | [`RCA₀.rtAll_iff_aca₀Prime`](lean:ReverseMath.RCA₀.rtAll_iff_aca₀Prime)                                             |
 | $\mathsf{RT}^2_2 \to \mathsf{CAC} \to \mathsf{ADS} \to \mathsf{COH}$                 | $\mathsf{RCA}_0$ | [`RT2.cac`](lean:ReverseMath.RT2.cac), [`CAC.ads`](lean:ReverseMath.CAC.ads), [`ADS.coh`](lean:ReverseMath.ADS.coh) |
 | $\mathsf{RT}^2_2 \leftrightarrow \mathsf{SRT}^2_2 + \mathsf{COH}$                    | $\mathsf{RCA}_0$ | [`RCA₀.rt2_iff_srt2_and_coh`](lean:ReverseMath.RCA₀.rt2_iff_srt2_and_coh)                                           |
+| $\mathsf{ADS} \leftrightarrow \mathsf{SADS} + \mathsf{CADS}$                         | $\mathsf{RCA}_0$ | [`RCA₀.ads_iff_sads_and_cads`](lean:ReverseMath.RCA₀.ads_iff_sads_and_cads)                                         |
+| $\mathsf{CAC} \leftrightarrow \mathsf{SCAC} + \mathsf{ADS}$                          | $\mathsf{RCA}_0$ | [`RCA₀.cac_iff_scac_and_ads`](lean:ReverseMath.RCA₀.cac_iff_scac_and_ads)                                           |
 
 The system $\mathsf{ACA}_0'$ is $\mathsf{ACA}_0$ plus the statement that for every set $X$ and every
 number $n$ of the model, the first $n$ Turing jumps of $X$ exist together, as the columns of one set
@@ -277,13 +279,22 @@ single statement for all $n$ of the model
 ([`Zoo.not_aca₀_entails_rtAll`](lean:ReverseMath.Zoo.not_aca₀_entails_rtAll)), and no ω-model shows
 the difference.
 
-In the last two rows, $\mathsf{CAC}$ is the chain–antichain principle and $\mathsf{ADS}$ the
+In the last four rows, $\mathsf{CAC}$ is the chain–antichain principle and $\mathsf{ADS}$ the
 ascending–descending sequence principle ([`Principles.ADS`](lean:ReverseMath.Principles.ADS));
 $\mathsf{COH}$ says that for every sequence of sets there is an infinite set $C$ such that, for
 each set $R$ of the sequence, all but finitely many elements of $C$ lie in $R$, or all but
 finitely many lie outside $R$; and $\mathsf{SRT}^2_2$ is $\mathsf{RT}^2_2$ for stable colorings,
 those in which, for each $i$, the pairs $\{i, j\}$ have the same color for all large $j$
 ([`Principles.Ramsey`](lean:ReverseMath.Principles.Ramsey)).
+
+$\mathsf{ADS}$ and $\mathsf{CAC}$ split in the same way as $\mathsf{RT}^2_2$. An infinite linear
+ordering is stable if each element is below all but finitely many others, or above all but finitely
+many others, as in $0 < 2 < 4 < \cdots < 5 < 3 < 1$. $\mathsf{SADS}$ is $\mathsf{ADS}$ for stable
+linear orderings, and $\mathsf{CADS}$ says that every infinite linear ordering is stable on some
+infinite set of its elements. $\mathsf{SCAC}$ is $\mathsf{CAC}$ for stable partial orderings, which
+[`Principles.StableOrdering`](lean:ReverseMath.Principles.StableOrdering) defines. The corresponding
+statement for partial orderings in place of $\mathsf{CADS}$ is equivalent to $\mathsf{ADS}$
+([`RCA₀.ads_iff_ccac`](lean:ReverseMath.RCA₀.ads_iff_ccac)).
 
 The easy direction is used inside the proof of $\mathsf{ACA}_0 \vdash \mathsf{RT}^2_k$. There
 $\mathsf{RT}^1_k$ is applied to a coloring with $k$ colors for a $k$ of the model, possibly
