@@ -6,6 +6,7 @@ import { authors, bibliography, bibText } from "../../lib/bib";
 import { renderSiteMarkdown } from "../../lib/content";
 
 const from = "docs/references.bib";
+const isChapter = (type: string) => type === "inproceedings" || type === "incollection";
 const inline = async (text: string) => (await renderSiteMarkdown(text, from, true)).html;
 const entries = await Promise.all(
   [...bibliography()]
@@ -16,6 +17,11 @@ const entries = await Promise.all(
       const where = [
         e.type === "article"
           ? [f("journal"), f("volume"), f("pages") && `pages ${f("pages")}`].filter(Boolean).join(", ")
+          : undefined,
+        isChapter(e.type)
+          ? [f("booktitle") && `In: ${f("booktitle")}`, f("publisher"), f("pages") && `pages ${f("pages")}`]
+              .filter(Boolean)
+              .join(", ")
           : undefined,
         e.type === "phdthesis" ? ["PhD thesis", f("school")].filter(Boolean).join(", ") : undefined,
         e.type === "book"
@@ -29,7 +35,7 @@ const entries = await Promise.all(
         authors: e.fields["author"] ? authors(e.fields["author"]) : "",
         year: f("year") ?? "",
         title,
-        italic: e.type !== "article",
+        italic: e.type !== "article" && !isChapter(e.type),
         where: await Promise.all(where.map(inline)),
       };
     }),
