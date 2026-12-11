@@ -107,6 +107,9 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     `Σ¹₁` class of countable well-orderings has an upper bound); `Σ⁰₁` and `Δ⁰₁` determinacy (in
     every infinite game of two players with a `Σ⁰₁`, or a `Δ⁰₁`, winning condition, one of the
     players has a winning strategy).
+  - Equivalent to `Π¹₁` comprehension: for every sequence of trees `T₀, T₁, …`, the set of all `n`
+    for which `Tₙ` has a path exists; every tree has a perfect kernel (a largest subtree that
+    branches above each of its nodes).
   - Equivalent to `WKL`: `Σ⁰₁` separation; bounded König's lemma; the Heine–Borel theorem, for
     `[0, 1]` or for compact metric spaces; each of the statements that every continuous function
     `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum; the existence of prime

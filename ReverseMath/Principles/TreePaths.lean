@@ -21,6 +21,9 @@ Over `RCA₀`, paths through binary trees given as sets (`IsPath`, as in
 * `RCA₀.wkl_iff_wklFun`: over `RCA₀`, `WKL` is equivalent to `WKLFun`.
 * `RCA₀.exists_chain_of_isFunPath`: a function path in a tree has its initial segments as a
   function of the model.
+* `RCA₀.exists_isFunPath_iff_exists_isPruned`: a tree, binary or not, has a function path iff it has
+  a set of nodes that contains the empty sequence and with every node also a child of it. This
+  shows that "`T` has a path" is a `Σ¹₁` property of `T`.
 
 ## Implementation notes
 
@@ -102,6 +105,31 @@ theorem exists_chain_of_isFunPath (hT : IsTree T) {f : 𝔐.N → 𝔐.N} (hf : 
   have : s = p k := (hT.seq hs).ext_znth (hpl k).1 (hl.trans (hpl k).2.symm)
     fun i hi ↦ (hsz i (hl ▸ hi)).trans (hz k i (hl ▸ hi)).symm
   exact this ▸ hs
+
+/-- A tree `T` has a path iff there is a set `E` of nodes of `T` that contains the empty sequence
+and is *pruned*: every node in `E` has a child in `E`, that is, an extension by one entry. The
+initial segments of a path form such a set. Conversely, going from child to child in `E`, starting
+at the empty sequence, gives a path.
+
+So "`T` has a path" is a `Σ¹₁` property of `T`: it says that there is a set `E` with a property that
+is arithmetical, that is, defined without quantifiers over sets. -/
+theorem exists_isFunPath_iff_exists_isPruned (hT : IsTree T) :
+    (∃ f ∈ 𝔐.funs, IsFunPath T f) ↔ ∃ E ∈ 𝔐.sets, ∅ ∈ E ∧ IsPruned T E := by
+  constructor
+  · rintro ⟨f, hf, h⟩
+    obtain ⟨p, hp, hpT, hpz⟩ := exists_chain_of_isFunPath hT hf h
+    refine ⟨{s | p (lh s) = s}, setOf_mem, ?_, fun t ht ↦ ht ▸ (hpT _).1, fun t ht ↦ ?_⟩
+    · exact (hT.seq (hpT _).1).ext_znth seq_empty (by rw [(hpT _).2])
+        fun i hi ↦ absurd hi (by simp [(hpT _).2])
+    · have hts : Seq t := by have := hT.seq (hpT (lh t)).1; rwa [ht] at this
+      have htf : ∀ i < lh t, znth t i = f i := fun i hi ↦ by
+        have := hpz (lh t) i hi; rwa [ht] at this
+      refine ⟨f (lh t), (hT.seq (hpT _).1).ext_znth (hts.seqCons _) (hpT _).2 fun i hi ↦ ?_⟩
+      rw [(hpT _).2] at hi
+      rw [hpz _ i hi, znth_seqCons_eq_of_forall hts htf i hi]
+  · rintro ⟨E, hE, h0, h⟩
+    obtain ⟨f, hf, hp, -⟩ := h.exists_isFunPath hT hE h0
+    exact ⟨f, hf, hp⟩
 
 end RCA₀
 

@@ -111,6 +111,8 @@ public import ReverseMath.Principles.Pseudohierarchy
 public import ReverseMath.Principles.OrderingSum
 public import ReverseMath.Principles.AnalyticSeparation
 public import ReverseMath.Principles.AnalyticChoice
+public import ReverseMath.Principles.TreesWithPath
+public import ReverseMath.Principles.PerfectKernel
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.OrderingEmbedding
 public import ReverseMath.Principles.ComparabilityReversal
@@ -341,6 +343,13 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `Σ¹₁` bounding (for every `Σ¹₁` class of countable well-orderings there is a well-ordering such that all of them are isomorphic to initial segments of it) `↔ ATR` over `RCA₀` | [`RCA₀.atr_iff_sigma11Bounding`](##ReverseMath.RCA₀.atr_iff_sigma11Bounding) | Theorem V.6.9 |
 | `Σ⁰₁` determinacy (in every infinite game of two players with a `Σ⁰₁` winning condition for the first player, one of the players has a winning strategy) `↔ ATR` over `RCA₀` | [`RCA₀.atr_iff_sigma01Det`](##ReverseMath.RCA₀.atr_iff_sigma01Det) | Theorem V.8.7 |
 | `Δ⁰₁` determinacy (the same for `Δ⁰₁` winning conditions; every play is then decided after finitely many moves) `↔ ATR` over `RCA₀` | [`RCA₀.atr_iff_delta01Det`](##ReverseMath.RCA₀.atr_iff_delta01Det) | Theorem V.8.7 |
+
+### Chapter VI: `Π¹₁` comprehension
+
+| result | Lean | reference |
+|---|---|---|
+| For every sequence of trees `T₀, T₁, …` of finite sequences of numbers, the set of all `n` for which `Tₙ` has a path exists, `↔ Π¹₁-CA` over `RCA₀` | [`RCA₀.treesWithPath_iff_pi11CA₀`](##ReverseMath.RCA₀.treesWithPath_iff_pi11CA₀) | Lemma VI.1.1 |
+| Every tree has a [perfect kernel](##ReverseMath.perfectKernel), a largest subtree that branches above each of its nodes, `↔ Π¹₁-CA` over `RCA₀`; the same for trees of sequences of `0`s and `1`s, `↔ Π¹₁-CA` | [`RCA₀.perfectKernel_iff_pi11CA₀`](##ReverseMath.RCA₀.perfectKernel_iff_pi11CA₀), [`RCA₀.binaryPerfectKernel_iff_pi11CA₀`](##ReverseMath.RCA₀.binaryPerfectKernel_iff_pi11CA₀) | Theorem VI.1.3 |
 
 ### Chapters I and VII: analytical comprehension and choice
 
@@ -624,6 +633,8 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.OrderingSum`](##ReverseMath.Principles.OrderingSum): the sum `L₀ + L₁ + ⋯` of a sequence of countable orderings; a sum of well-orderings is a well-ordering.
 * [`Principles.AnalyticSeparation`](##ReverseMath.Principles.AnalyticSeparation): `Σ¹₁` separation is equivalent to `ATR` over `RCA₀`.
 * [`Principles.AnalyticChoice`](##ReverseMath.Principles.AnalyticChoice): `ATR₀` proves `Σ¹₁` choice, by choosing paths through a sequence of trees.
+* [`Principles.TreesWithPath`](##ReverseMath.Principles.TreesWithPath): for every sequence of trees `T₀, T₁, …`, the set of all `n` for which `Tₙ` has a path exists; this is equivalent to `Π¹₁` comprehension over `RCA₀`.
+* [`Principles.PerfectKernel`](##ReverseMath.Principles.PerfectKernel): perfect trees, which branch above each of their nodes; that every tree has a largest perfect subtree, its perfect kernel, is equivalent to `Π¹₁` comprehension over `RCA₀`.
 * [`Principles.Comparability`](##ReverseMath.Principles.Comparability): `ATR₀` proves the comparability of countable well-orderings.
 * [`Principles.OrderingEmbedding`](##ReverseMath.Principles.OrderingEmbedding): embeddings of countable orderings; in `ACA₀`, for every `Σ¹₁` class of well-orderings some well-ordering embeds in none of them; the ordering `X ∗ Y` of the double descent tree.
 * [`Principles.ComparabilityReversal`](##ReverseMath.Principles.ComparabilityReversal): comparability of countable well-orderings and `Σ¹₁` bounding are each equivalent to `ATR` over `RCA₀`.

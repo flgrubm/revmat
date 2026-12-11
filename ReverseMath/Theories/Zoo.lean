@@ -20,6 +20,7 @@ public import ReverseMath.Principles.ContinuousReversals
 public import ReverseMath.Principles.SequentialCompactness
 public import ReverseMath.Principles.Basis
 public import ReverseMath.Principles.MaximalIdeal
+public import ReverseMath.Principles.PerfectKernel
 public import ReverseMath.Principles.PrimeIdeal
 public import ReverseMath.Principles.RealFieldReversal
 public import ReverseMath.Principles.Torsion
@@ -75,6 +76,8 @@ principle, such as `CWO` or Ramsey's theorem, are theorems proved in `Principles
 | `ATR₀` | `Σ¹₁` separation | `atr₀_entails_sigma11Sep` |
 | `RCA₀` + `Σ¹₁` separation | `ATR₀` | `sigma11Sep_entails_atr₀` |
 | `ACA₀` | effective transfinite recursion (`ETR`) | `aca₀_entails_etr` |
+| `Π¹₁-CA₀` | every tree has a perfect kernel (`PerfectKernel`) | `pi11CA₀_entails_perfectKernel` |
+| `RCA₀` + `PerfectKernel` | `Π¹₁-CA₀` | `perfectKernel_entails_pi11CA₀` |
 | `ACA₀` | Ramsey's theorem for triples `RT³ₖ` | `aca₀_entails_rt3` |
 | `RCA₀` + `RT³₂` | `ACA₀` | `rt3_entails_aca₀` |
 | `ACA₀` | Ramsey's theorem `RTⁿₖ` for every standard exponent `n` | `aca₀_entails_rt` |
@@ -349,6 +352,18 @@ theorem atr₀_entails_cwo : ATR₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CWO
 ([Simpson2009], Theorem V.6.8; see [`RCA₀.atr_of_cwo`](##ReverseMath.RCA₀.atr_of_cwo)). -/
 theorem cwo_entails_atr₀ : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, CWO 𝔐) ⊨ₛ ATR₀ :=
   fun _ ⟨_, h⟩ ↦ RCA₀.atr₀_iff.2 (RCA₀.atr_of_cwo h)
+
+/-- `Π¹₁-CA₀` proves that every tree has a perfect kernel, a largest subtree that branches above
+each of its nodes ([Simpson2009], Theorem VI.1.3; see
+[`Pi11CA₀.perfectKernel`](##ReverseMath.Pi11CA₀.perfectKernel)). -/
+theorem pi11CA₀_entails_perfectKernel : Pi11CA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, PerfectKernel 𝔐 :=
+  fun _ (h : Pi11CA₀ _) ↦ have := h; ⟨inferInstance, Pi11CA₀.perfectKernel⟩
+
+/-- `RCA₀` with the statement that every tree has a perfect kernel proves `Π¹₁-CA₀` ([Simpson2009],
+Theorem VI.1.3; see
+[`RCA₀.perfectKernel_iff_pi11CA₀`](##ReverseMath.RCA₀.perfectKernel_iff_pi11CA₀)). -/
+theorem perfectKernel_entails_pi11CA₀ : (fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, PerfectKernel 𝔐) ⊨ₛ Pi11CA₀ :=
+  fun _ ⟨_, h⟩ ↦ RCA₀.perfectKernel_iff_pi11CA₀.1 h
 
 /-- `ACA₀` proves effective transfinite recursion: a recursion along a well-ordering defines a set
 if each stage is `Δ⁰₁` in the earlier stages ([Freund2020], Theorem 5; see

@@ -2367,6 +2367,44 @@ info: 'ReverseMath.ATR₀.sigma1_ac' depends on axioms:
 
 end AnalyticChoice
 
+section PerfectKernel
+
+/-! Over `RCA₀`, `Π¹₁` comprehension is equivalent to the existence of the set of the trees with a
+path, for every sequence of trees, and to the existence of perfect kernels. -/
+
+variable {𝔐 : Model} [RCA₀ 𝔐]
+
+example {T : Set 𝔐.N} (hT : IsTree T) :
+    (∃ f ∈ 𝔐.funs, IsFunPath T f) ↔ ∃ E ∈ 𝔐.sets, ∅ ∈ E ∧ IsPruned T E :=
+  RCA₀.exists_isFunPath_iff_exists_isPruned hT
+example : TreesWithPath 𝔐 ↔ Pi11CA₀ 𝔐 := RCA₀.treesWithPath_iff_pi11CA₀
+example (T : Set 𝔐.N) : IsPerfect (perfectKernel T) := isPerfect_perfectKernel T
+example : PerfectKernel 𝔐 ↔ Pi11CA₀ 𝔐 := RCA₀.perfectKernel_iff_pi11CA₀
+example : BinaryPerfectKernel 𝔐 ↔ Pi11CA₀ 𝔐 := RCA₀.binaryPerfectKernel_iff_pi11CA₀
+
+/--
+info: 'ReverseMath.RCA₀.treesWithPath_iff_pi11CA₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.treesWithPath_iff_pi11CA₀
+
+/--
+info: 'ReverseMath.RCA₀.perfectKernel_iff_pi11CA₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.perfectKernel_iff_pi11CA₀
+
+/--
+info: 'ReverseMath.RCA₀.binaryPerfectKernel_iff_pi11CA₀' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.binaryPerfectKernel_iff_pi11CA₀
+
+end PerfectKernel
+
 section ComparabilityReversal
 
 open Model
