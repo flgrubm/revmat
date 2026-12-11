@@ -99,8 +99,11 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
 - **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀`; `ATR₀` proves that countable well-orderings are
   comparable; `ATR₀ ⊢ ACA₀⁺ ⊢ ACA₀′ ⊢ ACA₀`, where `ACA₀′` iterates the Turing jump up to any number
   `n` of the model and `ACA₀⁺` along all numbers; the `Σ¹ₖ` choice schemes and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`;
-  `Π¹ₖ-CA ↔ Σ¹ₖ-CA`; in `ACA₀`, a tree has no path iff its Kleene–Brouwer ordering is a
-  well-ordering.
+  `Π¹ₖ-CA ↔ Σ¹ₖ-CA`.
+- **`Σ¹₁` formulas in `ACA₀`** (Chapter V): every `Σ¹₁` formula says that a tree has a path (the
+  normal form); a tree has no path iff its Kleene–Brouwer ordering is a well-ordering; "`X` is a
+  well-ordering" is not `Σ¹₁`; the existence of pseudohierarchies, which are hierarchies along
+  linear orderings that are not well-orderings.
 - **Separations:** `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀′ ⊬ ACA₀⁺`, `ACA₀ ⊬ ATR₀`,
   `ACA₀ ⊬ Σ¹ₖ-AC₀`, with the computable sets, an ω-model omitting the halting set (cone
   avoidance), and the arithmetical sets as countermodels; the low basis theorem and an ω-model of

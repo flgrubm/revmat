@@ -111,6 +111,21 @@ structure LO (X : Set 𝔐.N) : Prop extends PO X where
   /-- Totality: any two elements of the field are comparable. -/
   total {i j : 𝔐.N} : i ∈ field X → j ∈ field X → ⟪i, j⟫ ∈ X ∨ ⟪j, i⟫ ∈ X
 
+/-- "`X` is a linear ordering" is arithmetical in `X`: its conditions quantify only over numbers. -/
+lemma lo_definableFamily : 𝔐.UDefinable .arith (k := 0) fun X _ ↦ LO X := by
+  have h : 𝔐.UDefinable .arith (k := 0) fun X _ ↦
+      (∀ i j : 𝔐.N, ⟪i, j⟫ ∈ X → ⟪i, i⟫ ∈ X ∧ ⟪j, j⟫ ∈ X ∧ (⟪j, i⟫ ∈ X → i = j) ∧
+        ∀ k, ⟪j, k⟫ ∈ X → ⟪i, k⟫ ∈ X) ∧
+      ∀ i j : 𝔐.N, ⟪i, i⟫ ∈ X → ⟪j, j⟫ ∈ X → ⟪i, j⟫ ∈ X ∨ ⟪j, i⟫ ∈ X := by
+    rm_definability
+  refine h.of_iff fun V _ ↦ ⟨fun h ↦ ?_, fun h ↦ ⟨fun i j hij ↦ ⟨h.left_mem_field hij,
+    h.right_mem_field hij, h.antisymm hij, fun k ↦ h.trans hij⟩, fun i j ↦ h.total⟩⟩
+  exact { left_mem_field := fun hij ↦ (h.1 _ _ hij).1
+          right_mem_field := fun hij ↦ (h.1 _ _ hij).2.1
+          antisymm := fun hij ↦ (h.1 _ _ hij).2.2.1
+          trans := fun hij ↦ (h.1 _ _ hij).2.2.2 _
+          total := h.2 _ _ }
+
 /-- Simpson's `WF(X)`: there is no descending sequence `f 0 >_X f 1 >_X ⋯` among the functions of
 the model. -/
 def WF (X : Set 𝔐.N) : Prop := ¬∃ f ∈ 𝔐.funs, ∀ n, OrdLT X (f (n + 1)) (f n)

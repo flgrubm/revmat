@@ -89,6 +89,8 @@ public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
 public import ReverseMath.Principles.IteratedJump
 public import ReverseMath.Principles.ArithIteration
+public import ReverseMath.Principles.AnalyticNormalForm
+public import ReverseMath.Principles.Pseudohierarchy
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.Analytic
 public import ReverseMath.Principles.Choice
@@ -289,6 +291,9 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Arithmetical transfinite induction along a well-founded `X` in `ACA₀` | [`ACA₀.transfinite_induction`](##ReverseMath.ACA₀.transfinite_induction) | Lemma V.2.1 |
 | `ATR₀ ⊢ ACA₀⁺`, where `ACA₀⁺` is `ACA₀` plus the existence of the `ω`-jump (the sequence `X, X′, X″, …` of all Turing jumps) of every set `X` | [`ATR₀.exists_iterate`](##ReverseMath.ATR₀.exists_iterate), [`ACA₀Plus`](##ReverseMath.ACA₀Plus) | Proof of Theorem VIII.1.13, Definition X.3.2 |
 | The Kleene–Brouwer ordering of a tree is linear; in `ACA₀` it is a well-ordering iff the tree has no path | [`Model.lo_kleeneBrouwer`](##ReverseMath.Model.lo_kleeneBrouwer), [`ACA₀.wo_kleeneBrouwer_iff`](##ReverseMath.ACA₀.wo_kleeneBrouwer_iff) | Lemma V.1.3 |
+| The `Σ¹₁` normal form in `ACA₀`: every `Σ¹₁` formula says that a tree has a path, or equivalently that a linear ordering is not a well-ordering | [`ACA₀.exists_sectionTree`](##ReverseMath.ACA₀.exists_sectionTree), [`ACA₀.exists_lo_iff_not_wo`](##ReverseMath.ACA₀.exists_lo_iff_not_wo) | Lemma V.1.4, Theorem V.1.7′ |
+| No `Σ¹₁` formula says "`X` is a well-ordering", in `ACA₀` | [`ACA₀.not_sigma11_wo`](##ReverseMath.ACA₀.not_sigma11_wo) | Theorem V.1.9 |
+| Pseudohierarchies in `ACA₀`: if along every well-ordering there is a hierarchy with a given `Σ¹₁` property, there is also one along a linear ordering that is not a well-ordering | [`ACA₀.exists_pseudohierarchy`](##ReverseMath.ACA₀.exists_pseudohierarchy) | Lemma V.4.12 |
 | The hierarchy `H_θ(X, Y)` is unique in `ACA₀` | [`ACA₀.isHierarchy_unique`](##ReverseMath.ACA₀.isHierarchy_unique) | Lemma V.2.3 |
 | `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §I.11 |
 | `ATR₀` proves the comparability of countable well-orderings | [`ATR₀.cwo`](##ReverseMath.ATR₀.cwo) | Lemma V.2.9 |
@@ -516,6 +521,8 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
 * [`Principles.IteratedJump`](##ReverseMath.Principles.IteratedJump): iterated Turing jumps and the systems `ACA₀′` and `ACA₀⁺`; `ATR₀ ⊢ ACA₀⁺`; Post's theorem.
 * [`Principles.ArithIteration`](##ReverseMath.Principles.ArithIteration): `ACA₀′` and `ACA₀⁺` iterate every arithmetical operator.
+* [`Principles.AnalyticNormalForm`](##ReverseMath.Principles.AnalyticNormalForm): the `Σ¹₁` normal form: in `ACA₀`, every `Σ¹₁` formula says that a tree has a path; "`X` is a well-ordering" is not `Σ¹₁`.
+* [`Principles.Pseudohierarchy`](##ReverseMath.Principles.Pseudohierarchy): pseudohierarchies, that is, hierarchies along linear orderings that are not well-orderings.
 * [`Principles.Comparability`](##ReverseMath.Principles.Comparability): `ATR₀` proves the comparability of countable well-orderings.
 * [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
 * [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`; they prove `Δ¹ₖ-CA` and `Π¹ₖ₋₁-CA`.

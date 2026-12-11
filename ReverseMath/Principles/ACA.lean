@@ -27,6 +27,8 @@ mathematics that implies "the range of every injection exists" implies
 * `ACA₀.induction`, `ACA₀.least_number`, `ACA₀.bounding`, `ACA₀.setOf_mem`: in `ACA₀` every
   arithmetical predicate is `Δ⁰₁` with parameters, so the `RCA₀` toolkit applies to arithmetical
   predicates.
+* `ACA₀.exists_fun_least`: if an arithmetical relation `R` satisfies `∀ k, ∃ v, R k v`, the model
+  contains the function that maps `k` to the least such `v`.
 * `ACA₀.exists_greedy`: the greedy construction of a set, which goes through the numbers and takes
   each one that preserves a given arithmetical property of the finite set chosen so far.
 * `ACA₀.exists_infinite_color`: pigeonhole for an infinite set and finitely many colors.
@@ -259,6 +261,19 @@ theorem least_number {P : 𝔐.N → Prop} {a : 𝔐.N} (ha : P a)
 theorem bounding {R : 𝔐.N → 𝔐.N → Prop} {a : 𝔐.N} (h : ∀ x < a, ∃ y, R x y)
     (hR : 𝔐.DefinableRel .arith R := by rm_definability) : ∃ b, ∀ x < a, ∃ y < b, R x y :=
   RCA₀.bounding h (deltaDefinable hR).1
+
+/-- **Functions from least witnesses.** Let `R` be an arithmetical relation such that for every `k`
+there is a `v` with `R k v`. Then the function that maps `k` to the least such `v` is a function of
+the model. -/
+theorem exists_fun_least {R : 𝔐.N → 𝔐.N → Prop} (h : ∀ k, ∃ v, R k v)
+    (hR : 𝔐.DefinableRel .arith R := by rm_definability) :
+    ∃ f ∈ 𝔐.funs, ∀ k, R k (f k) ∧ ∀ v < f k, ¬R k v := by
+  have hl (k : 𝔐.N) : ∃ v, R k v ∧ ∀ w < v, ¬R k w :=
+    have ⟨_, hv⟩ := h k
+    least_number hv
+  choose f hf hmin using hl
+  exact ⟨f, RCA₀.fun_mem (RCA₀.definableFn_of_least hf hmin
+    (deltaDefinable (by rm_definability)).1), fun k ↦ ⟨hf k, hmin k⟩⟩
 
 /-- **Greedy construction.** Let `G` be an arithmetical property of finite sets that holds for `∅`.
 Go through the numbers `0, 1, …` and put `i` into `X` if `G` still holds after adding `i` to the

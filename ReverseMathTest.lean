@@ -1902,6 +1902,71 @@ info: 'ReverseMath.RCA₀.exists_turingLE_column_of_arith' depends on axioms:
 
 end IteratedJump
 
+section AnalyticNormalForm
+
+open Model
+
+variable {𝔐 : Model} [ACA₀ 𝔐]
+
+/-- The `Σ¹₁` normal form, here for the formula `∃ Y, ∀ m, ⟪n, m⟫ ∈ Y ∧ m ∉ X`. -/
+example : ∃ A ∈ 𝔐.sets, ∀ X ∈ 𝔐.sets, ∀ n, (∃ Y ∈ 𝔐.sets, ∀ m, ⟪n, m⟫ ∈ Y ∧ m ∉ X) ↔
+    ∃ f ∈ 𝔐.funs, IsFunPath (sectionTree A X n) f :=
+  ACA₀.exists_sectionTree
+
+/-- A `Σ¹₁` predicate of numbers says that the `n`-th ordering of a sequence of linear orderings is
+not a well-ordering. -/
+example {P : 𝔐.N → Prop} (hP : 𝔐.DefinablePred (𝚺¹ 1) P) :
+    ∃ L ∈ 𝔐.sets, ∀ n, LO (column L n) ∧ (P n ↔ ¬WO (column L n)) :=
+  ACA₀.exists_lo_iff_not_wo
+
+/-- No `Σ¹₁` formula defines the well-orderings. -/
+example : ¬𝔐.UDefinable (𝚺¹ 1) (k := 0) fun X _ ↦ WO X :=
+  fun h ↦ ACA₀.not_sigma11_wo h fun _ _ ↦ Iff.rfl
+
+/-- `ATR₀` has pseudohierarchies, here for the operator `Z ↦ {n | ∀ m, ⟪m, n⟫ ∉ Z}` and without an
+additional property (`Φ` is `True`). -/
+example {𝔐 : Model} [ATR₀ 𝔐] : ∃ X ∈ 𝔐.sets, ∃ Y ∈ 𝔐.sets, LO X ∧ ¬WO X ∧
+    IsHierarchy (fun Z n ↦ ∀ m, ⟪m, n⟫ ∉ Z) X Y ∧ True :=
+  ACA₀.exists_pseudohierarchy (by rm_definability) (Φ := fun _ _ ↦ True) (by rm_definability)
+    fun _ hX hwo ↦ have ⟨Y, hY, h⟩ := ATR₀.exists_isHierarchy hX hwo; ⟨Y, hY, h, trivial⟩
+
+/--
+info: 'ReverseMath.ACA₀.exists_sectionTree' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.exists_sectionTree
+
+/--
+info: 'ReverseMath.ACA₀.exists_lo_iff_not_wo' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.exists_lo_iff_not_wo
+
+/--
+info: 'ReverseMath.ACA₀.not_sigma11_wo' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.not_sigma11_wo
+
+/--
+info: 'ReverseMath.ACA₀.exists_not_wo_of_sigma11' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.exists_not_wo_of_sigma11
+
+/--
+info: 'ReverseMath.ACA₀.exists_pseudohierarchy' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀.exists_pseudohierarchy
+
+end AnalyticNormalForm
+
 section SetVariables
 
 variable {𝔐 : Model} [RCA₀ 𝔐] {X : Set 𝔐.N}
