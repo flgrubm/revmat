@@ -41,6 +41,10 @@ restore)
     cp -r --no-preserve=ownership,timestamps "$path/packages/$p/build" ".lake/packages/$p/.lake/"
   done
   chmod -R u+w .lake/build/doc-data .lake/build/api-docs.db
+  # The bibliography step also writes doc/references.bib, which is not kept:
+  # drop its record so that it runs again (its output is the same, so the
+  # dependencies' docs stay valid).
+  rm -f .lake/build/doc-data/references.json*
   for p in "${tools[@]}"; do chmod -R u+w ".lake/packages/$p/.lake/build"; done
   echo "Restored the docs data of $pin from $path."
   ;;
@@ -53,8 +57,9 @@ save)
   dir=$RUNNER_TEMP/$pin
   mkdir -p "$dir/packages"
   cp -r .lake/build/doc-data .lake/build/api-docs.db "$dir/"
-  # This library's own entries change with every commit.
-  find "$dir/doc-data" -maxdepth 1 -name 'ReverseMath*' -delete
+  # This library's own entries change with every commit; the bibliography
+  # step runs again on restore.
+  find "$dir/doc-data" -maxdepth 1 \( -name 'ReverseMath*' -o -name 'references.json*' \) -delete
   for p in "${tools[@]}"; do
     mkdir -p "$dir/packages/$p"
     cp -r ".lake/packages/$p/.lake/build" "$dir/packages/$p/"
