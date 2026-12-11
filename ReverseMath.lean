@@ -55,6 +55,7 @@ public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.IntermediateValue
 public import ReverseMath.Principles.FanTheorem
 public import ReverseMath.Principles.MetricHeineBorel
+public import ReverseMath.Principles.SequentialCompactness
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
@@ -219,6 +220,8 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | `ACA ↔` the range of every injection exists | [`RCA₀.aca_iff_rangeInj`](##ReverseMath.RCA₀.aca_iff_rangeInj) | Lemma III.1.3 |
 | Monotone convergence `↔ ACA` and Cauchy completeness `↔ ACA` | [`RCA₀.mct_iff_aca`](##ReverseMath.RCA₀.mct_iff_aca), [`RCA₀.cauchyComplete_iff_aca`](##ReverseMath.RCA₀.cauchyComplete_iff_aca) | Theorem III.2.2 |
 | Least upper bounds of bounded sequences `↔ ACA`; Bolzano–Weierstrass `↔ ACA` | [`RCA₀.seqSup_iff_aca`](##ReverseMath.RCA₀.seqSup_iff_aca), [`RCA₀.bolzanoWeierstrass_iff_aca`](##ReverseMath.RCA₀.bolzanoWeierstrass_iff_aca) | Theorem III.2.2 |
+| Every sequence of points in a compact metric space has a convergent subsequence, `↔ ACA` | [`RCA₀.compactSeqCompact_iff_aca`](##ReverseMath.RCA₀.compactSeqCompact_iff_aca) | Theorem III.2.7 |
+| Every Cauchy sequence of points in a complete separable metric space converges, `↔ ACA` | [`RCA₀.metricCauchyComplete_iff_aca`](##ReverseMath.RCA₀.metricCauchyComplete_iff_aca) | Theorem III.2.7 |
 | König's lemma `KL ↔ ACA` | [`RCA₀.kl_iff_aca`](##ReverseMath.RCA₀.kl_iff_aca) | Theorem III.7.2 |
 | `ACA₀ ⊢ WKL` | [`ACA₀.wkl`](##ReverseMath.ACA₀.wkl) | from Theorem III.7.2 |
 | Ramsey's theorem for triples: `RT³₂ ↔ ACA`, and `ACA₀ ⊢ RT³ₖ` for every `k` of the model | [`RCA₀.rt3_iff_aca`](##ReverseMath.RCA₀.rt3_iff_aca), [`ACA₀.rt3`](##ReverseMath.ACA₀.rt3) | Theorem III.7.6 and Lemma III.7.4 (Simpson, after [Jockusch1972]) |
@@ -426,6 +429,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.IntermediateValue`](##ReverseMath.Principles.IntermediateValue): `RCA₀` proves the intermediate value theorem.
 * [`Principles.FanTheorem`](##ReverseMath.Principles.FanTheorem): `WKL` proves the fan theorem, the combinatorial core of compactness: if every function below a given bound has a marked initial segment, then one length suffices for all of them.
 * [`Principles.MetricHeineBorel`](##ReverseMath.Principles.MetricHeineBorel): the Heine–Borel theorem for compact metric spaces is equivalent to `WKL`.
+* [`Principles.SequentialCompactness`](##ReverseMath.Principles.SequentialCompactness): the convergence of Cauchy sequences in complete separable metric spaces, and convergent subsequences in compact ones, are each equivalent to `ACA`.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
