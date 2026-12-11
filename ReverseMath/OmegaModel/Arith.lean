@@ -122,9 +122,8 @@ private lemma isHierarchy_sat {Y : Set ℕ} (h : IsHierarchy (𝔐 := omega 𝓢
     (s b e p : ℕ) :
     ⟪s, satRow (𝔐 := omega 𝓢) s b e p⟫ ∈ Y ↔
       if b = 0 then PrenexSatisfied 𝚺 s e p else PrenexSatisfied 𝚷 s e p := by
-  have hfield (j : ℕ) : j ∈ field (𝔐 := omega 𝓢) leSet := by
-    change ⟪j, j⟫ ∈ leSet
-    simp
+  have hfield (j : ℕ) : j ∈ field (𝔐 := omega 𝓢) leSet :=
+    mem_field_leSet (𝔐 := omega 𝓢) j
   induction s generalizing b e p with
   | zero =>
     rw [satRow, h]
@@ -136,7 +135,7 @@ private lemma isHierarchy_sat {Y : Set ℕ} (h : IsHierarchy (𝔐 := omega 𝓢
     have hlt : s < s + 1 := Nat.lt_succ_self s
     simp only [Nat.add_one_ne_zero, false_and, false_or, Nat.add_right_cancel_iff,
       exists_eq_left']
-    simp only [pair_mem_colsBelow (𝔐 := omega 𝓢), ordLT_leSet (𝓢 := 𝓢), hlt, true_and, ih]
+    simp only [pair_mem_colsBelow (𝔐 := omega 𝓢), ordLT_leSet (𝔐 := omega 𝓢), hlt, true_and, ih]
     by_cases hb : b = 0 <;> simp [hb]
 
 /-! ## The diagonal argument -/
@@ -234,7 +233,7 @@ lemma not_definable_of_isHierarchy_sat {Y : Set ℕ} (m : ℕ)
 `satOp` along `≤`. -/
 theorem exists_not_arithSets_of_atr {𝓢 : Set (Set ℕ)} [ACA₀ (omega 𝓢)] (hatr : ATR (omega 𝓢)) :
     ∃ Y ∈ 𝓢, Y ∉ arithSets ℕ := by
-  obtain ⟨Y, hY, h⟩ := hatr satOp satOp_udefinable leSet leSet_mem wo_leSet
+  obtain ⟨Y, hY, h⟩ := hatr satOp satOp_udefinable leSet RCA₀.leSet_mem RCA₀.wo_leSet
   refine ⟨Y, hY, fun ⟨t, hYt⟩ ↦ ?_⟩
   exact not_definable_of_isHierarchy_sat t h
     (Bounding.HierarchySymbol.Definable.of_lt hYt (by simp))

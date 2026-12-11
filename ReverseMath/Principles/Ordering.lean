@@ -204,53 +204,56 @@ section LeSet
 
 open Model
 
-/-- The set of pairs `⟪i, j⟫` with `i ≤ j`: the ordering `(ℕ, ≤)` as a countable ordering. -/
-def leSet : Set ℕ := {q | π₁ q < π₂ q ∨ π₁ q = π₂ q}
+/-- The set of pairs `⟪i, j⟫` with `i ≤ j`: the ordering `(ℕ, ≤)` as a countable ordering, where `ℕ`
+stands for the numbers of the model. -/
+def leSet {M : Type u} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] : Set M := {q | π₁ q ≤ π₂ q}
 
 /-- `⟪i, j⟫ ∈ leSet` iff `i ≤ j`. -/
-@[simp] lemma pair_mem_leSet {i j : ℕ} : ⟪i, j⟫ ∈ leSet ↔ i ≤ j := by
-  simp [leSet, le_iff_lt_or_eq]
+@[simp] lemma pair_mem_leSet {M : Type u} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {i j : M} :
+    ⟪i, j⟫ ∈ (leSet : Set M) ↔ i ≤ j := by
+  simp [leSet]
 
-variable {𝓢 : Set (Set ℕ)}
+variable {𝔐 : Model.{u}}
 
-/-- In an ω-model (the model with numbers `ℕ` and sets `𝓢`), the strict order of `leSet` is `<`
-on `ℕ`. -/
-lemma ordLT_leSet {i j : ℕ} : OrdLT (𝔐 := ⟨ℕ, 𝓢⟩) leSet i j ↔ i < j := by
+/-- The strict ordering of `leSet` is `<`. -/
+lemma ordLT_leSet [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {i j : 𝔐.N} : OrdLT leSet i j ↔ i < j := by
   simp [OrdLT, lt_iff_le_and_ne]
 
-/-- In an ω-model, `(ℕ, ≤)` is a well-ordering: there is no descending sequence at all.
+/-- The field of `leSet` consists of all numbers. -/
+lemma mem_field_leSet [𝔐.N↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (i : 𝔐.N) : i ∈ field (𝔐 := 𝔐) leSet :=
+  pair_mem_leSet.2 (le_refl i)
 
-Proof: `≤` is a linear order. A descending sequence `g` has `g n + n ≤ g 0` for all `n`, by
-induction, which fails at `n = g 0 + 1`. -/
-lemma wo_leSet : WO (𝔐 := ⟨ℕ, 𝓢⟩) leSet where
+namespace RCA₀
+
+variable [RCA₀ 𝔐]
+
+/-- `(ℕ, ≤)` is a set of every model of `RCA₀`. -/
+lemma leSet_mem : leSet ∈ 𝔐.sets := by
+  unfold leSet
+  exact setOf_mem
+
+/-- In a model of `RCA₀`, `(ℕ, ≤)` is a well-ordering.
+
+Proof: `≤` is a linear ordering. A descending sequence `f` of the model satisfies `f n + n ≤ f 0`
+for all `n`, by induction in the model. This is false for `n = f 0 + 1`. -/
+theorem wo_leSet : WO (leSet : Set 𝔐.N) where
   lo :=
-    { left_mem_field := fun {i j} h ↦ by
-        have : i ≤ j := by simpa using h
-        change ⟪i, i⟫ ∈ leSet
-        simp
-      right_mem_field := fun {i j} h ↦ by
-        have : i ≤ j := by simpa using h
-        change ⟪j, j⟫ ∈ leSet
-        simp
-      antisymm := fun {i j} h h' ↦ le_antisymm (by simpa using h) (by simpa using h')
+    { left_mem_field := fun _ ↦ by simp
+      right_mem_field := fun _ ↦ by simp
+      antisymm := fun h h' ↦ le_antisymm (by simpa using h) (by simpa using h')
       trans := fun {i j k} h h' ↦ by
         simpa using (by simpa using h : i ≤ j).trans (by simpa using h')
       total := fun {i j} _ _ ↦ by simpa using le_total i j }
   wf := by
-    rintro ⟨f, -, hf⟩
-    let g : ℕ → ℕ := f
-    have hg : ∀ n : ℕ, g (n + 1) < g n := fun n ↦ ordLT_leSet.1 (hf n)
-    have h : ∀ n : ℕ, g n + n ≤ g 0 := by
-      intro n
-      induction n with
-      | zero => simp
-      | succ n ih => have := hg n; omega
-    have := h (g 0 + 1)
-    omega
+    rintro ⟨f, hf, h⟩
+    simp only [ordLT_leSet] at h
+    have h : ∀ n, f n + n ≤ f 0 := RCA₀.induction (by simp) fun n ih ↦ by
+      calc f (n + 1) + (n + 1) = (f (n + 1) + 1) + n := by rw [add_comm n, add_assoc]
+        _ ≤ f n + n := by gcongr; exact succ_le_iff_lt.2 (h n)
+        _ ≤ f 0 := ih
+    exact absurd ((le_add_left (le_refl (f 0 + 1))).trans (h (f 0 + 1))) (by simp)
 
-/-- `(ℕ, ≤)` is a set of every ω-model of `RCA₀`. -/
-lemma leSet_mem [RCA₀ (⟨ℕ, 𝓢⟩ : Model.{0})] : leSet ∈ 𝓢 :=
-  RCA₀.setOf_mem (𝔐 := ⟨ℕ, 𝓢⟩) (P := fun q ↦ π₁ q < π₂ q ∨ π₁ q = π₂ q)
+end RCA₀
 
 end LeSet
 

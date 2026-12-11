@@ -171,15 +171,14 @@ theorem exists_not_arithSets_of_sigma1AC {𝓢 : Set (Set ℕ)} [ACA₀ (omega �
     have hbelow :
         colsBelow (OrdLT leSet) {p | ⟪π₁ p + 1, p⟫ ∈ Y} j = colsLT (column Y (j + 1)) j := by
       ext p
-      rw [← pair_unpair p, pair_mem_colsBelow, pair_mem_colsLT, ordLT_leSet (𝓢 := 𝓢)]
+      rw [← pair_unpair p, pair_mem_colsBelow, pair_mem_colsLT, ordLT_leSet (𝔐 := omega 𝓢)]
       refine and_congr_right fun hij ↦ ?_
       rw [hmem]
       exact (key (π₁ p + 1)).mem_iff (key (j + 1)) (Nat.lt_succ_self _)
         (Nat.lt_succ_of_lt hij) _
     rw [hmem, key (j + 1) j m, hbelow]
-    have hf : j ∈ field (𝔐 := omega 𝓢) leSet := by
-      change ⟪j, j⟫ ∈ leSet
-      simp
+    have hf : j ∈ field (𝔐 := omega 𝓢) leSet :=
+      mem_field_leSet (𝔐 := omega 𝓢) j
     simp [hf]
   refine ⟨_, hW, fun ⟨t, hWt⟩ ↦ ?_⟩
   exact not_definable_of_isHierarchy_sat t hH

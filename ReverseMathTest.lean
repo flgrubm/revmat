@@ -1783,6 +1783,84 @@ info: 'ReverseMath.RCA₀.exists_index_param' depends on axioms:
 
 end TuringJump
 
+section IteratedJump
+
+open Model
+
+variable {𝔐 : Model} {X Y Z : Set 𝔐.N}
+
+/-- `ATR₀` proves that every set has an `ω`-jump. -/
+example [ATR₀ 𝔐] (hX : X ∈ 𝔐.sets) : ∃ Y ∈ 𝔐.sets, IsOmegaJump X Y :=
+  ACA₀Plus.exists_isOmegaJump X hX
+
+/-- `ACA₀⁺` in full, over `RCA₀`. -/
+example [RCA₀ 𝔐] : ACA₀Plus 𝔐 ↔ ∀ X ∈ 𝔐.sets, ∃ Y ∈ 𝔐.sets,
+    column Y 0 = X ∧ ∀ i, column Y (i + 1) = jump (column Y i) := RCA₀.aca₀Plus_iff
+
+/-- Post's theorem. -/
+example [RCA₀ 𝔐] (h : (𝔐.withSets {X}).DefinablePred .arith (· ∈ Z)) :
+    ∃ q : ℕ, ∀ Y ∈ 𝔐.sets, IsJumpSeq (q : 𝔐.N) X Y → TuringLE Z (column Y q) :=
+  RCA₀.exists_turingLE_column_of_arith h
+
+/-- `ACA₀′` and `ACA₀⁺` iterate arithmetical operators, here with the parameter `A`. -/
+example [ACA₀Prime 𝔐] {A : Set 𝔐.N} (hA : A ∈ 𝔐.sets) (hX : X ∈ 𝔐.sets) (n : 𝔐.N) :
+    ∃ Y ∈ 𝔐.sets, column Y 0 = X ∧
+      ∀ i < n, column Y (i + 1) = {m | ∀ k, ⟪k, m⟫ ∈ column Y i ∨ k + i ∈ A} :=
+  ACA₀Prime.exists_iterate (Φ := fun Z i m ↦ ∀ k, ⟪k, m⟫ ∈ Z ∨ k + i ∈ A) hX n
+example [ACA₀Plus 𝔐] {A : Set 𝔐.N} (hA : A ∈ 𝔐.sets) (hX : X ∈ 𝔐.sets) :
+    ∃ Y ∈ 𝔐.sets, column Y 0 = X ∧
+      ∀ i, column Y (i + 1) = {m | ∀ k, ⟪k, m⟫ ∈ column Y i ∨ k + i ∈ A} :=
+  ACA₀Plus.exists_iterate (Φ := fun Z i m ↦ ∀ k, ⟪k, m⟫ ∈ Z ∨ k + i ∈ A) hX
+
+example : ATR₀ ⊨ₛ ACA₀Plus := Zoo.atr₀_entails_aca₀Plus
+example : ¬(ACA₀ ⊨ₛ ACA₀Prime) := not_aca₀_entails_aca₀Prime
+example : ¬(ACA₀Prime ⊨ₛ ACA₀Plus) := not_aca₀Prime_entails_aca₀Plus
+example : ¬(ACA₀ ⊨ₛ ACA₀Plus) := Zoo.not_aca₀_entails_aca₀Plus
+
+/--
+info: 'ReverseMath.Zoo.atr₀_entails_aca₀Plus' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.Zoo.atr₀_entails_aca₀Plus
+
+/--
+info: 'ReverseMath.not_aca₀_entails_aca₀Prime' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_aca₀_entails_aca₀Prime
+
+/--
+info: 'ReverseMath.not_aca₀Prime_entails_aca₀Plus' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.not_aca₀Prime_entails_aca₀Plus
+
+/--
+info: 'ReverseMath.ACA₀Prime.exists_iterate' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀Prime.exists_iterate
+
+/--
+info: 'ReverseMath.ACA₀Plus.exists_iterate' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ACA₀Plus.exists_iterate
+
+/--
+info: 'ReverseMath.RCA₀.exists_turingLE_column_of_arith' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.exists_turingLE_column_of_arith
+
+end IteratedJump
+
 section SetVariables
 
 variable {𝔐 : Model} [RCA₀ 𝔐] {X : Set 𝔐.N}

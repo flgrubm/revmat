@@ -151,6 +151,34 @@ lemma singleton_mem (a : 𝔐.N) : ({a} : Set 𝔐.N) ∈ 𝔐.sets :=
 def join (X Y : Set 𝔐.N) : Set 𝔐.N :=
   {z | (∃ x ∈ X, z = x + x) ∨ (∃ y ∈ Y, z = y + y + 1)}
 
+/-- `2x ∈ X ⊕ Y` iff `x ∈ X`: the even part of the join is `X`. -/
+@[simp] lemma double_mem_join {x : 𝔐.N} : x + x ∈ join X Y ↔ x ∈ X := by
+  refine ⟨?_, fun h ↦ .inl ⟨x, h, rfl⟩⟩
+  rintro (⟨y, hy, h⟩ | ⟨y, -, h⟩)
+  · rcases lt_trichotomy x y with hxy | rfl | hxy
+    · exact absurd h (add_lt_add hxy hxy).ne
+    · exact hy
+    · exact absurd h (add_lt_add hxy hxy).ne'
+  · rcases le_or_gt x y with hxy | hxy
+    · exact absurd h (lt_succ_iff_le.2 (add_le_add hxy hxy)).ne
+    · have : y + y + 1 < x + x := calc
+        y + y + 1 < y + y + 1 + 1 := lt_add_one _
+        _ = (y + 1) + (y + 1) := by rw [add_add_add_comm, add_assoc (y + y)]
+        _ ≤ x + x := add_le_add (succ_le_iff_lt.2 hxy) (succ_le_iff_lt.2 hxy)
+      exact absurd h this.ne'
+
+/-- `2y + 1 ∈ X ⊕ Y` iff `y ∈ Y`: the odd part of the join is `Y`. -/
+@[simp] lemma double_add_one_mem_join {y : 𝔐.N} : y + y + 1 ∈ join X Y ↔ y ∈ Y := by
+  refine ⟨?_, fun h ↦ .inr ⟨y, h, rfl⟩⟩
+  rintro (⟨x, hx, h⟩ | ⟨x, hx, h⟩)
+  · have : x + x ∈ join (∅ : Set 𝔐.N) Set.univ := .inr ⟨y, trivial, h.symm⟩
+    simp at this
+  · have h := add_right_cancel h
+    rcases lt_trichotomy x y with hxy | rfl | hxy
+    · exact absurd h (add_lt_add hxy hxy).ne'
+    · exact hx
+    · exact absurd h (add_lt_add hxy hxy).ne
+
 /-- Sets of the model are closed under the join `X ⊕ Y`. -/
 lemma join_mem (hX : X ∈ 𝔐.sets) (hY : Y ∈ 𝔐.sets) : join X Y ∈ 𝔐.sets := by
   have : join X Y = {z | (∃ x < z + 1, x ∈ X ∧ z = x + x) ∨

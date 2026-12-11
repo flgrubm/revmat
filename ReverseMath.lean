@@ -87,6 +87,8 @@ public import ReverseMath.Principles.Torsion
 public import ReverseMath.Principles.Ordering
 public import ReverseMath.Principles.KleeneBrouwer
 public import ReverseMath.Principles.ATR
+public import ReverseMath.Principles.IteratedJump
+public import ReverseMath.Principles.ArithIteration
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.Analytic
 public import ReverseMath.Principles.Choice
@@ -120,6 +122,7 @@ public import ReverseMath.OmegaModel.ArithChoice
 public import ReverseMath.NonstandardModel.Basic
 public import ReverseMath.NonstandardModel.Peano
 public import ReverseMath.NonstandardModel.Incompleteness
+public import ReverseMath.NonstandardModel.IteratedJump
 public import ReverseMath.Theories.Zoo
 public import ReverseMath.Deduction.Soundness
 public import ReverseMath.Deduction.Axioms
@@ -281,6 +284,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 |---|---|---|
 | For a linear ordering `X`: `WF(X)` iff every nonempty set has a minimal element, `WO(X)` iff it has a least element | [`RCA₀.wf_iff_exists_minimal`](##ReverseMath.RCA₀.wf_iff_exists_minimal), [`RCA₀.wo_iff_exists_least`](##ReverseMath.RCA₀.wo_iff_exists_least) | Definition V.1.1 (of `WF` and `WO`) |
 | Arithmetical transfinite induction along a well-founded `X` in `ACA₀` | [`ACA₀.transfinite_induction`](##ReverseMath.ACA₀.transfinite_induction) | Lemma V.2.1 |
+| `ATR₀ ⊢ ACA₀⁺`, where `ACA₀⁺` is `ACA₀` plus the existence of the `ω`-jump (the sequence `X, X′, X″, …` of all Turing jumps) of every set `X` | [`ATR₀.exists_iterate`](##ReverseMath.ATR₀.exists_iterate), [`ACA₀Plus`](##ReverseMath.ACA₀Plus) | Proof of Theorem VIII.1.13, Definition X.3.2 |
 | The Kleene–Brouwer ordering of a tree is linear; in `ACA₀` it is a well-ordering iff the tree has no path | [`Model.lo_kleeneBrouwer`](##ReverseMath.Model.lo_kleeneBrouwer), [`ACA₀.wo_kleeneBrouwer_iff`](##ReverseMath.ACA₀.wo_kleeneBrouwer_iff) | Lemma V.1.3 |
 | The hierarchy `H_θ(X, Y)` is unique in `ACA₀` | [`ACA₀.isHierarchy_unique`](##ReverseMath.ACA₀.isHierarchy_unique) | Lemma V.2.3 |
 | `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §I.11 |
@@ -308,6 +312,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | An ω-model of `WKL₀` all of whose sets are low; it fails `ACA₀` | [`Model.exists_wkl₀_low`](##ReverseMath.Model.exists_wkl₀_low), [`Model.not_aca₀_lowSets`](##ReverseMath.Model.not_aca₀_lowSets) | Corollary VIII.2.18 ([Scott1962], [JockuschSoare1972]) |
 | `ACA₀ ⊬ ATR₀` (the arithmetical sets) | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | Proposition V.2.5 |
 | `ACA₀ ⊬ Σ¹ₖ-AC₀` (the arithmetical sets fail arithmetical choice) | [`not_aca₀_entails_sigma1AC₀`](##ReverseMath.not_aca₀_entails_sigma1AC₀) | from Corollary VIII.4.17 |
+| `ACA₀ ⊬ ACA₀′` (the definable sets of a nonstandard model of `𝗣𝗔`) and `ACA₀′ ⊬ ACA₀⁺` (the arithmetical sets), where `ACA₀′` is `ACA₀` plus the existence of the first `n` Turing jumps of every set, for every number `n` of the model | [`not_aca₀_entails_aca₀Prime`](##ReverseMath.not_aca₀_entails_aca₀Prime), [`not_aca₀Prime_entails_aca₀Plus`](##ReverseMath.not_aca₀Prime_entails_aca₀Plus) | [DzhafarovMummert2022], Propositions 5.6.6 and 5.6.9 |
 | The full model satisfies `Σ¹ₖ-AC₀` and `Σ¹ₖ-DC₀` for every `k` | [`Model.sigma1AC_full`](##ReverseMath.Model.sigma1AC_full), [`Model.sigma1DC_full`](##ReverseMath.Model.sigma1DC_full) | — |
 
 ### Chapter IX: nonstandard models
@@ -506,6 +511,8 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.Ordering`](##ReverseMath.Principles.Ordering): countable orderings and well-orderings.
 * [`Principles.KleeneBrouwer`](##ReverseMath.Principles.KleeneBrouwer): the Kleene–Brouwer ordering; in `ACA₀`, a tree has no path iff its ordering is a well-ordering.
 * [`Principles.ATR`](##ReverseMath.Principles.ATR): arithmetical transfinite recursion and `ATR₀`.
+* [`Principles.IteratedJump`](##ReverseMath.Principles.IteratedJump): iterated Turing jumps and the systems `ACA₀′` and `ACA₀⁺`; `ATR₀ ⊢ ACA₀⁺`; Post's theorem.
+* [`Principles.ArithIteration`](##ReverseMath.Principles.ArithIteration): `ACA₀′` and `ACA₀⁺` iterate every arithmetical operator.
 * [`Principles.Comparability`](##ReverseMath.Principles.Comparability): `ATR₀` proves the comparability of countable well-orderings.
 * [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
 * [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`; they prove `Δ¹ₖ-CA` and `Π¹ₖ₋₁-CA`.
@@ -549,6 +556,7 @@ Countermodels with numbers beyond `ℕ`, built from first-order models.
 * [`NonstandardModel.Basic`](##ReverseMath.NonstandardModel.Basic): models of `RCA₀` from models of `𝗜𝚺₁`.
 * [`NonstandardModel.Peano`](##ReverseMath.NonstandardModel.Peano): models of `ACA₀` from models of `𝗣𝗔`.
 * [`NonstandardModel.Incompleteness`](##ReverseMath.NonstandardModel.Incompleteness): `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)`.
+* [`NonstandardModel.IteratedJump`](##ReverseMath.NonstandardModel.IteratedJump): `ACA₀ ⊬ ACA₀′` and `ACA₀′ ⊬ ACA₀⁺`.
 
 ### The zoo
 

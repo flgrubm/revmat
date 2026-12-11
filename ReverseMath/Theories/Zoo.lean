@@ -20,6 +20,7 @@ public import ReverseMath.Principles.Torsion
 public import ReverseMath.Principles.Choice
 public import ReverseMath.Principles.RamseyExponents
 public import ReverseMath.Principles.RamseyTriples
+public import ReverseMath.NonstandardModel.IteratedJump
 public import ReverseMath.Theories.RCA0Star
 
 /-!
@@ -42,6 +43,9 @@ or Ramsey's theorem, are theorems proved in `Principles`.
 | `WKL₀` | `RCA₀` | `wkl₀_entails_rca₀` |
 | `ACA₀` | `WKL₀` | `aca₀_entails_wkl₀` |
 | `ATR₀` | `ACA₀` | `atr₀_entails_aca₀` |
+| `ATR₀` | `ACA₀⁺` | `atr₀_entails_aca₀Plus` |
+| `ACA₀⁺` | `ACA₀′` | `aca₀Plus_entails_aca₀Prime` |
+| `ACA₀′` | `ACA₀` | `aca₀Prime_entails_aca₀` |
 | `Π¹₁-CA₀` | `ATR₀` | `pi11CA₀_entails_atr₀` |
 | `Z₂` | `Π¹₁-CA₀` | `z₂_entails_pi11CA₀` |
 | `Σ¹ₖ-AC₀` | `ACA₀` | `sigma1AC₀_entails_aca₀` |
@@ -72,7 +76,7 @@ Chaining with `Entails.trans` gives the others:
 
 ## Separations
 
-Each countermodel is an ω-model (the set variables range over a family of subsets of `ℕ`):
+Each countermodel but one is an ω-model (the set variables range over a family of subsets of `ℕ`):
 
 * `REC`, the computable sets ([`Model.REC`](##ReverseMath.Model.REC)): a model of `RCA₀` without
   `WKL₀` ([`Model.not_wkl₀_rec`](##ReverseMath.Model.not_wkl₀_rec)).
@@ -81,11 +85,15 @@ Each countermodel is an ω-model (the set variables range over a family of subse
 * An ω-model of `WKL₀` all of whose sets are low (their Turing jump is computable from the halting
   set), without `COH` ([`Model.not_coh_of_low`](##ReverseMath.Model.not_coh_of_low)).
 * `ARITH`, the arithmetical sets ([`Model.ARITH`](##ReverseMath.Model.ARITH)): a model of `ACA₀`
-  without `ATR₀` ([`Model.not_atr₀_arith`](##ReverseMath.Model.not_atr₀_arith)).
+  without `ATR₀` ([`Model.not_atr₀_arith`](##ReverseMath.Model.not_atr₀_arith)), and a model of
+  `ACA₀′` without `ACA₀⁺`.
+
+The exception is the countermodel for `ACA₀ ⊭ ACA₀′`. These two systems have the same ω-models, so
+it is nonstandard: it consists of a nonstandard model of `𝗣𝗔` and its first-order definable sets.
 
 Each row is a theorem `¬(T ⊨ₛ P)`; the last column names the countermodel behind it. The base
-cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH` and `ACA₀ ⊭ ATR₀`, and the `Σ¹ₖ` rows,
-which use `ARITH` directly. The other rows follow with
+cases are `RCA₀ ⊭ WKL₀`, `WKL₀ ⊭ ACA₀`, `WKL₀ ⊭ COH`, `ACA₀ ⊭ ATR₀`, `ACA₀ ⊭ ACA₀′` and
+`ACA₀′ ⊭ ACA₀⁺`, and the `Σ¹ₖ` rows, which use `ARITH` directly. The other rows follow with
 [`not_entails_of_entails`](##ReverseMath.not_entails_of_entails) from a base case and an
 implication of the tables above. The rows for monotone convergence, Cauchy completeness, least
 upper bounds and Bolzano–Weierstrass follow from the equivalences of
@@ -119,6 +127,10 @@ ring has a maximal ideal.
 | `RCA₀` | `WKL₀` | [`not_rca₀_entails_wkl₀`](##ReverseMath.not_rca₀_entails_wkl₀) | `REC` |
 | `WKL₀` | `ACA₀` | `not_wkl₀_entails_aca₀` | `WKL₀` model |
 | `ACA₀` | `ATR₀` | [`not_aca₀_entails_atr₀`](##ReverseMath.not_aca₀_entails_atr₀) | `ARITH` |
+| `ACA₀` | `ACA₀′` | `not_aca₀_entails_aca₀Prime` (†) | nonstandard |
+| `ACA₀′` | `ACA₀⁺` | `not_aca₀Prime_entails_aca₀Plus` (†) | `ARITH` |
+| `ACA₀` | `ACA₀⁺` | `not_aca₀_entails_aca₀Plus` | `ARITH` |
+| `ACA₀′` | `ATR₀` | `not_aca₀Prime_entails_atr₀` | `ARITH` |
 | `RCA₀` | `ACA₀` | `not_rca₀_entails_aca₀` | `REC` |
 | `WKL₀` | `ATR₀` | `not_wkl₀_entails_atr₀` | `WKL₀` model |
 | `RCA₀` | `ATR₀` | `not_rca₀_entails_atr₀` | `REC` |
@@ -167,10 +179,12 @@ ring has a maximal ideal.
 `k` ([`Model.not_sigma1AC_arith`](##ReverseMath.Model.not_sigma1AC_arith)), which gives the `Σ¹ₖ`
 rows. For `k ≥ 2` they also follow from `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀ ⇒ ATR₀`.
 
+(†) In [`NonstandardModel.IteratedJump`](##ReverseMath.NonstandardModel.IteratedJump).
+
 Not covered:
 
 * `¬(RCA₀* ⊨ₛ RCA₀)`: it needs nonstandard models of `RCA₀*`.
-* `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)` and `¬(Π¹₁-CA₀ ⊨ₛ Z₂)`.
+* `¬(ACA₀⁺ ⊨ₛ ATR₀)`, `¬(ATR₀ ⊨ₛ Π¹₁-CA₀)` and `¬(Π¹₁-CA₀ ⊨ₛ Z₂)`.
 * Separations between `RT²₂`, `SRT²₂`, `COH`, `ADS` and `CAC`.
 * Strictness of the `Σ¹ₖ-AC₀` hierarchy: `¬(Σ¹ₖ-AC₀ ⊨ₛ Σ¹ₖ₊₁-AC₀)`.
 
@@ -210,6 +224,16 @@ theorem aca₀_entails_wkl₀ : ACA₀ ⊨ₛ WKL₀ := fun _ _ ↦ inferInstanc
 
 /-- `ATR₀` proves `ACA₀`. -/
 theorem atr₀_entails_aca₀ : ATR₀ ⊨ₛ ACA₀ := fun _ _ ↦ inferInstance
+
+/-- `ATR₀` proves `ACA₀⁺` ([Simpson2009], proof of Theorem VIII.1.13; see
+[`ATR₀.exists_iterate`](##ReverseMath.ATR₀.exists_iterate)). -/
+theorem atr₀_entails_aca₀Plus : ATR₀ ⊨ₛ ACA₀Plus := fun _ _ ↦ inferInstance
+
+/-- `ACA₀⁺` proves `ACA₀′`: the `ω`-jump of a set contains its first `n` jumps, for every `n`. -/
+theorem aca₀Plus_entails_aca₀Prime : ACA₀Plus ⊨ₛ ACA₀Prime := fun _ _ ↦ inferInstance
+
+/-- `ACA₀′` proves `ACA₀`. -/
+theorem aca₀Prime_entails_aca₀ : ACA₀Prime ⊨ₛ ACA₀ := fun _ _ ↦ inferInstance
 
 /-- `Π¹₁-CA₀` proves `ATR₀` (see
 [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀)). -/
@@ -422,6 +446,14 @@ theorem not_wkl₀_entails_atr₀ : ¬(WKL₀ ⊨ₛ ATR₀) :=
 /-- `RCA₀` does not prove `ATR₀`, as `ATR₀` proves `WKL₀`. -/
 theorem not_rca₀_entails_atr₀ : ¬(RCA₀ ⊨ₛ ATR₀) :=
   not_entails_of_entails not_rca₀_entails_wkl₀ (fun _ h ↦ h) atr₀_entails_wkl₀
+
+/-- `ACA₀` does not prove `ACA₀⁺`, as even the stronger `ACA₀′` does not. -/
+theorem not_aca₀_entails_aca₀Plus : ¬(ACA₀ ⊨ₛ ACA₀Plus) :=
+  not_entails_of_entails not_aca₀Prime_entails_aca₀Plus aca₀Prime_entails_aca₀ fun _ h ↦ h
+
+/-- `ACA₀′` does not prove `ATR₀`, as `ATR₀` proves `ACA₀⁺`. -/
+theorem not_aca₀Prime_entails_atr₀ : ¬(ACA₀Prime ⊨ₛ ATR₀) :=
+  not_entails_of_entails not_aca₀Prime_entails_aca₀Plus (fun _ h ↦ h) atr₀_entails_aca₀Plus
 
 /-- `ACA₀` does not prove `Π¹₁-CA₀`, as `Π¹₁-CA₀` proves `ATR₀`. -/
 theorem not_aca₀_entails_pi11CA₀ : ¬(ACA₀ ⊨ₛ Pi11CA₀) :=

@@ -95,13 +95,16 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     `[0, 1] → ℝ` is uniformly continuous, is bounded, or has a maximum; the existence of prime
     ideals in countable commutative rings, and of orderings of countable, formally real fields.
 - **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀`; `ATR₀` proves that countable well-orderings are
-  comparable; the `Σ¹ₖ` choice schemes and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`; `Π¹ₖ-CA ↔ Σ¹ₖ-CA`; in `ACA₀`, a
-  tree has no path iff its Kleene–Brouwer ordering is a well-ordering.
-- **Separations:** `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀ ⊬ ATR₀`, `ACA₀ ⊬ Σ¹ₖ-AC₀`, with the
-  computable sets, an ω-model omitting the halting set (cone avoidance), and the arithmetical
-  sets as countermodels; the low basis theorem and an ω-model of `WKL₀` of low sets; a set is
+  comparable; `ATR₀ ⊢ ACA₀⁺ ⊢ ACA₀′ ⊢ ACA₀`, where `ACA₀′` iterates the Turing jump up to any number
+  `n` of the model and `ACA₀⁺` along all numbers; the `Σ¹ₖ` choice schemes and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`;
+  `Π¹ₖ-CA ↔ Σ¹ₖ-CA`; in `ACA₀`, a tree has no path iff its Kleene–Brouwer ordering is a
+  well-ordering.
+- **Separations:** `RCA₀ ⊬ WKL₀`, `WKL₀ ⊬ ACA₀`, `ACA₀′ ⊬ ACA₀⁺`, `ACA₀ ⊬ ATR₀`,
+  `ACA₀ ⊬ Σ¹ₖ-AC₀`, with the computable sets, an ω-model omitting the halting set (cone
+  avoidance), and the arithmetical sets as countermodels; the low basis theorem and an ω-model of `WKL₀` of low sets; a set is
   computable iff it lies in every ω-model of `WKL₀`, so `WKL₀` has no minimum ω-model.
-- **Nonstandard models:** `RCA₀ ⊬ Con(𝗜𝚺₁)` and `ACA₀ ⊬ Con(𝗣𝗔)`, which no ω-model can show.
+- **Nonstandard models:** `RCA₀ ⊬ Con(𝗜𝚺₁)`, `ACA₀ ⊬ Con(𝗣𝗔)` and `ACA₀ ⊬ ACA₀′`, which no ω-model
+  can show.
 - **Ramsey-type principles:** `RCA₀ ⊢ RT¹ₖ`, Hirst's theorem `RT¹<∞ ↔ BΣ⁰₂`, `ACA₀ ⊢ RTⁿₖ`
   for every standard exponent `n`, `RTⁿ₂ ↔ ACA` for every standard `n ≥ 3`,
   `RT²₂ → CAC → ADS → COH`, the decomposition `RT²₂ ↔ SRT²₂ + COH` into a stable and a cohesive
@@ -129,8 +132,7 @@ the complete tables of implications and separations.
 
 - Completeness of the second-order proof calculus, so that `⊨ₛ` coincides with `⊢`.
 - The reversals to `ATR₀` (comparability of well-orderings implies `ATR₀`, `Σ¹₁` separation) and
-  the separations above `ACA₀` (`ATR₀` versus `Π¹₁-CA₀`).
-- Iterates of the Turing jump, hence the systems `ACA₀′` and `ACA₀⁺` between `ACA₀` and `ATR₀`.
+  the separations above `ACA₀⁺` (`ACA₀⁺` versus `ATR₀`, `ATR₀` versus `Π¹₁-CA₀`).
 - Algebraic and real closures of countable fields, and the uniqueness of the algebraic closure.
 - In analysis, the Ascoli lemma, fixed point theorems and the Hahn–Banach theorem.
 
