@@ -8,6 +8,7 @@ public import ReverseMath.OmegaModel.ScottIdeal
 public import ReverseMath.OmegaModel.LowCohesive
 public import ReverseMath.Principles.Analysis
 public import ReverseMath.Principles.ATR
+public import ReverseMath.Principles.AnalyticChoice
 public import ReverseMath.Principles.AnalyticSeparation
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.HeineBorel
@@ -34,10 +35,11 @@ every model of `T` satisfies `P`; `¬(T ⊨ₛ P)` says that some model of `T` f
 
 ## Implications
 
-Each row is a theorem `T ⊨ₛ P`. Between two subsystems the proof is mostly `inferInstance`: the
-class of `P` is a parent of the class of `T`. The exception of substance is `Σ¹₂-AC₀ ⇒ Π¹₁-CA₀`, a
-consequence of [Simpson2009], Lemma VII.6.6 (1). The rows about a single principle, such as `CWO`
-or Ramsey's theorem, are theorems proved in `Principles`.
+Each row is a theorem `T ⊨ₛ P`. Between two subsystems the proof is mostly `inferInstance`. Either
+the class of `P` is a parent of the class of `T`, or a theorem in `Principles` provides the
+instance. Examples of such theorems are `ATR₀ ⇒ Σ¹₁-AC₀` ([Simpson2009], Theorem V.8.3) and
+`Σ¹₂-AC₀ ⇒ Π¹₁-CA₀`, a consequence of [Simpson2009], Lemma VII.6.6 (1). The rows about a single
+principle, such as `CWO` or Ramsey's theorem, are theorems proved in `Principles`.
 
 | `T` | `P` | theorem |
 |---|---|---|
@@ -51,6 +53,7 @@ or Ramsey's theorem, are theorems proved in `Principles`.
 | `Π¹₁-CA₀` | `ATR₀` | `pi11CA₀_entails_atr₀` |
 | `Z₂` | `Π¹₁-CA₀` | `z₂_entails_pi11CA₀` |
 | `Σ¹ₖ-AC₀` | `ACA₀` | `sigma1AC₀_entails_aca₀` |
+| `ATR₀` | `Σ¹₁-AC₀` | `atr₀_entails_sigma1AC₀` |
 | `Σ¹ₖ'-AC₀` | `Σ¹ₖ-AC₀` (`k ≤ k'`) | `sigma1AC₀_entails_of_le` |
 | `Σ¹ₖ-DC₀` | `Σ¹ₖ-AC₀` | `sigma1DC₀_entails_sigma1AC₀` |
 | `Σ¹ₖ-DC₀` | `ACA₀` | `sigma1DC₀_entails_aca₀` |
@@ -269,6 +272,9 @@ theorem sigma1DC₀_entails_of_le {k k' : ℕ} (hk : k ≤ k') :
 theorem sigma1DC₀_entails_sigma1AC₀ (k : ℕ) :
     Sigma1DC₀ k ⊨ₛ Sigma1AC₀ k :=
   fun _ _ ↦ inferInstance
+
+/-- `ATR₀` proves `Σ¹₁-AC₀`, the system `ACA₀` with `Σ¹₁` choice ([Simpson2009], Theorem V.8.3). -/
+theorem atr₀_entails_sigma1AC₀ : ATR₀ ⊨ₛ Sigma1AC₀ 1 := fun _ _ ↦ inferInstance
 
 /-- `Σ¹₂-AC₀` proves `Π¹₁-CA₀`, a consequence of [Simpson2009], Lemma VII.6.6 (1). -/
 theorem sigma1AC₀_two_entails_pi11CA₀ : Sigma1AC₀ 2 ⊨ₛ Pi11CA₀ :=

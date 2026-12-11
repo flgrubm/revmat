@@ -34,8 +34,8 @@ comprehension ([Simpson2009], §VII.6; the choice schemes are due to [Kreisel196
 * `Sigma1AC.mono`, `Sigma1DC.mono`, `Sigma1AC₀.of_le`, `Sigma1DC₀.of_le`: `Σ¹ₖ'-AC` implies
   `Σ¹ₖ-AC` for `k ≤ k'`, likewise for `DC` and the systems.
 
-That `ATR₀` proves `Σ¹₁-AC₀` ([Simpson2009], Theorem V.8.3) is not formalized: the proof needs the
-normal form theorem for `Σ¹₁` formulas ([Simpson2009], Lemma V.1.4).
+The module [`Principles.AnalyticChoice`](##ReverseMath.Principles.AnalyticChoice) proves that
+[`ATR₀`](##ReverseMath.ATR₀) implies `Σ¹₁-AC₀`, the case `k = 1` ([Simpson2009], Theorem V.8.3).
 
 ## Implementation notes
 

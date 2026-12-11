@@ -100,8 +100,9 @@ fails it. These snippets are compiled in `ReverseMathTest.lean`.
     ideals in countable commutative rings, and of orderings of countable, formally real fields.
 - **Between systems:** `Π¹₁-CA₀ ⊢ ATR₀`; `ATR₀` proves that countable well-orderings are
   comparable; `ATR₀ ⊢ ACA₀⁺ ⊢ ACA₀′ ⊢ ACA₀`, where `ACA₀′` iterates the Turing jump up to any number
-  `n` of the model and `ACA₀⁺` along all numbers; the `Σ¹ₖ` choice schemes and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`;
-  `Π¹ₖ-CA ↔ Σ¹ₖ-CA`.
+  `n` of the model and `ACA₀⁺` along all numbers; `ATR₀ ⊢ Σ¹₁-AC₀` and `Σ¹₂-AC₀ ⊢ Π¹₁-CA₀`, where
+  `Σ¹ₖ-AC₀` is `ACA₀` with `Σ¹ₖ` choice (if every number `n` has a set `X` with `θ(n, X)`, then one
+  set collects such sets for all `n`); `Π¹ₖ-CA ↔ Σ¹ₖ-CA`.
 - **`Σ¹₁` formulas in `ACA₀`** (Chapter V): every `Σ¹₁` formula says that a tree has a path (the
   normal form); a tree has no path iff its Kleene–Brouwer ordering is a well-ordering; "`X` is a
   well-ordering" is not `Σ¹₁`; the existence of pseudohierarchies, which are hierarchies along

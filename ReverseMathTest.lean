@@ -2024,6 +2024,41 @@ info: 'ReverseMath.Zoo.not_aca₀_entails_sigma11Sep' depends on axioms:
 
 end AnalyticSeparation
 
+section AnalyticChoice
+
+open Model
+
+variable {𝔐 : Model}
+
+/-- `ATR₀` proves `Σ¹₁` choice, written out: if for every `n` there is a set `X` with `θ(n, X)`, for
+a `Σ¹₁` formula `θ`, then there is a set `Y` whose column `n` satisfies `θ` for every `n`. -/
+example [ATR₀ 𝔐] (θ : 𝔐.N → Set 𝔐.N → Prop)
+    (hθ : 𝔐.UDefinable (𝚺¹ 1) (k := 1) fun X v ↦ θ (v 0) X)
+    (h : ∀ n, ∃ X ∈ 𝔐.sets, θ n X) : ∃ Y ∈ 𝔐.sets, ∀ n, θ n (column Y n) :=
+  ATR₀.sigma1_ac (fun X n ↦ θ n X) hθ h
+
+/-- `ATR₀` proves `Δ¹₁` comprehension, because `Σ¹₁` choice implies it: a set of numbers that is
+defined both by a `Σ¹₁` and by a `Π¹₁` formula exists. -/
+example [ATR₀ 𝔐] : Delta1CA 𝔐 1 := Sigma1AC₀.delta1CA
+
+example : ATR₀ ⊨ₛ Sigma1AC₀ 1 := Zoo.atr₀_entails_sigma1AC₀
+
+/--
+info: 'ReverseMath.ATR₀.exists_forall_isFunPath' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ATR₀.exists_forall_isFunPath
+
+/--
+info: 'ReverseMath.ATR₀.sigma1_ac' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.ATR₀.sigma1_ac
+
+end AnalyticChoice
+
 section SetVariables
 
 variable {𝔐 : Model} [RCA₀ 𝔐] {X : Set 𝔐.N}

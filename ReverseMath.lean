@@ -93,6 +93,7 @@ public import ReverseMath.Principles.AnalyticNormalForm
 public import ReverseMath.Principles.Pseudohierarchy
 public import ReverseMath.Principles.OrderingSum
 public import ReverseMath.Principles.AnalyticSeparation
+public import ReverseMath.Principles.AnalyticChoice
 public import ReverseMath.Principles.Comparability
 public import ReverseMath.Principles.Analytic
 public import ReverseMath.Principles.Choice
@@ -299,6 +300,7 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | The hierarchy `H_θ(X, Y)` is unique in `ACA₀` | [`ACA₀.isHierarchy_unique`](##ReverseMath.ACA₀.isHierarchy_unique) | Lemma V.2.3 |
 | `Π¹₁-CA₀ ⊢ ATR₀` | [`Pi11CA₀.toATR₀`](##ReverseMath.Pi11CA₀.toATR₀) | §I.11 |
 | `Σ¹₁` separation (disjoint `Σ¹₁` predicates of numbers are separated by a set) `↔ ATR` over `RCA₀` | [`RCA₀.atr_iff_sigma11Sep`](##ReverseMath.RCA₀.atr_iff_sigma11Sep) | Theorem V.5.1 |
+| `ATR₀` proves `Σ¹₁` choice: if for every `n` there is a set `X` with `θ(n, X)`, for a `Σ¹₁` formula `θ`, then there is one set `Y` whose columns satisfy `θ(n, Yₙ)` for every `n` | [`ATR₀.sigma1_ac`](##ReverseMath.ATR₀.sigma1_ac), [`ATR₀.toSigma1AC₀`](##ReverseMath.ATR₀.toSigma1AC₀) | Theorem V.8.3 |
 | `ATR₀` proves the comparability of countable well-orderings | [`ATR₀.cwo`](##ReverseMath.ATR₀.cwo) | Lemma V.2.9 |
 
 ### Chapters I and VII: analytical comprehension and choice
@@ -528,6 +530,7 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.Pseudohierarchy`](##ReverseMath.Principles.Pseudohierarchy): pseudohierarchies, that is, hierarchies along linear orderings that are not well-orderings.
 * [`Principles.OrderingSum`](##ReverseMath.Principles.OrderingSum): the sum `L₀ + L₁ + ⋯` of a sequence of countable orderings; a sum of well-orderings is a well-ordering.
 * [`Principles.AnalyticSeparation`](##ReverseMath.Principles.AnalyticSeparation): `Σ¹₁` separation is equivalent to `ATR` over `RCA₀`.
+* [`Principles.AnalyticChoice`](##ReverseMath.Principles.AnalyticChoice): `ATR₀` proves `Σ¹₁` choice, by choosing paths through a sequence of trees.
 * [`Principles.Comparability`](##ReverseMath.Principles.Comparability): `ATR₀` proves the comparability of countable well-orderings.
 * [`Principles.Analytic`](##ReverseMath.Principles.Analytic): `Π¹ₖ` and `Σ¹ₖ` comprehension are equivalent.
 * [`Principles.Choice`](##ReverseMath.Principles.Choice): `Σ¹ₖ-AC₀`, `Σ¹ₖ-DC₀`; they prove `Δ¹ₖ-CA` and `Π¹ₖ₋₁-CA`.
