@@ -1433,9 +1433,17 @@ metric space without isolated points. -/
 example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, RealUncountable 𝔐 ∧ PerfectUncountable 𝔐 :=
   fun _ h ↦ ⟨h, RCA₀.realUncountable, RCA₀.perfectUncountable⟩
 
+/-- In every model of `RCA₀`, complete separable metric spaces are paracompact. -/
+example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, Paracompactness 𝔐 :=
+  fun _ h ↦ ⟨h, RCA₀.paracompactness _⟩
+
 /-- Urysohn's lemma holds in every model of `RCA₀`. -/
 example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, UrysohnLemma 𝔐 :=
   fun _ h ↦ ⟨h, RCA₀.urysohnLemma _⟩
+
+/-- In every model of `RCA₀`, a continuous function on a closed set extends up to an error. -/
+example : RCA₀ ⊨ₛ fun 𝔐 ↦ ∃ _ : RCA₀ 𝔐, ApproximateExtension 𝔐 :=
+  fun _ h ↦ ⟨h, RCA₀.approximateExtension _⟩
 
 /-- The Tietze extension theorem holds in every model of `RCA₀`, for functions with values in an
 interval and for functions with values in `ℝ`. -/
@@ -1502,11 +1510,25 @@ info: 'ReverseMath.RCA₀.perfectUncountable' depends on axioms:
 #print axioms ReverseMath.RCA₀.perfectUncountable
 
 /--
+info: 'ReverseMath.RCA₀.paracompactness' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.paracompactness
+
+/--
 info: 'ReverseMath.RCA₀.urysohnLemma' depends on axioms:
 [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms ReverseMath.RCA₀.urysohnLemma
+
+/--
+info: 'ReverseMath.RCA₀.approximateExtension' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ReverseMath.RCA₀.approximateExtension
 
 /--
 info: 'ReverseMath.RCA₀.tietzeExtension' depends on axioms:

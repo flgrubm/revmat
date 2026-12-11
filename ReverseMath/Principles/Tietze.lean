@@ -43,10 +43,11 @@ The function `g` is continuous by
 values in `[p, q]`, then so does the extension `max(p, min(g, q))`.
 
 [Simpson2009] builds the extension in infinitely many steps, as a series `g₀ + g₁ + ⋯` in which `gₙ`
-approximates what the first `n` functions leave of `f`. That proof has to show that every `gₙ` is
-defined at every point. This property is not obviously `Σ⁰₁` or `Π⁰₁`, so it is not obvious that
-`RCA₀` proves it by induction on `n`; the proof finds a `Σ⁰₁` property to use instead. With `g`
-defined in one step there is no such induction.
+approximates what the first `n` functions leave of `f`; one such step is
+[`RCA₀.approximateExtension`](##ReverseMath.RCA₀.approximateExtension). That proof has to show that
+every `gₙ` is defined at every point. This property is not obviously `Σ⁰₁` or `Π⁰₁`, so it is not
+obvious that `RCA₀` proves it by induction on `n`; the proof finds a `Σ⁰₁` property to use instead.
+With `g` defined in one step there is no such induction.
 
 ## Main definitions
 
@@ -61,6 +62,8 @@ defined in one step there is no such induction.
 
 * [`RCA₀.urysohnLemma`](##ReverseMath.RCA₀.urysohnLemma): Urysohn's lemma, proved with the same
   method.
+* [`RCA₀.approximateExtension`](##ReverseMath.RCA₀.approximateExtension): the lemma that the proof
+  of [Simpson2009] repeats; the proof here does not use it.
 
 ## References
 

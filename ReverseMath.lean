@@ -87,7 +87,9 @@ public import ReverseMath.Principles.HeineBorel
 public import ReverseMath.Principles.IntermediateValue
 public import ReverseMath.Principles.BaireCategory
 public import ReverseMath.Principles.Uncountable
+public import ReverseMath.Principles.Paracompactness
 public import ReverseMath.Principles.Urysohn
+public import ReverseMath.Principles.ApproximateExtension
 public import ReverseMath.Principles.Tietze
 public import ReverseMath.Principles.FanTheorem
 public import ReverseMath.Principles.MetricHeineBorel
@@ -298,7 +300,9 @@ on the [`Theories.Zoo`](##ReverseMath.Theories.Zoo) page.
 | Intermediate value theorem | [`RCA₀.intermediateValue`](##ReverseMath.RCA₀.intermediateValue) | Theorem II.6.6 |
 | The reals are uncountable: every sequence of reals misses some real; the same for the points of a complete separable metric space without isolated points | [`RCA₀.realUncountable`](##ReverseMath.RCA₀.realUncountable), [`RCA₀.perfectUncountable`](##ReverseMath.RCA₀.perfectUncountable) | Theorem II.4.9, Corollary II.5.9 |
 | Baire category theorem: in a complete separable metric space, the intersection of a sequence of dense open sets is dense | [`RCA₀.baireCategory`](##ReverseMath.RCA₀.baireCategory) | Theorem II.5.8 |
+| Paracompactness: every open covering `U₀, U₁, …` of a complete separable metric space has a locally finite open covering `V₀, V₁, …` with `Vₙ ⊆ Uₙ` | [`RCA₀.paracompactness`](##ReverseMath.RCA₀.paracompactness) | Theorem II.7.2 |
 | Urysohn's lemma: for disjoint closed sets `C₀` and `C₁` of a complete separable metric space there is a continuous function to `[0, 1]` that is `0` exactly on `C₀` and `1` exactly on `C₁` | [`RCA₀.urysohnLemma`](##ReverseMath.RCA₀.urysohnLemma) | Lemma II.7.3 |
+| Extension up to an error: for a continuous function `f` from a closed set to `[-1, 1]` there is a continuous function `g` from the whole space to `[-1/3, 1/3]` that differs from `f` by at most `2/3` on the closed set | [`RCA₀.approximateExtension`](##ReverseMath.RCA₀.approximateExtension) | Lemma II.7.4 |
 | Tietze extension theorem: a continuous function on a closed set of a complete separable metric space extends to a continuous function on the whole space; for values in an interval and for values in `ℝ` | [`RCA₀.tietzeExtension`](##ReverseMath.RCA₀.tietzeExtension), [`RCA₀.realTietzeExtension`](##ReverseMath.RCA₀.realTietzeExtension) | Theorem II.7.5 |
 
 ### Chapter III: `ACA₀`
@@ -654,7 +658,9 @@ Set-existence principles, and the equivalences and implications among them.
 * [`Principles.IntermediateValue`](##ReverseMath.Principles.IntermediateValue): `RCA₀` proves the intermediate value theorem.
 * [`Principles.BaireCategory`](##ReverseMath.Principles.BaireCategory): `RCA₀` proves the Baire category theorem for complete separable metric spaces.
 * [`Principles.Uncountable`](##ReverseMath.Principles.Uncountable): `RCA₀` proves that the reals, and the complete separable metric spaces without isolated points, are uncountable.
+* [`Principles.Paracompactness`](##ReverseMath.Principles.Paracompactness): `RCA₀` proves that complete separable metric spaces are paracompact.
 * [`Principles.Urysohn`](##ReverseMath.Principles.Urysohn): `RCA₀` proves Urysohn's lemma for complete separable metric spaces.
+* [`Principles.ApproximateExtension`](##ReverseMath.Principles.ApproximateExtension): `RCA₀` proves that a continuous function on a closed set extends up to an error. The usual proof of the Tietze extension theorem repeats this step; the proof in [`Principles.Tietze`](##ReverseMath.Principles.Tietze) does not use it.
 * [`Principles.Tietze`](##ReverseMath.Principles.Tietze): `RCA₀` proves the Tietze extension theorem for complete separable metric spaces.
 * [`Principles.FanTheorem`](##ReverseMath.Principles.FanTheorem): `WKL` proves the fan theorem, the combinatorial core of compactness: if every function below a given bound has a marked initial segment, then one length suffices for all of them.
 * [`Principles.MetricHeineBorel`](##ReverseMath.Principles.MetricHeineBorel): the Heine–Borel theorem for compact metric spaces is equivalent to `WKL`.

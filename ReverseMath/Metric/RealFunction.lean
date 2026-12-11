@@ -34,6 +34,8 @@ IV.2).
   function with values in `ℝ`.
 * `MetricCode.ContCode.exists_clamp`, `ContFun.exists_clamp`: from a partial or total function `φ`
   with values in `ℝ`, the function `max(p, min(φ, q))` with values in `[p, q]`.
+* `MetricCode.ContCode.exists_affine`: from a partial function `φ` with values in `ℝ`, the function
+  `u · φ + v`, for rationals `u` and `v` with `|u| ≤ 1`.
 
 ## References
 
@@ -170,6 +172,33 @@ theorem exists_clamp (F : ContCode X (real 𝔐)) (h : p ≤ q) :
   rw [mk_clampPt, e] at this
   rw [mk_dist_real_dense]
   exact this.trans_le (abs_clamp_sub_clamp_le _ _ _ _)
+
+/-- For every continuous partial function `φ` from `X` to `ℝ` and all rationals `u` and `v` with
+`|u| ≤ 1` there is a continuous partial function from `X` to `ℝ` with the values `u · φ(x) + v`. The
+condition on `u` makes `y ↦ u · y + v` a map that increases no distance. -/
+theorem exists_affine (F : ContCode X (real 𝔐)) {u : QCode 𝔐.N} (hu : |u| ≤ 1) (v : QCode 𝔐.N) :
+    ∃ G : ContCode X (real 𝔐), ∀ x y z, F.HasValue x y →
+      RealQuot.mk z.toReal = RealQuot.ofQ u * RealQuot.mk y.toReal + RealQuot.ofQ v →
+        G.HasValue x z := by
+  have hg {c : 𝔐.N} (hc : qValid c) : qValid (qAdd (qMul u.rep c) v.rep) :=
+    qValid_qAdd (qValid_qMul u.valid_rep hc) v.valid_rep
+  have e (b : (real 𝔐).Dense) : ratOf ⟨_, hg b.2⟩ = u * ratOf b + v := by
+    change QCode.mk _ _ = _
+    rw [QCode.mk_qAdd (qValid_qMul u.valid_rep b.2) v.valid_rep, QCode.mk_qMul u.valid_rep b.2,
+      QCode.mk_rep, QCode.mk_rep]
+    rfl
+  have key (s t : RealQuot 𝔐) : |RealQuot.ofQ u * s + RealQuot.ofQ v -
+      (RealQuot.ofQ u * t + RealQuot.ofQ v)| ≤ |s - t| := by
+    rw [show RealQuot.ofQ u * s + RealQuot.ofQ v - (RealQuot.ofQ u * t + RealQuot.ofQ v) =
+      RealQuot.ofQ u * (s - t) by ring, abs_mul, ← RealQuot.ofQ_abs]
+    exact mul_le_of_le_one_left (abs_nonneg _) ((RealQuot.ofQ_le_ofQ.2 hu).trans_eq (map_one _))
+  obtain ⟨G, hG⟩ := F.exists_comp (Z := real 𝔐) (g := fun c ↦ qAdd (qMul u.rep c) v.rep)
+    RCA₀.fun_mem (fun _ hb ↦ hg hb) fun b b' ↦ by
+      rw [mk_d_real, mk_d_real, e, e, map_add, map_add, map_mul, map_mul]
+      exact key _ _
+  refine ⟨G, fun x y z hy hz ↦ hG x y z hy fun b ↦ ?_⟩
+  rw [mk_dist_real_dense, mk_dist_real_dense, e, hz, map_add, map_mul]
+  exact key _ _
 
 end MetricCode.ContCode
 

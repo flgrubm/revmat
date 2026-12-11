@@ -1,6 +1,7 @@
 module
 
 public import ReverseMath.Metric.Space
+public import ReverseMath.RCA0.NormalForm
 public import ReverseMath.Model.Column
 
 /-!
@@ -19,6 +20,7 @@ set and gets no code of its own ([Simpson2009], Definition II.5.12).
 * `OpenSeq X`: a code of a sequence of open sets `U₀, U₁, …`, with `U.row j` the set `Uⱼ`;
   `OpenSeq.Covers U` says that every point is in some `Uⱼ`.
 * `MetricCode.InBall x p`: `x` is in the ball `B(a, r)` of the triple `p = (n, a, r)`.
+* `OpenCode.union U V`: the union of two open sets.
 * `MetricCode.IsDense S`: the set `S` of points is dense, that is, it has a point in every ball.
 
 ## Main results
@@ -26,6 +28,9 @@ set and gets no code of its own ([Simpson2009], Definition II.5.12).
 * `OpenCode.mem_iff`: `x ∈ U` iff `x` is in the ball of some triple `p` of the code.
 * `MetricCode.inBall_iff_code`: `InBall x p` at the level of codes, as a statement about the numbers
   that code rationals. It shows that the condition is `Σ⁰₁`.
+* `MetricCode.exists_openSeq`: for a `Σ⁰₁` condition on a number `j` and a ball, the unions `Uⱼ` of
+  the balls that satisfy it form a sequence of open sets. This is how sequences of open sets are
+  constructed.
 
 ## Implementation notes
 
@@ -133,6 +138,48 @@ lemma OpenSeq.mem_row_code {U : OpenSeq X} {j p : 𝔐.N} :
 /-- `x ∈ Uⱼ` iff `x` is in the ball of some triple `p` with `⟪j, p⟫` in the code. -/
 lemma OpenSeq.mem_row_iff {U : OpenSeq X} {x : X.Point} {j : 𝔐.N} :
     x ∈ U.row j ↔ ∃ p, ⟪j, p⟫ ∈ U.code ∧ InBall x p := OpenCode.mem_iff
+
+/-- The union of two open sets. Its code is the union of the two codes. -/
+def OpenCode.union (U V : OpenCode X) : OpenCode X where
+  code := {p | p ∈ U.code ∨ p ∈ V.code}
+  code_mem := by
+    have := U.code_mem
+    have := V.code_mem
+    exact RCA₀.setOf_mem
+
+/-- `x ∈ U ∪ V` iff `x ∈ U` or `x ∈ V`. -/
+lemma OpenCode.mem_union {U V : OpenCode X} {x : X.Point} : x ∈ U.union V ↔ x ∈ U ∨ x ∈ V := by
+  simp only [mem_iff]
+  change (∃ p, (p ∈ U.code ∨ p ∈ V.code) ∧ _) ↔ _
+  simp only [or_and_right, exists_or]
+
+/-- **Open sets from `Σ⁰₁` conditions on balls**: for a `Σ⁰₁` condition `P j a c` there is a
+sequence of open sets `U₀, U₁, …` such that `Uⱼ` is the union of the balls `B(a, r)` with `P j a c`,
+where `c` is a code of `r`.
+
+Proof: the triples `(n, a, r)` of the code of `Uⱼ` are those for which `n` witnesses the `Σ⁰₁`
+condition `P j a c`. -/
+theorem exists_openSeq {P : 𝔐.N → 𝔐.N → 𝔐.N → Prop}
+    (hP : 𝔐.Definable (𝚺⁰ 1) fun v : Fin 3 → 𝔐.N ↦ P (v 0) (v 1) (v 2)) :
+    ∃ U : OpenSeq X, ∀ j x, x ∈ U.row j ↔ ∃ (a : X.Dense) (c : 𝔐.N) (hc : qValid c),
+      P j a c ∧ x.dist a < ModelReal.ofQ (QCode.mk c hc) := by
+  obtain ⟨A, hA, hPA⟩ := RCA₀.exists_set_proj
+    (P := fun w ↦ P (π₁ w) (π₁ (π₂ w)) (π₂ (π₂ w)))
+  refine ⟨{ code := {w | ⟪⟪π₁ w, π₂ (π₂ w)⟫, π₁ (π₂ w)⟫ ∈ A}
+            code_mem := RCA₀.setOf_mem }, fun j x ↦ ?_⟩
+  have key (n a c : 𝔐.N) : ⟪j, ⟪n, ⟪a, c⟫⟫⟫ ∈ {w | ⟪⟪π₁ w, π₂ (π₂ w)⟫, π₁ (π₂ w)⟫ ∈ A} ↔
+      ⟪⟪j, ⟪a, c⟫⟫, n⟫ ∈ A := by simp
+  rw [OpenSeq.mem_row_iff]
+  constructor
+  · rintro ⟨p, hp, ha, hc, hx⟩
+    refine ⟨⟨_, ha⟩, _, hc, ?_, hx⟩
+    have hp : ⟪⟪j, ⟪π₁ (π₂ p), π₂ (π₂ p)⟫⟫, π₁ p⟫ ∈ A := by
+      rw [← key]
+      simpa using hp
+    simpa using (hPA _).2 ⟨_, hp⟩
+  · rintro ⟨a, c, hc, h, hx⟩
+    obtain ⟨n, hn⟩ := (hPA ⟪j, ⟪(a : 𝔐.N), c⟫⟫).1 (by simpa using h)
+    exact ⟨_, (key n a c).2 hn, (inBall_triple x n a hc).2 hx⟩
 
 /-! ### Dense sets of points -/
 

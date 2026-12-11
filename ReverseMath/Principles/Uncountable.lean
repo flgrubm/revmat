@@ -87,22 +87,17 @@ private lemma exists_openSeq_ne (x : PointSeq X) :
     ∃ U : OpenSeq X, ∀ k y, y ∈ U.row k ↔ ¬x.row k ≈ y := by
   have hx := x.mem_funs
   have hd := X.distSeq.mem_funs
-  have hA := X.carrier_mem
-  -- `⟪k, ⟪m, ⟪a, r⟫⟫⟫` is in the code if `m` witnesses the `Σ⁰₁` condition `r < d(xₖ, a)`
-  let P (k m a c : 𝔐.N) : Prop := a ∈ X.carrier ∧ qValid c ∧
-    qLt (qAdd c (qMul (qOfZ (zNat 2)) (qInvPow2 m)))
-      (X.distSeq.seq ⟪⟪x.seq ⟪k, m + 1 + 1⟫, a⟫, m + 1 + 1⟫)
-  have hP (k : 𝔐.N) (a : X.Dense) {c : 𝔐.N} (hc : qValid c) : (∃ m, P k m a c) ↔
-      ModelReal.ofQ (QCode.mk c hc) < (x.row k).dist a := by
-    rw [lt_dist_iff_code _ _ hc]
-    exact exists_congr fun m ↦ ⟨fun h ↦ h.2.2, fun h ↦ ⟨a.2, hc, h⟩⟩
-  let U : OpenSeq X :=
-    { code := {w | P (π₁ w) (π₁ (π₂ w)) (π₁ (π₂ (π₂ w))) (π₂ (π₂ (π₂ w)))}
-      code_mem := RCA₀.setOf_mem }
-  refine ⟨U, fun k y ↦ ⟨?_, fun h ↦ ?_⟩⟩
-  · rintro ⟨a, r, ⟨-, n, c, hc, hp, rfl⟩, hy⟩ h
-    have hp' : P k n a c := by simpa [U, OpenSeq.mem_row_code] using hp
-    have h1 := RealQuot.mk_lt_mk.2 ((hP k a hc).1 ⟨n, hp'⟩)
+  have hP (k : 𝔐.N) (a : X.Dense) {c : 𝔐.N} (hc : qValid c) :
+      RealQuot.ofQ (QCode.mk c hc) < RealQuot.mk ((x.row k).dist a) ↔
+        ∃ m, qLt (qAdd c (qMul (qOfZ (zNat 2)) (qInvPow2 m)))
+          (X.distSeq.seq ⟪⟪x.seq ⟪k, m + 1 + 1⟫, a⟫, m + 1 + 1⟫) :=
+    RealQuot.mk_lt_mk.trans (lt_dist_iff_code (x.row k) a hc)
+  obtain ⟨U, hU⟩ := exists_openSeq (X := X)
+    (P := fun k a c ↦ ∃ m, qLt (qAdd c (qMul (qOfZ (zNat 2)) (qInvPow2 m)))
+      (X.distSeq.seq ⟪⟪x.seq ⟪k, m + 1 + 1⟫, a⟫, m + 1 + 1⟫)) (by rm_definability)
+  refine ⟨U, fun k y ↦ (hU k y).trans ⟨?_, fun h ↦ ?_⟩⟩
+  · rintro ⟨a, c, hc, hp, hy⟩ h
+    have h1 := (hP k a hc).2 hp
     rw [mk_dist_congr_left h] at h1
     exact lt_asymm h1 (RealQuot.mk_lt_mk.2 hy)
   · -- the ball of radius `2 · 2⁻ᵐ` around the term `yₘ` of `y` contains `y`; for large `m` it is a
@@ -118,15 +113,12 @@ private lemma exists_openSeq_ne (x : PointSeq X) :
     have e : RealQuot.ofQ (𝔐 := 𝔐) (2 * QCode.twoInvPow m) =
         2 * RealQuot.ofQ (QCode.twoInvPow m) := by
       rw [map_mul, map_ofNat]
-    obtain ⟨n, hn⟩ := (hP k (y.term m) (2 * QCode.twoInvPow m).valid_rep).2
-      (RealQuot.mk_lt_mk.1 (by
-        rw [QCode.mk_rep]
-        change RealQuot.ofQ _ < _
-        linarith))
-    refine ⟨y.term m, 2 * QCode.twoInvPow m, ⟨by positivity, n, _, _, ?_, QCode.mk_rep _⟩,
-      RealQuot.mk_lt_mk.1 ?_⟩
-    · simpa [U, OpenSeq.mem_row_code] using hn
-    · change _ < RealQuot.ofQ _
+    have hv := (2 * QCode.twoInvPow m).valid_rep
+    refine ⟨y.term m, _, hv, (hP k (y.term m) hv).1 ?_, RealQuot.mk_lt_mk.1 ?_⟩
+    · rw [QCode.mk_rep]
+      linarith
+    · rw [QCode.mk_rep]
+      change _ < RealQuot.ofQ _
       linarith
 
 /-- In a space without isolated points, the points different from all points `xₖ` of a sequence
