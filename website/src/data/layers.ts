@@ -55,10 +55,11 @@ export const LAYERS: Layer[] = [
     folders: [
       { name: "Numbers", start: "ReverseMath.Numbers.Real" },
       { name: "Metric", start: "ReverseMath.Metric.Space" },
+      { name: "Algebra", start: "ReverseMath.Algebra.Group" },
       { name: "Principles", start: "ReverseMath.Principles.WKL" },
     ],
     holds:
-      "the number systems; metric spaces and continuous functions; the principles and their reversals",
+      "the number systems; metric spaces and continuous functions; countable algebra; the principles and their reversals",
   },
   {
     layer: 5,

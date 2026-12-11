@@ -402,6 +402,12 @@ theory about $\mathrm{REC}$. The table of all separations is in
   [`Principles.ContinuousReversals`](lean:ReverseMath.Principles.ContinuousReversals). The
   reversals again turn an infinite binary tree without a path into a counterexample, this time a
   continuous function.
+- **Countable algebra.** $\mathsf{WKL}$ is equivalent to the existence of prime ideals in countable
+  commutative rings with $0 \ne 1$
+  ([`RCA₀.primeIdeal_iff_wkl`](lean:ReverseMath.RCA₀.primeIdeal_iff_wkl)), and to that of
+  orderings of countable fields in which $-1$ is not a sum of squares
+  ([`RCA₀.realFieldOrderable_iff_wkl`](lean:ReverseMath.RCA₀.realFieldOrderable_iff_wkl)). Both
+  reversals go through $\Sigma^0_1$ separation.
 - **Analysis at the level of $\mathsf{ACA}_0$**, with the same reals: monotone convergence
   ([`RCA₀.mct_iff_aca`](lean:ReverseMath.RCA₀.mct_iff_aca)), Cauchy completeness, least upper
   bounds and Bolzano–Weierstrass
@@ -413,9 +419,10 @@ theory about $\mathrm{REC}$. The table of all separations is in
   [`Numbers.Real`](lean:ReverseMath.Numbers.Real) and
   [`Numbers.RealOrder`](lean:ReverseMath.Numbers.RealOrder).
 - **Open territory.** Further equivalents of $\mathsf{WKL}$ in [Simpson2009], Chapter IV, are
-  still to be formalized: that every continuous function on a closed bounded interval has a
-  Riemann integral (§IV.2), Brouwer's fixed point theorem (§IV.7) and the Hahn–Banach theorem for
-  separable Banach spaces (§IV.9).
+  still to be formalized, among them: that every continuous function on a closed bounded interval
+  has a Riemann integral (§IV.2), the uniqueness of the algebraic closure of a countable field
+  (§IV.5), Brouwer's fixed point theorem (§IV.7) and the Hahn–Banach theorem for separable Banach
+  spaces (§IV.9).
 - **Separations by ω-models in depth:** [$\mathsf{WKL}_0$ does not prove
 $\mathsf{ACA}$](/examples/cone-avoidance/) builds an ω-model of $\mathsf{WKL}_0$ that omits
   the halting set.

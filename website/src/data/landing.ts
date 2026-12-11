@@ -49,10 +49,11 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
 
 - **Mathematics in $\\mathsf{RCA}_0$.** Comprehension, induction, the least number principle,
   bounding and primitive recursion; the integers, rationals and reals as ordered rings and fields;
-  complete separable metric spaces, continuous functions and the intermediate value theorem
-  (Chapter II). $\\mathsf{RCA}_0$ is equivalent to $\\mathsf{RCA}_0^*$ ($\\mathsf{RCA}_0$ with
-  $\\Sigma^0_1$ induction weakened to $\\Sigma^0_0$ induction plus exponentiation) together with
-  $\\Sigma^0_1$ induction (Chapter X).
+  complete separable metric spaces, continuous functions and the intermediate value theorem;
+  countable abelian groups, commutative rings, fields and vector spaces (Chapters II and III).
+  $\\mathsf{RCA}_0$ is equivalent to $\\mathsf{RCA}_0^*$ ($\\mathsf{RCA}_0$ with $\\Sigma^0_1$
+  induction weakened to $\\Sigma^0_0$ induction plus exponentiation) together with $\\Sigma^0_1$
+  induction (Chapter X).
 - **Reversals.** A reversal shows that a theorem is equivalent, over $\\mathsf{RCA}_0$, to the axiom
   used to prove it. Arithmetical comprehension is equivalent to $\\Sigma^0_1$ comprehension, to
   the existence of the range of every injection, and to König's lemma, monotone convergence,
@@ -61,7 +62,11 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
   standard $n \\ge 3$. Weak König's lemma is equivalent to $\\Sigma^0_1$ separation, to bounded
   König's lemma, to the Heine–Borel theorem, for $[0, 1]$ or for compact metric spaces, and to
   each of the statements that every continuous function $[0, 1] \\to \\mathbb{R}$ is uniformly
-  continuous, is bounded, or has a maximum (Chapters III and IV).
+  continuous, is bounded, or has a maximum. In countable algebra, arithmetical comprehension is
+  equivalent to the existence of bases of vector spaces, to that of maximal ideals in commutative
+  rings with $0 \\ne 1$, and to that of torsion subgroups of abelian groups; weak König's lemma is
+  equivalent to the existence of prime ideals in such rings, and to that of orderings of formally
+  real fields, those in which $-1$ is not a sum of squares (Chapters III and IV).
 - **Between the systems.** $\\Pi^1_1\\text{-}\\mathsf{CA}_0$ proves $\\mathsf{ATR}_0$, and
   $\\mathsf{ATR}_0$ proves that countable well-orderings are comparable (Chapter V).
   $\\Sigma^1_2\\text{-}\\mathsf{AC}_0$ proves $\\Pi^1_1\\text{-}\\mathsf{CA}_0$, and $\\Sigma^1_k$
@@ -100,7 +105,7 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
 separations between the systems, and the [module \`ReverseMath\`](lean:module:ReverseMath) every
 headline result with its place in Simpson's book. Not yet proved: the reversals to
 $\\mathsf{ATR}_0$, the separation of $\\mathsf{ATR}_0$ from $\\Pi^1_1\\text{-}\\mathsf{CA}_0$,
-completeness of the proof calculus, and the coding of countable algebraic structures; the
+completeness of the proof calculus, and algebraic and real closures of countable fields; the
 [roadmap](https://github.com/flgrubm/revmat/blob/main/DESIGN.md#8-roadmap) lists the rest.`;
 
 export const TRUST = `- **Lean checks every proof.** Lean's kernel, a small program, checks each proof down to the
