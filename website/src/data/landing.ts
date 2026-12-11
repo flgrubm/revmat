@@ -49,7 +49,8 @@ export const PROVED = `The results span Chapters II to X of [Simpson2009].
 
 - **Mathematics in $\\mathsf{RCA}_0$.** Comprehension, induction, the least number principle,
   bounding and primitive recursion; the integers, rationals and reals as ordered rings and fields;
-  complete separable metric spaces, continuous functions and the intermediate value theorem;
+  complete separable metric spaces, continuous functions and the intermediate value theorem; the
+  Baire category theorem, the uncountability of the reals, and the Tietze extension theorem;
   countable abelian groups, commutative rings, fields and vector spaces (Chapters II and III).
   $\\mathsf{RCA}_0$ is equivalent to $\\mathsf{RCA}_0^*$ ($\\mathsf{RCA}_0$ with $\\Sigma^0_1$
   induction weakened to $\\Sigma^0_0$ induction plus exponentiation) together with $\\Sigma^0_1$
